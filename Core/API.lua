@@ -272,6 +272,8 @@ local function Kit()
         -- Old skins on the client's controls.
         SkinRedButton = function(button) ns.SkinRedButton(button) end,
         SkinCheckbox = function(check) ns.SkinCheckbox(check) end,
+        -- The red button's art again where another addon painted over it (SkinRedButton dresses a button once).
+        RedButtonArt = function(button) return ns.RedButtonArt(button, ns.RED_STATES) end,
         SkinDropdown = function(dropdown) ns.SkinDropdown(dropdown) end,
         EraDropdownArt = function(dropdown, arrowX, arrowY, labelRight)
             return ns.EraDropdownArt(dropdown, arrowX, arrowY, labelRight)
@@ -300,6 +302,13 @@ local function Kit()
         FinderWhoOwn = function() return S.FinderWhoOwn() end,
         FinderWhoHidden = function() return ns.db ~= nil and ns.db.hideFinderWho == true end,
         WarmGroupFinder = function() if ns.WarmGroupFinder then ns.WarmGroupFinder() end end,
+        -- The finder's Browse page in a companion's wider window: fn() -> its art's width and height while it holds
+        -- the page (nil: ours). We size the window to it and keep the close button and side tabs; the page's art, eye
+        -- and pieces are the companion's, counted from FinderOrigin() (our art's top left).
+        HoldFinderBrowse = function(fn) S.HoldFinderBrowse(fn) end,
+        FinderOrigin = function() return ns.FinderOrigin() end,
+        -- Fits the finder now (out of a fight), as after its host sized it.
+        FitFinder = function() ns.FitGroupFinder() end,
         OpenWhoList = function() return ns.OpenWhoList() end,
         SayNotInCombat = function() ns.SayNotInCombat() end,
         -- Era's eye: frame n of its sheet on tex; its frame count and beat.
