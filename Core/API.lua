@@ -274,6 +274,9 @@ local function Kit()
         SkinCheckbox = function(check) ns.SkinCheckbox(check) end,
         -- The red button's art again where another addon painted over it (SkinRedButton dresses a button once).
         RedButtonArt = function(button) return ns.RedButtonArt(button, ns.RED_STATES) end,
+        -- Era silver whatever the theme: an input box's client edges, or one piece of client art (its bronze drained).
+        DrainInput = function(box) ns.DrainInput(box) end,
+        Silver = function(texture) ns.DrainBronze(texture, ns.INPUT_GREY) end,
         SkinDropdown = function(dropdown) ns.SkinDropdown(dropdown) end,
         EraDropdownArt = function(dropdown, arrowX, arrowY, labelRight)
             return ns.EraDropdownArt(dropdown, arrowX, arrowY, labelRight)
