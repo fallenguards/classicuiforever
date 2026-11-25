@@ -91,7 +91,20 @@ local function TurnEye(job)
     ns.EraEyeFrame(job.eye, eyeTurn, ERA_EYE_FIRST)
 end
 
-local function Size() return ERA_W, ERA_H end
+-- A companion that lays the Browse page out in a wider window (kit.HoldFinderBrowse): fn() -> its art's width and
+-- height while it holds the page, nil while the page is ours.
+local browseHolder
+function S.HoldFinderBrowse(fn) browseHolder = fn end
+
+-- The window's art box now; held: a companion's, on its Browse page.
+local function Size()
+    local browse = _G["LFGBrowseFrame"]
+    if browseHolder and browse and browse:IsShown() then
+        local w, h = browseHolder()
+        if type(w) == "number" and type(h) == "number" then return w, h, true end
+    end
+    return ERA_W, ERA_H, false
+end
 
 local function Hide(region)
     if region and region.SetAlpha then region:SetAlpha(0) end
@@ -113,7 +126,7 @@ local function At(region, x, y, w, h)
 end
 
 -- This client's chrome off, Era's sheets and list art on (once).
-local function EraArtOnce(page, sheets)
+local function ClientChromeOff(page)
     HideAll(page.NineSlice)
     HideAll(page.Inset)
     HideAll(page.RolesSection)
@@ -121,6 +134,10 @@ local function EraArtOnce(page, sheets)
     Hide(page.BackgroundArt)
     Hide(page.TopTileStreaks)
     Hide(page.Bg or (page:GetName() and _G[page:GetName() .. "Bg"]))
+end
+
+local function EraArtOnce(page, sheets)
+    ClientChromeOff(page)
     for i, s in ipairs(sheets) do
         local tex = ns.OwnTexture(page, "eraSheet" .. i, "BACKGROUND", -1)
         ns.SetTex(tex, s.key)
@@ -191,8 +208,15 @@ local function PlaceList(page)
     end
 end
 
+-- Our sheets on the Browse page, off while a companion holds it.
+local function BrowseSheetsShown(page, shown)
+    for i = 1, #BROWSE_SHEETS do ns.SetShownIf(ns.OwnTexture(page, "eraSheet" .. i, "BACKGROUND", -1), shown) end
+    ns.SetShownIf(ns.OwnTexture(page, "eraArt", "BACKGROUND", 0), shown)
+end
+
 local function DressBrowse(page, first)
     EraChrome(page, BROWSE_SHEETS, first)
+    BrowseSheetsShown(page, true)
     EraDropdown(page.CategoryDropdown, 26, 94, 118, CATEGORY_DROPDOWN_ARROW_X, CATEGORY_DROPDOWN_ARROW_Y,
         CATEGORY_DROPDOWN_LABEL_RIGHT)
     EraDropdown(page.ActivityDropdown, 149, 94, 167, ACTIVITY_DROPDOWN_ARROW_X, ACTIVITY_DROPDOWN_ARROW_Y,
@@ -206,6 +230,14 @@ local function DressBrowse(page, first)
     end
     FootPair(page.SendMessageButton, page.GroupInviteButton, first)
     if first then ns.SkinScrollBarsUnder(page, 2) end
+end
+
+-- A companion's: the client's chrome off, our sheets off; its pieces are its to place.
+local function BrowseHeld(page)
+    if ns.Once(page, "finderHeldChrome") then ClientChromeOff(page) end
+    ns.SetAlphaIf(page.NineSlice, 0)
+    ns.EachRegion(page, ClientArtOff)
+    BrowseSheetsShown(page, false)
 end
 
 -- The listing page's own fonts (headers, activities, their level ranges) at the comment box's small size.
@@ -323,11 +355,12 @@ local function DressListing(page, first)
 end
 
 -- The shared parent's close button and portrait, in the sheet's socket and ring.
-local function DressParent(parent, first)
+-- held: a companion's Browse page, which draws its own frame and eye; the close button in its frame's corner.
+local function DressParent(parent, first, width, held)
     local close = _G["LFGParentFrameCloseButton"]
     if close then
         if first then ns.SkinCloseButton(close, true) end
-        At(close, 326, 8, 32, 32)
+        At(close, width - (ERA_W - 326), 8, 32, 32)
         ns.SetLevelIf(close, parent:GetFrameLevel() + 20)
     end
     -- Era's eye on its black backing, UNDER the pages: their ring overlaps it, as in Era. Turning while listed, as Era's.
@@ -352,7 +385,7 @@ local function DressParent(parent, first)
     end
     PointIf(eyeFrame, "TOPLEFT", Origin(), "TOPLEFT", 0, 0)
     ns.SetLevelIf(eyeFrame, parent:GetFrameLevel())
-    ns.SetShownIf(eyeFrame, true)
+    ns.SetShownIf(eyeFrame, not held)
 end
 
 -- The category bars are made as the page first shows, for the wider window: cut to this one each time. Forever builds
@@ -512,6 +545,8 @@ local function FitSize(parent, width, height)
     if math.abs(parent:GetWidth() - width) > 0.5 or math.abs(parent:GetHeight() - height) > 0.5 then
         parent:SetSize(width, height)
     end
+    -- The side tabs hang off the art box's right edge.
+    if origin then ns.SetSizeIf(origin, width, height) end
 end
 
 -- The game's own Who page, our who list off (#210): the window as the game draws it there; the next pass on another
@@ -541,6 +576,7 @@ local function YieldToMover(frame, parent)
 end
 
 local watcher
+local browseDressed
 local function Fit()
     local parent = _G["LFGParentFrame"]
     if not active or not parent then return end
@@ -556,13 +592,19 @@ local function Fit()
     end
     ns.SetShownIf(Origin(), true)
     YieldToMover(Origin(), parent)
-    local width, height = Size()
+    local width, height, held = Size()
     FitSize(parent, width, height)
     local first = not dressed
     dressed = true
-    if _G["LFGBrowseFrame"] then ns.SafeCall(DressBrowse, _G["LFGBrowseFrame"], first) end
+    local browse = _G["LFGBrowseFrame"]
+    if browse and held then
+        ns.SafeCall(BrowseHeld, browse)
+    elseif browse then
+        ns.SafeCall(DressBrowse, browse, not browseDressed)
+        browseDressed = true
+    end
     if _G["LFGListingFrame"] then ns.SafeCall(DressListing, _G["LFGListingFrame"], first) end
-    ns.SafeCall(DressParent, parent, first)
+    ns.SafeCall(DressParent, parent, first, width, held)
     if first then
         S.BuildFinderSideTabs(parent, Origin())
         WatchList(_G["LFGBrowseFrame"])
@@ -583,7 +625,7 @@ end
 -- window's size and the finder's hide, once a fight ends.
 local function FitShutNow()
     local parent = _G["LFGParentFrame"]
-    if active and parent and not parent:IsVisible() then FitSize(parent, Size()) end
+    if active and parent and not parent:IsVisible() then FitSize(parent, ERA_W, ERA_H) end
 end
 
 local function FitShut()
@@ -675,6 +717,16 @@ function ns.WarmGroupFinder(always)
         pcall(C_AddOns.LoadAddOn, ADDON_NAME)
     end
     if active then ns.SafeCall(Fit) end
+end
+
+-- At once, for a companion whose host just sized the window: no frame drawn at the host's size.
+function ns.FitGroupFinder()
+    if active and not InCombatLockdown() then ns.SafeCall(Fit) end
+end
+
+-- The frame every number of our finder art counts from (Era's top left); made on first use.
+function ns.FinderOrigin()
+    return _G["LFGParentFrame"] and Origin() or nil
 end
 
 local function Apply()
