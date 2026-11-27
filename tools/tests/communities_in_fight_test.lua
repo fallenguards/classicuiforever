@@ -90,11 +90,10 @@ Check(Saw("hid social") and not social.shown, "and the social window is put away
 Check(not Saw("said not in combat") and not Saw("the client's toggle"),
     "with no red line and without the client's toggle, which opens nothing for an addon then")
 
--- The social window is a protected one in a fight (its fight pads on it): it cannot be put away.
+-- The social window cannot be put away (the raid frame in it, protected in a fight): the Communities window still opens.
 Run(function() fight, socialStays = true, true end)
-Check(social.shown and communities.shown and Saw("stands over the social window: communities") and Saw("raised"),
-    "in a fight with the social window protected: the Communities window opens over it, in its place")
-Check(log[1] == "stands over the social window: communities", "pinned before it shows, so nothing lays it elsewhere first")
+Check(social.shown and communities.shown and Saw("shown outside the panel list: communities"),
+    "in a fight with the social window held open: the Communities window opens all the same")
 
 Run(function() fight = false end)
 Check(Saw("the client's toggle") and not Saw("shown outside the panel list: communities"),

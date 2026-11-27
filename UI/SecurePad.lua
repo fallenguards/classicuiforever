@@ -7,6 +7,11 @@ local mapPads = {}
 local padWhen = {}   -- button -> its pad's when()
 local padMacro = {}  -- button -> its pad's macro text function
 local mapPadCount = 0   -- pads are named: the gamepad's A binds to one by name (UI/PadNav.lua)
+local fightPads = {}    -- button -> its pad stands through this fight
+-- Fight pads are off for the session once a press of one was not heard by the button under it (ns.FightPadsBroken).
+local fightBroken = false
+function ns.FightPadsTrusted() return not fightBroken end
+function ns.FightPadsBroken() fightBroken = true end
 local MapPad
 local Report = ns.Report
 
@@ -53,10 +58,69 @@ local function PressLook(mapPad, button, after, target)
     end)
 end
 
+-- The button's own enter and leave run for it: the client hides a micro button's icon on enter and shows it again on
+-- leave, and shows its tooltip only while the button itself has the mouse (the pad has it), so that is ours.
+local function HoverAndDrag(mapPad, button)
+    mapPad:SetScript("OnEnter", function()
+        button:LockHighlight()
+        local enter = button:GetScript("OnEnter")
+        if enter then enter(button) end
+        local text = button.tooltipText
+        if GameTooltip:GetOwner() ~= button and type(text) == "string" then
+            GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
+            GameTooltip:SetText(text, 1, 1, 1)
+            GameTooltip:Show()
+        end
+        if ns.MicroTip then ns.MicroTip(button) end
+    end)
+    mapPad:SetScript("OnLeave", function()
+        button:UnlockHighlight()
+        local leave = button:GetScript("OnLeave")
+        if leave then leave(button) end
+        GameTooltip:Hide()
+    end)
+    -- A drag belongs to the button under the pad (a minimap ring button's).
+    mapPad:RegisterForDrag("LeftButton")
+    mapPad:SetScript("OnDragStart", function()
+        local start = button:GetScript("OnDragStart")
+        if start then start(button) end
+    end)
+    mapPad:SetScript("OnDragStop", function()
+        local stop = button:GetScript("OnDragStop")
+        if stop then stop(button) end
+    end)
+end
+
+-- The pad over the button's rectangle, in UIParent units.
+local function StandOver(mapPad, button, left, bottom)
+    local ratio = button:GetEffectiveScale() / UIParent:GetEffectiveScale()
+    local x, y, w, h = left * ratio, bottom * ratio, button:GetWidth() * ratio, button:GetHeight() * ratio
+    if not mapPad:IsShown() or math.abs((mapPad.x or -1) - x) > 0.5 or math.abs((mapPad.y or -1) - y) > 0.5
+        or math.abs((mapPad.w or -1) - w) > 0.5 or mapPad:GetFrameLevel() <= button:GetFrameLevel() then
+        mapPad.x, mapPad.y, mapPad.w = x, y, w
+        ns.SetPointOnce(mapPad, "BOTTOMLEFT", UIParent, "BOTTOMLEFT", x, y)
+        mapPad:SetSize(w, h)
+        mapPad:SetFrameLevel(button:GetFrameLevel() + 5)
+        mapPad:Show()
+    end
+    CopyHitInsets(mapPad, button, ratio)
+end
+
+-- A fight pad passes its click on to what is under it, so one left over a shut window takes nothing from the world or
+-- the window that opens there (0.53.0's leftover pad did); its owner turns its press off while it is not wanted.
+-- Set as the pad is made, out of a fight (the client refuses it in one).
+local function PassClicks(mapPad)
+    if InCombatLockdown() or not mapPad.SetPropagateMouseClicks then return false end
+    mapPad:SetPropagateMouseClicks(true)
+    return true
+end
+
 -- strata: a strata, or the button's toplevel window for the pad to ride over (ns.StackOver). target: the button pressed
 -- instead of the zone name, a macro text, or a function giving it now (nil: no pad). when(): the pad wanted now.
 -- editMode: wanted only while edit mode is open. before(): ours right before the press (a window the macro's button needs).
-MapPad = function(button, strata, after, target, when, editMode, before)
+
+-- fight(): a window's pad that stays through a fight; gives its macro text for one, or nil to hide as the rest do.
+MapPad = function(button, strata, after, target, when, editMode, before, fight)
     local zone = target or (MinimapCluster and MinimapCluster.ZoneTextButton)
     local macroFn = type(target) == "function" and target
     if not button or mapPads[button] or not zone then return end
@@ -64,7 +128,7 @@ MapPad = function(button, strata, after, target, when, editMode, before)
     if InCombatLockdown() then
         ns.EventFrame("PLAYER_REGEN_ENABLED", function(self)
             self:UnregisterAllEvents()
-            MapPad(button, strata, after, target, when, editMode)
+            MapPad(button, strata, after, target, when, editMode, before, fight)
         end)
         return
     end
@@ -98,45 +162,29 @@ MapPad = function(button, strata, after, target, when, editMode, before)
         -- Now, not on the next tick: a quick second click would press a pad no longer wanted.
         Place()
     end)
-    -- The button's own enter and leave run for it: the client hides a micro button's icon on enter and shows it again on
-    -- leave, and shows its tooltip only while the button itself has the mouse (the pad has it), so that is ours.
-    mapPad:SetScript("OnEnter", function()
-        button:LockHighlight()
-        local enter = button:GetScript("OnEnter")
-        if enter then enter(button) end
-        local text = button.tooltipText
-        if GameTooltip:GetOwner() ~= button and type(text) == "string" then
-            GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
-            GameTooltip:SetText(text, 1, 1, 1)
-            GameTooltip:Show()
-        end
-        if ns.MicroTip then ns.MicroTip(button) end
-    end)
-    mapPad:SetScript("OnLeave", function()
-        button:UnlockHighlight()
-        local leave = button:GetScript("OnLeave")
-        if leave then leave(button) end
-        GameTooltip:Hide()
-    end)
-    -- A drag belongs to the button under the pad (a minimap ring button's).
-    mapPad:RegisterForDrag("LeftButton")
-    mapPad:SetScript("OnDragStart", function()
-        local start = button:GetScript("OnDragStart")
-        if start then start(button) end
-    end)
-    mapPad:SetScript("OnDragStop", function()
-        local stop = button:GetScript("OnDragStop")
-        if stop then stop(button) end
-    end)
+    HoverAndDrag(mapPad, button)
     local function HidePad()
         if mapPad:IsShown() then mapPad:Hide() end
+    end
+    local function Stand(left, bottom) StandOver(mapPad, button, left, bottom) end
+    local passes = fight ~= nil and PassClicks(mapPad)
+    -- As a fight starts (not yet locked as this dispatches): over its button where that stands, its window open or not.
+    local function FightStand()
+        fightPads[button] = nil
+        local text = passes and ns.FightPadsTrusted() and fight()
+        local left, bottom = button:GetLeft(), button:GetBottom()
+        if not (text and left and bottom and button:IsShown()) or ns.EditMode.Live() then return HidePad() end
+        ns.SetAttributeIf(mapPad, "macrotext", text)
+        Stand(left, bottom)
+        fightPads[button] = true
     end
     -- The button's own click is never reached under the pad; it stays for clients without the zone button.
     -- A window's pad (one with after) hides as combat starts: if the window shut mid-fight the
     -- pad would stay, unseen, opening the map on world clicks. The micro button keeps its pad.
-    if after then ns.EventFrame("PLAYER_REGEN_DISABLED", HidePad) end
+    if after then ns.EventFrame("PLAYER_REGEN_DISABLED", fight and FightStand or HidePad) end
     function Place()
         if InCombatLockdown() then return end
+        fightPads[button] = nil
         local left, bottom = button:GetLeft(), button:GetBottom()
         -- Tested before the macro text: a pad not wanted builds none. A micro button hidden in its seat (Keep the
         -- menu's width) is faded, not hidden: its pad goes too, or it would still open the window.
@@ -151,18 +199,7 @@ MapPad = function(button, strata, after, target, when, editMode, before)
             return
         end
         if text then ns.SetAttributeIf(mapPad, "macrotext", text) end
-        -- The button's rectangle in UIParent units.
-        local ratio = button:GetEffectiveScale() / UIParent:GetEffectiveScale()
-        local x, y, w, h = left * ratio, bottom * ratio, button:GetWidth() * ratio, button:GetHeight() * ratio
-        if not mapPad:IsShown() or math.abs((mapPad.x or -1) - x) > 0.5 or math.abs((mapPad.y or -1) - y) > 0.5
-            or math.abs((mapPad.w or -1) - w) > 0.5 or mapPad:GetFrameLevel() <= button:GetFrameLevel() then
-            mapPad.x, mapPad.y, mapPad.w = x, y, w
-            ns.SetPointOnce(mapPad, "BOTTOMLEFT", UIParent, "BOTTOMLEFT", x, y)
-            mapPad:SetSize(w, h)
-            mapPad:SetFrameLevel(button:GetFrameLevel() + 5)
-            mapPad:Show()
-        end
-        CopyHitInsets(mapPad, button, ratio)
+        Stand(left, bottom)
     end
     places[#places + 1] = Place
     MakeEdges()
@@ -204,6 +241,9 @@ end
 
 -- Read by the dev addon's probes: the pad over one of our buttons.
 function ns.PadOf(button) return mapPads[button] end
+-- The button's pad is up over it; and it is one standing through this fight.
+function ns.PadUp(button) return mapPads[button] ~= nil and mapPads[button]:IsShown() end
+function ns.PadFights(button) return fightPads[button] == true and InCombatLockdown() and ns.PadUp(button) end
 
 -- What another pad presses to do the button's work (a minimap icon for a micro button): its pad while that is
 -- wanted, shown or not, else the button itself. A closer's pad runs nothing while nothing is in the way.

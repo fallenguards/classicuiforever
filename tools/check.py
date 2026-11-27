@@ -58,6 +58,7 @@ ALLOWED = {
     "DBRAW": {"Core/Core.lua": "ADDON_LOADED reads the saved table before any pass",
               "Options/Options.lua": "/fcui reset wipes the saved table, never inside a pass"},
     "COMBATMOUSE": {"Core/Scheduler.lua": "Sched.OnHover answers refused in a fight before it calls",
+                    "UI/SecurePad.lua": "PassClicks answers false in a fight before it calls; a pad is made out of one",
                     "Social/GuildNoteBridge.lua": "the sensor is built from PlacePads only, which stops in a fight"},
     "STRETCHED": {"Core/Scheduler.lua": "the move helpers, let go in edit mode and for every drag of ours (LetGo)",
                   "Map/MinimapEye.lua": "the eye's catch, let go through edit mode's drag of the eye (CatchMoves)"},

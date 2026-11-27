@@ -1,9 +1,10 @@
--- Offline test under Lua 5.4 for the social window's Raid and Friends tabs in a fight (Social/FightTabs.lua, the row's
--- spots in Social/SocialWindow.lua, Escape's press in UI/Escape.lua, Social/CommunitiesTabs.lua OpenSocial). The author,
--- 2026-11-27: "we dont let ppl open ... raid tab in combat. that is a big problem"; a raid leader works the raid page
--- in fights. The raid page is protected, so a tab needs a secure pad that lives through the fight: for a player in a
--- raid each tab's pad rides the window for the fight (it shows and hides with it), and the window, protected with them
--- on it, is shown and hidden by the key's press and by Escape in secure code.
+-- Offline test under Lua 5.4 for the social window's Raid and Friends tabs in a fight (UI/SecurePad.lua fight pads,
+-- Social/FightTabs.lua, the tabs' clicks in Social/SocialWindow.lua, Escape's press in UI/Escape.lua, OpenSocial in
+-- Social/CommunitiesTabs.lua). The author, 2026-11-27: "we dont let ppl open ... raid tab in combat. that is a big
+-- problem"; then, of a fix that made the window a protected one for the fight (so /who results could not open it):
+-- "that's not an acceptable compromise". The raid page is protected, so a tab needs a secure pad that lives through
+-- the fight; the window stays a plain one. The pads stay up, pass their clicks on, and their press is off while the
+-- window is shut or stands elsewhere.
 -- Run from the addon root: lua tools/tests/raid_tab_in_fight_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
 -- luacheck: ignore 111 112 113 121 122 212 431 432
@@ -31,7 +32,6 @@ local function Cut(path, from, to)
     assert(first and last, path .. ": the code to test is in the file")
     return source:sub(first, last + 3)
 end
--- A snippet's text: the long string given to a local of that name.
 local function Snippet(path, name)
     local body = Source(path):match("local " .. name .. " = %[%[(.-)%]%]")
     assert(body, path .. ": the snippet " .. name .. " is in the file")
@@ -40,204 +40,303 @@ end
 
 ---------------------------------------------------------------- frames
 
+local fight, now = false, 100
+local clickInert = true
 local Frame = {}
 Frame.__index = Frame
 local function NewFrame(name, parent)
     return setmetatable({ name = name, parent = parent, shown = true, points = {}, attributes = {}, scripts = {},
-        width = 0, height = 0, level = 1, enabled = true }, Frame)
+        hooks = {}, width = 60, height = 32, level = 1, enabled = true, scale = 1, passes = nil }, Frame)
 end
 function Frame:GetName() return self.name end
 function Frame:GetParent() return self.parent end
-function Frame:SetParent(parent) self.parent = parent end
 function Frame:IsShown() return self.shown end
+function Frame:IsVisible() return self.shown and (self.parent == nil or self.parent:IsVisible()) end
 function Frame:Show() self.shown = true end
 function Frame:Hide() self.shown = false end
+function Frame:IsProtected() return self.protected == true end
 function Frame:GetNumPoints() return #self.points end
 function Frame:ClearAllPoints() self.points = {} end
 function Frame:SetPoint(...) self.points[#self.points + 1] = { ... } end
-function Frame:SetSize(w, h) self.width, self.height = w, h end
-function Frame:GetWidth() return self.width end
-function Frame:GetHeight() return self.height end
-function Frame:GetFrameLevel() return self.level end
-function Frame:SetFrameLevel(level) self.level = level end
-function Frame:SetFrameStrata(strata) self.strata = strata end
-function Frame:GetHitRectInsets() return 3, 3, 0, 4 end
-function Frame:SetHitRectInsets(...) self.insets = { ... } end
-function Frame:RegisterForClicks() end
-function Frame:SetAttribute(key, value) self.attributes[key] = value end
-function Frame:GetAttribute(key) return self.attributes[key] end
-function Frame:SetScript(key, fn) self.scripts[key] = fn end
-function Frame:SetFrameRef(label, frame) self.attributes["frameref-" .. label] = frame end
-local windowHide
-function Frame:HookScript(key, fn)
-    if self.name == "FriendsFrame" and key == "OnHide" then windowHide = fn end
-end
-
-local fight, inRaid, newSocial = false, true, true
-local UIParent = NewFrame("UIParent")
-local window = NewFrame("FriendsFrame", UIParent)
-window.shown = false
-window.points = { { "TOPLEFT", UIParent, "TOPLEFT", 16, -116 } }
-local clientFriends, clientRaid = NewFrame("FriendsFrameTab1", window), NewFrame("FriendsFrameTab4", window)
-local friendsTab, raidTab = NewFrame("ClassicUIForeverFriendsTab", window), NewFrame("ClassicUIForeverRaidTab", window)
-friendsTab.width, friendsTab.height, friendsTab.level = 60, 32, 7
-raidTab.width, raidTab.height, raidTab.level = 52, 32, 7
-
-local events, wraps, refs, escTold = {}, {}, {}, nil
-local made = {}   -- the pads, in the order made
-local spots = { [friendsTab] = { 5, -30 }, [raidTab] = { 180, -30 } }
-local pressed = 0
-local S = { RowSpot = function(tab)
-    local spot = spots[tab]
-    if spot then return spot[1], spot[2] end
-end, AfterStandIn = function() pressed = pressed + 1 end }
-local ns = {
-    social = S,
-    SocialUIOn = function() return newSocial end,
-    NewFrame = function(_, name, parent)
-        local pad = NewFrame(name, parent)
-        made[#made + 1] = pad
-        return pad
-    end,
-    PadShowsTab = function() end,
-    WhenCalm = function(_, fn) fn() end,
-    SafeCall = function(fn) fn() end,
-    EventFrame = function(event, fn) events[event] = fn end,
-    SetPointOnce = function(frame, ...)
-        frame:ClearAllPoints()
-        frame:SetPoint(...)
-    end,
-    GameRow = function() return 16, -116 end,
-    WindowRowShift = function() return 0, 0 end,
-    EscHidesInFight = function(frame) escTold = frame end,
-}
-local env = setmetatable({
-    UIParent = UIParent, FriendsFrame = window, FriendsFrameTab1 = clientFriends, RaidParentFrameTab1 = NewFrame("RaidParentFrameTab1"),
-    IsInRaid = function() return inRaid end,
-    InCombatLockdown = function() return fight end,
-    CreateFrame = function(_, name, parent) return NewFrame(name, parent) end,
-    SecureHandlerSetFrameRef = function(frame, label, ref) refs[frame] = { label, ref } end,
-    SecureHandlerWrapScript = function(frame, script, _, body) wraps[#wraps + 1] = { frame, script, body } end,
-}, { __index = _G })
-rawset(env, "_G", env)
-assert(loadfile(ROOT .. "/Social/FightTabs.lua", "t", env))("ClassicUIForever", ns)
-
-S.FightPad(friendsTab, clientFriends)
-S.FightPad(raidTab, clientRaid)
-S.FightPad(raidTab, clientRaid)
-local state = S.FightTabsState()
-Check(state.pads == 2, "one pad a tab, made once")
-local function PadOf(tab)
-    for i = 1, state.pads do
-        if state[i].tab == tab:GetName() then return i end
-    end
-end
-
----------------------------------------------------------------- the fight
-
-local function Start()
-    events.PLAYER_REGEN_DISABLED()
-    fight = true
-    state = S.FightTabsState()
-end
-local function End()
-    fight = false
-    events.PLAYER_REGEN_ENABLED()
-    state = S.FightTabsState()
-end
-
-Check(not state[1].shown and not state[1].onWindow, "out of a fight the pads are off the window: it is a plain one")
-Start()
-local raid, friends = state[PadOf(raidTab)], state[PadOf(friendsTab)]
-Check(state.riding and raid.shown and raid.onWindow and friends.shown and friends.onWindow,
-    "in a raid, as a fight starts: each tab's pad is on the window, so it shows and hides with it")
-End()
-Check(not state.riding and not state[1].shown and not state[1].onWindow and not state[2].onWindow,
-    "the fight over: the pads are off the window again")
-
--- The pads themselves: where, what size, what they press.
-local friendsPad, raidPad = made[1], made[2]
-Start()
-local at = raidPad.points[1]
-Check(#raidPad.points == 1 and at[1] == "BOTTOMLEFT" and at[2] == window and at[3] == "BOTTOMLEFT" and at[4] == 180
-    and at[5] == -30 and raidPad.width == 52 and raidPad.height == 32, "the Raid pad stands on the Raid tab's place in the row")
-Check(raidPad.attributes.macrotext == "/click FriendsFrameTab4", "and presses the game's own Raid tab")
-Check(friendsPad.attributes.macrotext == "/click RaidParentFrameTab1\n/click FriendsFrameTab1",
-    "the Friends pad hands the raid frame back first, then presses the game's Friends tab")
-Check(raidPad.strata == "HIGH" and raidPad.level > raidTab.level, "over the tab")
-raidPad.scripts.PostClick(raidPad, "LeftButton", true)
-raidPad.scripts.PostClick(raidPad, "LeftButton", false)
-Check(pressed == 1, "a press settles our own pages once, on the release")
-End()
-
--- Who gets them: anyone whose tabs are ours.
-inRaid = false
-Start()
-Check(state.riding and state[1].onWindow, "not in a raid, alone: the pads ride all the same")
-End()
-inRaid, newSocial = true, false
-Start()
-Check(not state.riding, "the game's own tabs in use (its new social window off): none of ours ride")
-End()
-newSocial = true
-raidTab.shown = false
-Start()
-Check(not state[PadOf(raidTab)].shown and state[PadOf(friendsTab)].shown, "a tab not in the row gets no pad")
-End()
-raidTab.shown = true
-window.points = {}
-Start()
-local spot = window.points[1]
-Check(spot and spot[1] == "TOPLEFT" and spot[4] == 16 and spot[5] == -116,
-    "a window never opened yet gets the row's start, for the secure show to stand it at")
-End()
-
----------------------------------------------------------------- a page over the window
-
-local page = NewFrame("CommunitiesFrame", UIParent)
-page.scale, window.scale = 1, 1
-function Frame:GetScale() return self.scale or 1 end
 function Frame:GetPoint(i)
     local p = self.points[i]
     if p then return p[1], p[2], p[3], p[4], p[5] end
 end
-local hidden = {}
-ns.HidePanel = function(frame)
-    hidden[#hidden + 1] = frame
-    frame.shown = false
-    return true
+function Frame:SetSize(w, h) self.width, self.height = w, h end
+function Frame:GetWidth() return self.width end
+function Frame:GetHeight() return self.height end
+function Frame:GetLeft() return self.left end
+function Frame:GetBottom() return self.bottom end
+function Frame:GetScale() return self.scale end
+function Frame:GetEffectiveScale() return self.scale end
+function Frame:GetFrameLevel() return self.level end
+function Frame:SetFrameLevel(level) self.level = level end
+function Frame:SetFrameStrata(strata) self.strata = strata end
+function Frame:GetHitRectInsets() return 0, 0, 0, 0 end
+function Frame:SetHitRectInsets() end
+function Frame:RegisterForClicks() end
+function Frame:RegisterForDrag() end
+function Frame:SetAttribute(key, value) self.attributes[key] = value end
+function Frame:GetAttribute(key) return self.attributes[key] end
+function Frame:SetScript(key, fn) self.scripts[key] = fn end
+function Frame:GetScript(key) return self.scripts[key] end
+function Frame:HookScript(key, fn) self.hooks[key] = fn end
+function Frame:SetFrameRef(label, frame) self.attributes["frameref-" .. label] = frame end
+function Frame:SetPropagateMouseClicks(on) self.passes = on end
+function Frame:Enable() self.enabled = true end
+function Frame:Disable() self.enabled = false end
+function Frame:IsEnabled() return self.enabled end
+function Frame:GetID() return self.id end
+function Frame:SetButtonState() end
+function Frame:LockHighlight() end
+function Frame:UnlockHighlight() end
+-- The engine's own rule: a press of a disabled button does nothing.
+function Frame:Click()
+    if (self.enabled or not clickInert) and self.scripts.OnClick then self.scripts.OnClick(self) end
 end
-window.points = { { "TOPLEFT", UIParent, "TOPLEFT", 16, -116 } }
-window.shown = true
-Start()
-S.OverSocial(page, true)
-page.shown = true
-local pin = page.points[1]
-Check(#page.points == 1 and pin[1] == "TOPLEFT" and pin[2] == window and pin[3] == "TOPLEFT" and pin[4] == 0 and pin[5] == 0,
-    "a page opened from the social window in a fight stands on that window's corner")
-Check(ns.FightOverlay(page) == true, "and is out of the row's lay for the fight")
-raidPad.scripts.PostClick(raidPad, "LeftButton", false)
-Check(hidden[1] == page and not page.shown and not ns.FightOverlay(page),
-    "a press of a foot tab's pad puts the page away: the social window's page shows")
-S.OverSocial(page, true)
-page.shown = true
-hidden = {}
-window.scripts = window.scripts or {}
-Check(type(windowHide) == "function", "the social window's hide is watched")
-windowHide()
-Check(hidden[1] == page, "the social window shut in the fight: the page goes with it")
-S.OverSocial(page, true)
-page.shown, window.shown = true, true
-hidden = {}
-End()
-local settled = page.points[1]
-Check(settled[2] == UIParent and settled[4] == 16 and settled[5] == -116 and hidden[1] == window,
-    "the fight over: the page takes the social window's place on the screen's own anchor and that window goes")
-Check(not ns.FightOverlay(page), "and it is the row's again")
-S.OverSocial(page, false)
-window.shown = false
 
----------------------------------------------------------------- the key's press
+local UIParent = NewFrame("UIParent")
+local handlers = {}
+local function Fire(event)
+    for _, fn in ipairs(handlers[event] or {}) do fn({ UnregisterAllEvents = function() end }, event) end
+end
+local later = {}
+local function BaseNs()
+    return {
+        EventFrame = function(events, fn)
+            for _, event in ipairs(type(events) == "table" and events or { events }) do
+                handlers[event] = handlers[event] or {}
+                table.insert(handlers[event], fn)
+            end
+        end,
+        Sched = { NextFrame = function(_, fn) fn() end, OnMove = function() end, OnVisible = function() end,
+            Attach = function() end, AfterPerFrame = function(_, _, fn) later[#later + 1] = fn end },
+        OnEditMode = function() end, OnToggle = function() end, EditMode = { Live = function() return false end },
+        SetPointOnce = function(frame, ...)
+            frame:ClearAllPoints()
+            frame:SetPoint(...)
+        end,
+        SetAttributeIf = function(frame, key, value) frame:SetAttribute(key, value) end,
+        Report = function() end, SafeCall = function(fn) fn() end, WhenCalm = function(_, fn) fn() end,
+        AnySecret = function() return false end,
+        GameRow = function() return 16, -116 end, WindowRowShift = function() return 0, 0 end,
+    }
+end
+local function Env(ns, extra)
+    local env = setmetatable({ ns = ns, UIParent = UIParent, InCombatLockdown = function() return fight end,
+        CreateFrame = function(_, name, parent) return NewFrame(name, parent) end,
+        GetTime = function() return now end, GameTooltip = { Hide = function() end, GetOwner = function() end } },
+        { __index = _G })
+    for k, v in pairs(extra or {}) do rawset(env, k, v) end
+    rawset(env, "_G", env)
+    return env
+end
+
+---------------------------------------------------------------- the pads (UI/SecurePad.lua)
+
+local ns = BaseNs()
+assert(loadfile(ROOT .. "/UI/SecurePad.lua", "t", Env(ns)))("ClassicUIForever", ns)
+
+local window = NewFrame("FriendsFrame", UIParent)
+local function Tab(name, left)
+    local tab = NewFrame(name, window)
+    tab.left, tab.bottom = left, 300
+    return tab
+end
+local raidTab, plainTab, lateTab = Tab("ClassicUIForeverRaidTab", 200), Tab("Plain", 300), Tab("Late", 400)
+local up, fightText = true, "/click FriendsFrameTab4"
+local pressed, downs = 0, 0
+local pad = ns.MapPad(raidTab, "HIGH", function() pressed = pressed + 1 end, function() return "/click out" end,
+    function() return up end, nil, function() downs = downs + 1 end, function() return fightText end)
+local plain = ns.MapPad(plainTab, "HIGH", function() end, function() return "/click out" end, function() return up end)
+Check(pad.passes == true, "a fight pad passes its click on to what is under it")
+Check(plain.passes == nil, "an everyday window pad does not")
+Check(pad.shown and plain.shown and pad.attributes.macrotext == "/click out", "out of a fight both stand over their buttons")
+
+local function Start()
+    Fire("PLAYER_REGEN_DISABLED")
+    fight = true
+end
+local function End()
+    fight = false
+    Fire("PLAYER_REGEN_ENABLED")
+end
+Start()
+Check(not plain.shown, "a fight starts: the everyday pad is pulled, as before")
+Check(pad.shown and pad.attributes.macrotext == fightText and ns.PadFights(raidTab),
+    "the fight pad stays over its tab, with its press for the fight")
+End()
+Check(pad.shown and not ns.PadFights(raidTab), "the fight over: an everyday pad again")
+
+-- Its window shut as the fight starts: over the tab's place all the same, for the window opened in the fight.
+window.shown = false
+up = false
+End()
+Check(not pad.shown, "its window shut out of a fight: no pad")
+Start()
+Check(pad.shown and pad.x == 200 and pad.y == 300 and ns.PadFights(raidTab),
+    "its window shut as a fight starts: the pad stands on the tab's place for when it opens")
+End()
+window.shown, up = true, true
+fightText = nil
+Start()
+Check(not pad.shown, "no press for a fight (its owner says so): pulled like the rest")
+End()
+fightText = "/click FriendsFrameTab4"
+ns.FightPadsBroken()
+Start()
+Check(not pad.shown and not ns.FightPadsTrusted(), "a press was once not passed on: fight pads are off for the session")
+End()
+
+-- Made in a fight, a pad waits for its end and keeps its press hooks (the one before the press was dropped).
+fight = true
+ns.MapPad(lateTab, "HIGH", function() end, "/click x", nil, nil, function() downs = downs + 1 end)
+Check(ns.PadOf(lateTab) == nil, "asked for in a fight: none yet")
+fight = false
+Fire("PLAYER_REGEN_ENABLED")
+local late = ns.PadOf(lateTab)
+Check(late ~= nil and type(late.scripts.PreClick) == "function", "made as the fight ends, with its hook before the press")
+
+---------------------------------------------------------------- the tabs' fight (Social/FightTabs.lua)
+
+handlers, later = {}, {}
+local newSocial, picked, broken = true, 1, 0
+local padOf, fights = {}, {}
+local function LoadFightTabs()
+    local fns = BaseNs()
+    fns.social = {}
+    fns.SocialUIOn = function() return newSocial end
+    fns.PadOf = function(tab) return padOf[tab] end
+    fns.PadFights = function(tab) return fights[tab] == true and fight end
+    fns.FightPadsBroken = function() broken = broken + 1 end
+    fns.FightPadsTrusted = function() return broken == 0 end
+    local wraps, refs = {}, {}
+    local env = Env(fns, { FriendsFrame = window, FriendsFrameTab1 = fns.clientFriends,
+        RaidParentFrameTab1 = NewFrame("RaidParentFrameTab1"),
+        PanelTemplates_GetSelectedTab = function() return picked end,
+        SecureHandlerSetFrameRef = function(frame, label, ref) refs[frame] = { label, ref } end,
+        SecureHandlerWrapScript = function(frame, script, _, body) wraps[#wraps + 1] = { frame, script, body } end })
+    return fns, env, wraps, refs
+end
+local clientFriends, clientRaid = NewFrame("FriendsFrameTab1", window), NewFrame("FriendsFrameTab4", window)
+clientFriends.id, clientRaid.id = 1, 4
+local friendsTab = Tab("ClassicUIForeverFriendsTab", 21)
+local fns, env, wraps, refs = LoadFightTabs()
+rawset(env, "FriendsFrameTab1", clientFriends)
+window.points = {}
+assert(loadfile(ROOT .. "/Social/FightTabs.lua", "t", env))("ClassicUIForever", fns)
+local S = fns.social
+
+Check(S.FightMacro(clientRaid) == "/click FriendsFrameTab4", "the Raid pad's press in a fight: the game's own Raid tab")
+Check(S.FightMacro(clientFriends) == "/click RaidParentFrameTab1\n/click FriendsFrameTab1",
+    "the Friends pad's: the raid frame handed back first, then the game's Friends tab")
+newSocial = false
+Check(S.FightMacro(clientRaid) == nil, "the game's own tabs in use (its new social window off): no fight pads")
+newSocial = true
+
+S.FightTab(friendsTab, clientFriends)
+S.FightTab(raidTab, clientRaid)
+local spot = window.points[1]
+Check(spot and spot[1] == "TOPLEFT" and spot[4] == 16 and spot[5] == -116,
+    "a window never opened yet gets the row's start, so its tabs have a place for the pads")
+
+-- The pads stand where the tabs were as the fight started.
+padOf[friendsTab], padOf[raidTab] = { x = 21, y = 300 }, { x = 200, y = 300 }
+fights[friendsTab], fights[raidTab] = true, true
+local function FightStart()
+    fight = true
+    Fire("PLAYER_REGEN_DISABLED")
+end
+window.shown = false
+FightStart()
+Check(not clientRaid.enabled and not clientFriends.enabled and not S.FightLive(raidTab),
+    "the window shut in a fight: both pads' presses are off (a leftover pad presses nothing)")
+Check(fns.FightPinned(window) == true, "and the window is out of the row's lay for the fight: it stays under its pads")
+
+window.shown = true
+window.hooks.OnShow()
+Check(clientRaid.enabled and S.FightLive(raidTab), "the window opened in the fight, its tabs under the pads: the Raid press is on")
+Check(not clientFriends.enabled and S.FightLive(friendsTab), "the game's picked tab stays disabled, as the game has it")
+
+-- Opened elsewhere (the row's place of the moment): stood back under the pads.
+friendsTab.left, raidTab.left = 61, 240
+window.points = { { "TOPLEFT", UIParent, "TOPLEFT", 56, -116 } }
+window.hooks.OnShow()
+Check(window.points[1][4] == 16 and window.points[1][5] == -116, "opened 40 to the right of its pads: moved back under them")
+friendsTab.left, raidTab.left = 21, 200
+window.hooks.OnShow()
+Check(S.FightLive(raidTab) and clientRaid.enabled, "and the Raid press is on")
+
+-- A protected window (the raid frame in it) cannot be moved in a fight: off while it stands elsewhere.
+window.protected = true
+friendsTab.left, raidTab.left = 61, 240
+window.points = { { "TOPLEFT", UIParent, "TOPLEFT", 56, -116 } }
+window.hooks.OnShow()
+Check(window.points[1][4] == 56 and not S.FightLive(raidTab) and not clientRaid.enabled,
+    "a protected window standing elsewhere is left there and its pads' presses are off")
+window.protected = false
+friendsTab.left, raidTab.left = 21, 200
+window.points = { { "TOPLEFT", UIParent, "TOPLEFT", 16, -116 } }
+
+-- The fight over.
+window.shown = false
+window.hooks.OnHide()
+Check(not clientRaid.enabled, "shut again in the fight: off again")
+fight = false
+Fire("PLAYER_REGEN_ENABLED")
+Check(clientRaid.enabled and not clientFriends.enabled and not S.FightLive(raidTab) and not fns.FightPinned(window),
+    "the fight over: the game's tabs as it keeps them, the window the row's again")
+
+-- A press not passed on to the tab under the pad turns fight pads off.
+window.shown = true
+S.PadGoesDown(raidTab)
+S.TabHeard(raidTab)
+S.PadPressed(raidTab)
+later[#later]()
+Check(broken == 0, "a press the tab under the pad heard too: fight pads stay on")
+now = 101
+S.PadGoesDown(raidTab)
+S.PadPressed(raidTab)
+later[#later]()
+Check(broken == 1, "a press the tab did not hear: fight pads off for the session")
+broken, now = 0, 102
+raidTab.enabled = false
+S.PadGoesDown(raidTab)
+S.PadPressed(raidTab)
+Check(broken == 0, "a press over a disabled tab (our picked one) is not judged: it hears no click")
+raidTab.enabled = true
+
+-- A client where a disabled button still takes a press: no pad may stay, its press could not be turned off.
+clickInert = false
+local fns2, env2 = LoadFightTabs()
+assert(loadfile(ROOT .. "/Social/FightTabs.lua", "t", env2))("ClassicUIForever", fns2)
+Check(fns2.social.FightMacro(clientRaid) == nil, "a disabled button that still takes a press: no fight pads on that client")
+clickInert = true
+
+---------------------------------------------------------------- the tabs' own clicks (Social/SocialWindow.lua)
+
+local padUp, live, onRaid, said, worked = true, false, false, 0, 0
+local clickNs = { PadUp = function() return padUp end, SayNotInCombat = function() said = said + 1 end }
+local clickS = { TabHeard = function() end, FightLive = function() return live end }
+local FriendsTabClick = assert(load("local ns, S, OnRaidPage, HideOurLists, SyncFriendsTab = ...\n" .. Cut(
+    "/Social/SocialWindow.lua", "local function FriendsTabClick(self)") .. "\nreturn FriendsTabClick", "@Social/SocialWindow.lua",
+    "t", Env(clickNs, { PlaySound = function() end, SOUNDKIT = {} })))(clickNs, clickS, function() return onRaid end,
+    function() worked = worked + 1 end, function() end)
+fight = false
+FriendsTabClick(friendsTab)
+Check(worked == 0, "out of a fight a click the pad passed on does nothing more: the pad's press did the work")
+fight, live = true, true
+FriendsTabClick(friendsTab)
+Check(worked == 0 and said == 0, "in a fight with the pad's press on: the same")
+live, onRaid = false, true
+FriendsTabClick(friendsTab)
+Check(said == 1 and worked == 0, "in a fight with its press off, on the raid page: said in red, as before")
+onRaid = false
+FriendsTabClick(friendsTab)
+Check(worked == 1, "in a fight with its press off, off the raid page: our lists step aside, as before")
+fight = false
+
+---------------------------------------------------------------- the key's press on a protected window
 
 local function Handle(protected, shown)
     local h = { shown = shown, calls = {} }
@@ -263,30 +362,27 @@ end
 local TOGGLE = S.FIGHT_TOGGLE
 local h = Handle(true, false)
 Press(TOGGLE, h, false, true, "social")
-Check(h.shown and h.calls[1] == "show true", "the key in a fight, the window protected and shut: shown by the press itself")
+Check(h.shown and h.calls[1] == "show true", "the key in a fight, the window protected (the raid frame in it) and shut: shown by the press")
 Press(TOGGLE, h, false, true, "social")
-Check(not h.shown and h.calls[2] == "hide true", "pressed again: hidden by the press itself")
+Check(not h.shown and h.calls[2] == "hide true", "pressed again: hidden by the press")
 Press(TOGGLE, h, true, true, "social")
-Check(#h.calls == 2, "the key's down half does nothing")
 Press(TOGGLE, h, false, false, "social")
-Check(#h.calls == 2, "out of a fight the press's own Lua does it, as before")
+Check(#h.calls == 2, "the key's down half, and any press out of a fight, do none of it")
 h = Handle(false, false)
 Press(TOGGLE, h, false, true, "social")
-Check(#h.calls == 0, "a plain window in a fight is Lua's to show, as before")
+Check(#h.calls == 0, "a plain window in a fight is Lua's to show, as ever: /who results and the rest open it")
 
 local key = NewFrame("ForeverClassicUISocialOpen", UIParent)
-fight = false
+local escTold
+fns.EscHidesInFight = function(frame) escTold = frame end
 S.SecureToggle(key)
 S.SecureToggle(key)
 local wrapped = 0
 for _, wrap in ipairs(wraps) do
     if wrap[1] == key and wrap[2] == "OnClick" and wrap[3] == TOGGLE then wrapped = wrapped + 1 end
 end
-Check(wrapped == 1 and refs[key] and refs[key][1] == "social" and refs[key][2] == window,
-    "the key's button carries that press, once, with the window's handle")
-Check(escTold == window, "and Escape is told the window")
-
----------------------------------------------------------------- Escape's press
+Check(wrapped == 1 and refs[key] and refs[key][1] == "social" and refs[key][2] == window and escTold == window,
+    "the key's button carries that press once, with the window's handle, and Escape is told the window")
 
 local ESC = Snippet("/UI/Escape.lua", "ESC_PRESS")
 h = Handle(true, true)
@@ -295,43 +391,20 @@ Check(not h.shown and h.calls[1] == "hide true", "Escape in a fight hides the pr
 h = Handle(false, true)
 Press(ESC, h, false, true, "locked")
 Check(h.shown and #h.calls == 0, "a plain window is left to our Lua close, as before")
-h = Handle(true, true)
-Press(ESC, h, false, false, "locked")
-Check(h.shown, "out of a fight the press does none of it")
-
----------------------------------------------------------------- the row's spots
-
-local rowEnv = setmetatable({}, { __index = _G })
-local rowS = {}
-local Lay = assert(load("local S, ns, RowFit, TAB_GAP, SOCIAL_TAB_Y = ...\n" .. Cut("/Social/SocialWindow.lua",
-    "local rowSpot = setmetatable", "function S.LayTabRow(") .. "\nreturn S.LayTabRow", "@Social/SocialWindow.lua", "t", rowEnv))(
-    rowS, { FitBottomTab = function() end }, function() return 5, 38 end, -14, 2)
-local a, b, c, d = NewFrame("a"), NewFrame("b"), NewFrame("c"), NewFrame("d")
-a.width, b.width, c.width, d.width = 60, 50, 44, 70
-a.height, b.height, c.height, d.height = 32, 32, 32, 32
-c.shown = false
-Lay(window, { a, b, c, d })
-local ax, ay = rowS.RowSpot(a)
-local bx = rowS.RowSpot(b)
-local dx, dy = rowS.RowSpot(d)
-Check(ax == 5 and ay == -30, "the first tab's spot: the row's start, its bottom a tab's height under the row's top")
-Check(bx == 51 and dx == 87 and dy == -30, "each next tab's: past the one before, the hidden one skipped")
-Check(rowS.RowSpot(c) == nil, "a tab not laid has none")
 
 ---------------------------------------------------------------- back from the Communities window
 
-local said, hidHost, canShow = 0, 0, false
-local host = NewFrame("CommunitiesFrame", UIParent)
+local saidBack, hidHost, canShow = 0, 0, false
 local OpenSocial = assert(load("local ns, host = ...\n" .. Cut("/Social/CommunitiesTabs.lua", "local function OpenSocial()")
     .. "\nreturn OpenSocial", "@Social/CommunitiesTabs.lua", "t", setmetatable({ FriendsFrame = window }, { __index = _G })))({
     ShowPanel = function() return canShow end,
     HidePanel = function() hidHost = hidHost + 1 end,
-    SayNotInCombat = function() said = said + 1 end,
-}, host)
-Check(OpenSocial() == false and said == 1 and hidHost == 0,
-    "the social window cannot open from a tab's click (protected in a fight): said in red, the Communities window stays")
+    SayNotInCombat = function() saidBack = saidBack + 1 end,
+}, NewFrame("CommunitiesFrame", UIParent))
+Check(OpenSocial() == false and saidBack == 1 and hidHost == 0,
+    "the social window cannot open (protected in a fight): said in red, the Communities window stays")
 canShow = true
-Check(OpenSocial() == true and said == 1 and hidHost == 1, "it can: it opens and the Communities window goes, as before")
+Check(OpenSocial() == true and saidBack == 1 and hidHost == 1, "it can: it opens and the Communities window goes")
 
 if failed > 0 then
     print(failed .. " check(s) failed")

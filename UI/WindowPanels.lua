@@ -37,8 +37,6 @@ local function OffRowLine(frame)
     if not frame.GetNumPoints then return false end
     local count = frame:GetNumPoints()
     if count == 0 then return true end
-    -- Standing over the social window for the fight (Social/FightTabs.lua): its anchor is that window's corner.
-    if ns.FightOverlay and ns.FightOverlay(frame) then return false end
     if ns.GamePanelValue(frame, "area") ~= "left" or ns.MoverHolds(frame) then return false end
     if ns.FramePlaced and ns.FramePlaced(frame) then return false end
     if count ~= 1 then return true end
@@ -111,9 +109,9 @@ function ns.FightLaid(frame) return laidSet[frame] == true end
 -- A game side window the lay moves: seen, not locked, not placed by the player or a mover, standing in the row.
 local function Member(frame)
     local P = ns.windowParts
-    -- The map stands where the game puts it, in a fight as out of one: never laid with the row. Nor is a page that
-    -- stands over the social window for the fight.
-    if frame == _G.WorldMapFrame or (ns.FightOverlay and ns.FightOverlay(frame)) then return false end
+    -- The map stands where the game puts it, in a fight as out of one: never laid with the row. Nor is the social
+    -- window while its tabs' pads stand for the fight (Social/FightTabs.lua): it stays under them.
+    if frame == _G.WorldMapFrame or (ns.FightPinned and ns.FightPinned(frame)) then return false end
     if not P.Seen(frame) or P.Locked(frame) or ns.MoverTakes(frame) then return false end
     if (ns.FramePlaced and ns.FramePlaced(frame)) or ns.GameWindowOffRow(frame) then return false end
     return P.BlockSpan(frame:GetName(), frame) ~= nil
