@@ -72,13 +72,20 @@ function ns.EscDisarmOnClick(button)
     if button then SecureHandlerWrapScript(button, "OnClick", escHeader, ESC_DISARM) end
 end
 -- A combat press releases every binding of ours after use: the next press is the client's (its own panels, the
--- game menu), and a secure opener binds again if one of ours opens.
-SecureHandlerWrapScript(escButton, "OnClick", escHeader, [[
+-- game menu), and a secure opener binds again if one of ours opens. A window of ours protected in that fight (the
+-- social window with its fight pads on it) is hidden by the press itself first: Lua's close is refused then.
+local ESC_PRESS = [[
     if down or not PlayerInCombat() then return end
+    local window = control:GetFrameRef("locked")
+    if window and window:IsProtected() and window:IsShown() then window:Hide(true) end
     control:SetAttribute("armed", nil)
     control:ClearBindings()
     self:ClearBindings()
-]])
+]]
+SecureHandlerWrapScript(escButton, "OnClick", escHeader, ESC_PRESS)
+function ns.EscHidesInFight(frame)
+    if frame and not InCombatLockdown() then escHeader:SetFrameRef("locked", frame) end
+end
 
 -- IsVisible skips lists left shown in closed windows; a faded window counts as closed;
 -- fcuiEscSkip marks a window on a client panel, whose own Escape closes it.

@@ -349,6 +349,7 @@ local function BuildSecureOpener()
         self.was = nil
         AfterSocialPress(true)
     end)
+    if S.SecureToggle then S.SecureToggle(guildBind) end
     guildBind:RegisterEvent("UPDATE_BINDINGS")
     guildBind:RegisterEvent("SOCIAL_UI_SYSTEM_STATUS_UPDATED")
     guildBind:RegisterEvent("PLAYER_REGEN_ENABLED")

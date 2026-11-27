@@ -91,6 +91,7 @@ local function Build()
         self.was = nil
         ns.RefreshMicroButtons()
     end)
+    if S.SecureToggle then S.SecureToggle(opener) end
     ns.RegisterEvents(opener, KEY_EVENTS)
     opener:SetScript("OnEvent", UpdateKeys)
     ns.MapPad(toast, nil, nil, opener, function() return ToastPad(toast) end)

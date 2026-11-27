@@ -284,15 +284,7 @@ local function NewPad(frame, tab)
         pad:SetNormalFontObject(GameFontNormalSmall)
         pad:SetHighlightFontObject(GameFontHighlightSmall)
     else
-        pad:SetScript("OnMouseDown", function() if tab:IsEnabled() then tab:SetButtonState("PUSHED") end end)
-        pad:SetScript("OnMouseUp", function() if tab:IsEnabled() then tab:SetButtonState("NORMAL") end end)
-        pad:SetScript("OnEnter", function() tab:LockHighlight() end)
-        pad:SetScript("OnLeave", function() tab:UnlockHighlight() end)
-        -- Shut under the cursor by its own click: no OnLeave comes, so the glow goes here.
-        pad:SetScript("OnHide", function()
-            tab:UnlockHighlight()
-            if tab:IsEnabled() then tab:SetButtonState("NORMAL") end
-        end)
+        ns.PadShowsTab(pad, tab)
     end
     pad:Hide()
     return pad

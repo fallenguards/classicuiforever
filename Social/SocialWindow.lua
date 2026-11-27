@@ -260,6 +260,14 @@ function S.PlaceTabs()
     NewSocialUI()
 end
 
+-- A laid tab's left and bottom from its host's bottom left, as the row's layout has them (no rectangle needed, so a
+-- window not opened yet has them too): where a tab's fight pad stands (Social/FightTabs.lua).
+local rowSpot = setmetatable({}, { __mode = "k" })
+function S.RowSpot(tab)
+    local spot = rowSpot[tab]
+    if spot then return spot[1], spot[2] end
+end
+
 -- The row of tabs under host's foot, fitted to its width (the social window's, and the Communities window's in its
 -- small mode).
 function S.LayTabRow(host, order)
@@ -270,16 +278,20 @@ function S.LayTabRow(host, order)
             ns.FitBottomTab(entry)
         end
     end
-    local previous
+    local previous, left, bottom
     for _, entry in ipairs(order) do
         if entry:IsShown() then
             entry:ClearAllPoints()
             if previous then
                 entry:SetPoint("LEFT", previous, "RIGHT", TAB_GAP, 0)
                 entry:SetPoint("BOTTOM", previous, "BOTTOM", 0, 0)
+                left = left + previous:GetWidth() + TAB_GAP
             else
                 entry:SetPoint("TOPLEFT", host, "BOTTOMLEFT", x, SOCIAL_TAB_Y)
+                left, bottom = x, SOCIAL_TAB_Y - entry:GetHeight()
             end
+            rowSpot[entry] = rowSpot[entry] or {}
+            rowSpot[entry][1], rowSpot[entry][2] = left, bottom
             previous = entry
         end
     end
@@ -705,9 +717,12 @@ local function AfterPress()
     SyncFriendsTab()
 end
 
+S.AfterStandIn = AfterPress
 StandInPad = function(tab, client)
     if not client:GetName() then return end
     ns.MapPad(tab, "HIGH", AfterPress, function() return S.StandInMacro(client) end, PadWanted)
+    -- Its pad on the window for a fight in a raid.
+    if S.FightPad then S.FightPad(tab, client) end
 end
 
 NewSocialUI = function()
