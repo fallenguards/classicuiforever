@@ -125,13 +125,16 @@ end
 
 -- An after makes it a window's pad, hidden as a fight starts: the window shut in one left it over the spot.
 local function Pressed() end
+-- Up as a fight starts, the pad stays through it (UI/SecurePad.lua's fight pads), pressing as the social window's own.
 local function PadTo(tab, client)
-    ns.MapPad(tab, "HIGH", Pressed, function() return S.StandInMacro(client) end, Up, nil, OpenSocial)
+    ns.MapPad(tab, "HIGH", Pressed, function() return S.StandInMacro(client) end, Up, nil, OpenSocial,
+        function() return Up() and S.FightMacro and S.FightMacro(client) or nil end)
 end
 
--- Without the pad, in a fight (the client's tab cannot be pressed for us then): Friends opens the social window, Raid waits.
+-- Without a pad standing, in a fight (the client's tab cannot be pressed for us then): Friends opens the social window,
+-- Raid waits.
 local function FriendsInFight() if InCombatLockdown() then OpenSocial() end end
-local function RaidInFight() if InCombatLockdown() then ns.SayNotInCombat() end end
+local function RaidInFight(self) if InCombatLockdown() and not ns.PadFights(self) then ns.SayNotInCombat() end end
 
 local function Build(frame)
     if host then return end

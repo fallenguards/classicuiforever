@@ -115,14 +115,16 @@ f = Open({ { "CENTER", UIParent, "CENTER", 0, 0 } })
 f.protected = true
 Check(ns.ShowPanel(f) == false and not f.shown and f.points[1][1] == "CENTER", "a protected window in a fight: not touched")
 
-f = Open({ { "TOPLEFT", {}, "TOPLEFT", 0, 0 } })
-ns.FightOverlay = function(frame) return frame == f end
-ns.ShowPanel(f)
-Check(f.points[1][2] ~= UIParent, "standing over the social window for the fight: its anchor on that window is kept")
+-- The social window while its tabs' pads stand for the fight stays under them: the lay leaves it.
+f = Open({ { "TOPLEFT", UIParent, "TOPLEFT", 400, -116 } })
+f.shown = true
 ns.windowRawShown[f] = true
 ns.LayFightRaw({ game = {}, ours = {} })
-Check(not ns.FightLaid(f), "and the fight's lay leaves it there")
-ns.FightOverlay = nil
+Check(ns.FightLaid(f), "a window opened here in a fight is laid with the row")
+ns.FightPinned = function(frame) return frame == f end
+ns.LayFightRaw({ game = {}, ours = {} })
+Check(not ns.FightLaid(f), "the social window with its fight pads standing is not: it stays under them")
+ns.FightPinned = nil
 
 ---------------------------------------------------------------- the look
 

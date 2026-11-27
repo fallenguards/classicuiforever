@@ -175,8 +175,11 @@ local function HideOurLists()
     if guild and guild:IsShown() then ns.HideGuildRoster() end
 end
 
--- Without its pad (in a fight): our lists step aside; the raid page cannot be put away then.
-local function FriendsTabClick()
+-- A click its pad passed on (the pad's own press does the work), or one without a pad: in a fight our lists step
+-- aside then; the raid page cannot be put away.
+local function FriendsTabClick(self)
+    if S.TabHeard then S.TabHeard(self) end
+    if ns.PadUp(self) and (not InCombatLockdown() or (S.FightLive and S.FightLive(self))) then return end
     PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB)
     if OnRaidPage() and InCombatLockdown() then
         ns.SayNotInCombat()
@@ -211,8 +214,11 @@ local function RaidTab()
     if ours and not raidTab and FriendsFrame then
         raidTab = S.NewTab(FriendsFrame, "ClassicUIForeverRaidTab", 93, RAID or "Raid")
         PanelTemplates_DeselectTab(raidTab)
-        -- Without its pad: in a fight, where the client's tab cannot be pressed for us.
-        raidTab:SetScript("OnClick", function() if InCombatLockdown() then ns.SayNotInCombat() end end)
+        -- In a fight without a live pad over it (the window stood elsewhere): the client's tab cannot be pressed for us.
+        raidTab:SetScript("OnClick", function(self)
+            if S.TabHeard then S.TabHeard(self) end
+            if InCombatLockdown() and not (S.FightLive and S.FightLive(self)) then ns.SayNotInCombat() end
+        end)
         StandInPad(raidTab, client)
     end
     if raidTab then ns.SetShownIf(raidTab, ours) end
@@ -260,14 +266,6 @@ function S.PlaceTabs()
     NewSocialUI()
 end
 
--- A laid tab's left and bottom from its host's bottom left, as the row's layout has them (no rectangle needed, so a
--- window not opened yet has them too): where a tab's fight pad stands (Social/FightTabs.lua).
-local rowSpot = setmetatable({}, { __mode = "k" })
-function S.RowSpot(tab)
-    local spot = rowSpot[tab]
-    if spot then return spot[1], spot[2] end
-end
-
 -- The row of tabs under host's foot, fitted to its width (the social window's, and the Communities window's in its
 -- small mode).
 function S.LayTabRow(host, order)
@@ -278,20 +276,16 @@ function S.LayTabRow(host, order)
             ns.FitBottomTab(entry)
         end
     end
-    local previous, left, bottom
+    local previous
     for _, entry in ipairs(order) do
         if entry:IsShown() then
             entry:ClearAllPoints()
             if previous then
                 entry:SetPoint("LEFT", previous, "RIGHT", TAB_GAP, 0)
                 entry:SetPoint("BOTTOM", previous, "BOTTOM", 0, 0)
-                left = left + previous:GetWidth() + TAB_GAP
             else
                 entry:SetPoint("TOPLEFT", host, "BOTTOMLEFT", x, SOCIAL_TAB_Y)
-                left, bottom = x, SOCIAL_TAB_Y - entry:GetHeight()
             end
-            rowSpot[entry] = rowSpot[entry] or {}
-            rowSpot[entry][1], rowSpot[entry][2] = left, bottom
             previous = entry
         end
     end
@@ -717,12 +711,17 @@ local function AfterPress()
     SyncFriendsTab()
 end
 
-S.AfterStandIn = AfterPress
+-- The pad stays through a fight (Social/FightTabs.lua): its press is told there, before and after.
 StandInPad = function(tab, client)
     if not client:GetName() then return end
-    ns.MapPad(tab, "HIGH", AfterPress, function() return S.StandInMacro(client) end, PadWanted)
-    -- Its pad on the window for a fight in a raid.
-    if S.FightPad then S.FightPad(tab, client) end
+    local function Pressed()
+        AfterPress()
+        if S.PadPressed then S.PadPressed(tab) end
+    end
+    local function Down() if S.PadGoesDown then S.PadGoesDown(tab) end end
+    ns.MapPad(tab, "HIGH", Pressed, function() return S.StandInMacro(client) end, PadWanted, nil, Down,
+        function() return S.FightMacro and S.FightMacro(client) end)
+    if S.FightTab then S.FightTab(tab, client) end
 end
 
 NewSocialUI = function()
