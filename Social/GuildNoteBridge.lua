@@ -113,7 +113,8 @@ local function DropGhost()
         ParkDetail()
         local detail = ClientDetail()
         if detail then detail:Hide() end
-        if frame:IsShown() and HideUIPanel then pcall(HideUIPanel, frame) end
+        -- Through our own close: in a fight the game's panel call does nothing for an addon and the copy stayed up.
+        if frame:IsShown() then pcall(ns.HidePanel, frame) end
         frame:SetAttribute("UIPanelLayout-width", keep.widthAttr)
         frame:SetSize(keep.width, keep.height)
         frame:SetAlpha(keep.alpha)

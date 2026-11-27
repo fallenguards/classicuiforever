@@ -268,10 +268,11 @@ local function PlaceBacking(frame, opts, lines)
     end
 end
 
--- Metal back after the client re-lays its border (sized windows); never mid-fight.
--- Plain top left stays where the client puts it, in line with the bottom left.
+-- Metal back after the client re-lays its border (sized windows). A protected window waits a fight out; a plain one
+-- opened in a fight is dressed again there (Communities). Plain top left stays where the client puts it, in line with
+-- the bottom left.
 function P.Reborder(frame, plain, lift)
-    if not P.active or InCombatLockdown() then return false end
+    if not P.active or (InCombatLockdown() and frame.IsProtected and frame:IsProtected()) then return false end
     -- The window's own lift unless one is passed: a re-dress kept the default and raised the foot (Communities).
     local opts = P.windowOpts[frame]
     local lines = NineSlice(frame, plain and "plain" or "portrait", lift or (opts and opts.lift), true)
