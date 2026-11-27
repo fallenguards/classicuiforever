@@ -152,7 +152,7 @@ function QL.LevelColor(info)
     end
     if not ns.QuestTitlesColored() then return ns.QuestYellow() end
     local level = info.difficultyLevel or info.level or 0
-    return ns.QuestLevelColor(level)
+    return ns.QuestLevelColor(level, info.questID)
 end
 
 function QL.IsWatched(questID)

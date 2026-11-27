@@ -111,7 +111,7 @@ local function QuestLevelAndColor(block)
     if type(questID) ~= "number" or not C_QuestLog or not C_QuestLog.GetQuestDifficultyLevel then return nil end
     local ok, level = pcall(C_QuestLog.GetQuestDifficultyLevel, questID)
     if not ok or type(level) ~= "number" or level <= 0 then return nil end
-    return level, ns.QuestLevelColor(level)
+    return level, ns.QuestLevelColor(level, questID)
 end
 
 -- Colour from the objective's own text, e.g. "3/5 Boars slain".

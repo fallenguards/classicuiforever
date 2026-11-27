@@ -152,11 +152,12 @@ end
 
 -- 1.x difficulty color; gold when the level is unknown or the map's Quest Difficulty Color is off.
 local function TitleColor(button)
+    local questID = button.questID or (button.info and button.info.questID)
     local level = button.info and button.info.difficultyLevel
-    if not level and button.questID and C_QuestLog and C_QuestLog.GetQuestDifficultyLevel then
-        level = C_QuestLog.GetQuestDifficultyLevel(button.questID)
+    if not level and questID and C_QuestLog and C_QuestLog.GetQuestDifficultyLevel then
+        level = C_QuestLog.GetQuestDifficultyLevel(questID)
     end
-    if level and ns.QuestTitlesColored() then return ns.QuestLevelColor(level) end
+    if level and ns.QuestTitlesColored() then return ns.QuestLevelColor(level, questID) end
     return 1, 0.82, 0
 end
 
@@ -167,7 +168,7 @@ local function ColorTitle(button)
     if button.TagText then button.TagText:SetTextColor(r, g, b) end
 end
 
--- Era's hover: the title white, as the headers here. The client's paints its modern difficulty (a gray quest green).
+-- Era's hover: the title white, as the headers here (the client's paints its own highlight shade).
 local function WhiteTitle(button)
     if not active then return end
     if button.Text then button.Text:SetTextColor(1, 1, 1) end

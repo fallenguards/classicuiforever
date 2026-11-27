@@ -23,31 +23,43 @@ function ns.QuestYellow()
     return c[1], c[2], c[3]
 end
 
-function ns.QuestLevelColor(level)
-    level = tonumber(level) or 0
-    local player = UnitLevel("player") or 1
-    local diff = level - player
-    local key
-    if level <= 0 then
-        key = "difficult"
-    elseif diff >= 5 then
-        key = "impossible"
-    elseif diff >= 3 then
-        key = "verydifficult"
-    elseif diff >= -2 then
-        key = "difficult"
-    else
-        local range = 5
-        if UnitQuestTrivialLevelRange then
-            local ok, r = pcall(UnitQuestTrivialLevelRange, "player")
-            if ok and tonumber(r) then range = r end
-        elseif GetQuestGreenRange then
-            local ok, r = pcall(GetQuestGreenRange)
-            if ok and tonumber(r) then range = r end
-        end
-        key = (-diff <= range) and "standard" or "trivial"
+-- A quest's difficulty is the game's own answer for it (Forever's server keeps a quest green far below Era's range, and
+-- the game's map shows that): nil on a client or quest without one, and the level math stands.
+local GAME_TIERS = { Trivial = "trivial", Easy = "standard", Fair = "difficult", Difficult = "verydifficult",
+    Impossible = "impossible" }
+local function GameTier(questID)
+    local ask = C_PlayerInfo and C_PlayerInfo.GetContentDifficultyQuestForPlayer
+    local tiers = Enum and Enum.RelativeContentDifficulty
+    if type(questID) ~= "number" or not (ask and tiers) then return nil end
+    local ok, tier = pcall(ask, questID)
+    if not ok or tier == nil or IsSecret(tier) then return nil end
+    for name, key in pairs(GAME_TIERS) do
+        if tiers[name] == tier then return key end
     end
-    local c = QUEST_COLOURS[key]
+    return nil
+end
+
+-- Era's level math: yellow to two levels under, green through the green range, gray below it.
+local function LevelTier(level)
+    local diff = level - (UnitLevel("player") or 1)
+    if level <= 0 then return "difficult" end
+    if diff >= 5 then return "impossible" end
+    if diff >= 3 then return "verydifficult" end
+    if diff >= -2 then return "difficult" end
+    local range = 5
+    if UnitQuestTrivialLevelRange then
+        local ok, r = pcall(UnitQuestTrivialLevelRange, "player")
+        if ok and tonumber(r) then range = r end
+    elseif GetQuestGreenRange then
+        local ok, r = pcall(GetQuestGreenRange)
+        if ok and tonumber(r) then range = r end
+    end
+    return (-diff <= range) and "standard" or "trivial"
+end
+
+-- The 1.x colour of a quest: by the game's answer for questID, else by its level.
+function ns.QuestLevelColor(level, questID)
+    local c = QUEST_COLOURS[GameTier(questID) or LevelTier(tonumber(level) or 0)]
     return c[1], c[2], c[3]
 end
 
