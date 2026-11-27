@@ -85,9 +85,23 @@ end
 -- The roster took the communities' key and button, so they get a tab, or with Communities as a button (option) a round
 -- button on the guild page, that opens the client's window in this one's place.
 local communitiesTab
+
+-- What the client's own toggle asks before it opens the Communities window (Blizzard_Game ToggleGuildFrame).
+local function ClubsOpen()
+    local club = C_Club
+    if not (club and club.IsEnabled and club.IsEnabled()) then return false end
+    local trial, online = _G.IsCommunitiesUIDisabledByTrialAccount, _G.BNConnected
+    if (trial and trial()) or (online and not online()) then return false end
+    local none = Enum and Enum.ClubRestrictionReason and Enum.ClubRestrictionReason.None
+    return not club.IsRestricted or club.IsRestricted() == none
+end
+
+-- In a fight the client's toggle opens no window for an addon: the Communities window, not a protected one, is shown
+-- outside the panel list then (ns.ShowPanel), as our other windows are. One that cannot be waits, said in red.
 local function OpenCommunities()
-    -- The client opens no window for an addon in a fight.
-    if InCombatLockdown() then
+    local frame = _G["CommunitiesFrame"]
+    local fight = InCombatLockdown()
+    if fight and not (frame and not frame:IsProtected() and ClubsOpen()) then
         ns.SayNotInCombat()
         return
     end
@@ -95,9 +109,12 @@ local function OpenCommunities()
     -- Drop the ghost first, or the toggle would only close it.
     DropGhost()
     if G.panel and G.panel:IsShown() then HideGuild() end
-    local frame = _G["CommunitiesFrame"]
     if frame and frame:IsShown() then return end
     if FriendsFrame and FriendsFrame:IsShown() then ns.HidePanel(FriendsFrame) end
+    if fight then
+        if not ns.ShowPanel(frame) then ns.SayNotInCombat() end
+        return
+    end
     local open = G.clientToggleGuild or ToggleGuildFrame
     if type(open) == "function" then open() end
 end
