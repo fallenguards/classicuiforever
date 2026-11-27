@@ -28,6 +28,22 @@ local function EscProxy(frame)
     if ns.debugSink then ns.Persist("esc: stand-in made for " .. tostring(frame:GetName())) end
 end
 
+-- A window's anchor off the row's line: none until its panel call has opened it once; a side window's own (the game's
+-- is the middle of the screen) or one we parked it at. Out of a fight its manager anchors it anew at each open, so a
+-- raw open does; a mover's or the player's place is theirs.
+local function OffRowLine(frame)
+    if not frame.GetNumPoints then return false end
+    local count = frame:GetNumPoints()
+    if count == 0 then return true end
+    if ns.GamePanelValue(frame, "area") ~= "left" or ns.MoverHolds(frame) then return false end
+    if ns.FramePlaced and ns.FramePlaced(frame) then return false end
+    if count ~= 1 then return true end
+    local point, rel, relPoint = frame:GetPoint(1)
+    if ns.AnySecret(point, relPoint) then return false end
+    local era = ns.windowParts and ns.windowParts.eraHost
+    return not (point == "TOPLEFT" and relPoint == "TOPLEFT" and (rel == nil or rel == UIParent or rel == era))
+end
+
 -- In combat the client refuses addon opens: an unprotected window is shown raw (outside the
 -- panel list; our Escape closes it), a protected one is left alone. With the gamepad on too: its focus would be ours.
 function ns.ShowPanel(frame)
@@ -37,11 +53,11 @@ function ns.ShowPanel(frame)
         return true
     end
     if frame.IsProtected and frame:IsProtected() then return false end
-    -- No anchor until its panel call has opened it once: a spot to measure from; the row lays it as it shows.
-    if frame.GetNumPoints and frame:GetNumPoints() == 0 then
+    -- The row's start: a spot to measure from; the row lays it as it shows.
+    if OffRowLine(frame) then
         local left, top = ns.GameRow()
         local dx, dy = ns.WindowRowShift()
-        frame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", left + dx, top + dy)
+        ns.SetPointOnce(frame, "TOPLEFT", UIParent, "TOPLEFT", left + dx, top + dy)
     end
     frame:Show()
     rawShown[frame] = true
