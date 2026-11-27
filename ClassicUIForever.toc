@@ -214,6 +214,7 @@ Windows\Panels.lua
 Windows\Bank.lua
 Social\SocialWindow.lua
 Social\SocialOpener.lua
+Social\FightTabs.lua
 Social\ContactPages.lua
 Social\StatusMenu.lua
 Social\GuildData.lua

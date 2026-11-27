@@ -176,6 +176,19 @@ end
 ns.MapPad = MapPad
 ns.PlacePads = QueuePlace
 
+-- A secure pad on a window over one of its foot tabs: no art, the tab under it shows the press and glow.
+function ns.PadShowsTab(pad, tab)
+    pad:SetScript("OnMouseDown", function() if tab:IsEnabled() then tab:SetButtonState("PUSHED") end end)
+    pad:SetScript("OnMouseUp", function() if tab:IsEnabled() then tab:SetButtonState("NORMAL") end end)
+    pad:SetScript("OnEnter", function() tab:LockHighlight() end)
+    pad:SetScript("OnLeave", function() tab:UnlockHighlight() end)
+    -- Shut under the cursor by its own click: no OnLeave comes, so the glow goes here.
+    pad:SetScript("OnHide", function()
+        tab:UnlockHighlight()
+        if tab:IsEnabled() then tab:SetButtonState("NORMAL") end
+    end)
+end
+
 -- A named secure button a pad's macro runs with /click, pressing its clickbutton; sized and placed off screen: a button
 -- with neither is never clicked. Made out of combat.
 function ns.ClickProxy(name)

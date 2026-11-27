@@ -56,6 +56,9 @@ function Tab:GetFontString()
     return { GetStringWidth = function() return tab.labelWidth or 30 end }
 end
 function Tab:GetID() return self.id end
+-- A laid tab's size: the row records where each stands from them.
+function Tab:GetWidth() return self.width or 70 end
+function Tab:GetHeight() return self.height or 32 end
 function Tab:GetName() return self.name end
 function Tab:EnableMouse(on) self.mouse = on end
 

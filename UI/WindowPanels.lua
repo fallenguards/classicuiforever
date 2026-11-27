@@ -27,6 +27,8 @@ local function EscProxy(frame)
     ns.CloseOnEscape(proxy, function() ns.HidePanel(frame) end, function() return not OnPanelList(frame) end, frame)
     if ns.debugSink then ns.Persist("esc: stand-in made for " .. tostring(frame:GetName())) end
 end
+-- Ahead of a show our Lua never makes (the social window's secure one in a fight, Social/FightTabs.lua).
+ns.EscStandIn = EscProxy
 
 -- A window's anchor off the row's line: none until its panel call has opened it once; a side window's own (the game's
 -- is the middle of the screen) or one we parked it at. Out of a fight its manager anchors it anew at each open, so a

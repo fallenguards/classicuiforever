@@ -25,20 +25,23 @@ local function Small()
 end
 local function Up() return host ~= nil and host:IsShown() and Dressed() end
 
--- The Communities window away and the social window up; a pad's press then picks the game's page.
+-- The social window up and the Communities window away; a pad's press then picks the game's page. False, said in red,
+-- when the social window cannot open from here (a protected one in a fight: its key opens it): this one stays then.
 local function OpenSocial()
+    if FriendsFrame and not ns.ShowPanel(FriendsFrame) then
+        ns.SayNotInCombat()
+        return false
+    end
     if host then ns.HidePanel(host) end
-    if FriendsFrame then ns.ShowPanel(FriendsFrame) end
+    return true
 end
 
 local function ToWho()
-    OpenSocial()
-    if ns.OpenWhoList then ns.OpenWhoList() end
+    if OpenSocial() and ns.OpenWhoList then ns.OpenWhoList() end
 end
 
 local function ToGuild()
-    OpenSocial()
-    if ns.OpenGuildRoster then ns.OpenGuildRoster() end
+    if OpenSocial() and ns.OpenGuildRoster then ns.OpenGuildRoster() end
 end
 
 local function Wanted(key)
