@@ -115,6 +115,15 @@ f = Open({ { "CENTER", UIParent, "CENTER", 0, 0 } })
 f.protected = true
 Check(ns.ShowPanel(f) == false and not f.shown and f.points[1][1] == "CENTER", "a protected window in a fight: not touched")
 
+f = Open({ { "TOPLEFT", {}, "TOPLEFT", 0, 0 } })
+ns.FightOverlay = function(frame) return frame == f end
+ns.ShowPanel(f)
+Check(f.points[1][2] ~= UIParent, "standing over the social window for the fight: its anchor on that window is kept")
+ns.windowRawShown[f] = true
+ns.LayFightRaw({ game = {}, ours = {} })
+Check(not ns.FightLaid(f), "and the fight's lay leaves it there")
+ns.FightOverlay = nil
+
 ---------------------------------------------------------------- the look
 
 local P = { active = true, windowOpts = {} }

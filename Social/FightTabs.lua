@@ -1,9 +1,9 @@
 local _, ns = ...
 local S = ns.social
 
--- The social window's Friends and Raid tabs in a fight, for a player in a raid (a raid leader works its raid page in
--- fights). The raid page is the game's own and protected: only a real click on a secure button turns to it, and the
--- tabs' everyday pads hang from the screen and are pulled as a fight starts (one left over a closed window took clicks).
+-- The social window's Friends and Raid tabs in a fight. The raid page is the game's own and protected: only a real
+-- click on a secure button turns to it, and the tabs' everyday pads hang from the screen and are pulled as a fight
+-- starts (one left over a closed window took clicks).
 
 -- So for the fight each tab gets a pad on the window itself, as the professions window's foot tabs have: it shows and
 -- hides with the window, whoever shuts it. The window is a protected one while they are on it: the social and guild
@@ -12,11 +12,23 @@ local S = ns.social
 local pads = {}     -- each { pad, tab, client }
 local riding = false
 
--- In a raid, with our tabs standing in for the game's (its new social window on). ns.DevFightTabs: the dev addon's
--- stand-in for a raid group (/fcuidev raidfight).
-local function Wanted()
-    if not (FriendsFrame and ns.SocialUIOn()) then return false end
-    return ns.DevFightTabs == true or (IsInRaid ~= nil and IsInRaid() == true)
+-- Our tabs stand in for the game's (its new social window on): its own tabs, where shown, work in a fight as they are.
+local function Wanted() return FriendsFrame ~= nil and ns.SocialUIOn() end
+
+-- A game window opened from a tab of the social window in a fight (Communities). The social window cannot be put away
+-- then, so the page stands over it, on its corner, out of the row's lay. Its Friends and Raid foot tabs lie under the
+-- social window's fight pads (the same row), which put the page away as they turn to theirs.
+local over = setmetatable({}, { __mode = "k" })
+function ns.FightOverlay(frame) return over[frame] == true and InCombatLockdown() end
+function S.OverSocial(frame, on)
+    over[frame] = on and true or nil
+    if on then ns.SetPointOnce(frame, "TOPLEFT", FriendsFrame, "TOPLEFT", 0, 0) end
+end
+local function PutOverlaysAway()
+    for frame in pairs(over) do
+        over[frame] = nil
+        if frame:IsShown() then ns.HidePanel(frame) end
+    end
 end
 
 -- Friends in a fight: the raid frame handed back first, whichever page stands (its place cannot be read ahead; the raid
@@ -36,7 +48,9 @@ local function NewPad(tab)
     pad:SetAttribute("macrotext", "")
     ns.PadShowsTab(pad, tab)
     pad:SetScript("PostClick", function(_, _, down)
-        if not down and S.AfterStandIn then S.AfterStandIn() end
+        if down then return end
+        if S.AfterStandIn then S.AfterStandIn() end
+        PutOverlaysAway()
     end)
     pad:Hide()
     return pad
@@ -81,18 +95,39 @@ local function Ride()
     end
 end
 
+-- The fight over with a page still over the social window: the page takes its place on the screen's own anchor and
+-- the social window goes, as out of a fight.
+local function SettleOverlays()
+    local window = FriendsFrame
+    for frame in pairs(over) do
+        over[frame] = nil
+        local point, _, relPoint, x, y = window:GetPoint(1)
+        if frame:IsShown() and window:IsShown() and point == "TOPLEFT" and relPoint == "TOPLEFT" then
+            local k = window:GetScale() / frame:GetScale()
+            ns.SetPointOnce(frame, "TOPLEFT", UIParent, "TOPLEFT", x * k, y * k)
+            ns.HidePanel(window)
+        end
+    end
+end
+
 -- The fight over: the pads off the window (it is a plain one again) and the everyday pads back (UI/SecurePad.lua).
 local function Dismount()
-    if not riding then return end
-    riding = false
-    for _, entry in ipairs(pads) do
-        entry.pad:Hide()
-        entry.pad:SetParent(UIParent)
+    if riding then
+        riding = false
+        for _, entry in ipairs(pads) do
+            entry.pad:Hide()
+            entry.pad:SetParent(UIParent)
+        end
     end
+    SettleOverlays()
 end
 
 ns.EventFrame("PLAYER_REGEN_DISABLED", function() ns.SafeCall(Ride) end)
 ns.EventFrame("PLAYER_REGEN_ENABLED", function() ns.SafeCall(Dismount) end)
+-- The social window shut in a fight (its key, Escape): a page over it goes with it.
+if FriendsFrame then
+    FriendsFrame:HookScript("OnHide", function() if InCombatLockdown() then PutOverlaysAway() end end)
+end
 
 -- The window shown and hidden by the press itself while it is a protected one in a fight (our pads on it, or the
 -- game's raid frame in it): Lua cannot then. Out of a fight, and for a plain window, the press's own Lua does it.

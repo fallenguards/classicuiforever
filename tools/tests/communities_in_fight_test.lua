@@ -26,7 +26,7 @@ local function Cut(path, from, to)
     return source:sub(first, last + 3)
 end
 
-local fight, protected, clubs, online = false, false, true, true
+local fight, protected, clubs, online, socialStays = false, false, true, true, false
 local log = {}
 local function Did(what) log[#log + 1] = what end
 local function Saw(what)
@@ -49,6 +49,7 @@ local G = { panel = panel, clientToggleGuild = function() Did("the client's togg
 local ns = {
     SayNotInCombat = function() Did("said not in combat") end,
     HidePanel = function(frame)
+        if frame.name == "social" and socialStays then return false end
         Did("hid " .. frame.name)
         frame.shown = false
         return true
@@ -69,14 +70,16 @@ local env = setmetatable({
     BNConnected = function() return online end,
 }, { __index = _G })
 rawset(env, "_G", env)
-local Open = assert(load("local ns, G, DropGhost, HideGuild = ...\n" .. Cut("/Social/GuildOpeners.lua",
+local S = { OverSocial = function(frame, on) Did((on and "stands over the social window: " or "not over it: ") .. frame.name) end }
+local Open = assert(load("local ns, G, S, DropGhost, HideGuild = ...\n" .. Cut("/Social/GuildOpeners.lua",
     "local function ClubsOpen()", "local function OpenCommunities()") .. "\nreturn OpenCommunities",
-    "@Social/GuildOpeners.lua", "t", env))(ns, G, function() end, function() end)
+    "@Social/GuildOpeners.lua", "t", env))(ns, G, S, function() end, function() end)
+function communities:Raise() Did("raised") end
 
 local function Run(setup)
     log = {}
     communities.shown, social.shown = false, true
-    fight, protected, clubs, online = false, false, true, true
+    fight, protected, clubs, online, socialStays = false, false, true, true, false
     setup()
     Open()
 end
@@ -86,6 +89,12 @@ Check(Saw("shown outside the panel list: communities") and communities.shown, "i
 Check(Saw("hid social") and not social.shown, "and the social window is put away first")
 Check(not Saw("said not in combat") and not Saw("the client's toggle"),
     "with no red line and without the client's toggle, which opens nothing for an addon then")
+
+-- The social window is a protected one in a fight (its fight pads on it): it cannot be put away.
+Run(function() fight, socialStays = true, true end)
+Check(social.shown and communities.shown and Saw("stands over the social window: communities") and Saw("raised"),
+    "in a fight with the social window protected: the Communities window opens over it, in its place")
+Check(log[1] == "stands over the social window: communities", "pinned before it shows, so nothing lays it elsewhere first")
 
 Run(function() fight = false end)
 Check(Saw("the client's toggle") and not Saw("shown outside the panel list: communities"),

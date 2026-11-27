@@ -110,9 +110,12 @@ local function OpenCommunities()
     DropGhost()
     if G.panel and G.panel:IsShown() then HideGuild() end
     if frame and frame:IsShown() then return end
-    if FriendsFrame and FriendsFrame:IsShown() then ns.HidePanel(FriendsFrame) end
+    local stays = FriendsFrame and FriendsFrame:IsShown() and not ns.HidePanel(FriendsFrame)
     if fight then
+        -- The social window, a protected one in a fight, stays: this page stands over it (Social/FightTabs.lua).
+        if S.OverSocial then S.OverSocial(frame, stays) end
         if not ns.ShowPanel(frame) then ns.SayNotInCombat() end
+        if stays then frame:Raise() end
         return
     end
     local open = G.clientToggleGuild or ToggleGuildFrame

@@ -68,6 +68,10 @@ function Frame:SetAttribute(key, value) self.attributes[key] = value end
 function Frame:GetAttribute(key) return self.attributes[key] end
 function Frame:SetScript(key, fn) self.scripts[key] = fn end
 function Frame:SetFrameRef(label, frame) self.attributes["frameref-" .. label] = frame end
+local windowHide
+function Frame:HookScript(key, fn)
+    if self.name == "FriendsFrame" and key == "OnHide" then windowHide = fn end
+end
 
 local fight, inRaid, newSocial = false, true, true
 local UIParent = NewFrame("UIParent")
@@ -166,16 +170,11 @@ raidPad.scripts.PostClick(raidPad, "LeftButton", false)
 Check(pressed == 1, "a press settles our own pages once, on the release")
 End()
 
--- Who gets them.
+-- Who gets them: anyone whose tabs are ours.
 inRaid = false
 Start()
-Check(not state.riding and not state[1].onWindow, "not in a raid: the window stays a plain one in a fight")
+Check(state.riding and state[1].onWindow, "not in a raid, alone: the pads ride all the same")
 End()
-inRaid, ns.DevFightTabs = false, true
-Start()
-Check(state.riding, "the dev addon's stand-in for a raid group turns it on")
-End()
-ns.DevFightTabs = nil
 inRaid, newSocial = true, false
 Start()
 Check(not state.riding, "the game's own tabs in use (its new social window off): none of ours ride")
@@ -192,6 +191,51 @@ local spot = window.points[1]
 Check(spot and spot[1] == "TOPLEFT" and spot[4] == 16 and spot[5] == -116,
     "a window never opened yet gets the row's start, for the secure show to stand it at")
 End()
+
+---------------------------------------------------------------- a page over the window
+
+local page = NewFrame("CommunitiesFrame", UIParent)
+page.scale, window.scale = 1, 1
+function Frame:GetScale() return self.scale or 1 end
+function Frame:GetPoint(i)
+    local p = self.points[i]
+    if p then return p[1], p[2], p[3], p[4], p[5] end
+end
+local hidden = {}
+ns.HidePanel = function(frame)
+    hidden[#hidden + 1] = frame
+    frame.shown = false
+    return true
+end
+window.points = { { "TOPLEFT", UIParent, "TOPLEFT", 16, -116 } }
+window.shown = true
+Start()
+S.OverSocial(page, true)
+page.shown = true
+local pin = page.points[1]
+Check(#page.points == 1 and pin[1] == "TOPLEFT" and pin[2] == window and pin[3] == "TOPLEFT" and pin[4] == 0 and pin[5] == 0,
+    "a page opened from the social window in a fight stands on that window's corner")
+Check(ns.FightOverlay(page) == true, "and is out of the row's lay for the fight")
+raidPad.scripts.PostClick(raidPad, "LeftButton", false)
+Check(hidden[1] == page and not page.shown and not ns.FightOverlay(page),
+    "a press of a foot tab's pad puts the page away: the social window's page shows")
+S.OverSocial(page, true)
+page.shown = true
+hidden = {}
+window.scripts = window.scripts or {}
+Check(type(windowHide) == "function", "the social window's hide is watched")
+windowHide()
+Check(hidden[1] == page, "the social window shut in the fight: the page goes with it")
+S.OverSocial(page, true)
+page.shown, window.shown = true, true
+hidden = {}
+End()
+local settled = page.points[1]
+Check(settled[2] == UIParent and settled[4] == 16 and settled[5] == -116 and hidden[1] == window,
+    "the fight over: the page takes the social window's place on the screen's own anchor and that window goes")
+Check(not ns.FightOverlay(page), "and it is the row's again")
+S.OverSocial(page, false)
+window.shown = false
 
 ---------------------------------------------------------------- the key's press
 
