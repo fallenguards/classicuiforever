@@ -151,7 +151,7 @@ ALLOWED_BODIES = {
 # Names ClassicUIForeverDev reads; never reported by DEADNS.
 DEV_NAMES = frozenset((
     "LootRollsWindow", "walkFns", "ERA_TIP_FILL", "TooltipRim", "stopped", "savedFirst", "ThemeListsOf", "MicroButtonList", "barMoved", "bandPasses", "stripPasses", "OnBarLaid", "OnMinimapLaid", "OnSpellBarPlaced",
-    "DevLabel", "EscOursOpen", "MapMarkers", "DevNoGuild", "DevNoCost", "DevFightTabs", "DevFriendRequests", "DevLockedSlots", "WindowRowState", "WindowFightState",
+    "DevLabel", "EscOursOpen", "MapMarkers", "DevNoGuild", "DevNoCost", "DevFriendRequests", "DevLockedSlots", "WindowRowState", "WindowFightState",
     "CharacterCameraInfo", "PassRan", "RunModule", "db", "Persist", "Print", "BeginOutput", "FlushNotice", "debugSink", "debugFlushNotice",
     "missing", "mirrorLoaded", "SkinBank", "ClassicLayoutActive", "GetMainBar", "BandBarsToUnpinned", "SystemMoved",
     "DressLootRoll", "ToggleSpellBook", "CombatNumbersInfo", "ClassicBarActive", "hookFns", "MODULE_ORDER", "modules",
