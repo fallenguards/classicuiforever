@@ -3,6 +3,8 @@ if ns.LOCALE ~= "frFR" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/frFR.lua.
+L["WN101_1_TITLE"] = "Poisons de voleur"
+L["WN101_1_TEXT"] = "Un voleur dont les poisons ne coûtent plus de composants grâce à un talent d'Héritage peut de nouveau les créer dans la fenêtre de métier classique. Créer était grisé pour chaque poison."
 L["WN100_1_TITLE"] = "Onglets latéraux des métiers"
 L["WN100_1_TEXT"] = "Les onglets latéraux des métiers prennent l'aspect classique et commencent là où ceux du grimoire commencent, avec l'onglet de What's Training en dessous, qui apparaît avec eux au survol."
 L["WN100_2_TITLE"] = "Qui"

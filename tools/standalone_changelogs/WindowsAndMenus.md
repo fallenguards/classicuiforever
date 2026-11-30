@@ -2,6 +2,14 @@
 
 All notable changes to ClassicUI Forever: Standalone Windows and Menus are documented here. It has version numbers of its own, apart from the full ClassicUI Forever's.
 
+## [1.1.0] - 2026-11-30
+
+### Changed
+- Kept in step with ClassicUI Forever 0.65.3: these windows and menus carry every addition and fix made to them since 0.58.1. The full list is in ClassicUI Forever's changelog.
+
+### Fixed
+- A rogue with the Legacy talent Reagent Economy can make poisons in the classic trade skill window again. Create was grayed out for every poison.
+
 ## [1.0.0] - 2026-11-17
 
 ### Added

@@ -3,6 +3,8 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN101_1_TITLE"] = "Veleni del ladro"
+L["WN101_1_TEXT"] = "Un ladro i cui veleni non costano più reagenti grazie a un talento dell'Eredità può di nuovo crearli nella finestra classica delle professioni. Crea era disattivato per ogni veleno."
 L["WN100_1_TITLE"] = "Schede laterali delle professioni"
 L["WN100_1_TEXT"] = "Le schede laterali delle professioni hanno l'aspetto classico e iniziano dove iniziano quelle del libro degli incantesimi, con la scheda di What's Training sotto, che appare con loro al passaggio del mouse."
 L["WN100_2_TITLE"] = "Chi"
