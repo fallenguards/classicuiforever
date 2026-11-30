@@ -51,6 +51,11 @@ end
 
 -- ns.DevNoGuild: the dev addon's no-guild view (/fcuidev noguild).
 local function InGuild() return not ns.DevNoGuild and IsInGuild and IsInGuild() and true or false end
+-- With Communities as a button and no guild, its tab stands where the Guild tab would (unless that is turned off).
+local function Swapped() return ns.db.communitiesButton == true and not InGuild() and ns.db.communitiesNoGuildTab ~= false end
+-- For the Communities window's own foot row (Social/CommunitiesTabs.lua): its Guild tab follows this one.
+function S.NoGuild() return not InGuild() end
+S.GuildTabSwapped = Swapped
 
 local function ShowGuild()
     if not G.panel then return end
@@ -154,7 +159,7 @@ end
 local function SyncCommunities()
     if not G.active then return end
     local asButton = ns.db.communitiesButton == true
-    local swapped = asButton and not InGuild() and ns.db.communitiesNoGuildTab ~= false
+    local swapped = Swapped()
     BuildCommunitiesButton()
     if G.panel and G.panel.communities then ns.SetShownIf(G.panel.communities, asButton) end
     -- The row is laid again only on a change: guild events come often.
