@@ -115,7 +115,6 @@
       "Quest/QuestTracker.lua": 2,
       "Skills/Talents.lua": 1,
       "Skills/TradeSkill.lua": 1,
-      "Social/GroupFinder.lua": 1,
       "Social/GuildOpeners.lua": 3,
       "Social/SocialWindow.lua": 1,
       "Spells/SpellBook.lua": 3,
