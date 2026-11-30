@@ -4,6 +4,9 @@
 --   UI/WindowPanels.lua ns.ShowPanel: the window kept the game's own anchor (the middle of the screen) or the spot our
 --     guild notes copy parked it at; only a window with no anchor got the row's start, and the fight lay moves only
 --     windows on the row's line.
+--   UI/GameSpot.lua: the window's side ("left") was asked of the number reader, which gives no word, so the check
+--     above never matched in the game (his fight of 2026-11-27 11:58: Communities at the middle, 352,640, the social
+--     window at the row's start, 16,737). The readers here are the real ones, on the game's registration.
 --   Windows/WindowChrome.lua P.Reborder: the game lays its own border again at each open and ours refused in any
 --     fight, a plain window too.
 --   Social/GuildNoteBridge.lua DropGhost: the unseen copy was put away through the game's panel call, which does
@@ -39,7 +42,11 @@ function InCombatLockdown() return fight end
 
 ---------------------------------------------------------------- the spot
 
-local held, placed, area = false, false, "left"
+local held, placed = false, false
+-- As Forever registers it (Blizzard_UIParentPanelManager UIPanelWindows.lua): no attribute on the frame.
+UIPanelWindows = { CommunitiesFrame = { area = "left", pushable = 1, whileDead = 1 } }
+local spot = { Safe = function(v, fallback) if v == nil then return fallback end return v end }
+assert(loadfile(ROOT .. "/UI/GameSpot.lua"))("ClassicUIForever", spot)
 local eraHost = {}
 local ns = {
     windowRawShown = {},
@@ -49,7 +56,7 @@ local ns = {
     FramePlaced = function() return placed end, GameWindowOffRow = function() return false end,
     WindowRowShift = function() return 0, 0 end, WindowRatio = function() return 1 end,
     GameXOffset = function() return 0 end, GamePanelWidth = function() return 338 end,
-    GamePanelValue = function(_, key) return key == "area" and area or 0 end,
+    GamePanelValue = spot.GamePanelValue, GamePanelArea = spot.GamePanelArea,
     GameRow = function() return 16, -116 end,
     AnySecret = function() return false end, GamepadUI = function() return false end,
     NoteWindowOpened = function() end, LayWindowsNow = function() end, NewFrame = function() return {} end,
@@ -65,6 +72,7 @@ assert(loadfile(ROOT .. "/UI/WindowPanels.lua"))("ClassicUIForever", ns)
 local function Window(points)
     local f = { points = points, shown = false, protected = false }
     function f:GetName() return "CommunitiesFrame" end
+    function f:GetAttribute(name) return self.attributes and self.attributes[name] end
     function f:IsShown() return self.shown end
     function f:IsProtected() return self.protected end
     function f:Show() self.shown = true end
@@ -83,7 +91,8 @@ local function AtRowStart(f)
 end
 local function Open(points)
     local f = Window(points)
-    held, placed, area = false, false, "left"
+    held, placed = false, false
+    UIPanelWindows.CommunitiesFrame.area = "left"
     return f
 end
 
@@ -108,9 +117,18 @@ placed = true
 ns.ShowPanel(f)
 Check(f.points[1][1] == "CENTER", "the player placed it: left there")
 f = Open({ { "CENTER", UIParent, "CENTER", 0, 0 } })
-area = "center"
+UIPanelWindows.CommunitiesFrame.area = "center"
 ns.ShowPanel(f)
 Check(f.points[1][1] == "CENTER", "a window the game centers: left in the middle")
+f = Open({ { "CENTER", UIParent, "CENTER", 0, 0 } })
+UIPanelWindows.CommunitiesFrame = nil
+ns.ShowPanel(f)
+Check(f.points[1][1] == "CENTER", "a window the game's row does not know: left in the middle")
+f.shown, f.attributes = false, { ["UIPanelLayout-area"] = "left" }
+Check(ns.ShowPanel(f) and AtRowStart(f), "its side given by the frame's own attribute: opened at the row's start")
+UIPanelWindows.CommunitiesFrame = { area = "left", pushable = 1, whileDead = 1 }
+Check(spot.GamePanelValue(f, "pushable") == 1 and spot.GamePanelValue(f, "area") == nil,
+    "the number reader gives the push order and no word for the side")
 f = Open({ { "CENTER", UIParent, "CENTER", 0, 0 } })
 f.protected = true
 Check(ns.ShowPanel(f) == false and not f.shown and f.points[1][1] == "CENTER", "a protected window in a fight: not touched")

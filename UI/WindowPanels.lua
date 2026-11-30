@@ -37,7 +37,7 @@ local function OffRowLine(frame)
     if not frame.GetNumPoints then return false end
     local count = frame:GetNumPoints()
     if count == 0 then return true end
-    if ns.GamePanelValue(frame, "area") ~= "left" or ns.MoverHolds(frame) then return false end
+    if ns.GamePanelArea(frame) ~= "left" or ns.MoverHolds(frame) then return false end
     if ns.FramePlaced and ns.FramePlaced(frame) then return false end
     if count ~= 1 then return true end
     local point, rel, relPoint = frame:GetPoint(1)
