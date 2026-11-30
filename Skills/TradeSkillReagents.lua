@@ -31,7 +31,9 @@ function R.Have(slot)
 end
 
 -- Basic slots as { itemID shown, quantity (may be 0), slot }; nil if the schematic is unreadable.
+-- ns.DevNoCost: the dev addon's view of every recipe as one with nothing to pay (/fcuidev nocost).
 function R.Read(recipeID)
+    if ns.DevNoCost then return {} end
     local ok, schematic = pcall(C_TradeSkillUI.GetRecipeSchematic, recipeID, false)
     if not ok or not schematic or not schematic.reagentSlotSchematics then return nil end
     local list = {}
@@ -42,6 +44,53 @@ function R.Read(recipeID)
         end
     end
     return list
+end
+
+-- How many the reagents in reach make. The client's numAvailable is empty on Forever (no counts): the fallback only,
+-- for needs that cannot be read or hold nothing to count.
+function R.Makes(info, needs)
+    if not info or not info.recipeID then return 0 end
+    local best = info.numAvailable or 0
+    if not needs then return best end
+    local count
+    for _, need in ipairs(needs) do
+        if need[2] > 0 then
+            local makes = math.floor(R.Have(need[3]) / need[2])
+            if not count or makes < count then count = makes end
+        end
+    end
+    return count or best
+end
+
+-- A recipe that costs no reagents (a rogue's poisons under the Legacy talent Reagent Economy): the game says so, or
+-- its needs read with nothing to pay. Never a recipe the game's page will not run either.
+function R.Free(info, needs)
+    if not info or not info.recipeID then return false end
+    if info.isDummyRecipe or info.isGatheringRecipe or info.isSalvageRecipe or info.isRecraft then return false end
+    local ask = C_TradeSkillUI.HasNoReagentCost
+    if ask then
+        local ok, free = pcall(ask, info.recipeID)
+        if ok and not ns.IsSecret(free) and free == true then return true end
+    end
+    if not needs then return false end
+    for _, need in ipairs(needs) do
+        if need[2] > 0 then return false end
+    end
+    return true
+end
+
+-- Create and Create All for the picked recipe. One with no cost has no count to run to: Create alone, as the game's
+-- page has it (it read as "makes none" here, and both buttons were gray).
+function R.Buttons(info, needs, gameOnly)
+    local free = R.Free(info, needs)
+    local can = (free or R.Makes(info, needs) > 0) and not info.disabled and not gameOnly and info.learned ~= false
+    return can, can and not free
+end
+
+-- How many one press makes: the count asked for, within what the reagents allow; one where there is no cost.
+function R.CraftCount(info, needs, asked)
+    if R.Free(info, needs) then return 1 end
+    return math.max(1, math.min(asked or 1, math.max(1, R.Makes(info, needs))))
 end
 
 -- One craft's share of a tiered slot from what is in reach: lowest tier first, or best first.
