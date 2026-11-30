@@ -111,6 +111,19 @@ local function FakeRanks(tree, talents)
     end
 end
 
+-- Whether a link makes its target hang from its source. Not a visual one, and not one that only comes back up from a
+-- talent the target opens itself: the game ties some pairs both ways (Intimidation and Bestial Wrath; all three of its
+-- upward links are such pairs), and the lower talent hangs from the upper.
+function ns.TraitLinkNeeded(from, edge, to)
+    if not to or to == from or edge.type == 0 then return false end
+    if from.tier and to.tier and from.tier > to.tier then
+        for _, back in ipairs(to.edges) do
+            if back.targetNode == from.nodeID and back.type ~= 0 then return false end
+        end
+    end
+    return true
+end
+
 -- ReadTraitGroups(configID, treeID) -> the groups as tabs (name, icon, spent) without their talents, or nil.
 function ns.ReadTraitGroups(configID, treeID)
     if not (configID and treeID and C_Traits) then return nil end
