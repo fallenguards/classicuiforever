@@ -185,6 +185,8 @@ local function AddNeeds(talent, tree, tab)
         GameTooltip:AddLine(string.format(TOOLTIP_TALENT_TIER_POINTS or "Requires %d points in %s Talents",
             missing + (tab and tab.spent or 0), tab and tab.name or ""), 1, 0.1, 0.1, true)
     end
+    -- The game says its links are met (a talent you have, say): none of them is a need, whatever still hangs off it.
+    if talent.linksMet == true then return end
     for _, other in pairs(tree.nodesByID) do
         for _, edge in ipairs(other.edges) do
             if edge.targetNode == talent.nodeID and edge.type ~= 0 and other.rank < other.maxRank then

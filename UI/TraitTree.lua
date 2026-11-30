@@ -71,6 +71,8 @@ local function ReadTalent(configID, nodeID, points)
         available = node.isAvailable and true or false, edges = node.visibleEdges or {},
         icon = def and def.overrideIcon or (spellID and C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(spellID)),
         conditions = node.conditionIDs or {},
+        -- The game's own word on the talents this one hangs from: true once they are met, nil on a client without it.
+        linksMet = node.meetsEdgeRequirements,
     }, node
 end
 
