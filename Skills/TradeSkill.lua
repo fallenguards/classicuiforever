@@ -32,27 +32,21 @@ local DIFFICULTY = {
 
 function ns.TradeSkillActive() return active end
 
--- A recipe's needs (R.Read) never change; false: unreadable.
+-- A recipe's needs (R.Read), kept while its profession's window is up (a Legacy talent can change them); false: unreadable.
 local reagentsOf = {}
+local function Needs(recipeID)
+    local needs = reagentsOf[recipeID]
+    if needs == nil then
+        needs = R.Read(recipeID) or false
+        reagentsOf[recipeID] = needs
+    end
+    return needs
+end
 
--- Craftable count from reagents in reach. The client's numAvailable is empty on Forever (no counts, Create grey): fallback only.
+-- Craftable count from reagents in reach (Skills/TradeSkillReagents.lua).
 local function Craftable(info)
     if not info or not info.recipeID then return 0 end
-    local best = info.numAvailable or 0
-    local needs = reagentsOf[info.recipeID]
-    if needs == nil then
-        needs = R.Read(info.recipeID) or false
-        reagentsOf[info.recipeID] = needs
-    end
-    if not needs then return best end
-    local count
-    for _, need in ipairs(needs) do
-        if need[2] > 0 then
-            local makes = math.floor(R.Have(need[3]) / need[2])
-            if not count or makes < count then count = makes end
-        end
-    end
-    return count or best
+    return R.Makes(info, Needs(info.recipeID))
 end
 
 ---------------------------------------------------------------------------
@@ -355,9 +349,9 @@ UpdateDetail = function()
     FitDetail()
 
     local gameOnly = R.GameOnly(info, schematic)
-    local can = Craftable(info) > 0 and not info.disabled and not gameOnly and info.learned ~= false
+    local can, all = R.Buttons(info, Needs(info.recipeID), gameOnly)
     panel.create:SetEnabled(can)
-    panel.createAll:SetEnabled(can)
+    panel.createAll:SetEnabled(all)
     if panel.LayRetail then panel.LayRetail(info, schematic, gameOnly) end
 end
 
@@ -479,7 +473,7 @@ local function Craft(all)
     elseif panel.count then
         count = panel.count:GetNumber() or 1
     end
-    count = math.max(1, math.min(count, math.max(1, Craftable(info))))
+    count = R.CraftCount(info, Needs(info.recipeID), count)
     panel.count:ClearFocus()
     -- The count runs down as each is made, as the old window's did.
     panel.count:SetNumber(count)
@@ -677,7 +671,10 @@ local function Build()
     -- Hidden, nothing is drawn: OnShow refreshes the page as it opens.
     events:SetScript("OnEvent", function(_, event, itemID)
         -- A profession opening lists every type again, as Era's does.
-        if event == "TRADE_SKILL_SHOW" then R.ClearTypes() end
+        if event == "TRADE_SKILL_SHOW" then
+            R.ClearTypes()
+            wipe(reagentsOf)
+        end
         if not active or not panel:IsShown() then return end
         if event == "GET_ITEM_INFO_RECEIVED" then
             if not OnPlates(itemID) then return end
