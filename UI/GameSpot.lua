@@ -120,6 +120,16 @@ end
 
 -- A panel setting (attribute, else its registration) and the game's width for a window (its GetUIPanelWidthUnscaled).
 ns.GamePanelValue = Offset
+-- Its side of the game's row ("left", "center", ...): a word, which the number reader above never gives.
+function ns.GamePanelArea(frame)
+    if not frame then return nil end
+    local area = Plain(frame:GetAttribute("UIPanelLayout-area"))
+    if area == nil and UIPanelWindows and frame.GetName then
+        local registered = UIPanelWindows[frame:GetName() or ""]
+        area = registered and registered.area
+    end
+    return type(area) == "string" and area or nil
+end
 function ns.GamePanelWidth(frame) return (Offset(frame, "width") or Plain(frame:GetWidth()) or 0) + (Offset(frame, "extraWidth") or 0) end
 
 -- A window's x offset and how far down the game stands it (its y offset and its fit for a tall one), UIParent units.
