@@ -3,6 +3,8 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN101_1_TITLE"] = "Schurkengifte"
+L["WN101_1_TEXT"] = "Ein Schurke, dessen Gifte durch ein Vermächtnistalent keine Reagenzien mehr kosten, kann sie im klassischen Berufsfenster wieder herstellen. Herstellen war bei jedem Gift ausgegraut."
 L["WN100_1_TITLE"] = "Berufs-Seitenreiter"
 L["WN100_1_TEXT"] = "Die Seitenreiter der Berufe tragen das klassische Aussehen und beginnen dort, wo die des Zauberbuchs beginnen, mit dem Reiter von What's Training darunter, der beim Überfahren mit ihnen erscheint."
 L["WN100_2_TITLE"] = "Wer"

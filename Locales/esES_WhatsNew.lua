@@ -3,6 +3,8 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN101_1_TITLE"] = "Venenos de pícaro"
+L["WN101_1_TEXT"] = "Un pícaro cuyos venenos ya no cuestan componentes por un talento de Legado puede volver a crearlos en la ventana clásica de profesiones. Crear aparecía atenuado en todos los venenos."
 L["WN100_1_TITLE"] = "Pestañas laterales de profesiones"
 L["WN100_1_TEXT"] = "Las pestañas laterales de profesiones tienen el aspecto clásico y empiezan donde las del libro de hechizos, con la pestaña de What's Training debajo, que aparece con ellas al pasar el ratón."
 L["WN100_2_TITLE"] = "Quién"

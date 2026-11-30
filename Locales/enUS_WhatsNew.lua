@@ -2,6 +2,8 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN101_1_TITLE"] = "Rogue poisons"
+L["WN101_1_TEXT"] = "A rogue with the Legacy talent Reagent Economy can make poisons in the classic trade skill window again. Create was grayed out for every poison."
 L["WN100_1_TITLE"] = "Profession side tabs"
 L["WN100_1_TEXT"] = "The professions side tabs wear the classic look and start where the spellbook's do, with What's Training's tab under them, fading on hover with them."
 L["WN100_2_TITLE"] = "Who"

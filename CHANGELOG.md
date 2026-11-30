@@ -2,6 +2,11 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.65.3] - 2026-11-30
+
+### Fixed
+- A rogue with the Legacy talent Reagent Economy can make poisons in the classic trade skill window again. Create was grayed out for every poison.
+
 ## [0.65.2] - 2026-11-26
 
 ### Added
