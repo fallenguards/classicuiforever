@@ -51,7 +51,7 @@ PACKAGES = [
          pages=["GROUP_ALL_WINDOWS", "GROUP_QUESTS", "GROUP_CHARACTER_AND_SPELLS", "GROUP_PROFESSIONS", "GROUP_SOCIAL"],
          roots=["classicFonts", "windowLocksAlways", "eraCoins", "dressUpLarge", "lootToast", "hideHelpButtons",
                 "groupFinder"],
-         modules=["panels", "clientMenus", "tooltips", "questListFont"], project=1813615,
+         modules=["panels", "clientMenus", "tooltips", "questListFont"], project=1813615, version="1.1.0",
          icon="Interface\\Icons\\INV_Misc_Book_08",
          notes="The 1.x character sheet, spellbook, talents, quest log, professions and social windows, and the game's "
                "own windows and menus in 1.x frames."),
