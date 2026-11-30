@@ -86,6 +86,7 @@ function Frame:SetPropagateMouseClicks(on) self.passes = on end
 function Frame:Enable() self.enabled = true end
 function Frame:Disable() self.enabled = false end
 function Frame:IsEnabled() return self.enabled end
+function Frame:IsMouseOver() return self.over ~= false end
 function Frame:GetID() return self.id end
 function Frame:SetButtonState() end
 function Frame:LockHighlight() end
@@ -241,7 +242,8 @@ Check(spot and spot[1] == "TOPLEFT" and spot[4] == 16 and spot[5] == -116,
     "a window never opened yet gets the row's start, so its tabs have a place for the pads")
 
 -- The pads stand where the tabs were as the fight started.
-padOf[friendsTab], padOf[raidTab] = { x = 21, y = 300 }, { x = 200, y = 300 }
+padOf[friendsTab], padOf[raidTab] = NewFrame("FriendsPad"), NewFrame("RaidPad")
+padOf[friendsTab].x, padOf[friendsTab].y, padOf[raidTab].x, padOf[raidTab].y = 21, 300, 200, 300
 fights[friendsTab], fights[raidTab] = true, true
 local function FightStart()
     fight = true
@@ -287,24 +289,49 @@ Fire("PLAYER_REGEN_ENABLED")
 Check(clientRaid.enabled and not clientFriends.enabled and not S.FightLive(raidTab) and not fns.FightPinned(window),
     "the fight over: the game's tabs as it keeps them, the window the row's again")
 
--- A press not passed on to the tab under the pad turns fight pads off.
+-- A fight pad's click is passed on to the tab under it: judged as the mouse goes down. The press itself picks the tab,
+-- which disables it before the click reaches it, so a judge on the click called every ordinary press a miss.
 window.shown = true
-S.PadGoesDown(raidTab)
-S.TabHeard(raidTab)
-S.PadPressed(raidTab)
-later[#later]()
-Check(broken == 0, "a press the tab under the pad heard too: fight pads stay on")
-now = 101
-S.PadGoesDown(raidTab)
-S.PadPressed(raidTab)
-later[#later]()
-Check(broken == 1, "a press the tab did not hear: fight pads off for the session")
-broken, now = 0, 102
+local function Downs(S2, heard)
+    local padRaid = padOf[raidTab]
+    now = now + 1
+    local before = #later
+    padRaid.hooks.OnMouseDown()
+    if heard then raidTab.hooks.OnMouseDown() end
+    if #later == before then return false end
+    -- The press picks the tab meanwhile: disabled by the time the judge runs.
+    raidTab.enabled = false
+    later[#later]()
+    raidTab.enabled = true
+    return true
+end
+Check(type(padOf[raidTab].hooks.OnMouseDown) == "function" and type(raidTab.hooks.OnMouseDown) == "function",
+    "pads made since the tabs were told: listened to from the fight's end on, the tab under each too")
 raidTab.enabled = false
-S.PadGoesDown(raidTab)
-S.PadPressed(raidTab)
-Check(broken == 0, "a press over a disabled tab (our picked one) is not judged: it hears no click")
+Check(Downs(S, false) == false and broken == 0, "a down over a disabled tab (our picked one) is not judged: it hears nothing")
 raidTab.enabled = true
+raidTab.over = false
+Check(Downs(S, false) == false and broken == 0, "nor one with the cursor off the tab (the pad's rim)")
+raidTab.over = nil
+Downs(S, false)
+Check(broken == 0 and S.FightTabsState().misses == 1, "one down the tab did not hear (another window over it): fight pads stay on")
+Downs(S, true)
+Check(broken == 0 and S.FightTabsState().proven == true, "a down the tab heard too, though the press then disabled it: clicks are passed on")
+Downs(S, false)
+Downs(S, false)
+Downs(S, false)
+Check(broken == 0, "and once that is seen, later misses change nothing")
+
+-- A client that passes no click on: two downs in a row unheard, none ever heard.
+local fnsM, envM = LoadFightTabs()
+rawset(envM, "FriendsFrameTab1", clientFriends)
+assert(loadfile(ROOT .. "/Social/FightTabs.lua", "t", envM))("ClassicUIForever", fnsM)
+fnsM.social.FightTab(raidTab, clientRaid)
+Downs(fnsM.social, false)
+Check(broken == 0, "a client that passes no click on: the first miss alone is not enough")
+Downs(fnsM.social, false)
+Check(broken == 1, "the second in a row turns fight pads off for the session")
+broken = 0
 
 -- A client where a disabled button still takes a press: no pad may stay, its press could not be turned off.
 clickInert = false
@@ -317,7 +344,8 @@ clickInert = true
 
 local padUp, live, onRaid, said, worked = true, false, false, 0, 0
 local clickNs = { PadUp = function() return padUp end, SayNotInCombat = function() said = said + 1 end }
-local clickS = { TabHeard = function() end, FightLive = function() return live end }
+local tabClicks = 0
+local clickS = { TabClicked = function() tabClicks = tabClicks + 1 end, FightLive = function() return live end }
 local FriendsTabClick = assert(load("local ns, S, OnRaidPage, HideOurLists, SyncFriendsTab = ...\n" .. Cut(
     "/Social/SocialWindow.lua", "local function FriendsTabClick(self)") .. "\nreturn FriendsTabClick", "@Social/SocialWindow.lua",
     "t", Env(clickNs, { PlaySound = function() end, SOUNDKIT = {} })))(clickNs, clickS, function() return onRaid end,

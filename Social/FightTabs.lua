@@ -23,6 +23,7 @@ function S.DisabledClickInert()
         probe:Disable()
         probe:Click()
         inert = not heard
+        if ns.debugSink then ns.Persist("pads: a press of a disabled button does nothing: " .. tostring(inert)) end
     end
     return inert
 end
@@ -52,6 +53,7 @@ function S.FightTab(tab, client)
     end
     tabs[#tabs + 1] = { tab = tab, client = client }
     ns.WhenCalm("social.fightAnchor", EnsureAnchor)
+    ns.WhenCalm("social.padPass", S.WatchPass)
 end
 
 -- How far the tab's pad stands from the tab, in UIParent units; nil with no pad standing or no rectangle.
@@ -83,6 +85,7 @@ local function Pin()
     if ns.AnySecret(point, relPoint, x, y) then return end
     local k = window:GetEffectiveScale() / UIParent:GetEffectiveScale()
     ns.SetPointOnce(window, point, rel, relPoint, x + dx / k, y + dy / k)
+    if ns.debugSink then ns.Persist(("pads: the social window stood back under its pads, by %.1f, %.1f"):format(dx, dy)) end
 end
 
 -- Each pad's press on or off: on while the window shows with the tab under its pad.
@@ -92,7 +95,13 @@ local function Gate()
     for _, entry in ipairs(tabs) do
         local dx, dy = Offset(entry.tab)
         local live = window:IsVisible() and ns.PadFights(entry.tab) and dx ~= nil and math.abs(dx) < 1.5 and math.abs(dy) < 1.5
-        entry.live = live or false
+        live = live or false
+        if ns.debugSink and entry.live ~= live then
+            ns.Persist(("pads: %s press %s in a fight (window shown %s, its pad stands %s, off its tab by %s)"):format(
+                tostring(entry.tab:GetName()), live and "on" or "off", tostring(window:IsVisible()),
+                tostring(ns.PadFights(entry.tab)), dx and ("%.1f, %.1f"):format(dx, dy) or "no reading"))
+        end
+        entry.live = live
         if not live then
             if entry.client:IsEnabled() then
                 entry.client:Disable()
@@ -122,6 +131,7 @@ local function Restore()
         end
     end
     EnsureAnchor()
+    S.WatchPass()
 end
 
 function S.FightLive(tab)
@@ -131,19 +141,47 @@ function S.FightLive(tab)
     return false
 end
 
--- A pad's press was passed on to the tab under it, as a fight pad's must be (one that is not takes every click at its
--- spot once its window shuts): a press the tab did not hear turns fight pads off for the session.
-local downEnabled, pressedAt, heardAt = {}, {}, {}
-function S.PadGoesDown(tab) downEnabled[tab] = tab:IsEnabled() and tab:IsVisible() end
-function S.TabHeard(tab) heardAt[tab] = GetTime() end
-function S.PadPressed(tab)
-    local at = GetTime()
-    pressedAt[tab] = at
-    Sync()
-    if not downEnabled[tab] then return end
-    ns.Sched.AfterPerFrame("social.padPass", 0.3, function()
-        if pressedAt[tab] == at and heardAt[tab] ~= at then ns.FightPadsBroken() end
-    end)
+-- A fight pad's click is passed on to what is under it (one that is not takes every click at its spot once its window
+-- shuts). Judged as the mouse goes down, before the press picks the tab (a picked tab is disabled and hears nothing):
+-- the pad and the enabled tab under the cursor both hear it in the same frame.
+
+-- Two downs in a row the tab did not hear, with none ever heard, turn fight pads off for the session: one alone may be
+-- another window standing over the tab.
+local MISSES = 2
+local padDown, tabDown, watched = {}, {}, {}
+local proven, misses = false, 0
+local function Judge(tab, at)
+    if proven or padDown[tab] ~= at then return end
+    if tabDown[tab] == at then
+        proven = true
+        if ns.debugSink then ns.Persist("pads: the tab under a pad heard the press too: clicks are passed on") end
+        return
+    end
+    misses = misses + 1
+    if ns.debugSink then ns.Persist("pads: " .. tostring(tab:GetName()) .. " did not hear its pad's press, miss " .. misses) end
+    if misses >= MISSES then ns.FightPadsBroken() end
+end
+function S.WatchPass()
+    for _, entry in ipairs(tabs) do
+        local tab, pad = entry.tab, ns.PadOf(entry.tab)
+        if pad and not watched[tab] then
+            watched[tab] = true
+            tab:HookScript("OnMouseDown", function() tabDown[tab] = GetTime() end)
+            pad:HookScript("OnMouseDown", function()
+                if not (tab:IsEnabled() and tab:IsVisible() and tab:IsMouseOver()) then return end
+                local at = GetTime()
+                padDown[tab] = at
+                ns.Sched.AfterPerFrame("social.padPass", 0.3, function() Judge(tab, at) end)
+            end)
+        end
+    end
+end
+function S.PadPressed() Sync() end
+-- A click on the tab itself, for the dev log: in a fight it is the pad's passed on, or the pad was not over the tab.
+function S.TabClicked(tab)
+    if not (ns.debugSink and InCombatLockdown()) then return end
+    ns.Persist(("pads: %s itself clicked in a fight: its pad up %s, its press on %s"):format(tostring(tab:GetName()),
+        tostring(ns.PadUp(tab)), tostring(S.FightLive(tab))))
 end
 
 if window then
@@ -180,7 +218,7 @@ end
 -- Read by the dev addon's recorder.
 function S.FightTabsState()
     local state = { riding = Standing() ~= nil, wanted = window ~= nil and ns.SocialUIOn(), pads = #tabs,
-        trusted = ns.FightPadsTrusted(), inert = inert }
+        trusted = ns.FightPadsTrusted(), inert = inert, proven = proven, misses = misses }
     for i, entry in ipairs(tabs) do
         local pad = ns.PadOf(entry.tab)
         state[i] = { tab = entry.tab:GetName(), shown = pad ~= nil and pad:IsShown(), onWindow = false, pad = pad,

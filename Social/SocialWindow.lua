@@ -178,7 +178,7 @@ end
 -- A click its pad passed on (the pad's own press does the work), or one without a pad: in a fight our lists step
 -- aside then; the raid page cannot be put away.
 local function FriendsTabClick(self)
-    if S.TabHeard then S.TabHeard(self) end
+    if S.TabClicked then S.TabClicked(self) end
     if ns.PadUp(self) and (not InCombatLockdown() or (S.FightLive and S.FightLive(self))) then return end
     PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB)
     if OnRaidPage() and InCombatLockdown() then
@@ -216,7 +216,7 @@ local function RaidTab()
         PanelTemplates_DeselectTab(raidTab)
         -- In a fight without a live pad over it (the window stood elsewhere): the client's tab cannot be pressed for us.
         raidTab:SetScript("OnClick", function(self)
-            if S.TabHeard then S.TabHeard(self) end
+            if S.TabClicked then S.TabClicked(self) end
             if InCombatLockdown() and not (S.FightLive and S.FightLive(self)) then ns.SayNotInCombat() end
         end)
         StandInPad(raidTab, client)
@@ -711,15 +711,14 @@ local function AfterPress()
     SyncFriendsTab()
 end
 
--- The pad stays through a fight (Social/FightTabs.lua): its press is told there, before and after.
+-- The pad stays through a fight (Social/FightTabs.lua): its press is told there.
 StandInPad = function(tab, client)
     if not client:GetName() then return end
     local function Pressed()
         AfterPress()
         if S.PadPressed then S.PadPressed(tab) end
     end
-    local function Down() if S.PadGoesDown then S.PadGoesDown(tab) end end
-    ns.MapPad(tab, "HIGH", Pressed, function() return S.StandInMacro(client) end, PadWanted, nil, Down,
+    ns.MapPad(tab, "HIGH", Pressed, function() return S.StandInMacro(client) end, PadWanted, nil, nil,
         function() return S.FightMacro and S.FightMacro(client) end)
     if S.FightTab then S.FightTab(tab, client) end
 end

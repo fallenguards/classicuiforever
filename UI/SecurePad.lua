@@ -115,6 +115,15 @@ local function PassClicks(mapPad)
     return true
 end
 
+-- Why a fight pad does not stand as a fight starts (said in the dev log), nil when it does.
+local function NoStand(button, passes, text, placed)
+    local why = (not passes and "its click cannot be passed on") or (not ns.FightPadsTrusted() and "fight pads are off this session")
+        or (not text and "no macro for a fight") or (not placed and "its button has no place")
+        or (not button:IsShown() and "its button is hidden") or (ns.EditMode.Live() and "edit mode is open") or nil
+    if ns.debugSink then ns.Persist("pads: " .. tostring(button:GetName()) .. " as a fight starts: " .. (why or "its pad stands")) end
+    return why
+end
+
 -- strata: a strata, or the button's toplevel window for the pad to ride over (ns.StackOver). target: the button pressed
 -- instead of the zone name, a macro text, or a function giving it now (nil: no pad). when(): the pad wanted now.
 -- editMode: wanted only while edit mode is open. before(): ours right before the press (a window the macro's button needs).
@@ -173,7 +182,7 @@ MapPad = function(button, strata, after, target, when, editMode, before, fight)
         fightPads[button] = nil
         local text = passes and ns.FightPadsTrusted() and fight()
         local left, bottom = button:GetLeft(), button:GetBottom()
-        if not (text and left and bottom and button:IsShown()) or ns.EditMode.Live() then return HidePad() end
+        if NoStand(button, passes, text, left and bottom) then return HidePad() end
         ns.SetAttributeIf(mapPad, "macrotext", text)
         Stand(left, bottom)
         fightPads[button] = true
