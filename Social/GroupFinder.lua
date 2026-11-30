@@ -5,7 +5,6 @@ local _, ns = ...
 -- (size, points, alpha, art); the pages stay the client's.
 
 local S = ns.social
-local Plain = ns.Safe
 
 local ADDON_NAME = "Blizzard_GroupFinder_VanillaStyle"
 -- The client's who side tab put away; its page tabs lie unseen over ours (FinderTabs.lua).
@@ -48,13 +47,6 @@ local GROUP_LIST_ROWS_RIGHT = 311
 -- The empty list's "No groups found" text: down from the list's top, and its width (Era: 40, 240).
 local GROUP_LIST_EMPTY_TEXT_Y = 40
 local GROUP_LIST_EMPTY_TEXT_WIDTH = 240
--- A player row's "Roles:" label and a group row's member icons, from the row's right (its role icons follow the label).
-local GROUP_ROW_ROLES_LABEL_RIGHT = -52
-local GROUP_ROW_PARTY_ICONS_RIGHT = -16
--- What hangs off a row's name, the gap it keeps from the roles, and the least a name is cut to.
-local NAME_TAIL = { "Name", "Level", "ClassIcon", "NewPlayerFriendlyIcon" }
-local NAME_ROLES_GAP = 6
-local NAME_MIN_WIDTH = 40
 -- Era's arrow sits inside the holder's right end, its border showing past it, on the holder's middle.
 local CATEGORY_DROPDOWN_ARROW_X = -4
 local CATEGORY_DROPDOWN_ARROW_Y = 0
@@ -447,86 +439,6 @@ local function CategoriesOff()
     return false
 end
 
-local function EraFont(text, font)
-    if text and text.SetFontObject then text:SetFontObject(font) end
-end
-
--- Wide-window rows put "Roles:" and the role icons over the name: moved to
--- the edge. Rows are made as the list scrolls, so each is dressed once.
-local function DressRow(row)
-    if row.fcuiRow then return end
-    local display = row.DataDisplay
-    if not display then return end
-    row.fcuiRow = true
-    -- Era's row plate: flat white at 4%, the list's dark showing between rows.
-    if row.ResultBG then row.ResultBG:SetColorTexture(1, 1, 1, 0.04) end
-    -- Era's type and class icon: this client's are a size up, and a long name ran into the roles.
-    EraFont(row.Name, "GameFontNormal")
-    EraFont(row.Level, "GameFontDisableSmallLeft")
-    EraFont(row.ActivityName, "GameFontDisableSmallLeft")
-    EraFont(display.PlayerCount and display.PlayerCount.Count, "GameFontHighlightSmall")
-    -- The play style line (not Era's) at the activity's small size; the size alone, so the game's color stays.
-    if row.PlaystyleLabel then row.PlaystyleLabel:SetFont(_G.GameFontDisableSmallLeft:GetFont()) end
-    -- Era's role icons: a player's 16, a group's members 18, the count's dot 14 by 13.
-    for _, icon in ipairs(display.Solo and display.Solo.Roles or {}) do icon:SetSize(16, 16) end
-    for _, icon in ipairs(display.Enumerate and display.Enumerate.Icons or {}) do icon:SetSize(18, 18) end
-    if display.PlayerCount and display.PlayerCount.Icon then display.PlayerCount.Icon:SetSize(14, 13) end
-    if row.ClassIcon and row.Level then
-        row.ClassIcon:SetSize(18, 18)
-        ns.SetPointOnce(row.ClassIcon, "BOTTOMLEFT", row.Level, "BOTTOMRIGHT", 3, -1)
-    end
-    local solo = display.Solo
-    if solo and solo.RolesText then
-        EraFont(solo.RolesText, "GameFontHighlightSmall")
-        ns.SetPointOnce(solo.RolesText, "RIGHT", solo, "RIGHT", GROUP_ROW_ROLES_LABEL_RIGHT, 0)
-    end
-    local all = display.Enumerate
-    if all and all.Icon1 then
-        ns.SetPointOnce(all.Icon1, "RIGHT", all, "RIGHT", GROUP_ROW_PARTY_ICONS_RIGHT, 0)
-    end
-end
-
--- The roles block's left: a player's "Roles:", else a group's first member icon.
-local function RolesLeft(display)
-    local solo, all = display.Solo, display.Enumerate
-    if solo and solo:IsShown() and solo.RolesText then return Plain(solo.RolesText:GetLeft()) end
-    if not (all and all:IsShown() and all.Icons) then return nil end
-    local left
-    for _, icon in ipairs(all.Icons) do
-        local x = icon:IsShown() and Plain(icon:GetLeft())
-        if x and (not left or x < left) then left = x end
-    end
-    return left
-end
-
--- A long name gives way, so what hangs off it stays clear of the roles (Era's names were short: it cut them at 176).
-local function FitName(row)
-    local display, name = row.DataDisplay, row.Name
-    if not (display and name and name:IsShown()) then return end
-    local limit = RolesLeft(display)
-    if not limit then return end
-    local right
-    for _, key in ipairs(NAME_TAIL) do
-        local piece = row[key]
-        local x = piece and piece:IsShown() and Plain(piece:GetRight())
-        if x and (not right or x > right) then right = x end
-    end
-    local over, width = right and right + NAME_ROLES_GAP - limit, Plain(name:GetWidth())
-    if over and over > 0.5 and width then name:SetWidth(math.max(width - over, NAME_MIN_WIDTH)) end
-end
-
-local function DressAndFit(row)
-    DressRow(row)
-    FitName(row)
-end
-
--- Every 0.1 s with Fit: the client sets each name's width afresh as a row fills.
-local function DressRows(page)
-    local box = page and page.ScrollBox
-    if not (box and box.ForEachFrame and page:IsShown()) then return end
-    pcall(box.ForEachFrame, box, DressAndFit)
-end
-
 -- The client puts the list back on its own wider anchors whenever its scroll bar comes or goes (every open, as the
 -- search empties and refills it): ours again before that frame draws, with its new rows dressed.
 local function WatchList(page)
@@ -534,7 +446,7 @@ local function WatchList(page)
         ns.Sched.OnMove(page.ScrollBox, function()
             if not active then return end
             ns.SafeCall(PlaceList, page)
-            DressRows(page)
+            S.DressFinderRows(page)
         end)
     end
 end
@@ -614,7 +526,7 @@ local function Fit()
     S.SyncFinderSideTabs(parent)
     S.AdoptFinderOthers(parent)
     FitCategories()
-    DressRows(_G["LFGBrowseFrame"])
+    S.DressFinderRows(_G["LFGBrowseFrame"])
 end
 
 local function FitShown()

@@ -226,6 +226,7 @@ Social\CommunitiesTabs.lua
 Social\WhoFilters.lua
 Social\WhoList.lua
 Social\FinderTabs.lua
+Social\FinderRows.lua
 Social\GroupFinder.lua
 Units\LastNames.lua
 Map\MapFade.lua
