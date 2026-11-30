@@ -40,14 +40,37 @@ local function ToWho()
     if OpenSocial() and ns.OpenWhoList then ns.OpenWhoList() end
 end
 
+local function NoGuild() return S.NoGuild ~= nil and S.NoGuild() end
 local function ToGuild()
+    if NoGuild() then return end
     if OpenSocial() and ns.OpenGuildRoster then ns.OpenGuildRoster() end
 end
 
+-- The Guild tab as the social window has it: gone while Communities stands in its place for a player with no guild.
 local function Wanted(key)
     if key == "who" then return ns.db.whoList ~= false and not S.WhoTabHidden() end
-    if key == "guild" then return ns.db.guildRoster ~= false end
+    if key == "guild" then return ns.db.guildRoster ~= false and not (S.GuildTabSwapped and S.GuildTabSwapped()) end
     return true
+end
+
+-- No guild: grayed and dead, as the social window's own Guild tab (Social/GuildOpeners.lua KeepTabState). It took the
+-- player to the social window's Friends page before, looking like any tab that works.
+local guildGray
+local function GuildLook(tab)
+    local none = NoGuild()
+    if guildGray == none then return end
+    guildGray = none
+    local text = tab.GetFontString and tab:GetFontString()
+    if none then
+        tab:Disable()
+        if text then text:SetTextColor(0.5, 0.5, 0.5) end
+        return
+    end
+    tab:Enable()
+    if PanelTemplates_DeselectTab then PanelTemplates_DeselectTab(tab) end
+    ns.FitBottomTab(tab)
+    -- The gray is on the label and survives Enable.
+    if text then text:SetTextColor(1, 0.82, 0) end
 end
 
 local function Size(w, h)
@@ -95,6 +118,7 @@ local function Sync()
         sized = nil
     end
     wipe(order)
+    if up and tabs.guild then GuildLook(tabs.guild) end
     local sig = up and tostring(host:GetWidth()) or "off"
     for _, key in ipairs(ORDER) do
         local tab = tabs[key]

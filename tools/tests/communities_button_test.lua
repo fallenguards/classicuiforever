@@ -23,6 +23,10 @@ local from = source:find("local function SyncCommunities()", 1, true)
 local to = from and source:find("\nend\n", from, true)
 Check(from and to, "SyncCommunities is in the file")
 local body = from and to and source:sub(from, to + 4) or ""
+-- The swap's rule is its own function now (the Communities window's row asks it too): the real line, ahead of the body.
+local swap = source:match("\n(local function Swapped%(%)[^\n]+)\n")
+Check(swap ~= nil, "the swap's rule is in the file")
+body = (swap or "") .. "\n" .. body
 
 local function Frame(shown)
     local f = { shown = shown }
