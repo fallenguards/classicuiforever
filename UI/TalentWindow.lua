@@ -189,7 +189,7 @@ local function AddNeeds(talent, tree, tab)
     if talent.linksMet == true then return end
     for _, other in pairs(tree.nodesByID) do
         for _, edge in ipairs(other.edges) do
-            if edge.targetNode == talent.nodeID and edge.type ~= 0 and other.rank < other.maxRank then
+            if edge.targetNode == talent.nodeID and other.rank < other.maxRank and ns.TraitLinkNeeded(other, edge, talent) then
                 local otherName = other.spellID and C_Spell.GetSpellName(other.spellID) or "?"
                 local format = TOOLTIP_TALENT_PREREQ or (other.maxRank == 1 and L["SKILL_REQUIRES_N_POINT_IN_X"] or L["SKILL_REQUIRES_N_POINTS_IN_X"])
                 GameTooltip:AddLine(string.format(format, other.maxRank, otherName), 1, 0.1, 0.1, true)
@@ -605,7 +605,7 @@ local function DrawButtons(frame, tab)
     for _, talent in ipairs(tab.nodes) do
         for _, edge in ipairs(talent.edges) do
             local target = frame.tree.nodesByID[edge.targetNode]
-            if target and edge.type ~= 0 and target.column and target ~= talent then
+            if target and target.column and ns.TraitLinkNeeded(talent, edge, target) then
                 DrawEdge(frame, talent, target, talent.rank >= talent.maxRank)
             end
         end

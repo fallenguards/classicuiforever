@@ -59,66 +59,107 @@ Check(#Run({}, 0) == 0, "no conditions, no line")
 
 ---------------------------------------------------------------- the talents it hangs from, read by the real tree reader
 
--- His hunter's column: Bestial Swiftness (1/1) opens Intimidation (1/1), and a talent named Bestial Wrath (0/1) holds a
--- link to Intimidation as well, as his tooltip showed. The game says Intimidation's links are met: he has it.
-local SWIFT, INTIM, WRATH, FRENZY = 11, 12, 13, 14
-local NAMES = { [111] = "Bestial Swiftness", [112] = "Intimidation", [113] = "Bestial Wrath", [114] = "Frenzy" }
+-- His hunter's column as the game's data holds it (Forever 1.60.1.70938, tree 1091, TraitEdge): Bestial Swiftness opens
+-- Intimidation, Intimidation opens Bestial Wrath two rows down, and Bestial Wrath holds a link back UP to Intimidation.
+-- All three are the "enough alone" kind (2). Ferocity opens Frenzy in the next column.
+local SWIFT, INTIM, WRATH, FEROCITY, FRENZY = 104970, 104964, 104961, 104967, 104962
+local NAMES = { "Bestial Swiftness", "Intimidation", "Bestial Wrath", "Ferocity", "Frenzy" }
+local SPELL = { [SWIFT] = 1, [INTIM] = 2, [WRATH] = 3, [FEROCITY] = 4, [FRENZY] = 5 }
 local game = {
-    [SWIFT] = { posX = 600, posY = 1200, ranksPurchased = 1, maxRanks = 1, meetsEdgeRequirements = true,
-        visibleEdges = { { targetNode = INTIM, type = 3 } } },
-    [INTIM] = { posX = 600, posY = 2400, ranksPurchased = 1, maxRanks = 1, meetsEdgeRequirements = true,
-        visibleEdges = { { targetNode = WRATH, type = 3 } } },
-    [WRATH] = { posX = 600, posY = 3600, ranksPurchased = 0, maxRanks = 1, meetsEdgeRequirements = true,
+    [SWIFT] = { posX = 1620, posY = 3330, ranksPurchased = 1, maxRanks = 1, meetsEdgeRequirements = true,
         visibleEdges = { { targetNode = INTIM, type = 2 } } },
-    [FRENZY] = { posX = 1200, posY = 3600, ranksPurchased = 0, maxRanks = 5, meetsEdgeRequirements = false, visibleEdges = {} },
+    [INTIM] = { posX = 1620, posY = 4530, ranksPurchased = 1, maxRanks = 1, meetsEdgeRequirements = true,
+        visibleEdges = { { targetNode = WRATH, type = 2 } } },
+    [WRATH] = { posX = 1620, posY = 5730, ranksPurchased = 0, maxRanks = 1, meetsEdgeRequirements = true,
+        visibleEdges = { { targetNode = INTIM, type = 2 } } },
+    [FEROCITY] = { posX = 2220, posY = 3930, ranksPurchased = 2, maxRanks = 5, meetsEdgeRequirements = true,
+        visibleEdges = { { targetNode = FRENZY, type = 2 } } },
+    [FRENZY] = { posX = 2220, posY = 5130, ranksPurchased = 0, maxRanks = 5, meetsEdgeRequirements = false, visibleEdges = {} },
 }
 local treeEnv = setmetatable({
     C_Traits = {
         GetTreeCurrencyInfo = function() return { { quantity = 0, maxQuantity = 51, spent = 21 } } end,
-        GetTreeNodes = function() return { SWIFT, INTIM, WRATH, FRENZY } end,
+        GetTreeNodes = function() return { SWIFT, INTIM, WRATH, FEROCITY, FRENZY } end,
         GetNodeInfo = function(_, nodeID)
             local node = game[nodeID]
-            node.entryIDs, node.isVisible, node.conditionIDs = { nodeID + 20 }, true, {}
+            node.entryIDs, node.isVisible, node.conditionIDs = { nodeID }, true, {}
             return node
         end,
-        GetEntryInfo = function(_, entryID) return { definitionID = entryID + 30 } end,
-        GetDefinitionInfo = function(definitionID) return { spellID = definitionID + 50 } end,
+        GetEntryInfo = function(_, entryID) return { definitionID = entryID } end,
+        GetDefinitionInfo = function(definitionID) return { spellID = SPELL[definitionID] } end,
         ConfigHasStagedChanges = function() return false end,
     },
     C_Spell = { GetSpellTexture = function() return 1 end },
 }, { __index = _G })
 local treeNs = { EMPTY = {} }
 assert(loadfile(ROOT .. "/UI/TraitTree.lua", "t", treeEnv))("ClassicUIForever", treeNs)
+env.ns = treeNs
 env.C_Spell.GetSpellName = function(id) return NAMES[id] end
 
+local function Tree() return treeNs.ReadTraitTree(7, 1091, { name = "Beast Mastery" }) end
 local function Needs(nodeID)
-    local tree = treeNs.ReadTraitTree(7, 1, { name = "Beast Mastery" })
+    local tree = Tree()
     lines = {}
     AddNeeds(tree.nodesByID[nodeID], tree, tree.tabs[1])
     return lines
 end
+local function Texts(list)
+    local texts = {}
+    for i, line in ipairs(list) do texts[i] = line.text end
+    table.sort(texts)
+    return table.concat(texts, " | ")
+end
 
+-- His snip: Intimidation, 1/1, Bestial Wrath not taken.
 out = Needs(INTIM)
-Check(#out == 0, "Intimidation, 1/1, its links met by the game's word: no red line (" .. tostring(out[1] and out[1].text) .. ")")
+Check(#out == 0, "Intimidation, 1/1: no red line (" .. Texts(out) .. ")")
 Check(#Needs(SWIFT) == 0, "a talent nothing hangs over: no line, as before")
-
--- A talent you lack, its link unmet: the line as before, red.
-game[INTIM].ranksPurchased, game[WRATH].meetsEdgeRequirements = 0, false
-game[WRATH].visibleEdges = {}
 out = Needs(WRATH)
-Check(#out == 1 and out[1].text == "Requires 1 point in Intimidation" and out[1].r == 1 and out[1].g < 0.2,
-    "Bestial Wrath without Intimidation: Requires 1 point in Intimidation, red, as before (" .. tostring(out[1] and out[1].text) .. ")")
-game[INTIM].ranksPurchased, game[WRATH].meetsEdgeRequirements = 1, true
-Check(#Needs(WRATH) == 0, "with Intimidation taken: the line is gone, as before")
+Check(#out == 0, "Bestial Wrath with Intimidation taken: no line, as before (" .. Texts(out) .. ")")
 
--- A talent with more ranks, and a client that gives no answer: the links decide, as before.
-game[SWIFT].visibleEdges = { { targetNode = INTIM, type = 3 }, { targetNode = FRENZY, type = 3 } }
-game[SWIFT].ranksPurchased, game[SWIFT].maxRanks = 2, 5
-game[INTIM].meetsEdgeRequirements, game[FRENZY].meetsEdgeRequirements = nil, nil
+-- The same hover whatever the client answers about its links: the link back up from Bestial Wrath is never a need.
+game[INTIM].meetsEdgeRequirements = nil
+out = Needs(INTIM)
+Check(#out == 0, "Intimidation, 1/1, on a client that gives no answer: still no line (" .. Texts(out) .. ")")
+
+-- Talents reset: Intimidation hangs from Bestial Swiftness alone; Bestial Wrath from Intimidation.
+game[SWIFT].ranksPurchased, game[INTIM].ranksPurchased = 0, 0
+game[INTIM].meetsEdgeRequirements, game[WRATH].meetsEdgeRequirements = false, false
+out = Needs(INTIM)
+Check(Texts(out) == "Requires 1 point in Bestial Swiftness" and out[1].r == 1 and out[1].g < 0.2,
+    "Intimidation with nothing taken: Requires 1 point in Bestial Swiftness, red, and nothing about Bestial Wrath (" .. Texts(out) .. ")")
+out = Needs(WRATH)
+Check(Texts(out) == "Requires 1 point in Intimidation", "Bestial Wrath with nothing taken: Requires 1 point in Intimidation (" .. Texts(out) .. ")")
 out = Needs(FRENZY)
-Check(#out == 1 and out[1].text == "Requires 5 points in Bestial Swiftness", "no answer from the client: an unfilled talent it hangs from is named, as before")
-game[SWIFT].ranksPurchased = 5
-Check(#Needs(FRENZY) == 0, "and none once that talent is full")
+Check(Texts(out) == "Requires 5 points in Ferocity", "Frenzy under Ferocity 2/5: Requires 5 points in Ferocity, as before (" .. Texts(out) .. ")")
+game[FEROCITY].ranksPurchased, game[FRENZY].meetsEdgeRequirements = 5, true
+Check(#Needs(FRENZY) == 0, "Ferocity full: Frenzy's line is gone, as before")
+
+-- The game's word wins where it says met.
+game[SWIFT].ranksPurchased, game[INTIM].meetsEdgeRequirements = 1, true
+Check(#Needs(INTIM) == 0, "Bestial Swiftness taken, Intimidation open: no line")
+
+---------------------------------------------------------------- the arrows (UI/TalentWindow.lua, the buttons' draw)
+
+local arrows = source:match("    %-%- The arrows: from a talent to each one it opens%.\n(.-\n    end)\nend\n")
+Check(arrows ~= nil, "the arrows' loop is found")
+local drawn = {}
+local Draw = assert(load("local tab, frame, DrawEdge, ns = ...\n" .. (arrows or ""), "arrows", "t", env))
+local tree = Tree()
+Draw(tree.tabs[1], { tree = tree }, function(_, from, to, lit)
+    drawn[#drawn + 1] = NAMES[from.spellID] .. " > " .. NAMES[to.spellID] .. (lit and " lit" or " dim")
+end, treeNs)
+table.sort(drawn)
+Check(table.concat(drawn, ", ") == "Bestial Swiftness > Intimidation lit, Ferocity > Frenzy lit, Intimidation > Bestial Wrath dim",
+    "three arrows, each down from the talent that opens the next; none for the link back up (" .. table.concat(drawn, ", ") .. ")")
+
+-- The rule itself: only a link back up from a talent the target opens is passed by.
+local byID = tree.nodesByID
+Check(treeNs.TraitLinkNeeded(byID[INTIM], { targetNode = WRATH, type = 2 }, byID[WRATH]) == true, "down the pair: a need")
+Check(treeNs.TraitLinkNeeded(byID[WRATH], { targetNode = INTIM, type = 2 }, byID[INTIM]) == false, "back up the pair: no need")
+Check(treeNs.TraitLinkNeeded(byID[WRATH], { targetNode = FEROCITY, type = 2 }, byID[FEROCITY]) == true,
+    "a link up to a talent that does not open its source stays a need (none in the game's data)")
+Check(treeNs.TraitLinkNeeded(byID[SWIFT], { targetNode = INTIM, type = 0 }, byID[INTIM]) == false, "a visual link: no need, as before")
 
 if failed > 0 then
     print(failed .. " check(s) failed")
