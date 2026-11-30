@@ -341,3 +341,5 @@ L["OPT_achievementToast"] = "Avis de haut fait"
 L["OPT_achievementToast_TIP"] = "La boîte du jeu qui surgit quand vous accomplissez un haut fait (un défi d'Héritage sur Forever) ou l'une de ses étapes. 1.x n'en avait pas."
 L["UI_WINDOW_HELD_MOVER"] = "Un autre addon déplace cette fenêtre : elle se place là-bas, pas ici."
 L["UI_WINDOW_HELD_LEFT"] = "Laissée aux autres addons par Laisser les fenêtres du jeu aux autres addons. Désactivez cette option pour la placer ici."
+-- The gryphons' edit mode box (UI/WindowList.lua), while the game's own setting hides them.
+L["UI_GRYPHON_BARE"] = "Masqué par Masquer les graphismes de la barre d'action 1"

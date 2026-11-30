@@ -7,6 +7,26 @@ local L = ns.L
 -- piece: laid by ns.LayPiece; ringKey: minimap angle (while ringIf, a ring icon's Stay on minimap switch); stays: fixed at its
 -- minimap spot while its switch is on; fixedIf: no drag; choice; switch; client; follows (while followIf), followSize; gameEdit; row.
 local SNAP = L["MAP_EYE_SNAP"]
+
+-- A choice's rows: its radio group's toggles, the label past "Calendar: " as the item's own words.
+function ns.WindowChoiceRows(group)
+    local rows = {}
+    for _, toggle in ipairs(ns.TOGGLES) do
+        if toggle.radio == group then
+            local text = toggle[2]:match(":%s*(.+)$") or toggle[2]
+            rows[#rows + 1] = { key = toggle[1], text = (text:gsub("^%l", string.upper)) }
+        end
+    end
+    return rows
+end
+
+-- note: said in red under an item's choice while something else overrules it. A gryphon goes with bar 1's art under
+-- the game's Hide Bar Art (Bar/BandBare.lua), whatever its own Show says: its box read "Shown" over nothing.
+local function GryphonNote()
+    local B = ns.band
+    return B ~= nil and B.BarBare ~= nil and B.BarBare(ns.GetMainBar()) and L["UI_GRYPHON_BARE"] or nil
+end
+
 ns.WINDOW_LIST = {
     -- Where every window that opens side by side starts (UI/Windows.lua RowStart, UI/GameSpot.lua for the game's own): one
     -- box moves them all (#162). No frame of its own: its box stands at the row's start, one window's size.
@@ -75,9 +95,9 @@ ns.WINDOW_LIST = {
         section = L["UI_QUEST_WATCH"] },
     -- The classic bar's gryphons (Bar/BandArt.lua), on the band ends until placed.
     { key = "gryphonLeft", label = L["UI_GRYPHON_LEFT"], name = "ForeverClassicUIGryphonLeft", w = 128, h = 128,
-        piece = true, gameEdit = true, choice = "gryphonLeftShow", choiceLabel = L["UI_SHOW"] },
+        piece = true, gameEdit = true, choice = "gryphonLeftShow", choiceLabel = L["UI_SHOW"], note = GryphonNote },
     { key = "gryphonRight", label = L["UI_GRYPHON_RIGHT"], name = "ForeverClassicUIGryphonRight", w = 128, h = 128,
-        piece = true, gameEdit = true, choice = "gryphonRightShow", choiceLabel = L["UI_SHOW"] },
+        piece = true, gameEdit = true, choice = "gryphonRightShow", choiceLabel = L["UI_SHOW"], note = GryphonNote },
     -- Its status row hangs 26 under the title: the drag strip is the title bar alone, or it took the status button's clicks.
     { key = "social", label = L["UI_SOCIAL"], name = "FriendsFrame", w = 338, h = 424, client = true,
         stripH = function() return ns.db.socialTitleDrag == true and 24 or nil end,
