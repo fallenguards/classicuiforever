@@ -483,12 +483,23 @@ local function MacroText(name, rank, passive)
     return name
 end
 
--- Fires on press and release; links on release. Ctrl+right-click, which
+-- The right-click that opens a spell's EasyFind note: its own answer where it gives one (the click is a setting
+-- there), else Ctrl alone, its only click before.
+local function NoteClick(easyFind, button)
+    if button ~= "RightButton" then return false end
+    if easyFind and type(easyFind.IsNoteClick) == "function" then
+        local ok, yes = pcall(easyFind.IsNoteClick, easyFind)
+        if ok then return yes == true end
+    end
+    return IsControlKeyDown() and not IsShiftKeyDown() and not IsAltKeyDown()
+end
+
+-- Fires on press and release; links on release. The note click, which
 -- casts nothing here (left click only), opens the spell's EasyFind note.
 local function Button_PostClick(self, button, down)
     if down or not self.slot then return end
-    if button == "RightButton" and IsControlKeyDown() and not IsShiftKeyDown() and not IsAltKeyDown() then
-        local easyFind = _G.EasyFind
+    local easyFind = _G.EasyFind
+    if NoteClick(easyFind, button) then
         local info = ItemInfo(self.slot, self.bank or state.bank)
         local id = info and (info.spellID or info.actionID)
         if easyFind and easyFind.OpenObjectNote and type(id) == "number" and not IsSecret(id) then
