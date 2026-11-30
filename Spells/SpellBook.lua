@@ -488,7 +488,8 @@ end
 local function NoteClick(easyFind, button)
     if button ~= "RightButton" then return false end
     if easyFind and type(easyFind.IsNoteClick) == "function" then
-        local ok, yes = pcall(easyFind.IsNoteClick, easyFind)
+        -- It goes by the button it is handed, so nothing rests on what the client says was clicked in a PostClick.
+        local ok, yes = pcall(easyFind.IsNoteClick, easyFind, button)
         if ok then return yes == true end
     end
     return IsControlKeyDown() and not IsShiftKeyDown() and not IsAltKeyDown()

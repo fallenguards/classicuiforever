@@ -42,13 +42,16 @@ local PostClick = assert(load("local ItemInfo, IsSecret, state, ns, MacroText = 
     function(slot) return { spellID = 1000 + slot, name = "Serpent Sting" } end,
     function() return false end, { bank = 0 }, { HideSpellBook = function() hidden = hidden + 1 end }, function() return nil end)
 
--- EasyFind's newer versions: the note click is the player's pick, read from the keys held and the button clicked.
+-- EasyFind's newer versions: the note click is the player's pick, read from the keys held and the button it is handed;
+-- handed none it asks the client, which answers nothing here (never seen inside a PostClick on the client).
 local picked = "CTRL"
+local handed = {}
 local function NewEasyFind()
     return {
         OpenObjectNote = function(_, kind, id, name) notes[#notes + 1] = kind .. ":" .. id .. ":" .. tostring(name) end,
-        IsNoteClick = function()
-            if picked == "off" then return false end
+        IsNoteClick = function(_, button)
+            handed[#handed + 1] = tostring(button)
+            if picked == "off" or button ~= "RightButton" then return false end
             return (held.ctrl == true) == (picked:find("CTRL", 1, true) ~= nil)
                 and (held.shift == true) == (picked:find("SHIFT", 1, true) ~= nil)
                 and (held.alt == true) == (picked:find("ALT", 1, true) ~= nil)
@@ -75,6 +78,9 @@ picked = "off"
 Check(Click({ ctrl = true }) == 0 and Click({ alt = true }) == 0, "none picked: no click opens a note")
 picked = "ALT"
 Check(Click({ alt = true }, "LeftButton") == 0, "the left button with the picked keys: no note")
+handed = {}
+Click({ alt = true })
+Check(#handed == 1 and handed[1] == "RightButton", "EasyFind is handed the button our click was given (" .. tostring(handed[1]) .. ")")
 held, notes = { alt = true }, {}
 PostClick(button, "RightButton", true)
 Check(#notes == 0, "the press itself opens nothing: the note opens on release, as before")
