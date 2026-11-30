@@ -68,17 +68,7 @@ local function Worn(entry)
     return entry.dressed() and true or false
 end
 
--- A choice's rows: its radio group's toggles, the label past "Calendar: " as the item's own words.
-local function ChoiceRows(group)
-    local rows = {}
-    for _, toggle in ipairs(ns.TOGGLES) do
-        if toggle.radio == group then
-            local text = toggle[2]:match(":%s*(.+)$") or toggle[2]
-            rows[#rows + 1] = { key = toggle[1], text = (text:gsub("^%l", string.upper)) }
-        end
-    end
-    return rows
-end
+local ChoiceRows = ns.WindowChoiceRows   -- UI/WindowList.lua
 
 -- Settings the item dialogs write beyond places, sizes and unlocks: Save lights for them, Revert puts them back.
 local function DialogKeys()
@@ -405,6 +395,7 @@ local function Refresh()
     if choice then
         dialog.choice.label:SetText(selected.choiceLabel)
         dialog.choice.dropdown:GenerateMenu()
+        dialog.choice.note:SetText(selected.note and selected.note() or "")
     end
     dialog.switch:SetShown(switch)
     if switch then
@@ -483,6 +474,9 @@ local function ChoiceRow(dialog)
         end
     end)
     row.dropdown = dropdown
+    -- In red under the drop down: what overrules the pick just now (an entry's note, UI/WindowList.lua).
+    row.note = row:CreateFontString(nil, "ARTWORK", "GameFontRedSmall")
+    row.note:SetPoint("TOPLEFT", dropdown, "BOTTOMLEFT", 2, 3)
     return row
 end
 

@@ -40,7 +40,7 @@ local WINDOWS = ns.WINDOW_LIST
 local handles = Source("UI/WindowHandles.lua")
 local mode = Source("UI/WindowsEditMode.lua")
 local code = "local W = {}\n" .. Cut(handles, "local byKey = {}", "-- Its top left in UIParent units")
-    .. Cut(handles, "local function Worn(entry)", "-- A choice's rows")
+    .. Cut(handles, "local function Worn(entry)", "local ChoiceRows = ns.WindowChoiceRows")
     .. "W.Leader, W.Worn = Leader, Worn\n"
     .. Cut(mode, "local Leader, Worn = W.Leader, W.Worn", "local function ShowPicked")
     .. Cut(mode, "local function Slots(entries)", "-- top: in the window's units")
