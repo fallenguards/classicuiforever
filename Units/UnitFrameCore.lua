@@ -6,7 +6,7 @@ local FadeKeys, EachKey = ns.FadeKeys, ns.EachKey
 
 local UF = {
     active = false,
-    -- Set when combat refused a pass; PLAYER_REGEN_ENABLED re-applies.
+    -- Set when combat refused a pass; PLAYER_REGEN_ENABLED runs the unit frames' own module (never every module's).
     combatPending = false,
     frames = {},    -- key -> { unit, frame, health, power[, bg] }
     taken = {},     -- party, raidManager -> true while our skin holds the game's parts (handed back once)

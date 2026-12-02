@@ -333,6 +333,19 @@ function ns.ApplyAll() Pass(nil) end
 function ns.PassRan() return ran end
 ns.RunModule = RunModule
 
+-- One module's pass alone, out of combat: a module catching up on what a fight refused it. The whole pass at a fight's
+-- end cost a 60 to 90 ms frame at nearly every fight's end in a battleground (2026-12-02).
+function ns.ApplyModule(key)
+    if not ns.db or not ns.ready or InCombatLockdown() then return false end
+    for _, mod in ipairs(ns.modules) do
+        if mod.key == key then
+            RunModule(mod)
+            return true
+        end
+    end
+    return false
+end
+
 -- Only the modules whose settings changed; keys may be empty (the values tell).
 function ns.ApplyChanged(keys)
     local named = {}

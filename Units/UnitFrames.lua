@@ -106,6 +106,11 @@ local function SoonAfter()
     ns.Sched.NextFrame("unitFrames.after", AfterTrigger)
 end
 
+-- The unit frames' own module pass, for what a fight refused them.
+local function ApplyOwn()
+    ns.ApplyModule("unitFrames")
+end
+
 local function Recolor(unit)
     for _, entry in pairs(UF.frames) do
         if entry.unit == unit then Update(entry, "health") end
@@ -140,10 +145,11 @@ local function OnEvent(_, event, unit)
     elseif event == "PLAYER_ENTERING_WORLD" then
         SkinPartySoon()
     elseif event == "PLAYER_REGEN_ENABLED" then
-        -- Re-apply what combat blocked.
+        -- What combat refused the unit frames, from their own module's pass on the next frame. The whole addon's pass
+        -- here cost a 60 to 90 ms frame at nearly every fight's end in a battleground (2026-12-02).
         if UF.combatPending then
             UF.combatPending = false
-            ns.QueueApply()
+            ns.Sched.NextFrame("unitFrames.fightOver", ApplyOwn)
         end
     elseif LAYOUT_EVENTS[event] then
         -- The layout's systems may be set after our handler: every keeper once more on the next frame.
