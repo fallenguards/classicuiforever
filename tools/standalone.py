@@ -122,7 +122,25 @@ def package_lua(pkg, icon=None):
     ])
 
 
-def toc_text(text, pkg, folder, icon=None):
+# Module addons (Modules/<Addon>/<Addon>.toc in the repo, a folder of their own in the release zip): a piece carries
+# their files in its one folder, listed after the suite's, so it keeps every feature it had (one copy runs).
+MODULE_TOC = re.compile(r"^Modules/([^/]+)/\1\.toc$")
+
+
+def module_entries(files):
+    entries = []
+    for rel in sorted(files):
+        m = MODULE_TOC.match(rel)
+        if not m:
+            continue
+        for line in files[rel].decode("utf-8").replace("\r\n", "\n").split("\n"):
+            line = line.strip()
+            if line and not line.startswith("#"):
+                entries.append("Modules\\%s\\%s" % (m.group(1), line.replace("/", "\\")))
+    return entries
+
+
+def toc_text(text, pkg, folder, icon=None, extra=()):
     nl = "\r\n" if "\r\n" in text else "\n"
     out, listed = [], False
     for line in text.split(nl):
@@ -149,7 +167,9 @@ def toc_text(text, pkg, folder, icon=None):
             out.append("Package.lua")
             listed = True
         out.append(line)
-    return nl.join(out)
+    while out and not out[-1].strip():
+        out.pop()
+    return nl.join(out + list(extra) + [""])
 
 
 def lua_text(path, text, folder):
@@ -173,7 +193,15 @@ def icon_tga(pkg):
 
 def zip_files(full_zip):
     src = zipfile.ZipFile(full_zip)
-    return {n[len(SUITE) + 1:]: src.read(n) for n in src.namelist() if n.startswith(SUITE + "/") and not n.endswith("/")}
+    files = {}
+    for n in src.namelist():
+        if n.endswith("/"):
+            continue
+        if n.startswith(SUITE + "/"):
+            files[n[len(SUITE) + 1:]] = src.read(n)
+        elif n.startswith(SUITE + "_"):
+            files["Modules/" + n] = src.read(n)
+    return files
 
 
 # A worktree as it is now, for trying a package in game before a release (release.sh's skip lists, comments kept).
@@ -208,13 +236,16 @@ def build(source, out_dir, only):
         path = "%s/%s-%s.zip" % (out_dir, folder, pkg["version"])
         tga = icon_tga(pkg)
         icon = "Interface\\AddOns\\%s\\%s" % (folder, ICON_FILE[:-4].replace("/", "\\")) if tga else None
+        modules = module_entries(files)
         with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as out:
             if tga:
                 out.writestr(folder + "/" + ICON_FILE, tga)
             for rel, data in sorted(files.items()):
+                if MODULE_TOC.match(rel):
+                    continue
                 if rel == SUITE + ".toc":
                     rel = folder + ".toc"
-                    data = toc_text(data.decode("utf-8"), pkg, folder, icon).encode("utf-8")
+                    data = toc_text(data.decode("utf-8"), pkg, folder, icon, modules).encode("utf-8")
                 elif rel.endswith(".lua"):
                     data = lua_text(rel, data.decode("utf-8"), folder).encode("utf-8")
                 out.writestr(folder + "/" + rel, data)
