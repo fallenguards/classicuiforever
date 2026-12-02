@@ -277,27 +277,27 @@ function ns.SwitchModule(id, on)
 end
 
 -- The popups are made on first use: this file loads before the popup helper (UI/Dialogs.lua) in some builds' order.
-local asking, popupsMade
+-- Each popup carries its own module (its data), so two pages' questions open at once never answer for each other.
+local popupsMade
 local function MakePopups()
     if popupsMade then return end
     popupsMade = true
     ns.Popup("FCUI_MODULE_OFF", { text = "%s", button1 = L["OPTWIN_TURN_OFF"], button2 = CANCEL,
-        OnAccept = function() if asking then ns.SwitchModule(asking, false) end end })
+        OnAccept = function(_, id) if id then ns.SwitchModule(id, false) end end })
     ns.Popup("FCUI_MODULE_ON", { text = "%s", button1 = OKAY, button2 = CANCEL,
-        OnAccept = function() if asking then ns.SwitchModule(asking, true) end end })
+        OnAccept = function(_, id) if id then ns.SwitchModule(id, true) end end })
 end
 
 -- The options box's click: nothing changes until the popup's button.
 function ns.AskModuleSwitch(id, on)
     local m = MODULES[id]
     if not m or InCombatLockdown() then return end
-    asking = id
     MakePopups()
     local name = L[m.label] or id
     if on then
-        StaticPopup_Show("FCUI_MODULE_ON", L["MODULE_ON_ASK"]:format(name))
+        StaticPopup_Show("FCUI_MODULE_ON", L["MODULE_ON_ASK"]:format(name), nil, id)
     else
-        StaticPopup_Show("FCUI_MODULE_OFF", L["MODULE_OFF_ASK"]:format(name))
+        StaticPopup_Show("FCUI_MODULE_OFF", L["MODULE_OFF_ASK"]:format(name), nil, id)
     end
 end
 

@@ -270,8 +270,12 @@ local function PageArea(frame, bottom)
     switch:SetPoint("RIGHT", find, "LEFT", -12, 0)
     switch:SetScript("OnClick", function() O.ModuleClick(frame) end)
     Tip(switch, L["MODULE_SWITCH"], L["MODULE_SWITCH_TIP"])
-    local state = box:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    -- Its width held, two lines at most, so a long translation never runs into the page's title.
+    local state = box:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     state:SetPoint("RIGHT", switch, "LEFT", -8, 0)
+    state:SetWidth(150)
+    state:SetJustifyH("RIGHT")
+    state:SetMaxLines(2)
     frame.moduleSwitch, frame.moduleState = switch, state
     -- The game's settings' home page (its ClassicUI Forever entry): every page's buttons in the header, the search
     -- under it, a line while it is empty.

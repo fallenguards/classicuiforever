@@ -95,7 +95,7 @@ local function Session(attached)
     function ns.ReloadForLayout() reloads = reloads + 1 end
     function ns.Popup(name, def) popups[name] = def end
     function ns.BeingTurnedOff() return suiteOff == true end
-    function StaticPopup_Show(name) popups.shown = name end
+    function StaticPopup_Show(name, _, _, data) popups.shown, popups.data = name, data end
     ns.RELOAD_KEYS = {}
     ns.db, ns.ready = saved, true
     if attached then
@@ -104,7 +104,7 @@ local function Session(attached)
     end
     ns.ApplyAll()
 end
-local function Accept() popups[popups.shown].OnAccept() end
+local function Accept() popups[popups.shown].OnAccept(nil, popups.data) end
 local function Simple() return Store(SIMPLE)[SIMPLE] end
 -- The session's end through the core's own event handler (Core/Core.lua's first frame).
 local function Logout() coreEvents(nil, "PLAYER_LOGOUT") end
