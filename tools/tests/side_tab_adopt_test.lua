@@ -287,6 +287,12 @@ end
 -- Where Who lives (Social/SocialWindow.lua): our finder on here, so neither of its off-finder homes.
 ns.social.WhoInFinder = function() return false end
 ns.social.WhoInSocialOnly = function() return false end
+-- Events each watch frame is made for (Core/Util.lua's own, loaded above).
+local heard, MakeEventFrame = {}, ns.EventFrame
+function ns.EventFrame(events, ...)
+    for _, event in ipairs(events or {}) do heard[event] = true end
+    return MakeEventFrame(events, ...)
+end
 Load("Social/FinderTabs.lua")
 local S = ns.social
 
@@ -311,7 +317,11 @@ local before = { w = lfg:GetWidth(), h = lfg:GetHeight(), point = { lfg:GetPoint
 
 ------------------------------------------------------------------ on the finder, our who list on, Who side tab hidden
 
+Check(not heard.GLOBAL_MOUSE_UP, "no click watch before any tab is lent")
 S.BuildFinderSideTabs(finder, finder)
+-- No Who panel and no other addon's window this session: a lent tab's press must still be heard, or the tab left over
+-- the minimap eye after a page turn takes its clicks for good (2026-12-01).
+Check(heard.GLOBAL_MOUSE_UP, "the finder's tabs alone: the press of a lent tab is heard")
 finder:Show()
 S.AdoptFinderOthers(finder)
 

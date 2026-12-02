@@ -106,10 +106,14 @@ local function Catcher(index)
     return finder and finder[CATCH_KEYS[index]]
 end
 
+local WatchClicks
+
 -- Widget calls only: the client's tab keeps its own click, which turns the page in its name.
 local function Lend(index, host)
     local catcher = Catcher(index)
     if not catcher or lent[index] == host then return end
+    -- Its press opens the finder only through the click watch (lent over the minimap eye with none, the eye went dead).
+    WatchClicks()
     if not home[index] then home[index] = { parent = catcher:GetParent(), point = { catcher:GetPoint(1) } } end
     if lent[index] and lit[index] then Light(lent[index], false) end
     lent[index], lit[index] = host, false
@@ -259,7 +263,7 @@ WatchMicro = function()
 end
 
 local clickWatch
-local function WatchClicks()
+WatchClicks = function()
     if clickWatch then return end
     clickWatch = ns.EventFrame({ "GLOBAL_MOUSE_UP", "PLAYER_REGEN_ENABLED" }, function(_, event, button)
         -- The finder's code refused to load in a fight: fetched after it, so the client's tab is lent before a click.
