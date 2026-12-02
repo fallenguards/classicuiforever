@@ -3,8 +3,11 @@
 -- Social/CommunitiesTabs.lua). The author, 2026-11-27: "we dont let ppl open ... raid tab in combat. that is a big
 -- problem"; then, of a fix that made the window a protected one for the fight (so /who results could not open it):
 -- "that's not an acceptable compromise". The raid page is protected, so a tab needs a secure pad that lives through
--- the fight; the window stays a plain one. The pads stay up, pass their clicks on, and their press is off while the
--- window is shut or stands elsewhere.
+-- the fight; the window stays a plain one. The pads stay up and their press is off while the window is shut or stands
+-- elsewhere. 2026-12-01, his word: "raid tab seems clickable in combat now!! except from communities tab". His log: the
+-- Communities window opened in the social window's place, its Raid tab under the social window's Raid pad, which was
+-- off (that window shut); and the check that a pad's press reaches the tab under it (it never does on Forever: none
+-- of eight) switched every fight pad off for the session 30 seconds in.
 -- Run from the addon root: lua tools/tests/raid_tab_in_fight_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
 -- luacheck: ignore 111 112 113 121 122 212 431 432
@@ -184,9 +187,8 @@ Start()
 Check(not pad.shown, "no press for a fight (its owner says so): pulled like the rest")
 End()
 fightText = "/click FriendsFrameTab4"
-ns.FightPadsBroken()
 Start()
-Check(not pad.shown and not ns.FightPadsTrusted(), "a press was once not passed on: fight pads are off for the session")
+Check(pad.shown and ns.PadFights(raidTab), "fight after fight its pad stands: nothing switches fight pads off for a session")
 End()
 
 -- Made in a fight, a pad waits for its end and keeps its press hooks (the one before the press was dropped).
@@ -289,49 +291,90 @@ Fire("PLAYER_REGEN_ENABLED")
 Check(clientRaid.enabled and not clientFriends.enabled and not S.FightLive(raidTab) and not fns.FightPinned(window),
     "the fight over: the game's tabs as it keeps them, the window the row's again")
 
--- A fight pad's click is passed on to the tab under it: judged as the mouse goes down. The press itself picks the tab,
--- which disables it before the click reaches it, so a judge on the click called every ordinary press a miss.
+-- His log: the tab under a pad heard none of its presses. Those presses no longer switch the pads off for the session.
 window.shown = true
-local function Downs(S2, heard)
-    local padRaid = padOf[raidTab]
+for _ = 1, 4 do
     now = now + 1
-    local before = #later
-    padRaid.hooks.OnMouseDown()
-    if heard then raidTab.hooks.OnMouseDown() end
-    if #later == before then return false end
-    -- The press picks the tab meanwhile: disabled by the time the judge runs.
-    raidTab.enabled = false
-    later[#later]()
-    raidTab.enabled = true
-    return true
+    local down = padOf[raidTab].hooks.OnMouseDown
+    if down then down() end
+    for i = #later, 1, -1 do table.remove(later, i)() end
 end
-Check(type(padOf[raidTab].hooks.OnMouseDown) == "function" and type(raidTab.hooks.OnMouseDown) == "function",
-    "pads made since the tabs were told: listened to from the fight's end on, the tab under each too")
-raidTab.enabled = false
-Check(Downs(S, false) == false and broken == 0, "a down over a disabled tab (our picked one) is not judged: it hears nothing")
-raidTab.enabled = true
-raidTab.over = false
-Check(Downs(S, false) == false and broken == 0, "nor one with the cursor off the tab (the pad's rim)")
-raidTab.over = nil
-Downs(S, false)
-Check(broken == 0 and S.FightTabsState().misses == 1, "one down the tab did not hear (another window over it): fight pads stay on")
-Downs(S, true)
-Check(broken == 0 and S.FightTabsState().proven == true, "a down the tab heard too, though the press then disabled it: clicks are passed on")
-Downs(S, false)
-Downs(S, false)
-Downs(S, false)
-Check(broken == 0, "and once that is seen, later misses change nothing")
+Check(broken == 0, "four presses the tab under the pad never heard: fight pads stay on (they switched off after two)")
 
--- A client that passes no click on: two downs in a row unheard, none ever heard.
-local fnsM, envM = LoadFightTabs()
-rawset(envM, "FriendsFrameTab1", clientFriends)
-assert(loadfile(ROOT .. "/Social/FightTabs.lua", "t", envM))("ClassicUIForever", fnsM)
-fnsM.social.FightTab(raidTab, clientRaid)
-Downs(fnsM.social, false)
-Check(broken == 0, "a client that passes no click on: the first miss alone is not enough")
-Downs(fnsM.social, false)
-Check(broken == 1, "the second in a row turns fight pads off for the session")
-broken = 0
+---------------------------------------------------------------- the Communities window's tabs in a fight
+
+-- The Communities window opened in the fight where the social window stands, its foot row as that one's: its Raid and
+-- Friends tabs lie under the social window's pads, which press for them (his log: 14 presses there, all off).
+local host = NewFrame("CommunitiesFrame", UIParent)
+local function Twin(name, left, bottom)
+    local tab = NewFrame(name, host)
+    tab.left, tab.bottom = left, bottom
+    return tab
+end
+-- Its full mode stands 2 lower than the social window's row: the tab's middle is still on the pad.
+local commRaid, commFriends = Twin("ClassicUIForeverCommunitiesRaidTab", 200, 298), Twin("ClassicUIForeverCommunitiesFriendsTab", 21, 298)
+padOf[raidTab].w, padOf[friendsTab].w = 60, 60
+local raidPage, swaps = false, 0
+clientRaid.scripts.OnClick = function() raidPage = true end
+local function Swap()
+    swaps = swaps + 1
+    window.shown = true
+    window.hooks.OnShow()
+    host.shown = false
+end
+S.FightTwin(clientRaid, commRaid, host, Swap)
+S.FightTwin(clientFriends, commFriends, host, Swap)
+-- The pad's press: its hook before the press, then its macro's /click of the game's tab.
+local function PadPress(tab, client)
+    S.FightSwap(tab)
+    client:Click()
+end
+
+picked = 1
+FightStart()
+window.shown, host.shown = false, true
+window.hooks.OnHide()
+Check(not clientRaid.enabled, "the Communities window up in the fight, the social window shut: the game's Raid tab off")
+PadPress(raidTab, clientRaid)
+Check(swaps == 1 and window.shown and not host.shown, "a press of the Raid pad over the Communities window's Raid tab: the social window up in its place")
+Check(raidPage and clientRaid.enabled, "and the game's Raid tab, on by then, turns to the raid page")
+
+raidPage = false
+window.shown, host.shown = false, true
+window.hooks.OnHide()
+commRaid.left = 330
+PadPress(raidTab, clientRaid)
+Check(swaps == 1 and not raidPage and not window.shown, "its Raid tab elsewhere (another row): the pad over something else of it presses nothing")
+commRaid.left = 200
+host.shown = false
+PadPress(raidTab, clientRaid)
+Check(swaps == 1 and not raidPage and not window.shown, "neither window up (a click on the world there): nothing opens, nothing is pressed")
+
+host.shown = true
+fights[raidTab] = false
+PadPress(raidTab, clientRaid)
+Check(swaps == 1 and not raidPage, "no pad standing for the fight: nothing")
+fights[raidTab] = true
+window.shown = true
+window.hooks.OnShow()
+host.shown = true
+PadPress(raidTab, clientRaid)
+Check(swaps == 1 and raidPage, "the social window itself up: its own tab's press, no swap")
+
+fight = false
+Fire("PLAYER_REGEN_ENABLED")
+window.shown = false
+S.FightSwap(raidTab)
+Check(swaps == 1, "out of a fight: the Communities window's own pad does it, as before")
+
+-- Told before the social window's tabs exist (the Communities window built first): kept for them.
+local fnsT, envT = LoadFightTabs()
+rawset(envT, "FriendsFrameTab1", clientFriends)
+assert(loadfile(ROOT .. "/Social/FightTabs.lua", "t", envT))("ClassicUIForever", fnsT)
+fnsT.social.FightTwin(clientRaid, commRaid, host, Swap)
+fnsT.social.FightTab(raidTab, clientRaid)
+local twinState = fnsT.social.FightTabsState()[1]
+Check(twinState and twinState.twin == "ClassicUIForeverCommunitiesRaidTab", "a twin told before the tab is made is kept for it")
 
 -- A client where a disabled button still takes a press: no pad may stay, its press could not be turned off.
 clickInert = false
@@ -419,6 +462,25 @@ Check(not h.shown and h.calls[1] == "hide true", "Escape in a fight hides the pr
 h = Handle(false, true)
 Press(ESC, h, false, true, "locked")
 Check(h.shown and #h.calls == 0, "a plain window is left to our Lua close, as before")
+
+---------------------------------------------------------------- the Communities window's own pads (Social/CommunitiesTabs.lua)
+
+local told = {}
+local PadTo = assert(load("local ns, S, Pressed, Up, OpenSocial, host = ...\n" .. Cut("/Social/CommunitiesTabs.lua",
+    "local function PadTo(tab, client)") .. "\nreturn PadTo", "@Social/CommunitiesTabs.lua", "t", Env(ns)))(ns,
+    { StandInMacro = function() return "/click out" end, FightMacro = function() return "/click FriendsFrameTab4" end,
+      FightTwin = function(...) told[#told + 1] = { ... } end },
+    function() end, function() return true end, function() end, host)
+local ownTab = Twin("OwnRaidTab", 200, 298)
+host.shown = true
+PadTo(ownTab, clientRaid)
+Check(told[1] and told[1][1] == clientRaid and told[1][2] == ownTab and told[1][3] == host,
+    "each of its pad tabs is told to the social window's fight tabs as the twin of the game's tab it presses")
+local own = ns.PadOf(ownTab)
+Check(own and own.shown, "out of a fight its own pad stands over it, as before")
+Start()
+Check(not own.shown, "a fight starts: its own pad is pulled, the social window's over the same spot serves it")
+End()
 
 ---------------------------------------------------------------- back from the Communities window
 

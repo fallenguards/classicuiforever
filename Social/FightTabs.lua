@@ -9,7 +9,8 @@ local S = ns.social
 -- game's tab it presses is disabled then, as the game's own picked tab is, and a press of a disabled button does
 -- nothing); and the window, opened in a fight, is stood back where the pads are.
 
-local tabs = {}   -- each { tab, client, live, off }
+local tabs = {}   -- each { tab, client, live, off, twin, host, swap }
+local twins = {}  -- the game's tab -> the Communities window's that presses it, told before or after ours are made
 local window = FriendsFrame
 
 -- A press of a disabled button does nothing on this client: read once from a button of ours. Without it a pad's press
@@ -51,9 +52,18 @@ function S.FightTab(tab, client)
     for _, entry in ipairs(tabs) do
         if entry.tab == tab then return end
     end
-    tabs[#tabs + 1] = { tab = tab, client = client }
+    local twin = twins[client] or {}
+    tabs[#tabs + 1] = { tab = tab, client = client, twin = twin.tab, host = twin.host, swap = twin.swap }
     ns.WhenCalm("social.fightAnchor", EnsureAnchor)
-    ns.WhenCalm("social.padPass", S.WatchPass)
+end
+
+-- The Communities window's tab that presses the same game tab (Social/CommunitiesTabs.lua): in a fight it opens where
+-- the social window stands, its tab under this pad, and the pad serves it. swap(): the social window up in its place.
+function S.FightTwin(client, tab, host, swap)
+    twins[client] = { tab = tab, host = host, swap = swap }
+    for _, entry in ipairs(tabs) do
+        if entry.client == client then entry.twin, entry.host, entry.swap = tab, host, swap end
+    end
 end
 
 -- How far the tab's pad stands from the tab, in UIParent units; nil with no pad standing or no rectangle.
@@ -63,6 +73,30 @@ local function Offset(tab)
     if not (pad and pad.x and pad.y and left and bottom) then return nil end
     local k = tab:GetEffectiveScale() / UIParent:GetEffectiveScale()
     return pad.x - left * k, pad.y - bottom * k
+end
+
+-- The twin shows with its middle on the tab's pad: a press there was meant for it.
+local function TwinUnder(entry)
+    local twin, pad = entry.twin, ns.PadOf(entry.tab)
+    if not (twin and entry.host:IsVisible() and twin:IsVisible() and pad and pad.x and pad.y and pad.w) then return false end
+    local left, bottom = twin:GetLeft(), twin:GetBottom()
+    if not (left and bottom) then return false end
+    local k = twin:GetEffectiveScale() / UIParent:GetEffectiveScale()
+    local x, y = (left + twin:GetWidth() / 2) * k, (bottom + twin:GetHeight() / 2) * k
+    return x >= pad.x and x <= pad.x + pad.w and y >= pad.y and y <= pad.y + pad:GetHeight()
+end
+
+-- Before a pad's press in a fight, from the Communities window: the social window up in its place first, so the gate
+-- turns the game's tab on (the window's OnShow, below) before the pad's macro presses it.
+function S.FightSwap(tab)
+    if not (window and InCombatLockdown()) or window:IsShown() then return end
+    for _, entry in ipairs(tabs) do
+        if entry.tab == tab and entry.swap and ns.PadFights(tab) and TwinUnder(entry) then
+            if ns.debugSink then ns.Persist("pads: " .. tostring(tab:GetName()) .. " pressed over the Communities window: the social window up") end
+            entry.swap()
+            return
+        end
+    end
 end
 
 local function Standing()
@@ -131,7 +165,6 @@ local function Restore()
         end
     end
     EnsureAnchor()
-    S.WatchPass()
 end
 
 function S.FightLive(tab)
@@ -141,41 +174,6 @@ function S.FightLive(tab)
     return false
 end
 
--- A fight pad's click is passed on to what is under it (one that is not takes every click at its spot once its window
--- shuts). Judged as the mouse goes down, before the press picks the tab (a picked tab is disabled and hears nothing):
--- the pad and the enabled tab under the cursor both hear it in the same frame.
-
--- Two downs in a row the tab did not hear, with none ever heard, turn fight pads off for the session: one alone may be
--- another window standing over the tab.
-local MISSES = 2
-local padDown, tabDown, watched = {}, {}, {}
-local proven, misses = false, 0
-local function Judge(tab, at)
-    if proven or padDown[tab] ~= at then return end
-    if tabDown[tab] == at then
-        proven = true
-        if ns.debugSink then ns.Persist("pads: the tab under a pad heard the press too: clicks are passed on") end
-        return
-    end
-    misses = misses + 1
-    if ns.debugSink then ns.Persist("pads: " .. tostring(tab:GetName()) .. " did not hear its pad's press, miss " .. misses) end
-    if misses >= MISSES then ns.FightPadsBroken() end
-end
-function S.WatchPass()
-    for _, entry in ipairs(tabs) do
-        local tab, pad = entry.tab, ns.PadOf(entry.tab)
-        if pad and not watched[tab] then
-            watched[tab] = true
-            tab:HookScript("OnMouseDown", function() tabDown[tab] = GetTime() end)
-            pad:HookScript("OnMouseDown", function()
-                if not (tab:IsEnabled() and tab:IsVisible() and tab:IsMouseOver()) then return end
-                local at = GetTime()
-                padDown[tab] = at
-                ns.Sched.AfterPerFrame("social.padPass", 0.3, function() Judge(tab, at) end)
-            end)
-        end
-    end
-end
 function S.PadPressed() Sync() end
 -- A click on the tab itself, for the dev log: in a fight it is the pad's passed on, or the pad was not over the tab.
 function S.TabClicked(tab)
@@ -217,12 +215,12 @@ end
 
 -- Read by the dev addon's recorder.
 function S.FightTabsState()
-    local state = { riding = Standing() ~= nil, wanted = window ~= nil and ns.SocialUIOn(), pads = #tabs,
-        trusted = ns.FightPadsTrusted(), inert = inert, proven = proven, misses = misses }
+    local state = { riding = Standing() ~= nil, wanted = window ~= nil and ns.SocialUIOn(), pads = #tabs, inert = inert }
     for i, entry in ipairs(tabs) do
         local pad = ns.PadOf(entry.tab)
         state[i] = { tab = entry.tab:GetName(), shown = pad ~= nil and pad:IsShown(), onWindow = false, pad = pad,
-            under = entry.tab, live = entry.live == true, clientOn = entry.client:IsEnabled() }
+            under = entry.tab, live = entry.live == true, clientOn = entry.client:IsEnabled(),
+            twin = entry.twin and entry.twin:GetName(), twinUnder = TwinUnder(entry) }
     end
     return state
 end

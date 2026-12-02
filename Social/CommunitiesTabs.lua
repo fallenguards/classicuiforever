@@ -3,7 +3,7 @@ local S = ns.social
 
 -- The Communities window wears the social window's foot row in both its modes: Friends, Who, Guild and Raid take the
 -- player back to that page, Communities stands picked. Friends and Raid press the game's own tab through a pad, so the
--- Raid page keeps its protected buttons. Its small mode takes the social window's size.
+-- Raid page keeps its protected buttons; in a fight the social window's own pads, over the same spots. Small: its size.
 
 local ORDER = { "friends", "who", "guild", "communities", "raid" }
 -- Era's social window (UI/WindowList.lua), the size every page of it has; the client minimizes to 322 x 406.
@@ -149,16 +149,17 @@ end
 
 -- An after makes it a window's pad, hidden as a fight starts: the window shut in one left it over the spot.
 local function Pressed() end
--- Up as a fight starts, the pad stays through it (UI/SecurePad.lua's fight pads), pressing as the social window's own.
+-- In a fight the social window's pad over the same spot presses for it (Social/FightTabs.lua S.FightTwin): this window
+-- opens in the social window's place then, its row as that one's. Its own pad stood only if it was up as the fight began.
 local function PadTo(tab, client)
-    ns.MapPad(tab, "HIGH", Pressed, function() return S.StandInMacro(client) end, Up, nil, OpenSocial,
-        function() return Up() and S.FightMacro and S.FightMacro(client) or nil end)
+    ns.MapPad(tab, "HIGH", Pressed, function() return S.StandInMacro(client) end, Up, nil, OpenSocial)
+    if S.FightTwin then S.FightTwin(client, tab, host, OpenSocial) end
 end
 
--- Without a pad standing, in a fight (the client's tab cannot be pressed for us then): Friends opens the social window,
--- Raid waits.
+-- A click past that pad's edge, in a fight (the client's tab cannot be pressed for us then): Friends opens the social
+-- window, Raid waits.
 local function FriendsInFight() if InCombatLockdown() then OpenSocial() end end
-local function RaidInFight(self) if InCombatLockdown() and not ns.PadFights(self) then ns.SayNotInCombat() end end
+local function RaidInFight() if InCombatLockdown() then ns.SayNotInCombat() end end
 
 local function Build(frame)
     if host then return end

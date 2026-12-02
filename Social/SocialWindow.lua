@@ -711,14 +711,16 @@ local function AfterPress()
     SyncFriendsTab()
 end
 
--- The pad stays through a fight (Social/FightTabs.lua): its press is told there.
+-- The pad stays through a fight (Social/FightTabs.lua): its press is told there, and in one it serves the Communities
+-- window's tab under it too (S.FightSwap, before the press).
 StandInPad = function(tab, client)
     if not client:GetName() then return end
     local function Pressed()
         AfterPress()
         if S.PadPressed then S.PadPressed(tab) end
     end
-    ns.MapPad(tab, "HIGH", Pressed, function() return S.StandInMacro(client) end, PadWanted, nil, nil,
+    local function Before() if S.FightSwap then S.FightSwap(tab) end end
+    ns.MapPad(tab, "HIGH", Pressed, function() return S.StandInMacro(client) end, PadWanted, nil, Before,
         function() return S.FightMacro and S.FightMacro(client) end)
     if S.FightTab then S.FightTab(tab, client) end
 end
