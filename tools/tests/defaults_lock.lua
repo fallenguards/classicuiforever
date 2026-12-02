@@ -277,6 +277,7 @@ return {
     mapQuestPagesH = 0,
     mapQuestShare = 0,
     mapUnlocked = false,
+    mapWritMarkers = false,
     meterBackground = "marble",
     meterHeader = 6,
     meterPanPreview = true,

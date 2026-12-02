@@ -64,4 +64,6 @@ read_globals = {
     "GetLootSlotInfo", "GetLootSlotLink", "GetLootSlotType", "LootSlot", "CursorUpdate", "ResetCursor",
     "TEXTURE_ITEM_QUEST_BANG", "TEXTURE_ITEM_QUEST_BORDER", "ColorManager", "CurrencyContainerUtil",
     "SetItemButtonTexture", "SetItemButtonTextureVertexColor", "SetItemButtonNormalTextureVertexColor",
+    "C_SuperTrack", "HaveQuestData", "QuestMapFrame_GetFocusedQuestID", "QuestUtils_AddQuestTypeToTooltip", "QUEST_DASH",
+    "POIButtonUtil", "SHOW_QUEST_OBJECTIVES_ON_MAP_TEXT",
 }

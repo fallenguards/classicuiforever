@@ -5,6 +5,7 @@ CooldownFrameTemplate
 DefaultPanelFlatTemplate
 DialogBorderDarkTemplate
 InputBoxTemplate
+POIButtonTemplate
 PanelTabButtonTemplate
 PanelTopTabButtonTemplate
 SecureActionButtonTemplate
