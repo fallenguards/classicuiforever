@@ -53,21 +53,27 @@ Check(#writes == 0, "no field written on the button (" .. table.concat(writes, "
 
 -- No file the toc loads calls the client's loader (a hook on it by name is fine). The toc, not a folder walk: CI keeps
 -- its Lua in a .lua folder inside the checkout.
-local toc, scanned = assert(io.open(ROOT .. "/ClassicUIForever.toc")), 0
-for entry in toc:lines() do
-    local file = entry:match("^([^#%s].-%.lua)%s*$")
-    if file then
-        scanned = scanned + 1
-        local text = assert(assert(io.open(ROOT .. "/" .. file:gsub("\\", "/"))):read("a"))
-        for line in text:gmatch("[^\n]+") do
-            local code = line:gsub("%-%-.*", "")
-            if code:find("LoadMicroButtonTextures%s*%(") then
-                Check(false, file .. " calls LoadMicroButtonTextures: " .. line)
+-- The core's TOC and every module addon's: a file that moved into a module stays checked.
+local tocs, scanned = dofile(ROOT .. "/tools/tests/toc_list.lua")(ROOT), 0
+Check(#tocs >= 2, "the module addons' TOCs are read too")
+for _, list in ipairs(tocs) do
+    local toc = assert(io.open(list.path))
+    for entry in toc:lines() do
+        local file = entry:match("^([^#%s].-%.lua)%s*$")
+        if file then
+            scanned = scanned + 1
+            file = list.folder .. file:gsub("\\", "/")
+            local text = assert(assert(io.open(ROOT .. "/" .. file)):read("a"))
+            for line in text:gmatch("[^\n]+") do
+                local code = line:gsub("%-%-.*", "")
+                if code:find("LoadMicroButtonTextures%s*%(") then
+                    Check(false, file .. " calls LoadMicroButtonTextures: " .. line)
+                end
             end
         end
     end
+    toc:close()
 end
-toc:close()
 Check(scanned > 100, "the toc's files scanned (" .. scanned .. ")")
 
 -- A button with no state textures of its own and a portrait (Forever's character button): what the client gave it is
