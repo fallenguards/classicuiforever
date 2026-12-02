@@ -3,6 +3,14 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN102_1_TITLE"] = "Incarichi da artigiano"
+L["WN102_1_TEXT"] = "Per mantenere l'indicatore di missione di ogni incarico da artigiano sulla mappa del mondo anche con gli obiettivi delle missioni nascosti, attiva \"Indicatori degli incarichi da artigiano\" in Mappa nelle opzioni. È disattivato in modo predefinito."
+L["WN102_2_TITLE"] = "In combattimento"
+L["WN102_2_TEXT"] = "Le schede Incursione e Amici della finestra sociale si possono cliccare in combattimento. Il pulsante e la scheda Comunità aprono la finestra Comunità all'inizio della fila di finestre, e le sue schede Incursione e Amici aprono la finestra sociale su quella pagina."
+L["WN102_3_TITLE"] = "Colori delle missioni"
+L["WN102_3_TEXT"] = "I colori delle missioni seguono la difficoltà che il gioco stesso dà a ogni missione."
+L["WN102_4_TITLE"] = "Modifiche minori"
+L["WN102_4_TEXT"] = "La scheda Gilda della finestra Comunità è disattivata fuori da una gilda, il riquadro di un grifone in modalità modifica dice quando Nascondi grafica lo nasconde, le righe di incursione della ricerca gruppi mostrano i ruoli alla dimensione di Era, la finestra dei talenti dice che un talento ne richiede un altro solo quando lo dice il gioco, il libro degli incantesimi apre le note di EasyFind con il clic scelto in EasyFind, e l'icona della ricerca gruppi sulla minimappa la apre da qualsiasi pagina."
 L["WN101_1_TITLE"] = "Veleni del ladro"
 L["WN101_1_TEXT"] = "Un ladro i cui veleni non costano più reagenti grazie a un talento dell'Eredità può di nuovo crearli nella finestra classica delle professioni. Crea era disattivato per ogni veleno."
 L["WN100_1_TITLE"] = "Schede laterali delle professioni"

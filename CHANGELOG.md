@@ -2,6 +2,26 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.66.0] - 2026-12-02
+
+### Added
+- "Craftsman's Writ markers", under Map in the options, keeps each Craftsman's Writ's quest marker on the world map while quest objectives are hidden there. It is off by default.
+
+### Changed
+- In a fight, the Communities button and tab open the Communities window at the start of the window row, in the classic border.
+- In a fight, the Communities window's Raid and Friends tabs open the social window on that page.
+- In a fight, the social window's Friends tab can be clicked too.
+- Quest colors follow the game's own difficulty for each quest.
+- The Communities window's Guild tab is grayed out when you are not in a guild.
+- In Edit Mode, a gryphon's box says when Action Bar 1's Hide Bar Art hides the gryphons.
+- Raid rows in the group finder show their role counts at Era's size.
+- The talents window says a talent requires another only when the game does, and draws no arrow back up the tree.
+- The spellbook opens a spell's EasyFind note with the click picked in EasyFind.
+- The minimap's group finder icon opens the group finder when it was last left on another page.
+
+### Fixed
+- The social window's Raid tab works in a fight.
+
 ## [0.65.3] - 2026-11-30
 
 ### Fixed

@@ -3,6 +3,14 @@ if ns.LOCALE ~= "frFR" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/frFR.lua.
+L["WN102_1_TITLE"] = "Commandes d'artisan"
+L["WN102_1_TEXT"] = "Pour garder le marqueur de quête de chaque commande d'artisan sur la carte du monde même quand les objectifs de quête y sont masqués, activez \"Marqueurs des commandes d'artisan\" sous Carte dans les options. C'est désactivé par défaut."
+L["WN102_2_TITLE"] = "En combat"
+L["WN102_2_TEXT"] = "Les onglets Raid et Amis de la fenêtre sociale se cliquent en combat. Le bouton et l'onglet Communautés ouvrent la fenêtre des Communautés au début de la rangée de fenêtres, et ses onglets Raid et Amis ouvrent la fenêtre sociale sur cette page."
+L["WN102_3_TITLE"] = "Couleurs des quêtes"
+L["WN102_3_TEXT"] = "Les couleurs des quêtes suivent la difficulté que le jeu donne lui-même à chaque quête."
+L["WN102_4_TITLE"] = "Petits changements"
+L["WN102_4_TEXT"] = "L'onglet Guilde de la fenêtre des Communautés est grisé hors d'une guilde, la boîte d'un griffon en mode Édition dit quand Masquer les graphismes le cache, les lignes de raid de la recherche de groupe montrent les rôles à la taille d'Era, la fenêtre des talents dit qu'un talent en requiert un autre seulement quand le jeu le dit, le grimoire ouvre les notes EasyFind avec le clic choisi dans EasyFind, et l'icône de recherche de groupe de la minicarte l'ouvre depuis n'importe quelle page."
 L["WN101_1_TITLE"] = "Poisons de voleur"
 L["WN101_1_TEXT"] = "Un voleur dont les poisons ne coûtent plus de composants grâce à un talent d'Héritage peut de nouveau les créer dans la fenêtre de métier classique. Créer était grisé pour chaque poison."
 L["WN100_1_TITLE"] = "Onglets latéraux des métiers"

@@ -3,6 +3,14 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN102_1_TITLE"] = "Encargos de artesano"
+L["WN102_1_TEXT"] = "Para que cada encargo de artesano conserve su marcador de misión en el mapa del mundo aunque los objetivos de misión estén ocultos en él, activa \"Marcadores de encargos de artesano\" en Mapa, en las opciones. Está desactivado por defecto."
+L["WN102_2_TITLE"] = "En combate"
+L["WN102_2_TEXT"] = "Las pestañas Banda y Amigos de la ventana social se pueden pulsar en combate. El botón y la pestaña de Comunidades abren la ventana de Comunidades al principio de la fila de ventanas, y sus pestañas Banda y Amigos abren la ventana social en esa página."
+L["WN102_3_TITLE"] = "Colores de misión"
+L["WN102_3_TEXT"] = "Los colores de misión siguen la dificultad que el propio juego da a cada misión."
+L["WN102_4_TITLE"] = "Cambios menores"
+L["WN102_4_TEXT"] = "La pestaña Hermandad de la ventana de Comunidades sale en gris sin hermandad, el recuadro de un grifo en el modo edición dice cuándo Ocultar arte de la barra lo oculta, las filas de banda del buscador de grupos muestran los recuentos de roles al tamaño de Era, la ventana de talentos dice que un talento requiere otro solo cuando lo dice el juego, el libro de hechizos abre las notas de EasyFind con el clic elegido en EasyFind, y el icono del buscador de grupos en el minimapa lo abre desde cualquier página."
 L["WN101_1_TITLE"] = "Venenos de pícaro"
 L["WN101_1_TEXT"] = "Un pícaro cuyos venenos ya no cuestan componentes por un talento de Legado puede volver a crearlos en la ventana clásica de profesiones. Crear aparecía atenuado en todos los venenos."
 L["WN100_1_TITLE"] = "Pestañas laterales de profesiones"
