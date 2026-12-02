@@ -87,7 +87,7 @@ L["ERASCALE_ASK"] = "Passare alla dimensione di Classic Era, %d%% di scala dell'
 L["ERASCALE_KEEP"] = "Tieni la mia dimensione"
 
 -- WoW Forever's welcome line at login
-L["LAUNCH_THANKS"] = "Grazie per usare %s. Essendo un client nuovo, potrebbero esserci dei bug. Segnalali %s e li correggerò il prima possibile."
-L["LAUNCH_EASYFIND"] = "Se ti piace, potrebbe piacerti anche il mio altro addon %s."
+L["LAUNCH_THANKS"] = "Grazie per usare %s."
+L["LAUNCH_EASYFIND"] = "Se ti piace, potrebbe piacerti anche il mio addon di ricerca globale e palette dei comandi %s."
 L["OPT_foreverWelcome"] = "Benvenuto di WoW Forever"
-L["OPT_foreverWelcome_TIP"] = "Una riga in chat a ogni accesso su Forever con il link per segnalare i bug."
+L["OPT_foreverWelcome_TIP"] = "Una riga di ringraziamento in chat a ogni accesso su Forever."

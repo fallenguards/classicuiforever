@@ -615,7 +615,7 @@ ns.TOGGLES = {
     { "addonMessages", L["OPT_addonMessages"], L["OPT_addonMessages_TIP"], search = "chat login lines quiet" },
     { "welcomeNote", L["OPT_welcomeNote"], L["OPT_welcomeNote_TIP"], parent = "addonMessages" },
     { "foreverWelcome", L["OPT_foreverWelcome"], L["OPT_foreverWelcome_TIP"], parent = "addonMessages", hideIf = OnRetail,
-        search = "welcome forever login chat bug report message" },
+        search = "welcome forever login chat thank you thanks easyfind message" },
     { "barsTakenNote", L["OPT_barsTakenNote"], L["OPT_barsTakenNote_TIP"], parent = "addonMessages",
         search = "warning message chat login another addon action bars takeover" },
     { "questColorsNote", L["OPT_questColorsNote"], L["OPT_questColorsNote_TIP"], parent = "addonMessages",

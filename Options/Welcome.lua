@@ -126,8 +126,6 @@ local function OnItemRef(link)
         ns.ShowScaleHelp()
     elseif target == "curseforge" then
         CopyCurseForge()
-    elseif target == "github" then
-        CopyGitHub()
     elseif target == "easyfind" then
         CopyLink("EasyFind on CurseForge", O.EASYFIND_URL)
     elseif target == "barsnote" then
@@ -328,12 +326,13 @@ local function Returning()
     return ns.ClassicLayoutActive()
 end
 
--- Forever's welcome at every login, its options row or Addon messages off hush it: the bug report link (the issues
--- copy box) and EasyFind's page. No hide link in the line: the row is there for whoever looks for it.
+-- Forever's welcome at every login, its options row or Addon messages off hush it: a thank-you and EasyFind's page
+-- (his words, 2026-12-02: no new-client or bug report sentence). No hide link in the line: the row is there for
+-- whoever looks for it.
 local function AnnounceLaunch()
     if not OnForever() or ns.db.addonMessages == false or ns.db.foreverWelcome == false then return end
     HookLinks()
-    ns.Print(L["LAUNCH_THANKS"]:format(TITLE, Link("github", L["WELCOME_HERE"])) .. " "
+    ns.Print(L["LAUNCH_THANKS"]:format(TITLE) .. " "
         .. L["LAUNCH_EASYFIND"]:format(Link("easyfind", "EasyFind")))
 end
 
