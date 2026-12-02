@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the chat's alert container with the classic chat off (Windows/ChatAlerts.lua). The game
+-- Offline test under Lua 5.4 for the chat's alert container with the classic chat off (Modules/ClassicUIForever_Chat/ChatAlerts.lua). The game
 -- hangs it on ChatFrame1's button column, 27 over its top (ChatAlertFrameMixin:OnLoad), the text-to-speech button riding
 -- it; a top-edge sizing of the chat by another addon (Leatrix Plus's easy chat resizing) then left the chat with no
 -- points while anything outside it hung on it (chatdrag v4, 2026-11-24). The container must stand on the game's own spot
@@ -80,7 +80,7 @@ local ns = {
     EventFrame = function(event, fn) events[event] = fn end,
     Sched = { NextFrame = function(key, fn) nextFns[key] = fn end, AfterShow = function() end },
 }
-assert(loadfile(ROOT .. "/Windows/ChatAlerts.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Chat/ChatAlerts.lua"))("ClassicUIForever", ns)
 local function RunNextFrame()
     local fns = nextFns
     nextFns = {}

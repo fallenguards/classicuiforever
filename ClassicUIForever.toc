@@ -107,6 +107,7 @@ UI\WindowGrips.lua
 UI\Portraits.lua
 UI\ScrollBars.lua
 UI\Controls.lua
+UI\ChatIcons.lua
 UI\EditModeLook.lua
 UI\ClientDialogs.lua
 UI\ListPieces.lua
@@ -198,9 +199,6 @@ Quest\QuestLogDetail.lua
 Quest\QuestLog.lua
 Quest\QuestMapPane.lua
 Quest\QuestMapList.lua
-Windows\ChatAlerts.lua
-Windows\Chat.lua
-Windows\ChatHover.lua
 Windows\WindowChrome.lua
 Windows\Tabs.lua
 Windows\LootRows.lua

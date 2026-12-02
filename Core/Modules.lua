@@ -7,6 +7,9 @@ local L = ns.L
 
 -- cvars: name -> the older builds' saved copy (a db key) and the value we wrote, or true when there is none.
 local MODULES = {
+    Chat = { addon = "ClassicUIForever_Chat", label = "GROUP_CHAT",
+        keys = { chatScrollBar = true, classicChat = true, hideChatBottom = true, hideChatButtons = true, hideChatButtonsHover = true, hideChatChannels = true, hideChatEditFrame = true, hideChatFriends = true, hideChatMenu = true, hideChatScroll = true, hideChatTabs = true, hoverChatEditFrame = true, hoverChatTabs = true, showChatEditFrame = true, showChatTabs = true },
+        cvars = {} },
     Nameplates = { addon = "ClassicUIForever_Nameplates", label = "GROUP_NAMEPLATES",
         keys = { namePlates = true, classColorPlates = true, fullPlates = true, platesOneSize = true },
         cvars = { nameplateSimplifiedTypes = { key = "savedSimplifiedTypes", ours = 0 } } },

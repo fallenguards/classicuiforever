@@ -335,7 +335,7 @@ ns.TOGGLES = {
     { "platesOneSize", L["OPT_platesOneSize"], L["OPT_platesOneSize_TIP"], search = "scale distance target bigger" },
     { "hideLastNames", L["OPT_hideLastNames"], L["OPT_hideLastNames_TIP"] },
 
-    { "classicChat", L["OPT_classicChat"], L["OPT_classicChat_TIP"], group = L["GROUP_CHAT"] },
+    { "classicChat", L["OPT_classicChat"], L["OPT_classicChat_TIP"], group = L["GROUP_CHAT"], module = "Chat" },
     { "hideChatButtons", L["OPT_hideChatButtons"], L["OPT_hideChatButtons_TIP"], parent = "classicChat", search = "flush left edge channels voice friends menu" },
     { "hideChatFriends", L["OPT_hideChatFriends"], L["OPT_hideChatFriends_TIP"], parent = "hideChatButtons", checks = "hideChatList", drop = true, dropLabel = L["OPT_DROP_BUTTONS"], dropTip = L["OPT_hideChatButtons_TIP"] },
     { "hideChatChannels", L["OPT_hideChatChannels"], L["OPT_hideChatChannels_TIP"], parent = "hideChatButtons", checks = "hideChatList", drop = true },

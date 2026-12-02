@@ -530,8 +530,8 @@ local function DressLayoutData(layout, counts, pins, fresh)
         end
         -- The preset's doll is at 100%.
         if fresh then PlaceEraSpot(system, 1) end
-        -- Chat above the bars and pet row as in 1.x.
-        if fresh and system.system == Enum.EditModeSystem.ChatFrame and type(system.anchorInfo) == "table" then
+        -- Chat above the bars and pet row as in 1.x; the game's own spot with the Chat module off.
+        if fresh and system.system == Enum.EditModeSystem.ChatFrame and type(system.anchorInfo) == "table" and not ns.ModuleKeyOff("classicChat") then
             local info = system.anchorInfo
             if info.point == "BOTTOMLEFT" and (info.offsetY or 0) < chatY then
                 info.relativeTo = "UIParent"
@@ -744,8 +744,8 @@ end
 local function FrameSpots()
     local era = ERA_FRAME_SPOTS
     return { { "PlayerFrame", "TOPLEFT", unpack(era.PlayerFrame) }, { "TargetFrame", "TOPLEFT", unpack(era.TargetFrame) },
-        { "FocusFrame", "TOPLEFT", unpack(era.FocusFrame) },
-        { "DamageMeter", "TOPLEFT", METER_X, METER_Y }, { "ChatFrame1", "BOTTOMLEFT", CHAT_X, ChatY() } }
+        { "FocusFrame", "TOPLEFT", unpack(era.FocusFrame) }, { "DamageMeter", "TOPLEFT", METER_X, METER_Y },
+        not ns.ModuleKeyOff("classicChat") and { "ChatFrame1", "BOTTOMLEFT", CHAT_X, ChatY() } or nil }
 end
 function ns.ApplyClassicFrameSpots()
     if not ns.sessionEnding then return false end

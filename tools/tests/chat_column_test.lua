@@ -1,4 +1,4 @@
--- Offline tests for Windows/Chat.lua under Lua 5.4: the menu, voice and friends buttons stand on the docked tab showing,
+-- Offline tests for Modules/ClassicUIForever_Chat/Chat.lua under Lua 5.4: the menu, voice and friends buttons stand on the docked tab showing,
 -- and a hidden scroll-to-bottom button stays unseen through the game's own fade in (#142).
 -- Run from the addon root: lua tools/tests/chat_column_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
@@ -136,8 +136,9 @@ ns.RegisterModule = function(_, mod) module = mod end
 ns.OnToggle = noop
 ns.OnEditMode = noop
 
-assert(loadfile(ROOT .. "/Windows/ChatAlerts.lua"))("ClassicUIForever", ns)
-local chunk = assert(loadfile(ROOT .. "/Windows/Chat.lua"))
+assert(loadfile(ROOT .. "/UI/ChatIcons.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Chat/ChatAlerts.lua"))("ClassicUIForever", ns)
+local chunk = assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Chat/Chat.lua"))
 chunk("ClassicUIForever", ns)
 
 ------------------------------------------------------------------ checks
@@ -202,7 +203,7 @@ local function Stacked(chat, label)
     Check(hangers == "", label .. ": nothing of ours hangs on the chat from outside: " .. hangers)
 end
 
-assert(module and module.apply, "Windows/Chat.lua registered no module")
+assert(module and module.apply, "Modules/ClassicUIForever_Chat/Chat.lua registered no module")
 local ok, err = pcall(module.apply)
 Check(ok, "apply raised: " .. tostring(err))
 if ok then

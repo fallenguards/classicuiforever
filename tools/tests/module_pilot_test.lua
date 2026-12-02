@@ -407,6 +407,20 @@ LoadHeader()
 O.ModuleHeader(frame, true)
 Check("running and on: Module on, Turn off", frame.moduleState.text == "MODULE_IS_ON" and frame.moduleSwitch.text == "OPTWIN_TURN_OFF")
 
+------------------------------------------------------------------ two pages' questions open at once
+
+enabled[me][ADDON] = 2
+enabled[me].ClassicUIForever_Chat = 2
+Session(true)
+ns.AskModuleSwitch("Nameplates", false)
+local offAsk = { name = popups.shown, data = popups.data }
+ns.AskModuleSwitch("Chat", false)
+local chatAsk = { name = popups.shown, data = popups.data }
+Check(offAsk.data == "Nameplates" and chatAsk.data == "Chat", "each question carries its own module")
+popups[offAsk.name].OnAccept(nil, offAsk.data)
+Check(State(ADDON, me) == 0 and State("ClassicUIForever_Chat", me) == 2,
+    "answering the first turns off its own module, never the other's")
+
 ------------------------------------------------------------------ a missing module folder
 
 missing = true

@@ -833,10 +833,22 @@ def onupdate_lines(lx):
     return {bisect.bisect_right(starts, m.start()) for m in re.finditer(ONUPDATE_RX % extra, text)}
 
 
+# A module addon's files keep the folder rules of the folders they came from (the same code, moved).
+MODULE_ORIGIN = {
+    "ClassicUIForever_Nameplates": ("Units/",),
+    "ClassicUIForever_Chat": ("Windows/",),
+}
+
+
 def allowed(rule, path):
+    names = [path]
+    moved = re.match(r"^Modules/([^/]+)/(.+)$", path)
+    if moved:
+        names += [origin + moved.group(2) for origin in MODULE_ORIGIN.get(moved.group(1), ())]
     for entry in ALLOWED.get(rule, ()):
-        if path == entry or (entry.endswith("/") and path.startswith(entry)):
-            return True
+        for name in names:
+            if name == entry or (entry.endswith("/") and name.startswith(entry)):
+                return True
     return False
 
 
