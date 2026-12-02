@@ -3,6 +3,14 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN102_1_TITLE"] = "Handwerksaufträge"
+L["WN102_1_TEXT"] = "Damit jeder Handwerksauftrag seine Questmarkierung auf der Weltkarte behält, auch wenn Questziele dort ausgeblendet sind, schalte \"Markierungen für Handwerksaufträge\" unter Karte in den Optionen ein. Standardmäßig ist es aus."
+L["WN102_2_TITLE"] = "Im Kampf"
+L["WN102_2_TEXT"] = "Schlachtzug- und Freunde-Reiter des Kontaktefensters lassen sich im Kampf anklicken. Die Communitys-Taste und der Reiter öffnen das Fenster der Communitys am Anfang der Fensterreihe, und dessen Schlachtzug- und Freunde-Reiter öffnen das Kontaktefenster auf dieser Seite."
+L["WN102_3_TITLE"] = "Questfarben"
+L["WN102_3_TEXT"] = "Questfarben folgen der eigenen Schwierigkeit des Spiels für jede Quest."
+L["WN102_4_TITLE"] = "Kleinere Änderungen"
+L["WN102_4_TEXT"] = "Der Gildenreiter im Fenster der Communitys ist ohne Gilde ausgegraut, das Bearbeitungsmodus-Feld eines Greifen sagt, wenn Leistengrafik ausblenden ihn verbirgt, Schlachtzugzeilen der Gruppensuche zeigen die Rollenzahlen in Era-Größe, das Talentfenster nennt ein benötigtes Talent nur, wenn das Spiel es tut, das Zauberbuch öffnet EasyFind-Notizen mit dem in EasyFind gewählten Klick, und das Gruppensuche-Symbol an der Minikarte öffnet die Gruppensuche von jeder Seite aus."
 L["WN101_1_TITLE"] = "Schurkengifte"
 L["WN101_1_TEXT"] = "Ein Schurke, dessen Gifte durch ein Vermächtnistalent keine Reagenzien mehr kosten, kann sie im klassischen Berufsfenster wieder herstellen. Herstellen war bei jedem Gift ausgegraut."
 L["WN100_1_TITLE"] = "Berufs-Seitenreiter"

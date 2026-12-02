@@ -2,6 +2,14 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN102_1_TITLE"] = "Craftsman's Writs"
+L["WN102_1_TEXT"] = "To keep each Craftsman's Writ's quest marker on the world map while quest objectives are hidden there, turn on \"Craftsman's Writ markers\" under Map in the options. It is off by default."
+L["WN102_2_TITLE"] = "In a fight"
+L["WN102_2_TEXT"] = "The social window's Raid and Friends tabs can be clicked in a fight. The Communities button and tab open the Communities window at the start of the window row, and its Raid and Friends tabs open the social window on that page."
+L["WN102_3_TITLE"] = "Quest colors"
+L["WN102_3_TEXT"] = "Quest colors follow the game's own difficulty for each quest."
+L["WN102_4_TITLE"] = "Smaller changes"
+L["WN102_4_TEXT"] = "The Communities window's Guild tab is grayed out outside a guild, a gryphon's Edit Mode box says when Hide Bar Art hides it, raid rows in the group finder show role counts at Era's size, the talents window says a talent requires another only when the game does, the spellbook opens EasyFind notes with the click picked in EasyFind, and the minimap's group finder icon opens the group finder from any page."
 L["WN101_1_TITLE"] = "Rogue poisons"
 L["WN101_1_TEXT"] = "A rogue with the Legacy talent Reagent Economy can make poisons in the classic trade skill window again. Create was grayed out for every poison."
 L["WN100_1_TITLE"] = "Profession side tabs"
