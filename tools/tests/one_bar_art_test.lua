@@ -30,6 +30,7 @@ local ns = {
     Popup = function(_, def) popup = def end,
     TogglesChanged = function(keys) changed = keys end,
 }
+assert(loadfile(ROOT .. "/Core/Upgrades.lua"))("ClassicUIForever", ns)
 assert(load(source:sub(first, last - 1), "one bar art", "t", { ns = ns, ipairs = ipairs, pairs = pairs, type = type }))()
 
 -- A 0.34.0 save: One bar on, then off, the key ring's art shown again by hand.

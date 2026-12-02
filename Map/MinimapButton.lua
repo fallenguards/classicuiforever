@@ -361,14 +361,3 @@ local ShowOptions, HideOptions = ns.RingButton({
 })
 
 ns.RegisterModule("minimapButton", { apply = ShowOptions, restore = HideOptions })
-
--- The options button's default spot left the tracking glass (200 to 213): one never dragged follows, in the account and
--- every profile. Runs before the defaults fill.
-function ns.FreeOptionsButton()
-    local db = ns.db
-    if db.minimapButtonAngle == 200 then db.minimapButtonAngle = nil end
-    for _, shot in pairs(type(db.profiles) == "table" and db.profiles or {}) do
-        if type(shot) == "table" and shot.minimapButtonAngle == 200 then shot.minimapButtonAngle = nil end
-    end
-    db.dbVersion = 12
-end

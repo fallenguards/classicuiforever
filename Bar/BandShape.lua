@@ -30,63 +30,12 @@ function B.NoPages(bar) return OneBar() or B.BarSetting(bar, "HideBarScrolling")
 -- Bags off the band with their art hidden: the buttons side by side (its option), not a socket apart over nothing.
 function B.BagsTight() return ns.db ~= nil and ns.db.hideBagsArt == true and ns.db.bagsTight == true end
 
--- dbVersion 19: a save with One bar on keeps its band as it was (latency bar, key ring and page arrows on it).
-function ns.KeepOneBarLook()
-    local function Keep(t)
-        if t.oneBar == true and t.oneBarAlone == nil then t.oneBarAlone = false end
-    end
-    Keep(ns.db)
-    for _, shot in pairs(type(ns.db.profiles) == "table" and ns.db.profiles or {}) do
-        if type(shot) == "table" then Keep(shot) end
-    end
-end
-
--- dbVersion 22: Main bar alone is gone; One bar alone sets its pieces' own options. A band that was alone keeps its
--- look through them; one that kept its pieces keeps its page arrows, now the modern ones on the gryphon.
-function ns.OneBarAloneGone()
-    local function Move(t)
-        if t.oneBar == true and t.oneBarAlone ~= false then
-            t.hideLatencyBar, t.keyRingWithBags = true, true
-        elseif t.oneBar == true then
-            t.modernPageArrows = true
-        end
-        t.oneBarAlone = nil
-    end
-    Move(ns.db)
-    for _, shot in pairs(type(ns.db.profiles) == "table" and ns.db.profiles or {}) do
-        if type(shot) == "table" then Move(shot) end
-    end
-    ns.db.dbVersion = 22
-end
-
 -- Turned on with One bar from 0.31.0 to 0.34.0 and left on when it was turned off: the art, and the pieces with it.
-local ONE_BAR_ART = { "hideBagsArt", "hideMicroArt", "keyRingArtHidden" }
 local ONE_BAR_LEFT = { "hideBagsArt", "hideMicroArt", "keyRingArtHidden", "bagsTight", "hideLatencyBar", "keyRingWithBags" }
 
--- t: the account's full values or a profile's differences. Any art still hidden counts: a save had the micro and bag art
--- hidden with the key ring's shown again.
-local function LeftOn(t)
-    if t.oneBar == true then return false end
-    for _, k in ipairs(ONE_BAR_ART) do
-        if t[k] == true then return true end
-    end
-    return false
-end
+local LeftOn = ns.OneBarArtLeftOn
 
-local function EachProfile(fn)
-    for _, shot in pairs(type(ns.db.profiles) == "table" and ns.db.profiles or {}) do
-        if type(shot) == "table" then fn(shot) end
-    end
-end
-
--- dbVersion 23: a save left so is told at each login until the player picks (ns.AnnounceOneBarArt); nothing changes unasked.
-function ns.NoteOneBarArt()
-    local db = ns.db
-    local left = LeftOn(db)
-    EachProfile(function(shot) left = left or LeftOn(shot) end)
-    if left then db.oneBarArtNote = true end
-    db.dbVersion = 23
-end
+local EachProfile = ns.EachProfile
 
 -- Show them: every piece still on goes off in the settings in use (those applied) and in every profile left so.
 local function ShowArt()

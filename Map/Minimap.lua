@@ -51,8 +51,7 @@ local PIECES = {
     minimapCoords = { home = "ForeverClassicUIMinimapCoordsHome", show = "MinimapCoords" },
 }
 MM.PIECE_KEYS = PIECES
-local SHOW_IDS = { "MinimapZone", "MinimapTracking", "MinimapTrackingIcon", "MinimapMail", "MinimapZoomIn", "MinimapZoomOut",
-    "MinimapClock", "MinimapDiel", "MinimapCalendar", "MinimapCoords", "MinimapDifficulty", "MinimapAddonButtons" }
+local SHOW_IDS = ns.MINIMAP_SHOW_IDS
 local ZOOM_R = 79
 local ZOOM_DISC = 18
 local discMasks = setmetatable({}, { __mode = "k" })
@@ -179,29 +178,6 @@ local function DrainDielRing(region)
     if region.GetAtlas and ns.Safe(region:GetAtlas()) == DIEL_RING then ns.DrainBronze(region) end
 end
 local homes = {}
-
--- Old saves: one hide key for both zoom buttons, the calendar and the tracking icon on or off.
-function ns.MigrateMinimapShow(db)
-    if db.classicTracking ~= nil then
-        if db.classicTracking == false then db.hideMinimapTrackingIcon = true end
-        db.classicTracking = nil
-    end
-    if db.hideMinimapZoom ~= nil then
-        if db.hideMinimapZoom then db.hideMinimapZoomIn, db.hideMinimapZoomOut = true, true end
-        db.hideMinimapZoom = nil
-    end
-    if db.minimapCalendar ~= nil then
-        if db.minimapCalendar == false then db.hideMinimapCalendar = true end
-        db.minimapCalendar = nil
-    end
-    for _, list in ipairs({ db.windowPos, db.windowScale }) do
-        if type(list) == "table" then list.minimapZoom = nil end
-    end
-    for _, id in ipairs(SHOW_IDS) do
-        if db["hide" .. id] or db["hover" .. id] then db["show" .. id] = false end
-        if db["hide" .. id] then db["hover" .. id] = false end
-    end
-end
 
 ---------------------------------------------------------------- homes
 

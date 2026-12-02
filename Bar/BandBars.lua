@@ -594,16 +594,6 @@ local function SideTop(icon, gap)
     return "BOTTOMRIGHT", SIDE_BAR_Y + SIDE_COL_H + grown
 end
 
--- dbVersion 27: an install from before keeps 1.12's spot.
-function ns.KeepSideBarSpot()
-    local db = ns.db
-    if db.sideBarsEra == nil then db.sideBarsEra = false end
-    for _, shot in pairs(type(db.profiles) == "table" and db.profiles or {}) do
-        if type(shot) == "table" and shot.sideBarsEra == nil then shot.sideBarsEra = false end
-    end
-    db.dbVersion = 27
-end
-
 local function SideColumn(bar, rowIndex, x)
     if not bar then return false end
     local vertical, rows = BarVertical(bar) ~= false, BarRows(bar)

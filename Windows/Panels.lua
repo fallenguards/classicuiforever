@@ -258,34 +258,6 @@ for key in pairs(WINDOW_KEYS) do
     ns.RELOAD_KEYS[key] = { on = text, off = text }
 end
 
--- dbVersion 19: Window frames became Classic style windows, which every window option needs. Off before, it stays as it
--- looked: the switch on, every one of its windows unticked (the account and every profile).
-function ns.KeepGameWindowsOff()
-    local db = ns.db
-    local function Keep(t, profile)
-        if t.panels ~= false then return end
-        t.panels = not profile or nil
-        for key in pairs(WINDOW_KEYS) do t[key] = false end
-    end
-    Keep(db)
-    for _, shot in pairs(type(db.profiles) == "table" and db.profiles or {}) do
-        if type(shot) == "table" then Keep(shot, true) end
-    end
-    db.dbVersion = 19
-end
-
--- dbVersion 26: Classic style windows is gone, each window its own box, ticked as it was (the account and every profile).
--- Only the switch's own value goes: nothing else is flipped.
-function ns.DropWindowsSwitch()
-    local db = ns.db
-    local function Drop(t) t.panels = nil end
-    Drop(db)
-    for _, shot in pairs(type(db.profiles) == "table" and db.profiles or {}) do
-        if type(shot) == "table" then Drop(shot) end
-    end
-    db.dbVersion = 26
-end
-
 -- A window option that brings a frame of this list (professions, trainer): on, dressed now.
 local ROW_TOGGLES = { trainer = true, professionsBook = true, tradeSkill = true }
 ns.OnToggle(function(key)

@@ -11,11 +11,7 @@ local function Check(label, got, want)
 end
 
 local ns = { band = {}, db = {} }
-local source = assert(io.open(ROOT .. "/Bar/BandShape.lua")):read("a")
-local first = source:find("-- dbVersion 22:", 1, true)
-local last = first and select(2, source:find("\nend\n", first, true))
-assert(first and last, "the move is in Bar/BandShape.lua")
-assert(load(source:sub(first, last), "move", "t", setmetatable({ ns = ns }, { __index = _G })))()
+assert(loadfile(ROOT .. "/Core/Upgrades.lua"))("ClassicUIForever", ns)
 
 ns.db = {
     -- One bar alone (its default): no latency bar, key ring with the bags, as it looked.

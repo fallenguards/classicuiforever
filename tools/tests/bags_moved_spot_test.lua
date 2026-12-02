@@ -91,7 +91,7 @@ Check(math.abs(piece:GetLeft() - 1212) < 0.5 and math.abs(piece:GetBottom() - 36
 -- Bags moved before the update (dbVersion 38): drawn where the player has been seeing them, the old way, while edit
 -- mode's record of their spot in the active layout is the one first seen after the update. A drop or an arrow nudge
 -- changes the record (a quick one too: the earlier pickup watch missed one, 2026-11-23); a revert brings it back.
-assert(load(Cut("/Bar/BandBags.lua", "function ns.KeepBagsSpot()", "-- One bar: on the micro group box"), "keep spot", "t", env))()
+assert(loadfile(ROOT .. "/Core/Upgrades.lua"))("ClassicUIForever", ns)
 ns.KeepBagsSpot()
 Check(type(ns.db.bagsOldSpot) == "table" and ns.db.dbVersion == 38, "the update step marks the bags moved before it")
 local Old = function()

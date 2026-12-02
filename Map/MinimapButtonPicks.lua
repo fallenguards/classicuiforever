@@ -198,24 +198,3 @@ end
 ns.OnToggle(function(key)
     if key == "minimapButtonPicks" and MM.active and ns.ShowAddonRingButtons then ns.ShowAddonRingButtons() end
 end)
-
--- The options button's own pick (always or on hover) became its pick among the addon buttons: one that differed from
--- Addon buttons' is kept over it, in the account and every profile. Runs before the defaults fill.
-function ns.KeepOptionsButtonPick()
-    local function Keep(t)
-        local ours = t.hoverOptionsButton == true and "hover" or "show"
-        local all = t.hideMinimapAddonButtons == true and "hide" or t.hoverMinimapAddonButtons == true and "hover" or "show"
-        if ours ~= all then
-            local picks = type(t.minimapButtonPicks) == "table" and t.minimapButtonPicks or {}
-            picks[MM.OUR_BUTTON] = picks[MM.OUR_BUTTON] or ours
-            t.minimapButtonPicks = picks
-        end
-        t.showOptionsButton, t.hoverOptionsButton = nil, nil
-    end
-    local db = ns.db
-    Keep(db)
-    for _, shot in pairs(type(db.profiles) == "table" and db.profiles or {}) do
-        if type(shot) == "table" then Keep(shot) end
-    end
-    db.dbVersion = 20
-end

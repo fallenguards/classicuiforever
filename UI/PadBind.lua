@@ -677,18 +677,6 @@ function ns.PadPick(key, value)
     ns.ToggleChanged(key)
 end
 
--- dbVersion 37: autorun came to the left stick's press, as the gamepad interface has it; a save from before had none.
-function ns.PadAutorunStick()
-    local function Take(t)
-        if t.padAutorunKey == "" then t.padAutorunKey = "PADLSTICK" end
-    end
-    Take(ns.db)
-    for _, shot in pairs(type(ns.db.profiles) == "table" and ns.db.profiles or {}) do
-        if type(shot) == "table" then Take(shot) end
-    end
-    ns.db.dbVersion = 37
-end
-
 -- A placement drop-down's pick: Trigger groups turns Custom, and the binds follow.
 function ns.PadPlace(key, value)
     ns.db[key] = value

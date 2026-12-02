@@ -33,19 +33,6 @@ local function Snapped(el) return el == KEYRING and B.KeyRingWithBags() and B.Ba
 -- The key ring off the band without its cut of art (its own Hide Bar Art), riding the bags or not.
 local function Bare(el) return el == KEYRING and ns.db.keyRingArtHidden == true end
 
--- dbVersion 32: Hide key ring art too (with the bags' art) is one row with Hide key ring art (#205), in every profile.
-function ns.OneKeyRingArtRow()
-    local function Fold(t)
-        if t.keyRingArtWithBags == true and t.hideBagsArt == true then t.keyRingArtHidden = true end
-        t.keyRingArtWithBags = nil
-    end
-    Fold(ns.db)
-    for _, shot in pairs(type(ns.db.profiles) == "table" and ns.db.profiles or {}) do
-        if type(shot) == "table" then Fold(shot) end
-    end
-    ns.db.dbVersion = 32
-end
-
 -- Hidden, or with no place of ours this layout, the client's key ring is hidden (it lays it beside its bags at its own size:
 -- the empty box left of the row). Hidden, not faded: an alpha animation on it undoes any fade. Given back as the band goes.
 local keyOff, keyWasShown, keyJob = false, false, nil

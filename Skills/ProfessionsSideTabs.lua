@@ -58,27 +58,6 @@ local function EachOurs(fn, a)
     if train then fn(train, a) end
 end
 
--- Side tabs always up, or (the option off) seen only while the mouse is near one. The client re-shows them on every
--- open, so they are made transparent, never hidden, and keep the mouse to be found.
--- dbVersion 16: the tabs' checkbox became three picks; where Always was ticked, on hover is not on as well.
-function ns.OneProfTabsChoice()
-    if ns.db.professionTabs == true then ns.db.professionTabsHover = false end
-end
-
--- dbVersion 34: hidden by default (Era had no such tabs); only Always kept, on hover moves to hidden.
-function ns.ProfTabsHidden()
-    local db = ns.db
-    if db.professionTabs ~= true then
-        db.professionTabsHover, db.professionTabsHidden = false, true
-    end
-    for _, shot in pairs(type(db.profiles) == "table" and db.profiles or {}) do
-        if type(shot) == "table" and shot.professionTabs ~= true then
-            shot.professionTabsHover, shot.professionTabsHidden = nil, nil
-        end
-    end
-    db.dbVersion = 34
-end
-
 -- The option's three picks: shown on hover, always (professionTabs), or never (no mouse either, out of combat).
 local function TabsMode()
     local db = ns.db

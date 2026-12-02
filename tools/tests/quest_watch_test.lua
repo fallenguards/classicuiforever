@@ -79,6 +79,7 @@ local ns = {
     Sched = { OnVisible = noop },
 }
 assert(loadfile(ROOT .. "/Quest/QuestWatch.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Core/Upgrades.lua"))("ClassicUIForever", ns)
 apply()
 
 ------------------------------------------------------------------ checks

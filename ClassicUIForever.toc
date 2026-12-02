@@ -67,6 +67,7 @@ Locales\itIT_Map.lua
 Core\Core.lua
 Core\Defaults.lua
 Core\Settings.lua
+Core\Upgrades.lua
 Core\Modules.lua
 Core\Profiles.lua
 Core\Package.lua

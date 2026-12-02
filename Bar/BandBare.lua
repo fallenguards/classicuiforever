@@ -31,12 +31,6 @@ local function KeepOld()
     ns.db.barArtHidden = entry ~= nil and entry.value == 1
 end
 
--- Runs before the defaults fill.
-function ns.KeepBarArt()
-    ns.db.barArtKeep = true
-    ns.db.dbVersion = 9
-end
-
 -- Bar 1's art hidden: the client's flag, on our layout only with the player's tick behind it.
 function B.BarBare(bar)
     if ns.db.barArtKeep then KeepOld() end

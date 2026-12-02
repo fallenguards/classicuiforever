@@ -29,6 +29,7 @@ local ns = {
     ActiveLayoutInfo = function() return layout end,
 }
 assert(loadfile(ROOT .. "/Bar/BandBare.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Core/Upgrades.lua"))("ClassicUIForever", ns)
 
 -- The client's side of a tick, a layout switch or a write from elsewhere: the data and the bar's field together.
 local function Flag(hidden)

@@ -45,6 +45,7 @@ Check(point == "BOTTOMRIGHT" and top == 98 + 504, "1.12's spot kept for an insta
 
 -- The migration: an install from before keeps 1.12's spot, a pick already made stays, profiles too.
 ns.db = { profiles = { a = {}, b = { sideBarsEra = true } } }
+assert(loadfile(ROOT .. "/Core/Upgrades.lua"))("ClassicUIForever", ns)
 ns.KeepSideBarSpot()
 Check(ns.db.sideBarsEra == false and ns.db.profiles.a.sideBarsEra == false, "an install from before keeps 1.12's spot")
 Check(ns.db.profiles.b.sideBarsEra == true, "a profile's own pick stays")

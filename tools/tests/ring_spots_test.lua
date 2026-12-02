@@ -61,6 +61,7 @@ ns.RingButton = function(spec)
     return show, hide
 end
 assert(loadfile(ROOT .. "/Map/MinimapCollector.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Core/Upgrades.lua"))("ClassicUIForever", ns)
 ns.RingButton = RingButton
 ns.modules, ns.TOGGLES = {}, {}
 assert(loadfile(ROOT .. "/Core/Defaults.lua"))("ClassicUIForever", ns)

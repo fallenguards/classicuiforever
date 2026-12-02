@@ -94,17 +94,4 @@ ns.OnToggle(function(key)
     if PICKS[key] then Sync() end
 end)
 
--- dbVersion 19: Hide buff arrow became this drop down; unticked, it picks shown (the account and every profile).
-function ns.BuffArrowChoice()
-    local db = ns.db
-    local function Pick(t)
-        if t.hideBuffArrow == false then t.buffArrowShown, t.buffArrowHover = true, false end
-        t.hideBuffArrow = nil
-    end
-    Pick(db)
-    for _, shot in pairs(type(db.profiles) == "table" and db.profiles or {}) do
-        if type(shot) == "table" then Pick(shot) end
-    end
-end
-
 ns.RegisterModule("buffArrow", { apply = Sync, restore = HandBack })

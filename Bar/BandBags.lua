@@ -303,12 +303,6 @@ local function HoldBackpackEnd(piece, grow, boxW, boxH, fullW, fullH)
     ns.SetPointIf(piece, corner, UIParent, "BOTTOMLEFT", x, y)
 end
 
--- dbVersion 38: bags already moved stay where the player sees them (the old hold above) until moved in edit mode.
-function ns.KeepBagsSpot()
-    ns.db.bagsOldSpot = {}
-    ns.db.dbVersion = 38
-end
-
 -- One bar: on the micro group box while it stands in the corner (flush with no bag art, 6 up with it), else on the floor.
 local function CornerHome(art, buttonScale)
     local micro = not MicroOut() and art.microHome

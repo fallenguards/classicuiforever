@@ -390,17 +390,3 @@ end
 ns.OnToggle(function(key)
     if key == "eyeSnapMinimap" and MM.active and eyeWatch then SetEyeWatch(true) end
 end)
-
--- dbVersion 18: Snap to minimap is new. Existing installs decide at the first look (Decide), in the account and every
--- profile; the active profile is read after.
-function ns.EyeSnapToDecide()
-    local db = ns.db
-    local function Mark(t)
-        if t.eyeSnapMinimap == nil then t.eyeSnapMinimap = "auto" end
-    end
-    Mark(db)
-    for _, shot in pairs(type(db.profiles) == "table" and db.profiles or {}) do
-        if type(shot) == "table" then Mark(shot) end
-    end
-    db.dbVersion = 18
-end

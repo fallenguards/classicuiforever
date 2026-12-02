@@ -51,6 +51,7 @@ local ns = {
     Dress = noop, OnToggle = noop, EventFrame = noop, WhenCalm = noop, OnGameSpellsRoom = noop,
 }
 assert(loadfile(ROOT .. "/Map/MinimapMicro.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Core/Upgrades.lua"))("ClassicUIForever", ns)
 
 local function Pass()
     apply()

@@ -16,15 +16,8 @@ local function Check(ok, what)
     end
 end
 
-local handle = assert(io.open(ROOT .. "/Windows/Panels.lua", "r"))
-local source = handle:read("a"):gsub("\r\n", "\n")
-handle:close()
-local first = source:find("function ns.DropWindowsSwitch()", 1, true)
-local last = first and source:find("\nend\n", first, true)
-assert(first and last, "ns.DropWindowsSwitch is in Windows/Panels.lua")
-
 local ns = {}
-assert(load(source:sub(first, last + 4), "drop switch", "t", { ns = ns, pairs = pairs, type = type }))()
+assert(loadfile(ROOT .. "/Core/Upgrades.lua"))("ClassicUIForever", ns)
 
 -- The switch off, the boxes under it as the player left them, a profile the same.
 ns.db = { panels = false, bags = true, characterSheet = false, panelMail = true, dbVersion = 25,

@@ -121,18 +121,6 @@ local function ForcedElite(unit, classification)
     return FORCED[classification] or classification
 end
 
--- dbVersion 19: Elite frames forced the dragon on every target; on before, NPCs keep it (the account and every profile).
-function ns.KeepEliteNPCs()
-    local db = ns.db
-    local function Keep(t)
-        if t.eliteFrames == true and t.eliteUnitNPCs == nil then t.eliteUnitNPCs = true end
-    end
-    Keep(db)
-    for _, shot in pairs(type(db.profiles) == "table" and db.profiles or {}) do
-        if type(shot) == "table" then Keep(shot) end
-    end
-end
-
 -- The game colours the name box only as the unit changes (its CheckFaction): grey on a tapped mob, else the unit's
 -- selection colour. Ours taken off puts that back at once.
 local classBoxed = setmetatable({}, { __mode = "k" })   -- frame -> its name box wears a class colour of ours

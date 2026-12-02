@@ -21,6 +21,7 @@ local ns = { MM = {}, L = setmetatable({}, { __index = function(_, key) return k
 function ns.OnToggle() end
 assert(loadfile(ROOT .. "/Map/MinimapShow.lua"))("ClassicUIForever", ns)
 assert(loadfile(ROOT .. "/Map/MinimapButtonPicks.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Core/Upgrades.lua"))("ClassicUIForever", ns)
 local MM = ns.MM
 local OUR = MM.OUR_BUTTON
 

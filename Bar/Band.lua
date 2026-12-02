@@ -79,17 +79,6 @@ function B.KeyButton()
     if B.SlimReagent() then return CharacterReagentBag0Slot end
 end
 
--- dbVersion 24: retail's own picks, As key art by default; a Full slot pick stays the one on.
-function ns.KeepReagentSlot()
-    local function Keep(t)
-        if t.reagentBagSlot == true then t.reagentBagKeyArt = false end
-    end
-    Keep(ns.db)
-    for _, shot in pairs(type(ns.db.profiles) == "table" and ns.db.profiles or {}) do
-        if type(shot) == "table" then Keep(shot) end
-    end
-    ns.db.dbVersion = 24
-end
 -- The section's u span on its sheet, or nil with both halves hidden: after a post (the micro row's, the bags' end) that post
 -- opens it, before the bags the client's bag post closes it, elsewhere it keeps its own posts. slot: the key slot is in it.
 function B.TailSpan(afterPost, beforeBags)

@@ -194,34 +194,6 @@ local function Restore()
     end
 end
 
--- The eye showed only with the micro button hidden: an install from before with that button showing keeps no eye, in the
--- account and every profile. Runs before the defaults fill.
-function ns.KeepGroupFinderEye()
-    local db = ns.db
-    local function Keep(t)
-        if t.hideMicroButtons == false or t.hideMicroGroupFinder == false then t.lfgMinimapButton = false end
-    end
-    Keep(db)
-    for _, shot in pairs(type(db.profiles) == "table" and db.profiles or {}) do
-        if type(shot) == "table" then Keep(shot) end
-    end
-    db.dbVersion = 8
-end
-
--- Legacy on the minimap by default, where its micro button is hidden (it had no other way in): an install from before
--- with that button showing gets no icon, in the account and every profile. Runs before the defaults fill.
-function ns.KeepLegacyIcon()
-    local db = ns.db
-    local function Keep(t)
-        if t.hideMicroButtons == false or t.hideMicroLegacy == false then t.legacyMinimapButton = false end
-    end
-    Keep(db)
-    for _, shot in pairs(type(db.profiles) == "table" and db.profiles or {}) do
-        if type(shot) == "table" then Keep(shot) end
-    end
-    db.dbVersion = 10
-end
-
 ns.RegisterModule("microMinimapButtons", { apply = Sync, restore = Restore })
 
 -- Seen at once in a fight; a new icon's pad comes when it ends.

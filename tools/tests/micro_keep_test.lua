@@ -10,6 +10,7 @@ if ROOT == (arg and arg[0]) or ROOT == "" then ROOT = "." end
 
 local ns = setmetatable({}, { __index = function() return function() end end })
 assert(loadfile(ROOT .. "/Bar/GameMicro.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Core/Upgrades.lua"))("ClassicUIForever", ns)
 
 local failed = 0
 local function Check(ok, what)

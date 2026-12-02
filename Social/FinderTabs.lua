@@ -601,14 +601,3 @@ ns.OnToggle(function(key)
         if not side.index then side:SetShown(not FinderWhoHidden()) end
     end
 end)
-
--- dbVersion 35: the finder's Who side tab hidden for every install (dbVersion 28 had kept it for installs from before);
--- Hide Who side tab under Social turns it back.
-function ns.HideFinderWhoNow()
-    local db = ns.db
-    db.hideFinderWho = true
-    for _, shot in pairs(type(db.profiles) == "table" and db.profiles or {}) do
-        if type(shot) == "table" then shot.hideFinderWho = nil end
-    end
-    db.dbVersion = 35
-end
