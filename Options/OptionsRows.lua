@@ -231,13 +231,6 @@ end
 
 -- ToggleChanged refreshes the window; a radio row only turns on. setting: a row standing for a toggle of another page.
 local function BoxClick(self)
-    -- A module addon's switch asks first (Core/Modules.lua); the box shows the list's state until then.
-    if self.native then
-        local on = self:GetChecked() and true or false
-        self:SetChecked(not on)
-        ns.AskModuleSwitch(self.native, on)
-        return
-    end
     local key = self.setting or self.key
     ns.db[key] = (self.radio or self:GetChecked()) and true or false
     ns.ToggleChanged(key)
@@ -742,7 +735,6 @@ function O.BuildRows(child, colW)
                 local box = Checkbox(child, entry[1], entry[2], entry[3], entry.radio)
                 box.needs, box.offBy, box.grayWhen, box.parentOff = entry.needs, entry.offBy, entry.grayWhen, entry.parentOff
                 box.grayIf, box.grayTip, box.hideIf = entry.grayIf, entry.grayTip, entry.hideIf
-                box.native = entry.native
                 if entry.search then box.keyLow = box.keyLow .. " " .. entry.search:lower() end
                 Add(box, entry.parent)
                 box.text:SetWidth(colW - 30 - box.depth * INDENT)

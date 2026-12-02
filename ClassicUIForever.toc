@@ -316,6 +316,7 @@ Options\ThemeRows.lua
 Options\CameraRow.lua
 Options\OptionsRows.lua
 Options\BoxConfirm.lua
+Options\ModuleSwitch.lua
 Options\OptionsWindow.lua
 Options\Profiles.lua
 Options\ProfileText.lua

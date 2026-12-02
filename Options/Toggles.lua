@@ -11,8 +11,8 @@ O.MASTER_PAGE = L["GROUP_ALL_WINDOWS"]
 O.PAGE_NOTES = { [L["GROUP_ALL_WINDOWS"]] = L["OPTWIN_ALL_WINDOWS_NOTE"] }
 
 -- key, label, tooltip; parent: indented, grayed while it (or needs) is off or offBy in force (parentOff: usable when off);
--- hideIf: left out while true; group: a page; radio: one on (drop: a drop down); checks with drop: drop down boxes;
--- windows: All windows' sections. Order drives the list, /fcui help, the reload prompt (Core ToggleTree) and Status.
+-- hideIf: left out while true; group: a page (module: a module addon, switched in its header); radio: one on (drop: a
+-- drop down); checks with drop: drop down boxes; windows: All windows' sections. Order drives the list and /fcui help.
 local SHOW_TIP = L["OPT_TIP_SHOW_HOVER_HIDE"]
 local GRYPHON_TIP = L["OPT_TIP_GRYPHON"]
 local function MinimapRotates() return ns.GetCVarBool("rotateMinimap") == true end
@@ -26,8 +26,6 @@ local function RetailGameBags() return not ns.OnForever() and ns.db.classicBar =
 local function NoFold() return ns.db.bagsBackpackOnly ~= true end
 -- Broad mode's own rows (a package's broad flag, Art/GameArt.lua).
 local function NotBroad() return not (ns.PACKAGE and ns.PACKAGE.broad) end
--- A module addon's switch (Core/Modules.lua): the game's AddOns list for this character; a standalone piece has none.
-local function InPiece() return ns.PACKAGE ~= nil end
 -- Every window, one list sorted by name; a window whose box is on a page of its own shows here too, as the same setting.
 local ALL_WINDOWS = { "characterSheet", "spellBook", "talents", "professionsBook", "tradeSkill", "questLog", "worldMap",
     "bags", "collectionsWindow", "legacyWindow", "panelAchievements", "panelJournal", "panelCalendar", "panelMacros",
@@ -312,9 +310,7 @@ ns.TOGGLES = {
     { "comboPoints", L["OPT_comboPoints"], L["OPT_comboPoints_TIP"] },
     { "resourceDisplay", L["OPT_resourceDisplay"], L["OPT_resourceDisplay_TIP"], search = "prd health power under character" },
 
-    { "moduleNameplates", L["OPT_moduleNameplates"], L["OPT_moduleNameplates_TIP"], group = L["GROUP_NAMEPLATES"],
-        native = "Nameplates", hideIf = InPiece, search = "module addon list reload turn off disable" },
-    { "namePlates", L["OPT_namePlates"], L["OPT_namePlates_TIP"] },
+    { "namePlates", L["OPT_namePlates"], L["OPT_namePlates_TIP"], group = L["GROUP_NAMEPLATES"], module = "Nameplates" },
     { "classColorPlates", L["OPT_classColorPlates"], L["OPT_classColorPlates_TIP"], parent = "namePlates" },
     { "classColorPlatesFriends", L["OPT_classColorFriends"], L["OPT_classColorPlatesFriends_TIP"],
         parent = "classColorPlates", search = "friendly players allies class color only" },

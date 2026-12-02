@@ -43,9 +43,8 @@ local function BuildSettings()
         Settings.CreateCheckbox(cat, setting, tooltip)
     end
 
-    -- A module's switch is the AddOns list (Core/Modules.lua), never a saved setting: left out here.
     for _, entry in ipairs(ns.TOGGLES) do
-        if not entry.native then Checkbox(entry[1], entry[2], entry[3]) end
+        Checkbox(entry[1], entry[2], entry[3])
     end
 
     Settings.RegisterAddOnCategory(cat)
@@ -81,20 +80,11 @@ end
 local function Status()
     ns.Print("textures: " .. ns.db.textureSource)
     for _, entry in ipairs(ns.TOGGLES) do
-        local value = entry.native and ns.ModuleDesired(entry.native) or ns.db[entry[1]]
-        ns.Print("  " .. entry[1] .. " = " .. tostring(value))
+        ns.Print("  " .. entry[1] .. " = " .. tostring(ns.db[entry[1]]))
     end
 end
 
 local function SetBool(key, value)
-    -- A module's switch asks first, as its box does.
-    local id = ns.ModuleOfSwitch(key)
-    if id then
-        local on = value == "on" or value == "true" or value == "1"
-        if not on and value ~= "off" and value ~= "false" and value ~= "0" then on = ns.ModuleDesired(id) ~= true end
-        ns.AskModuleSwitch(id, on)
-        return
-    end
     if value == "on" or value == "true" or value == "1" then
         ns.db[key] = true
     elseif value == "off" or value == "false" or value == "0" then

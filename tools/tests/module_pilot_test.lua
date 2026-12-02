@@ -341,7 +341,7 @@ refuseWrite = false
 local kept = saved.ledger and saved.ledger.account[SIMPLE]
 Check("a refused re-apply keeps the entry as it was", kept and kept.was == "1" and kept.ours == "0")
 
------------------------------------------------------------------- the options: the switch row and its click, the module off at login
+------------------------------------------------------------------ the options: the page header's switch, the module off at login
 
 local function Read(path)
     local handle = assert(io.open(ROOT .. path, "r"))
@@ -358,37 +358,54 @@ local function Cut(path, from, to)
 end
 enabled[me][ADDON] = 0
 Session(false)
-local O = { OffByOn = function() return false end }
-ns.options, ns.BarRowHeld = O, function() return false end
-assert(load("local ns, O = ...\n" .. Cut("/Options/OptionsWindow.lua", "function O.RefreshRows(built)", "\n    end\nend"),
-    "@Options/OptionsWindow.lua"))(ns, O)
-local BoxClick = assert(load("local ns = ...\n" .. Cut("/Options/OptionsRows.lua", "local function BoxClick(self)", "\nend\n")
-    .. "\nreturn BoxClick", "@Options/OptionsRows.lua"))(ns)
-local function Row(key, extra)
-    local row = { key = key, text = { SetFontObject = function() end } }
-    for k, v in pairs(extra or {}) do row[k] = v end
-    function row:SetChecked(on) self.checked = on end
-    function row:GetChecked() return self.checked end
-    function row:SetEnabled(on) self.enabled = on end
-    return row
+local O = {}
+-- The real header code, loaded against the session's namespace.
+local function LoadHeader()
+    assert(load("local ns, O, L = ...\n" .. Cut("/Options/ModuleSwitch.lua", "local MODULE_GREEN", "\nend\n", 1)
+        .. Cut("/Options/ModuleSwitch.lua", "function O.ModuleClick(frame)", "\nend\n")
+        .. Cut("/Options/ModuleSwitch.lua", "function O.ModuleHeader(frame, toggles)",
+            "\n    frame.moduleSwitch:SetEnabled(f.installed == true)\nend\n"), "@Options/ModuleSwitch.lua"))(ns, O, ns.L)
 end
-local switch = Row("moduleNameplates", { native = "Nameplates", toggle = true })
-local feature = Row("fullPlates", { toggle = true })
-local built = { rows = { switch, feature }, parentOf = {} }
-O.RefreshRows(built)
-Check("off at login: the switch shows unchecked", switch.checked == false)
-Check("off at login: the switch can be clicked", switch.enabled == true)
-Check("off at login: its feature rows are grayed", feature.enabled == false)
-switch.checked = true
-BoxClick(switch)
-Check("the click asks, and the box keeps the list's state until then", popups.shown == "FCUI_MODULE_ON"
-    and switch.checked == false and State(ADDON, me) == 0)
+ns.TOGGLES = { { "namePlates", "Nameplates", group = "Nameplates", module = "Nameplates" }, { "fullPlates", "Full" },
+    { "minimap", "Minimap", group = "Minimap" } }
+LoadHeader()
+local function Widget()
+    local w = { shown = false }
+    function w:SetShown(on) self.shown = on end
+    function w:SetText(t) self.text = t end
+    function w:SetTextColor(r, g, b) self.color = { r, g, b } end
+    function w:SetEnabled(on) self.enabled = on end
+    return w
+end
+local frame = { page = "Nameplates", moduleSwitch = Widget(), moduleState = Widget() }
+O.ModuleHeader(frame, true)
+Check("the module page's header shows its switch", frame.moduleSwitch.shown and frame.moduleState.shown)
+Check("off at login: it says Module off, the button says Turn on", frame.moduleState.text == "MODULE_IS_OFF"
+    and frame.moduleSwitch.text == "MODULE_TURN_ON" and frame.moduleSwitch.enabled == true)
+O.ModuleClick(frame)
+Check("the button asks first", popups.shown == "FCUI_MODULE_ON" and State(ADDON, me) == 0)
 Accept()
-Check("the popup's button turns it on in the list and reloads", State(ADDON, me) == 2 and reloads == 1)
+Check("the popup's button turns it on in the list", State(ADDON, me) == 2 and reloads == 1)
+O.ModuleHeader(frame, true)
+Check("before the reload the header says it comes on after it", frame.moduleState.text == "MODULE_ON_NEXT"
+    and frame.moduleSwitch.text == "OPTWIN_TURN_OFF")
+frame.page = "Minimap"
+O.ModuleHeader(frame, true)
+Check("a page that is no module has no switch", not frame.moduleSwitch.shown and not frame.moduleState.shown)
+frame.page = "Nameplates"
+O.ModuleHeader(frame, false)
+Check("no switch over a search or a reading page", not frame.moduleSwitch.shown)
 missing = true
-O.RefreshRows(built)
-Check("a missing folder grays the switch", switch.enabled == false)
+O.ModuleHeader(frame, true)
+Check("a missing folder: said, and the button grayed", frame.moduleState.text == "MODULE_MISSING"
+    and frame.moduleSwitch.enabled == false)
 missing = false
+enabled[me][ADDON] = 2
+Session(true)
+ns.TOGGLES = { { "namePlates", "Nameplates", group = "Nameplates", module = "Nameplates" } }
+LoadHeader()
+O.ModuleHeader(frame, true)
+Check("running and on: Module on, Turn off", frame.moduleState.text == "MODULE_IS_ON" and frame.moduleSwitch.text == "OPTWIN_TURN_OFF")
 
 ------------------------------------------------------------------ a missing module folder
 

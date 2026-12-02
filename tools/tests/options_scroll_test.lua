@@ -48,7 +48,7 @@ local frame = { search = search, pageSearch = search, page = "Action bars", pane
 
 local env = setmetatable({
     HOME = "Home", TITLE = "ClassicUI Forever", HOME_HEAD = 0, L = setmetatable({}, { __index = function(_, k) return k end }),
-    O = { PAGE_NOTES = {} }, NOTE_GAP = 8,
+    O = { PAGE_NOTES = {}, ModuleHeader = function() end }, NOTE_GAP = 8,
     FitList = function() end,
     PlaceRows = function(f) f.listBar:SetRange(RANGE) end,
 }, { __index = _G })

@@ -15,9 +15,8 @@ local EXTRA = { "themeColor", "themeDarkness", "barScale", "microScale", "microW
     "fadeLinkBar8", "fadeLinkStance", "fadeLinkPet" }
 -- The English text picks (read before the profile loads): account-wide.
 -- platesOneSize mirrors two game settings the game keeps per character: a profile would write them on every one.
--- Module switches are the game's AddOns list, never profile data.
 local SKIP = { englishSettings = true, englishNews = true, englishMessages = true,
-    englishWindows = true, platesOneSize = true, moduleNameplates = true }
+    englishWindows = true, platesOneSize = true }
 ns.PROFILE_DEFAULT = DEFAULT
 
 local keys

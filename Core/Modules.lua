@@ -7,15 +7,14 @@ local L = ns.L
 
 -- cvars: name -> the older builds' saved copy (a db key) and the value we wrote, or true when there is none.
 local MODULES = {
-    Nameplates = { addon = "ClassicUIForever_Nameplates", switch = "moduleNameplates", label = "GROUP_NAMEPLATES",
+    Nameplates = { addon = "ClassicUIForever_Nameplates", label = "GROUP_NAMEPLATES",
         keys = { namePlates = true, classColorPlates = true, fullPlates = true, platesOneSize = true },
         cvars = { nameplateSimplifiedTypes = { key = "savedSimplifiedTypes", ours = 0 } } },
 }
 
-local moduleOfKey, ownerOfCVar, legacyOf, switchOf = {}, {}, {}, {}
+local moduleOfKey, ownerOfCVar, legacyOf = {}, {}, {}
 for id, m in pairs(MODULES) do
     m.id = id
-    switchOf[m.switch] = id
     for key in pairs(m.keys) do moduleOfKey[key] = id end
     for name, legacy in pairs(m.cvars) do
         ownerOfCVar[name] = id
@@ -54,15 +53,13 @@ function ns.ModuleInstalled(id)
 end
 
 -- A feature setting of a module that does not run now, or was handed back this session, is off whatever its saved box
--- says (never the module's own switch). A standalone piece has no module addons: its package filter decides, as before.
+-- says. A standalone piece has no module addons: its package filter decides, as before.
 function ns.ModuleKeyOff(key)
     if ns.PACKAGE then return false end
     local id = moduleOfKey[key]
     return id ~= nil and (not running[id] or released[id] == true)
 end
 
--- The module a switch row stands for, if the key is one.
-function ns.ModuleOfSwitch(key) return switchOf[key] end
 
 -- A module addon's first file: its namespace reads and writes ours. In a standalone piece its files are ours already.
 function ForeverClassicUI_AttachModule(addon, moduleNs)

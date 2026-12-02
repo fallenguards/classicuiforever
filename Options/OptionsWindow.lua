@@ -265,6 +265,14 @@ local function PageArea(frame, bottom)
     local find = ns.SearchBox(box, PAGE_SEARCH_W, L["OPTWIN_SEARCH_PAGE"])
     find:SetPoint("TOPRIGHT", box, "TOPRIGHT", -16, -10)
     frame.pageSearch = find
+    -- A module page's switch (Core/Modules.lua): its state and one button, between the title and the page's search.
+    local switch = ns.PanelButton(box, L["OPTWIN_TURN_OFF"], 90)
+    switch:SetPoint("RIGHT", find, "LEFT", -12, 0)
+    switch:SetScript("OnClick", function() O.ModuleClick(frame) end)
+    Tip(switch, L["MODULE_SWITCH"], L["MODULE_SWITCH_TIP"])
+    local state = box:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    state:SetPoint("RIGHT", switch, "LEFT", -8, 0)
+    frame.moduleSwitch, frame.moduleState = switch, state
     -- The game's settings' home page (its ClassicUI Forever entry): every page's buttons in the header, the search
     -- under it, a line while it is empty.
     frame.homeButtons = {}
@@ -432,6 +440,7 @@ local function Show(frame, keepScroll)
     frame.pageTitle:SetText(searching and (_G.SEARCH or L["OPTWIN_SEARCH_TOGGLES"]) or home and TITLE or frame.page)
     local toggles = not searching and not pane and not home
     for _, button in ipairs(frame.pageButtons) do button:SetShown(toggles) end
+    O.ModuleHeader(frame, toggles)
     local own = frame.pageSearch:GetText() or ""
     frame.pageSearch:SetShown(toggles)
     frame.pageSearch.hint:SetShown(own == "")
@@ -498,12 +507,7 @@ function O.RefreshRows(built)
     for _, row in ipairs(built.rows) do
         -- Done by another toggle (offBy): checked and grayed, as it is in force.
         local doneBy = O.OffByOn(row.offBy)
-        -- A module's switch: the AddOns list's state (unknown reads as off), usable whenever its folder is there.
-        if row.native then
-            row:SetChecked(ns.ModuleDesired(row.native) == true)
-        else
-            row:SetChecked(doneBy or ns.db[row.setting or row.key] ~= false)
-        end
+        row:SetChecked(doneBy or ns.db[row.setting or row.key] ~= false)
         -- Disabled and grayed under any parent that is off.
         local on, up = not (row.needs and ns.db[row.needs] == false), row.parent
         -- A module addon's rows while it does not run this session (its switch: the list, Core/Modules.lua).
@@ -516,7 +520,6 @@ function O.RefreshRows(built)
         end
         if on and (ns.BarRowHeld(row.setting or row.key) or doneBy or (row.grayWhen and ns.db[row.grayWhen] == true)
             or (row.grayIf and row.grayIf())) then on = false end
-        if row.native then on = ns.ModuleInstalled(row.native) end
         row:SetEnabled(on)
         -- A button row's label keeps the button's own fonts.
         if not row.button then row.text:SetFontObject(on and (row.font or "GameFontHighlight") or "GameFontDisable") end
@@ -715,10 +718,7 @@ end
 -- setter, a drop group's pick, a button's press. A drop-down of several boxes stays a plain row.
 local function Control(row)
     local key = row.setting or row.key
-    if row.native then
-        return { kind = "check", tooltip = row.tooltip, get = function() return ns.ModuleDesired(row.native) == true end,
-            set = function(on) ns.AskModuleSwitch(row.native, on) end }
-    elseif row.toggle then
+    if row.toggle then
         local radio = row.radio
         return { kind = radio and "radio" or "check", tooltip = row.tooltip,
             get = function() return ns.db[key] ~= false end,
