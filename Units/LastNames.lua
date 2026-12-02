@@ -7,10 +7,13 @@ local IsSecret = ns.IsSecret
 
 local CANDIDATES = { "UnitSurnameOwn", "UnitSurname", "UnitSurnameOther", "UnitSurnameFriendly",
     "UnitSurnameEnemy", "ShowSurnames", "showSurnames" }
-local TRIM_EVENTS = { "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "PLAYER_TARGET_CHANGED", "PLAYER_FOCUS_CHANGED",
+local TRIM_EVENTS = { "PLAYER_TARGET_CHANGED", "PLAYER_FOCUS_CHANGED",
     "UNIT_PET", "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD", "INSTANCE_ENCOUNTER_ENGAGE_UNIT" }
+-- Plates are the Nameplates module's: heard only while it is loaded (ns.NP).
+local PLATE_EVENTS = { "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED" }
 local WATCH_EVENTS = {}
 for _, event in ipairs(TRIM_EVENTS) do WATCH_EVENTS[event] = true end
+for _, event in ipairs(PLATE_EVENTS) do WATCH_EVENTS[event] = true end
 -- The client writes names in its handlers for these too (UnitFrame, CompactUnitFrame).
 local NAME_EVENTS = { "UNIT_NAME_UPDATE", "PLAYER_SOFT_FRIEND_CHANGED", "PLAYER_SOFT_ENEMY_CHANGED",
     "UNIT_ENTERED_VEHICLE", "UNIT_EXITED_VEHICLE", "UNIT_THREAT_LIST_UPDATE" }
@@ -251,7 +254,7 @@ local function Hook()
         after:RegisterEvent("UPDATE_MOUSEOVER_UNIT")
     end
     Requeue()
-    pcall(after.RegisterEvent, after, "NAME_PLATE_CREATED")
+    if ns.NP then ns.RegisterEvents(after, { "NAME_PLATE_CREATED" }) end
     after:SetScript("OnEvent", function(_, event)
         if event == "NAME_PLATE_CREATED" then
             Requeue()
@@ -260,6 +263,7 @@ local function Hook()
         TrimAll()
     end)
     ns.RegisterEvents(driver, TRIM_EVENTS)
+    if ns.NP then ns.RegisterEvents(driver, PLATE_EVENTS) end
     ns.RegisterEvents(driver, NAME_EVENTS)
     driver:RegisterEvent("CVAR_UPDATE")
     driver:SetScript("OnEvent", function(_, event, name, value)

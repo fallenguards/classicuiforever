@@ -46,13 +46,16 @@ function ns.ModuleInstalled(id)
     return ok and reason ~= "MISSING"
 end
 
--- A setting of a module that does not run now is off, whatever its saved box says. A standalone piece has no module
--- addons: its package filter decides, as before.
+-- A feature setting of a module that does not run now, or was handed back this session, is off whatever its saved box
+-- says (never the module's own switch). A standalone piece has no module addons: its package filter decides, as before.
 function ns.ModuleKeyOff(key)
     if ns.PACKAGE then return false end
-    local id = moduleOfKey[key] or switchOf[key]
-    return id ~= nil and not running[id]
+    local id = moduleOfKey[key]
+    return id ~= nil and (not running[id] or released[id] == true)
 end
+
+-- The module a switch row stands for, if the key is one.
+function ns.ModuleOfSwitch(key) return switchOf[key] end
 
 -- A module addon's first file: its namespace reads and writes ours. In a standalone piece its files are ours already.
 function ForeverClassicUI_AttachModule(addon, moduleNs)
@@ -119,16 +122,16 @@ function ns.LedgerWrite(name, value)
     local book = Book(Scope(name), true)
     if not book then return false end
     local entry = book[name]
-    if live == value and not entry then return true end
-    if not entry then
-        entry = { owner = owner, was = live }
-        book[name] = entry
-    end
+    if live == value and (not entry or entry.ours == value) then return true end
+    -- The live value is not ours: the player's (or another addon's) since our last write, so it is the one to give back.
+    local before = live
+    if entry and entry.ours ~= nil and live == entry.ours then before = entry.was end
     if not Write(name, value) then
-        entry.outcome = "failed"
+        -- A failed write leaves an earlier entry as it was.
+        if not entry then book[name] = { owner = owner, was = before, outcome = "failed" } end
         return false
     end
-    entry.ours, entry.outcome = value, "applied"
+    book[name] = { owner = owner, was = before, ours = value, outcome = "applied" }
     return true
 end
 
@@ -196,12 +199,19 @@ local function SetNative(id, on)
     if not (m and me and A and A.EnableAddOn and A.DisableAddOn) then return false end
     pcall(on and A.EnableAddOn or A.DisableAddOn, m.addon, me)
     if ns.ModuleDesired(id) ~= on then return false end
-    if A.SaveAddOns then pcall(A.SaveAddOns) end
+    if A.SaveAddOns and not pcall(A.SaveAddOns) then
+        pcall(on and A.DisableAddOn or A.EnableAddOn, m.addon, me)
+        return false
+    end
     return true
 end
 
--- Only from a popup's button (ns.ReloadForLayout: the layout work first, as every reload of ours).
-local function Reload() ns.ReloadForLayout() end
+-- Only from a popup's button (ns.ReloadForLayout: the layout work first, as every reload of ours). The options show the
+-- new state if the session runs on.
+local function Reload()
+    if ns.RefreshOptionsWindow then ns.RefreshOptionsWindow() end
+    ns.ReloadForLayout()
+end
 
 -- Its settings taken again in this session (turned back on, or the list refused the change): its own passes only.
 local function Reapply(id)
@@ -209,6 +219,7 @@ local function Reapply(id)
     for _, mod in ipairs(ns.modules) do
         if moduleOfKey[mod.key] == id then ns.RunModule(mod) end
     end
+    if ns.RefreshOptionsWindow then ns.RefreshOptionsWindow() end
 end
 
 -- Our options' switch, on the popup's button. Off: hand back first, then the list; if the list refuses, the module
@@ -264,7 +275,7 @@ end
 -- whole suite off) gives its settings back; entries of modules that did not run this session (off, missing, a failed
 -- hand-back) are tried again here, never at login.
 function ns.ModulesLogout()
-    if ns.PACKAGE or not ns.db or not ns.db.ledger then return end
+    if ns.PACKAGE or not ns.db then return end
     local suiteOff = ns.BeingTurnedOff and ns.BeingTurnedOff()
     for id in pairs(MODULES) do
         if running[id] and (suiteOff or ns.ModuleDesired(id) == false) then ns.ModuleHandBack(id) end

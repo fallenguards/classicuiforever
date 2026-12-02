@@ -34,8 +34,10 @@ function geterrorhandler() return function(err) errors = errors + 1 print("error
 function wipe(t) for k in pairs(t) do t[k] = nil end return t end
 C_Timer = { After = function(_, fn) fn() end }
 StaticPopupDialogs = {}
+local coreEvents
 function CreateFrame()
-    return { RegisterEvent = function() end, SetScript = function() end }
+    return { RegisterEvent = function() end,
+        SetScript = function(_, kind, fn) if kind == "OnEvent" and not coreEvents then coreEvents = fn end end }
 end
 
 -- Game settings: per character ones kept per GUID.
@@ -80,7 +82,7 @@ local saved = { fullPlates = true }
 local ns, reloads, popups, suiteOff
 -- A load of the suite: the core's files, and the module's when its addon loads (attached).
 local function Session(attached)
-    reloads, popups = 0, {}
+    reloads, popups, coreEvents = 0, {}, nil
     ns = { L = setmetatable({}, { __index = function(_, k) return k end }), NP = { EachPlate = function() return 0 end } }
     assert(loadfile(ROOT .. "/Core/Core.lua"))("ClassicUIForever", ns)
     assert(loadfile(ROOT .. "/Core/Settings.lua"))("ClassicUIForever", ns)
@@ -104,6 +106,8 @@ local function Session(attached)
 end
 local function Accept() popups[popups.shown].OnAccept() end
 local function Simple() return Store(SIMPLE)[SIMPLE] end
+-- The session's end through the core's own event handler (Core/Core.lua's first frame).
+local function Logout() coreEvents(nil, "PLAYER_LOGOUT") end
 
 ------------------------------------------------------------------ the popup path, a skipped reload, back on
 
@@ -223,6 +227,105 @@ before = writes
 for _ = 1, 20 do ns.ApplyAll() end
 Check("released: the older path never writes again in the session", Simple() == "1" and writes == before)
 saved.savedSimplifiedTypes = nil
+
+------------------------------------------------------------------ an older save with no ledger, unticked in the list
+
+saved.ledger = nil
+saved.savedSimplifiedTypes = "1"
+cvars[SIMPLE] = "0"
+enabled[me][ADDON] = 2
+Session(true)
+enabled[me][ADDON] = 0
+Logout()
+Check("an older save with no ledger: unticked, its value back at logout", Simple() == "1"
+    and saved.savedSimplifiedTypes == nil)
+
+saved.savedSimplifiedTypes = "1"
+cvars[SIMPLE] = "0"
+enabled[me][ADDON] = 2
+Session(true)
+enabled[me][ADDON] = 0
+refuseWrite = true
+Logout()
+refuseWrite = false
+Check("a refused write keeps the older saved value", Simple() == "0" and saved.savedSimplifiedTypes == "1")
+cvars[SIMPLE] = "2"
+Logout()
+Check("a value set since wins over the older saved one", Simple() == "2" and saved.savedSimplifiedTypes == nil)
+
+------------------------------------------------------------------ a change of the player's between passes is the one given back
+
+saved.ledger = nil
+cvars[SIMPLE] = "1"
+enabled[me][ADDON] = 2
+Session(true)
+Check("applied over 1", Simple() == "0")
+cvars[SIMPLE] = "2"
+ns.ApplyAll()
+local again = saved.ledger and saved.ledger.account[SIMPLE]
+Check("the row takes it again", Simple() == "0" and again and again.was == "2")
+enabled[me][ADDON] = 0
+Logout()
+Check("unticked: the player's 2 comes back, not the older 1", Simple() == "2")
+-- A failed re-apply leaves the earlier entry alone.
+enabled[me][ADDON] = 2
+cvars[SIMPLE] = "1"
+Session(true)
+cvars[SIMPLE] = "3"
+refuseWrite = true
+ns.ApplyAll()
+refuseWrite = false
+local kept = saved.ledger and saved.ledger.account[SIMPLE]
+Check("a refused re-apply keeps the entry as it was", kept and kept.was == "1" and kept.ours == "0")
+
+------------------------------------------------------------------ the options: the switch row and its click, the module off at login
+
+local function Read(path)
+    local handle = assert(io.open(ROOT .. path, "r"))
+    local text = handle:read("a")
+    handle:close()
+    return text
+end
+local function Cut(path, from, to)
+    local source = Read(path)
+    local first = source:find(from, 1, true)
+    local last = first and source:find(to, first, true)
+    assert(first and last, path .. ": the code to test is in the file (" .. from .. ")")
+    return source:sub(first, last + #to - 1)
+end
+enabled[me][ADDON] = 0
+Session(false)
+local O = { OffByOn = function() return false end }
+ns.options, ns.BarRowHeld = O, function() return false end
+assert(load("local ns, O = ...\n" .. Cut("/Options/OptionsWindow.lua", "function O.RefreshRows(built)", "\n    end\nend"),
+    "@Options/OptionsWindow.lua"))(ns, O)
+local BoxClick = assert(load("local ns = ...\n" .. Cut("/Options/OptionsRows.lua", "local function BoxClick(self)", "\nend\n")
+    .. "\nreturn BoxClick", "@Options/OptionsRows.lua"))(ns)
+local function Row(key, extra)
+    local row = { key = key, text = { SetFontObject = function() end } }
+    for k, v in pairs(extra or {}) do row[k] = v end
+    function row:SetChecked(on) self.checked = on end
+    function row:GetChecked() return self.checked end
+    function row:SetEnabled(on) self.enabled = on end
+    return row
+end
+local switch = Row("moduleNameplates", { native = "Nameplates", toggle = true })
+local feature = Row("fullPlates", { toggle = true })
+local built = { rows = { switch, feature }, parentOf = {} }
+O.RefreshRows(built)
+Check("off at login: the switch shows unchecked", switch.checked == false)
+Check("off at login: the switch can be clicked", switch.enabled == true)
+Check("off at login: its feature rows are grayed", feature.enabled == false)
+switch.checked = true
+BoxClick(switch)
+Check("the click asks, and the box keeps the list's state until then", popups.shown == "FCUI_MODULE_ON"
+    and switch.checked == false and State(ADDON, me) == 0)
+Accept()
+Check("the popup's button turns it on in the list and reloads", State(ADDON, me) == 2 and reloads == 1)
+missing = true
+O.RefreshRows(built)
+Check("a missing folder grays the switch", switch.enabled == false)
+missing = false
 
 ------------------------------------------------------------------ a missing module folder
 

@@ -498,8 +498,9 @@ function O.RefreshRows(built)
     for _, row in ipairs(built.rows) do
         -- Done by another toggle (offBy): checked and grayed, as it is in force.
         local doneBy = O.OffByOn(row.offBy)
+        -- A module's switch: the AddOns list's state (unknown reads as off), usable whenever its folder is there.
         if row.native then
-            row:SetChecked(ns.ModuleDesired(row.native) ~= false)
+            row:SetChecked(ns.ModuleDesired(row.native) == true)
         else
             row:SetChecked(doneBy or ns.db[row.setting or row.key] ~= false)
         end
@@ -515,6 +516,7 @@ function O.RefreshRows(built)
         end
         if on and (ns.BarRowHeld(row.setting or row.key) or doneBy or (row.grayWhen and ns.db[row.grayWhen] == true)
             or (row.grayIf and row.grayIf())) then on = false end
+        if row.native then on = ns.ModuleInstalled(row.native) end
         row:SetEnabled(on)
         -- A button row's label keeps the button's own fonts.
         if not row.button then row.text:SetFontObject(on and (row.font or "GameFontHighlight") or "GameFontDisable") end
@@ -713,7 +715,10 @@ end
 -- setter, a drop group's pick, a button's press. A drop-down of several boxes stays a plain row.
 local function Control(row)
     local key = row.setting or row.key
-    if row.toggle then
+    if row.native then
+        return { kind = "check", tooltip = row.tooltip, get = function() return ns.ModuleDesired(row.native) == true end,
+            set = function(on) ns.AskModuleSwitch(row.native, on) end }
+    elseif row.toggle then
         local radio = row.radio
         return { kind = radio and "radio" or "check", tooltip = row.tooltip,
             get = function() return ns.db[key] ~= false end,

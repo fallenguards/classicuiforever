@@ -779,3 +779,8 @@ ns.OnToggle(function(key)
         PaintNameOver()
     end
 end)
+
+-- The game's own plates take the theme's art while ours are off (Art/GameArt.lua): each new one, the frame after.
+ns.EventFrame("NAME_PLATE_UNIT_ADDED", function()
+    if ns.ready then ns.Sched.NextFrame("gameArt.plates", ns.GameArtNewPlates) end
+end)

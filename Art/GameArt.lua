@@ -478,9 +478,8 @@ end
 ns.EventFrame({ "ADDON_LOADED", "GROUP_ROSTER_UPDATE" }, function()
     if ns.ready then ns.Sched.NextFrame("gameArt", Sync) end
 end)
-ns.EventFrame("NAME_PLATE_UNIT_ADDED", function()
-    if ns.ready then ns.Sched.NextFrame("gameArt.plates", NewPlates) end
-end)
+-- New plates: the Nameplates module listens (its own file), so with it off the core hears no plate event.
+ns.GameArtNewPlates = NewPlates
 
 -- After every other module (last in ns.MODULE_ORDER), in a fight too: only colours change.
 ns.RegisterModule("bronzeTheme", { id = "gameArt", apply = Sync, restore = Sync, inFight = true })
