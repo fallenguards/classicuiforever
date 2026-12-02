@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the plates' aura rings (Units/NamePlateAuras.lua): an aura change tints the rings of
+-- Offline test under Lua 5.4 for the plates' aura rings (Modules/ClassicUIForever_Nameplates/NamePlateAuras.lua): an aura change tints the rings of
 -- the plate it came from, not every plate (#127: every UNIT_AURA on any plate walked all of them).
 -- Run from the addon root: lua tools/tests/plate_rings_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
@@ -49,7 +49,7 @@ local ns = {
     },
 }
 
-local load_ok, err = pcall(function() assert(loadfile(ROOT .. "/Units/NamePlateAuras.lua", "t", _G))(nil, ns) end)
+local load_ok, err = pcall(function() assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Nameplates/NamePlateAuras.lua", "t", _G))(nil, ns) end)
 Check(load_ok, "the ring code loads (" .. tostring(err) .. ")")
 if not load_ok then os.exit(1) end
 

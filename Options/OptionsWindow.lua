@@ -498,13 +498,19 @@ function O.RefreshRows(built)
     for _, row in ipairs(built.rows) do
         -- Done by another toggle (offBy): checked and grayed, as it is in force.
         local doneBy = O.OffByOn(row.offBy)
-        row:SetChecked(doneBy or ns.db[row.setting or row.key] ~= false)
+        if row.native then
+            row:SetChecked(ns.ModuleDesired(row.native) ~= false)
+        else
+            row:SetChecked(doneBy or ns.db[row.setting or row.key] ~= false)
+        end
         -- Disabled and grayed under any parent that is off.
         local on, up = not (row.needs and ns.db[row.needs] == false), row.parent
+        -- A module addon's rows while it does not run this session (its switch: the list, Core/Modules.lua).
+        if ns.ModuleKeyOff(row.setting or row.key) then on = false end
         -- parentOff: under its parent for when that is unchecked (its grayWhen grays it while checked).
         if row.parentOff then up = parentOf[up] end
         while up do
-            if ns.db[up] == false then on = false break end
+            if ns.db[up] == false or ns.ModuleKeyOff(up) then on = false break end
             up = parentOf[up]
         end
         if on and (ns.BarRowHeld(row.setting or row.key) or doneBy or (row.grayWhen and ns.db[row.grayWhen] == true)

@@ -26,6 +26,8 @@ local function RetailGameBags() return not ns.OnForever() and ns.db.classicBar =
 local function NoFold() return ns.db.bagsBackpackOnly ~= true end
 -- Broad mode's own rows (a package's broad flag, Art/GameArt.lua).
 local function NotBroad() return not (ns.PACKAGE and ns.PACKAGE.broad) end
+-- A module addon's switch (Core/Modules.lua): the game's AddOns list for this character; a standalone piece has none.
+local function InPiece() return ns.PACKAGE ~= nil end
 -- Every window, one list sorted by name; a window whose box is on a page of its own shows here too, as the same setting.
 local ALL_WINDOWS = { "characterSheet", "spellBook", "talents", "professionsBook", "tradeSkill", "questLog", "worldMap",
     "bags", "collectionsWindow", "legacyWindow", "panelAchievements", "panelJournal", "panelCalendar", "panelMacros",
@@ -310,7 +312,9 @@ ns.TOGGLES = {
     { "comboPoints", L["OPT_comboPoints"], L["OPT_comboPoints_TIP"] },
     { "resourceDisplay", L["OPT_resourceDisplay"], L["OPT_resourceDisplay_TIP"], search = "prd health power under character" },
 
-    { "namePlates", L["OPT_namePlates"], L["OPT_namePlates_TIP"], group = L["GROUP_NAMEPLATES"] },
+    { "moduleNameplates", L["OPT_moduleNameplates"], L["OPT_moduleNameplates_TIP"], group = L["GROUP_NAMEPLATES"],
+        native = "Nameplates", hideIf = InPiece, search = "module addon list reload turn off disable" },
+    { "namePlates", L["OPT_namePlates"], L["OPT_namePlates_TIP"] },
     { "classColorPlates", L["OPT_classColorPlates"], L["OPT_classColorPlates_TIP"], parent = "namePlates" },
     { "classColorPlatesFriends", L["OPT_classColorFriends"], L["OPT_classColorPlatesFriends_TIP"],
         parent = "classColorPlates", search = "friendly players allies class color only" },

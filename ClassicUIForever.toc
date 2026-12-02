@@ -67,6 +67,7 @@ Locales\itIT_Map.lua
 Core\Core.lua
 Core\Defaults.lua
 Core\Settings.lua
+Core\Modules.lua
 Core\Profiles.lua
 Core\Package.lua
 Core\ProfileText.lua
@@ -186,10 +187,6 @@ Map\MinimapSquare.lua
 Map\MinimapToggle.lua
 Map\ZoneTerritory.lua
 UI\ClassicFonts.lua
-Units\NamePlates.lua
-Units\NamePlateText.lua
-Units\NamePlateOptions.lua
-Units\NamePlateAuras.lua
 Quest\QuestTracker.lua
 Quest\QuestWatch.lua
 Quest\QuestLogData.lua

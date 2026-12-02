@@ -9,7 +9,7 @@
       "Core/Core.lua": 1,
       "Map/MapFade.lua": 1,
       "Units/LastNames.lua": 2,
-      "Units/NamePlateOptions.lua": 1
+      "Modules/ClassicUIForever_Nameplates/NamePlateOptions.lua": 1
     },
     "HOOK": {
       "Bar/BarSkins.lua": 6,
@@ -72,7 +72,7 @@
       "Skills/TradeSkill.lua": 1,
       "Units/HoverNumbers.lua": 1,
       "Units/MirrorTimers.lua": 1,
-      "Units/NamePlates.lua": 1,
+      "Modules/ClassicUIForever_Nameplates/NamePlates.lua": 1,
       "Units/UnitFrames.lua": 1
     },
     "POINTONCE": {

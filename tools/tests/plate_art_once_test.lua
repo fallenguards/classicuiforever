@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the plates' own art (Units/NamePlates.lua): drawn on a bar's first layout and again
+-- Offline test under Lua 5.4 for the plates' own art (Modules/ClassicUIForever_Nameplates/NamePlates.lua): drawn on a bar's first layout and again
 -- after a toggle, not on every layout (#127: every re-lay and every cast start and stop drew it all again).
 -- Run from the addon root: lua tools/tests/plate_art_once_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
@@ -15,7 +15,7 @@ local function Check(ok, what)
     end
 end
 
-local handle = assert(io.open(ROOT .. "/Units/NamePlates.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Nameplates/NamePlates.lua", "r"))
 local source = handle:read("a")
 handle:close()
 local last = source:find("-- From our passes, never a client hook", 1, true)

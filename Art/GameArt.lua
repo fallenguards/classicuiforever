@@ -371,9 +371,10 @@ end
 local function ButtonArt(button) ns.EachRegion(button, Match) end
 local function PlateArt(plate) Walk(plate, 0) end
 
--- Plates come and go: each new one walked as it shows, while the game's own plates are up.
+-- Plates come and go: each new one walked as it shows, while the game's own plates are up. Only with the Nameplates
+-- module running (ns.NP): with it off the plates are the game's alone.
 local function NewPlates()
-    if ns.ModuleInForce("namePlates") then return end
+    if not ns.NP or ns.ModuleInForce("namePlates") then return end
     wipe(want)
     ns.NP.EachPlate(PlateArt)
     Tint()
@@ -434,7 +435,7 @@ local function Sync()
         if frame then Root(frame) end
     end
     if not ns.ModuleInForce("buttons") and ns.ForEachActionButton then ns.ForEachActionButton(ButtonArt) end
-    if not ns.ModuleInForce("namePlates") then ns.NP.EachPlate(PlateArt) end
+    if ns.NP and not ns.ModuleInForce("namePlates") then ns.NP.EachPlate(PlateArt) end
     if BROAD and ns.ThemeFor() then ns.EachChild(UIParent, BroadRoot) end
     Tint()
     -- Broad keeps what it painted: its windows are walked once, not each pass, and the paint itself follows the theme

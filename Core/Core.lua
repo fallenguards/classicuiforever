@@ -164,6 +164,8 @@ end
 -- alone never applies).
 local function ModuleOn(key)
     if ns.db[key] == false or not ns.PackageRuns(key) then return false end
+    -- A module addon's setting while that addon does not run (Core/Modules.lua).
+    if ns.ModuleKeyOff and ns.ModuleKeyOff(key) then return false end
     ToggleTree()
     local need = toggleNeeds and toggleNeeds[key]
     if need and need ~= key and not ModuleOn(need) then return false end
@@ -609,6 +611,8 @@ frame:SetScript("OnEvent", function(_, event, arg1)
         pcall(ns.RepairDamageNumbers)
         pcall(ns.GiveBackPlateStyle)
         pcall(ns.StoreProfile)
+        -- Module addons the list turned off (or the whole suite): their game settings back, failed ones again.
+        pcall(ns.ModulesLogout)
         -- Disabled in the addon list: the last chance to hand the UI back.
         if ns.BeingTurnedOff and ns.BeingTurnedOff() and ns.HandBack then pcall(ns.HandBack) end
         return

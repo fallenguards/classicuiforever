@@ -1,0 +1,16 @@
+## Interface: 16001, 120100, 120105, 120107
+## Title: ClassicUI Forever: Nameplates
+## Notes: The 1.x nameplates of ClassicUI Forever. Off: the game's own nameplates and their settings come back.
+## Author: justawower
+## Version: 0.66.0
+## IconTexture: Interface\MainMenuBar\UI-MainMenuBar-EndCap-Dwarf
+## Category: UI
+## Group: ClassicUIForever
+## Dependencies: ClassicUIForever
+## DefaultState: enabled
+
+Attach.lua
+NamePlates.lua
+NamePlateText.lua
+NamePlateOptions.lua
+NamePlateAuras.lua

@@ -135,7 +135,8 @@ Check(opened == 2, "our finder on: sent to ours, as before")
 
 -- The options row: under Group finder, usable only while it is unchecked.
 local O = { OffByOn = function() return false end }
-local ons = { options = O, db = db, BarRowHeld = function() return false end }
+local ons = { options = O, db = db, BarRowHeld = function() return false end,
+    ModuleKeyOff = function() return false end }
 Run("local ns, O = ...\n" .. Cut("/Options/OptionsWindow.lua", "function O.RefreshRows(built)", "\n    end\nend"),
     "Options/OptionsWindow.lua", ons, O)
 local function Row(key, parent, extra)

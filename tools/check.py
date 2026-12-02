@@ -83,7 +83,7 @@ ALLOWED = {
               "Options/LookPick.lua": "the color picker's first-run look pick"},
     "GAMEMENU": {"UI/Escape.lua": "ns.CloseWithGameMenu", "Options/GameMenu.lua": "the game menu look"},
     "OWNRELOAD": {"Options/Layout.lua": "ns.ReloadForLayout and the turn-off popup's own press"},
-    "PLATES": {"Units/NamePlates.lua": "ns.NP.EachPlate"},
+    "PLATES": {"Modules/ClassicUIForever_Nameplates/NamePlates.lua": "ns.NP.EachPlate"},
     "CLASSCOLOR": {"UI/Colors.lua": "ns.ClassRGB"},
     # Frames that never stand inside a window the gamepad navigates.
     "NAVFRAME": {"Core/": "ns.NewFrame itself, and the core's own frames", "Art/": "no windows",
@@ -115,8 +115,8 @@ ALLOWED_SITES = {
         "Units/HoverNumbers.lua:HOVER_EVENTS": "registered only while a hover number shows; HoverRefresh matches the unit",
         "Units/LastNames.lua:TRIM_EVENTS": "only with Hide Last Names on; the trim is keyed per frame",
         "Units/LastNames.lua:NAME_EVENTS": "only with Hide Last Names on; a unit's event re-trims only its own texts",
-        "Units/NamePlates.lua:PLATE_EVENTS": "plates show every unit; OnEvent looks the plate up by its unit",
-        "Units/NamePlateAuras.lua:RING_EVENTS": "nameplate units cannot be listed; other units return first thing",
+        "Modules/ClassicUIForever_Nameplates/NamePlates.lua:PLATE_EVENTS": "plates show every unit; OnEvent looks the plate up by its unit",
+        "Modules/ClassicUIForever_Nameplates/NamePlateAuras.lua:RING_EVENTS": "nameplate units cannot be listed; other units return first thing",
         "Units/UnitFrames.lua:DRIVER_EVENTS": "OnEvent drops units the frames do not show (ShownUnit)",
     },
     "REGEVENTS": {
@@ -144,7 +144,8 @@ ALLOWED_SITES = {
     },
 }
 # Wrapper bodies where a raw CVar call is the point: only these, only in these files.
-CVAR_WRAPPERS = ("ns.SetCVar", "ns.WriteCVar", "ns.GetCVar", "ns.GetCVarBool", "ns.GetCVarDefault")
+CVAR_WRAPPERS = ("ns.SetCVar", "ns.WriteCVar", "ns.GetCVar", "ns.GetCVarBool", "ns.GetCVarDefault",
+                 "ns.GetCVarPerCharacter")
 ALLOWED_BODIES = {
     "CVAR": {"Core/Settings.lua": CVAR_WRAPPERS, "Core/Util.lua": CVAR_WRAPPERS},
     "CVARREAD": {"Core/Settings.lua": CVAR_WRAPPERS, "Core/Util.lua": CVAR_WRAPPERS},
@@ -154,7 +155,7 @@ ALLOWED_BODIES = {
 DEV_NAMES = frozenset((
     "LootRollsWindow", "walkFns", "ERA_TIP_FILL", "TooltipRim", "stopped", "savedFirst", "ThemeListsOf", "MicroButtonList", "barMoved", "bandPasses", "stripPasses", "OnBarLaid", "OnMinimapLaid", "OnSpellBarPlaced",
     "DevLabel", "EscOursOpen", "MapMarkers", "DevNoGuild", "DevNoCost", "DevFriendRequests", "DevLockedSlots", "WindowRowState", "WindowFightState",
-    "CharacterCameraInfo", "PassRan", "RunModule", "db", "Persist", "Print", "BeginOutput", "FlushNotice", "debugSink", "debugFlushNotice",
+    "CharacterCameraInfo", "PassRan", "RunModule", "LedgerEntry", "ModuleFacts", "db", "Persist", "Print", "BeginOutput", "FlushNotice", "debugSink", "debugFlushNotice",
     "missing", "mirrorLoaded", "SkinBank", "ClassicLayoutActive", "GetMainBar", "BandBarsToUnpinned", "SystemMoved",
     "DressLootRoll", "ToggleSpellBook", "CombatNumbersInfo", "ClassicBarActive", "hookFns", "MODULE_ORDER", "modules",
     "BronzeOn", "DrainBronze", "UndrainBronze", "band", "Sched", "DB_DEFAULTS", "OpenGuildRoster", "sheet",
@@ -194,7 +195,7 @@ FIX = {
                       "frame type instead",
     "ADDONFORBID": "route it through a secure pad clicking the client's own button, or leave it to the client's code",
     "PLATESHIELD": "set it blind (SetSize, ClearAllPoints, SetPoint) and give it back with the client's own values "
-                   "(EraShield in Units/NamePlates.lua)",
+                   "(EraShield in Modules/ClassicUIForever_Nameplates/NamePlates.lua)",
     "PASSWRITE": "write only on change: ns.SetScaleIf, ns.SetPointIf, ns.SetTwoPointsIf (Core/Setters.lua)",
     "MASKPATH": "wrap it in its own parentheses, SetMaskTexture((ns.TexPath(key))), so only the first path goes",
     "MASKWEAR": "mask through ns.WearMask(tex, mask, on) (Art/ThemeLayers.lua), which masks the theme's layers of it too",
@@ -285,7 +286,7 @@ FIX = {
     "SHAREDART": "use ns.SearchClear / ns.RedButtonArt / ns.RED_COORDS (UI/Controls.lua), ns.ART.PAGE_PREV / "
                  "PAGE_NEXT (UI/Dress.lua) or ns.PanelToggleFace",
     "POINTONCE": "use ns.SetPointOnce(X, ...) (Core/Setters.lua); keep two-point anchors as they are",
-    "PLATES": "use ns.NP.EachPlate(fn, withForbidden) (Units/NamePlates.lua)",
+    "PLATES": "use ns.NP.EachPlate(fn, withForbidden) (Modules/ClassicUIForever_Nameplates/NamePlates.lua)",
     "CLASSCOLOR": "use ns.ClassRGB(classFile) (UI/Colors.lua) and test its answer with IsSecret(r) or r: where the game "
                   "hides the class it hands back the game's class color as hidden values a color call still takes",
     "NAVFRAME": "make it with ns.NewFrame (Core/Gamepad.lua): the gamepad's CreateFrame hook re-reads an open window's "
@@ -605,7 +606,7 @@ MESSAGES = {
     "UNITEVENTS": "UNIT_ events registered for every unit (each nameplate and group member's copy runs the handler)",
     "SYSBASE": "anchor or scale of a bar or edit mode system through the client's wrapper (its snap note taints the next drag)",
     "SHAREDART": "shared control art copied (clear icon, red button coords or page arrow paths)",
-    "PLATES": "nameplate loop by hand outside Units/NamePlates.lua",
+    "PLATES": "nameplate loop by hand outside Modules/ClassicUIForever_Nameplates/NamePlates.lua",
     "CLASSCOLOR": "a class color looked up outside ns.ClassRGB (one that dropped a class the game hides left every enemy "
                   "player's plate red in battlegrounds, 2026-11-23)",
     "NAVFRAME": "a frame made with a parent in window code by raw CreateFrame",
@@ -2132,10 +2133,30 @@ def eol_hits(root, have_git):
     return hits
 
 
+# Module addons (Modules/<Addon>/<Addon>.toc) load after the core: their entries, prefixed with their folder, follow the
+# core's in one listing, so the load order, the TOC rule and the one-TOC-per-file rule see every shipped file.
+MODULE_TOC = re.compile(r"^Modules/[^/]+/[^/]+\.toc$")
+
+
+def module_tocs(paths):
+    return sorted(p for p in paths if MODULE_TOC.match(p))
+
+
+def combined_toc(core_text, module_texts):
+    out = [(core_text or "").replace("\r\n", "\n").rstrip("\n")]
+    for path in sorted(module_texts):
+        folder = path.rsplit("/", 1)[0]
+        for _, entry in toc_entries(module_texts[path] or ""):
+            out.append(folder + "/" + entry)
+    return "\n".join(out)
+
+
 def toc_hits(tracked, toc_text):
     hits, listed = [], set()
     tracked_set = set(tracked)
     for no, entry in toc_entries(toc_text):
+        if entry in listed:
+            hits.append((TOC_NAME, no, "TOC", "toc entry %s is listed twice (one TOC per file)" % entry, entry))
         listed.add(entry)
         if entry not in tracked_set:
             hits.append((TOC_NAME, no, "TOC", "toc entry %s is not a tracked file (check its case)" % entry, entry))
@@ -2363,7 +2384,8 @@ def run(argv):
         raw = git(root, ["diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR"])
         targets = [p.decode("utf-8") for p in raw.split(b"\0") if p]
         targets = [p for p in targets if in_scope(p) and p in corpus]
-        toc_text = read_index(root, [TOC_NAME]).get(TOC_NAME, "")
+        tocs = read_index(root, [TOC_NAME] + module_tocs(tracked))
+        toc_text = combined_toc(tocs.get(TOC_NAME, ""), {p: t for p, t in tocs.items() if p != TOC_NAME})
         baseline_text = read_index(root, [BASELINE_NAME]).get(BASELINE_NAME)
     else:
         corpus = {}
@@ -2380,7 +2402,8 @@ def run(argv):
                     targets.append(rel)
         else:
             targets = sorted(corpus)
-        toc_text = read_disk(root, TOC_NAME)
+        toc_text = combined_toc(read_disk(root, TOC_NAME),
+                                {p: read_disk(root, p) for p in module_tocs(tracked) if os.path.isfile(os.path.join(root, p))})
         tracked = [p for p in tracked if os.path.isfile(os.path.join(root, p))]
         tracked += [t for t in targets if t not in tracked]
 

@@ -67,7 +67,10 @@ function ns.SetCVarOrHold(name, value)
     ns.SetCVar(name, value)
 end
 
+-- A held pick of a module already handed back (Core/Modules.lua) is dropped, not written over the hand-back.
 function ns.WriteHeldCVars()
-    for name, value in pairs(ns.heldCVars) do ns.SetCVar(name, value) end
+    for name, value in pairs(ns.heldCVars) do
+        if not ns.CVarReleased(name) then ns.SetCVar(name, value) end
+    end
     wipe(ns.heldCVars)
 end

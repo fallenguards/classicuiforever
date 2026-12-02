@@ -33,7 +33,7 @@ local GROUPS = {
         "Units/UnitFrames.lua" },
     { "Units/BuffArrow.lua" }, { "Units/CastBars.lua" }, { "Units/SwingTimers.lua" }, { "Units/ResourceDisplay.lua" },
     { "Units/StatusFont.lua" }, { "Units/MirrorTimers.lua" }, { "Units/ComboPoints.lua" },
-    { "Units/NamePlates.lua", "Units/NamePlateOptions.lua" }, { "Units/LastNames.lua" },
+    { "Modules/ClassicUIForever_Nameplates/NamePlates.lua", "Modules/ClassicUIForever_Nameplates/NamePlateOptions.lua" }, { "Units/LastNames.lua" },
     { "Windows/Bags.lua" }, { "Windows/Chat.lua" }, { "Windows/DamageMeter.lua" }, { "Windows/LootRoll.lua" },
     { "Windows/WindowChrome.lua", "Windows/Panels.lua" },
 }

@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the nameplates' answer to a changed CVar, target and focus (Units/NamePlates.lua).
+-- Offline test under Lua 5.4 for the nameplates' answer to a changed CVar, target and focus (Modules/ClassicUIForever_Nameplates/NamePlates.lua).
 -- Every CVar written by the game or any addon laid every plate out twice; now only one named for the plates does. The
 -- names below are the ones the client's plate files listen to (Blizzard_NamePlates, the same on both clients); ours are
 -- read from our files. A target or focus change re-lays only the plate that lost it and the one that gained it (#127).
@@ -26,7 +26,7 @@ end
 
 ------------------------------------------------------------------ the event handler, cut out of the file and run
 
-local source = ReadFile("/Units/NamePlates.lua")
+local source = ReadFile("/Modules/ClassicUIForever_Nameplates/NamePlates.lua")
 local first = source:find("local ALL_EVENTS = {", 1, true)
 local last = source:find("local function Apply()", 1, true)
 Check(first and last and last > first, "the plates' event handler is in the file")
@@ -82,7 +82,7 @@ end
 ------------------------------------------------------------------ ours, read from our files
 
 local ours = 0
-for _, path in ipairs({ "/Units/NamePlates.lua", "/Units/NamePlateOptions.lua" }) do
+for _, path in ipairs({ "/Modules/ClassicUIForever_Nameplates/NamePlates.lua", "/Modules/ClassicUIForever_Nameplates/NamePlateOptions.lua" }) do
     local text = ReadFile(path)
     for name in text:gmatch('_CVAR = "([^"]+)"') do
         ours = ours + 1

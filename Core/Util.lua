@@ -91,6 +91,14 @@ function ns.GetCVar(name)
     return nil
 end
 
+-- Whether the game keeps this setting per character (else per account or this computer).
+function ns.GetCVarPerCharacter(name)
+    local info = C_CVar and C_CVar.GetCVarInfo
+    if name == nil or type(info) ~= "function" then return false end
+    local ok, _, _, _, perCharacter = pcall(info, name)
+    return ok and perCharacter == true
+end
+
 -- nil when missing or the call fails.
 function ns.GetCVarBool(name)
     if name == nil or not (C_CVar and C_CVar.GetCVarBool) then return nil end

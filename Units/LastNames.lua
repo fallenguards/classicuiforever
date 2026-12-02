@@ -232,7 +232,8 @@ end
 
 local function WatchAll()
     WatchFrames()
-    ns.NP.EachPlate(WatchPlate, true)
+    -- Plates are the Nameplates module's: with it off, the game's plates keep their names.
+    if ns.NP then ns.NP.EachPlate(WatchPlate, true) end
     WatchFrameEdges()
 end
 

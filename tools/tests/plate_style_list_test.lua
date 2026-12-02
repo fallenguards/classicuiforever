@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for Classic in the game's nameplate Style list (Units/NamePlateOptions.lua). Our plate
+-- Offline test under Lua 5.4 for Classic in the game's nameplate Style list (Modules/ClassicUIForever_Nameplates/NamePlateOptions.lua). Our plate
 -- draws over every game style, so a pick in Options, Nameplates, Style changed only the settings preview (2026-11-21).
 -- Classic there turns our Nameplates on, the game's styles turn it off, and with ours on the game's rows show unpicked.
 -- Run from the addon root: lua tools/tests/plate_style_list_test.lua (CI runs every tools/tests/*_test.lua).
@@ -72,7 +72,7 @@ local ns = {
     MissingPiece = function(what) missing[#missing + 1] = what end,
     ToggleChanged = function(key) toggled[#toggled + 1] = key .. "=" .. tostring(db[key]) end,
 }
-assert(loadfile(ROOT .. "/Units/NamePlateOptions.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Nameplates/NamePlateOptions.lua"))("ClassicUIForever", ns)
 
 local List = ns.NP.ListClassicStyle
 Check(type(List) == "function", "the Style list hook is shared")

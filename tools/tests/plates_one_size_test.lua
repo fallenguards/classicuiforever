@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for Same size near and far (Units/NamePlateOptions.lua): the box mirrors the two plate
+-- Offline test under Lua 5.4 for Same size near and far (Modules/ClassicUIForever_Nameplates/NamePlateOptions.lua): the box mirrors the two plate
 -- scale CVars, which the game keeps per character, and only a click writes them, held in a fight.
 -- Run from the addon root: lua tools/tests/plates_one_size_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
@@ -35,13 +35,16 @@ C_CVar = {
 local ns = { L = setmetatable({}, { __index = function(_, k) return k end }), NP = { EachPlate = function() return 0 end } }
 assert(loadfile(ROOT .. "/Core/Core.lua"))("ClassicUIForever", ns)
 assert(loadfile(ROOT .. "/Core/Settings.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Core/Modules.lua"))("ClassicUIForever", ns)
 -- Core/Util.lua's readers as the addon has them: a read is noted for the pass.
 function ns.GetCVar(name) ns.NoteCVarRead(name) return cvars[name] end
 function ns.GetCVarDefault(name) return DEFAULTS[name] end
+function ns.GetCVarPerCharacter() return true end
+function UnitGUID() return "Player-1-0001" end
 function ns.PackageRuns() return true end
 function ns.EventFrame() return { UnregisterAllEvents = function() end } end
 ns.RELOAD_KEYS = {}
-assert(loadfile(ROOT .. "/Units/NamePlateOptions.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Nameplates/NamePlateOptions.lua"))("ClassicUIForever", ns)
 
 local failed, passed = 0, 0
 local function Check(what, ok)

@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the moused-over plate's glow (Units/NamePlates.lua LookGlows, OverGlow, OverLeft): the
+-- Offline test under Lua 5.4 for the moused-over plate's glow (Modules/ClassicUIForever_Nameplates/NamePlates.lua LookGlows, OverGlow, OverLeft): the
 -- client fires UPDATE_MOUSEOVER_UNIT when the mouse finds a unit, never when it leaves one, so the glow stayed lit until
 -- another unit was hovered. While a plate glows for the mouse a watch looks again and sleeps once it is gone.
 -- Run from the addon root: lua tools/tests/plate_hover_test.lua (CI runs every tools/tests/*_test.lua).
@@ -18,11 +18,11 @@ end
 local function Cut(source, from, to)
     local first = source:find(from, 1, true)
     local last = first and source:find(to, first, true)
-    assert(first and last, "the code to test is in Units/NamePlates.lua")
+    assert(first and last, "the code to test is in Modules/ClassicUIForever_Nameplates/NamePlates.lua")
     return source:sub(first, last - 1)
 end
 
-local handle = assert(io.open(ROOT .. "/Units/NamePlates.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Nameplates/NamePlates.lua", "r"))
 local source = handle:read("a")
 handle:close()
 

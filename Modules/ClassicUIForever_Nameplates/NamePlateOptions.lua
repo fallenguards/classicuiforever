@@ -132,18 +132,6 @@ function NP.ClassColor(unitFrame, isPlayer)
     if r then Paint(health, r, g, b) else NP.Unpaint(health) end
 end
 
--- Builds that set the game's plate style kept the player's: it goes back as the session ends. The game's Classic style
--- does not fit the plates it locks (friends in dungeons). A CVar write runs its listeners as ours.
-function ns.GiveBackPlateStyle()
-    local db = ns.db
-    if not db then return end
-    local was = db.cvarWas and db.cvarWas[STYLE_CVAR]
-    if was == nil then was = db.savedNamePlateStyle end
-    db.savedNamePlateStyle = nil
-    if db.cvarWas then db.cvarWas[STYLE_CVAR] = nil end
-    if was ~= nil then ns.WriteCVar(STYLE_CVAR, tostring(was)) end
-end
-
 -- Our plate as Classic in the game's nameplate Style list (ours draws over every game style): Classic turns ours on,
 -- a game style off. Only the menu's own hooks, run in the game's protected calls: the game's rows still write the CVar,
 -- ours never does (a CVar write runs its listeners as ours).
@@ -240,19 +228,25 @@ ns.OnToggle(function(key)
     end
 end)
 
--- 1.x had no simplified plates (friendlies, minions, minor mobs small until targeted): off, value saved.
+-- 1.x had no simplified plates (friendlies, minions, minor mobs small until targeted): off. The value before goes in the
+-- ledger (Core/Modules.lua), given back when this row or the module goes off. A value an older build saved
+-- (savedSimplifiedTypes) keeps its own path, given back by this row or the whole addon's turn-off, as before.
 local function FullPlatesApply()
-    if not (C_CVar and C_CVar.GetCVar and C_CVar.SetCVar) then return end
+    if not (C_CVar and C_CVar.GetCVar and C_CVar.SetCVar) or ns.ModuleReleased("Nameplates") then return end
     local current = ns.GetCVar(SIMPLIFIED_CVAR)
-    -- Forever answers an empty string: only save and clear a real non-zero value.
+    -- Forever answers an empty string: only clear a real non-zero value.
     local value = tonumber(current)
     if not value or value == 0 then return end
-    if ns.db.savedSimplifiedTypes == nil then ns.db.savedSimplifiedTypes = current end
-    ns.SetCVar(SIMPLIFIED_CVAR, 0)
+    if ns.db.savedSimplifiedTypes ~= nil then
+        ns.SetCVar(SIMPLIFIED_CVAR, 0)
+        return
+    end
+    ns.LedgerWrite(SIMPLIFIED_CVAR, 0)
 end
 
 local function FullPlatesRestore()
     local saved = ns.db.savedSimplifiedTypes
+    if saved == nil then return ns.LedgerRestoreCVar(SIMPLIFIED_CVAR) end
     ns.db.savedSimplifiedTypes = nil
     if tonumber(saved) then ns.SetCVar(SIMPLIFIED_CVAR, saved) end
 end
@@ -263,6 +257,7 @@ ns.RegisterModule("fullPlates", { apply = FullPlatesApply, restore = FullPlatesR
 -- settings, written only on the player's click (held in a fight); the values before come back when it goes off.
 local SCALE_CVARS = { "nameplateMinScale", "nameplateSelectedScale" }
 function ns.WritePlatesOneSize()
+    if ns.ModuleReleased("Nameplates") then return end
     local db = ns.db
     if db.platesOneSize then
         db.platesOneSizeWas = db.platesOneSizeWas or {}
