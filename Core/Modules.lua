@@ -5,19 +5,26 @@ local L = ns.L
 -- for this character; that list is the switch. Desired (the list), running (attached) and each owned setting's
 -- outcome (the ledger) stay apart. A module's game settings go back through the ledger when it is turned off.
 
+-- cvars: name -> the older builds' saved copy (a db key) and the value we wrote, or true when there is none.
 local MODULES = {
     Nameplates = { addon = "ClassicUIForever_Nameplates", switch = "moduleNameplates", label = "GROUP_NAMEPLATES",
         keys = { namePlates = true, classColorPlates = true, fullPlates = true, platesOneSize = true },
-        cvars = { nameplateSimplifiedTypes = true } },
+        cvars = { nameplateSimplifiedTypes = { key = "savedSimplifiedTypes", ours = 0 } } },
 }
 
-local moduleOfKey, ownerOfCVar, switchOf = {}, {}, {}
+local moduleOfKey, ownerOfCVar, legacyOf, switchOf = {}, {}, {}, {}
 for id, m in pairs(MODULES) do
     m.id = id
     switchOf[m.switch] = id
     for key in pairs(m.keys) do moduleOfKey[key] = id end
-    for name in pairs(m.cvars) do ownerOfCVar[name] = id end
+    for name, legacy in pairs(m.cvars) do
+        ownerOfCVar[name] = id
+        if type(legacy) == "table" then legacyOf[name] = legacy end
+    end
 end
+
+-- A game setting a module owns: the whole addon's generic hand-back (cvarWas) leaves it to the module's own path.
+function ns.ModuleOwnsCVar(name) return ownerOfCVar[name] ~= nil end
 
 local running = {}   -- id -> true once its addon attached this session
 local released = {}  -- id -> true after its hand-back while it still runs: its writers stand down
@@ -161,6 +168,26 @@ function ns.LedgerRestoreCVar(name)
     if book then RestoreOne(book, name) end
 end
 
+-- An older build's saved copy (Full plates: savedSimplifiedTypes), the one path for it: given back only over the
+-- value we wrote (a newer one is kept and the copy let go), kept while the setting reads nothing or the write is
+-- refused. The whole addon's older copy of the same setting (cvarWas) goes with it, never written on its own.
+function ns.LegacyRestore(name)
+    local legacy, db = legacyOf[name], ns.db
+    if not (legacy and db) then return true end
+    if db.cvarWas then db.cvarWas[name] = nil end
+    local saved = db[legacy.key]
+    if saved == nil then return true end
+    local live = Live(name)
+    if live == nil then return false end
+    if tonumber(saved) == nil or tonumber(live) ~= legacy.ours then
+        db[legacy.key] = nil
+        return true
+    end
+    if not Write(name, saved) then return false end
+    db[legacy.key] = nil
+    return true
+end
+
 -- Every entry of one owner, or of every owner but those still running unreleased (owner nil).
 local function RestoreWhere(match)
     local ledger = ns.db and ns.db.ledger
@@ -281,6 +308,10 @@ function ns.ModulesLogout()
         if running[id] and (suiteOff or ns.ModuleDesired(id) == false) then ns.ModuleHandBack(id) end
     end
     RestoreWhere(function(owner) return owner ~= nil and not running[owner] end)
+    -- Older builds' copies for modules not running here: the same path their own rows use.
+    for name, owner in pairs(ownerOfCVar) do
+        if not running[owner] then ns.LegacyRestore(name) end
+    end
 end
 
 function ns.ModuleFacts(id)

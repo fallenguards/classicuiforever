@@ -253,6 +253,55 @@ cvars[SIMPLE] = "2"
 Logout()
 Check("a value set since wins over the older saved one", Simple() == "2" and saved.savedSimplifiedTypes == nil)
 
+------------------------------------------------------------------ a refused older copy is tried again once the module is gone
+
+saved.ledger, saved.cvarWas = nil, nil
+saved.savedSimplifiedTypes = "1"
+cvars[SIMPLE] = "0"
+enabled[me][ADDON] = 2
+Session(true)
+enabled[me][ADDON] = 0
+refuseWrite = true
+Logout()
+refuseWrite = false
+Check("refused at the untick's logout: the older copy is kept", Simple() == "0" and saved.savedSimplifiedTypes == "1")
+Session(false)
+local unreadable = C_CVar.GetCVar
+C_CVar.GetCVar = function() return nil end
+Logout()
+C_CVar.GetCVar = unreadable
+Check("a setting that reads nothing keeps the older copy", saved.savedSimplifiedTypes == "1")
+Logout()
+Check("the module gone: the next logout gives the older copy back", Simple() == "1" and saved.savedSimplifiedTypes == nil)
+
+------------------------------------------------------------------ the whole addon's turn-off never writes an older copy over a newer value
+
+local Loose = setmetatable({}, {})
+getmetatable(Loose).__index = function() return Loose end
+getmetatable(Loose).__call = function() return Loose end
+local function LoadLayout()
+    ns.options = { TITLE = "ClassicUI Forever" }
+    -- What Layout.lua calls as it loads: present, doing nothing.
+    setmetatable(ns, { __index = function() return Loose end })
+    local env = setmetatable({}, { __index = function(_, k) local v = _G[k] if v ~= nil then return v end return Loose end })
+    assert(loadfile(ROOT .. "/Options/Layout.lua", "t", env))("ClassicUIForever", ns)
+    function ns.OurLayoutActive() return false end
+end
+saved.ledger, saved.savedSimplifiedTypes = nil, nil
+saved.cvarWas = { [SIMPLE] = "1", nameplateMinScale = "0.8" }
+cvars[SIMPLE], cvars.nameplateMinScale = "2", "1"
+enabled[me][ADDON] = 2
+Session(true)
+LoadLayout()
+Check("Full plates over the player's 2", Simple() == "0")
+cvars[SIMPLE] = "3"
+enabled[me].ClassicUIForever = 0
+Logout()
+enabled[me].ClassicUIForever = 2
+Check("the whole addon off: the player's newer 3 stays, not the old copy's 1", Simple() == "3")
+Check("the whole addon's hand-back still gives back its other settings", cvars.nameplateMinScale == "0.8")
+Check("and lets every older copy go", saved.cvarWas == nil)
+
 ------------------------------------------------------------------ a change of the player's between passes is the one given back
 
 saved.ledger = nil

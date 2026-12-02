@@ -238,23 +238,16 @@ local function FullPlatesApply()
     local value = tonumber(current)
     if not value or value == 0 then return end
     if ns.db.savedSimplifiedTypes ~= nil then
-        ns.SetCVar(SIMPLIFIED_CVAR, 0)
+        ns.WriteCVar(SIMPLIFIED_CVAR, 0)
         return
     end
     ns.LedgerWrite(SIMPLIFIED_CVAR, 0)
 end
 
--- The older saved value: given back only over our own 0 (a value set since is kept), and kept if the write is refused.
+-- The older saved value through the core's one path for it (ns.LegacyRestore), else the ledger's.
 local function FullPlatesRestore()
-    local saved = ns.db.savedSimplifiedTypes
-    if saved == nil then return ns.LedgerRestoreCVar(SIMPLIFIED_CVAR) end
-    local live = tonumber(ns.GetCVar(SIMPLIFIED_CVAR))
-    if not tonumber(saved) or live ~= 0 then
-        ns.db.savedSimplifiedTypes = nil
-        return
-    end
-    ns.SetCVar(SIMPLIFIED_CVAR, saved)
-    if tonumber(ns.GetCVar(SIMPLIFIED_CVAR)) == tonumber(saved) then ns.db.savedSimplifiedTypes = nil end
+    if ns.db.savedSimplifiedTypes ~= nil then return ns.LegacyRestore(SIMPLIFIED_CVAR) end
+    ns.LedgerRestoreCVar(SIMPLIFIED_CVAR)
 end
 
 ns.RegisterModule("fullPlates", { apply = FullPlatesApply, restore = FullPlatesRestore })
