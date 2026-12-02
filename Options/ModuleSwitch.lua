@@ -11,7 +11,27 @@ function O.ModuleClick(frame)
     if id then ns.AskModuleSwitch(id, ns.ModuleDesired(id) ~= true) end
 end
 
--- A module page's header: whether the module runs now, what the AddOns list does next, and the one button.
+-- The page's title keeps clear of the state: one line while it fits, else two in its own room (a smaller font if two
+-- lines of the large one cannot hold it). Returns how much lower the list starts for the second line.
+local STATE_W, TITLE_X, TITLE_GAP = 110, 14, 12
+local function FitTitle(frame, id)
+    local title, state = frame.pageTitle, frame.moduleState
+    title:SetFontObject("GameFontNormalLarge")
+    title:SetWidth(0)
+    title:SetMaxLines(0)
+    if not id then return 0 end
+    state:SetWidth(math.min(math.ceil(state:GetUnboundedStringWidth()) + 2, STATE_W))
+    local room = frame.pageBox:GetWidth() - TITLE_X - TITLE_GAP - state:GetWidth() - frame.stateRight
+    if title:GetUnboundedStringWidth() <= room then return 0 end
+    local one = title:GetStringHeight()
+    title:SetWidth(room)
+    title:SetMaxLines(2)
+    if title:IsTruncated() then title:SetFontObject("GameFontNormal") end
+    return math.max(0, math.ceil(title:GetStringHeight() - one))
+end
+
+-- A module page's header: whether the module runs now, what the AddOns list does next, and the one button. Returns
+-- the list's extra drop under a two-line title.
 local MODULE_GREEN, MODULE_RED, MODULE_YELLOW, MODULE_GRAY = { 0.25, 1, 0.25 }, { 1, 0.3, 0.3 }, { 1, 0.82, 0 }, { 0.6, 0.6, 0.6 }
 function O.ModuleHeader(frame, toggles)
     local moduleOf = {}
@@ -22,7 +42,7 @@ function O.ModuleHeader(frame, toggles)
     frame.pageModule = id
     frame.moduleSwitch:SetShown(id ~= nil)
     frame.moduleState:SetShown(id ~= nil)
-    if not id then return end
+    if not id then return FitTitle(frame, nil) end
     local f = ns.ModuleFacts(id)
     local live = f.running and not f.released
     local text, color, label
@@ -39,4 +59,5 @@ function O.ModuleHeader(frame, toggles)
     frame.moduleState:SetTextColor(color[1], color[2], color[3])
     frame.moduleSwitch:SetText(label)
     frame.moduleSwitch:SetEnabled(f.installed == true)
+    return FitTitle(frame, id)
 end

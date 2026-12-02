@@ -270,13 +270,13 @@ local function PageArea(frame, bottom)
     switch:SetPoint("RIGHT", find, "LEFT", -12, 0)
     switch:SetScript("OnClick", function() O.ModuleClick(frame) end)
     Tip(switch, L["MODULE_SWITCH"], L["MODULE_SWITCH_TIP"])
-    -- Its width held, two lines at most, so a long translation never runs into the page's title.
+    -- Two lines at most; its width and the title's room are fitted per page (Options/ModuleSwitch.lua FitTitle).
     local state = box:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     state:SetPoint("RIGHT", switch, "LEFT", -8, 0)
-    state:SetWidth(150)
     state:SetJustifyH("RIGHT")
     state:SetMaxLines(2)
     frame.moduleSwitch, frame.moduleState = switch, state
+    frame.stateRight = 16 + PAGE_SEARCH_W + 12 + 90 + 8 -- the box's right edge to the state's: search, button, gaps
     -- The game's settings' home page (its ClassicUI Forever entry): every page's buttons in the header, the search
     -- under it, a line while it is empty.
     frame.homeButtons = {}
@@ -444,7 +444,8 @@ local function Show(frame, keepScroll)
     frame.pageTitle:SetText(searching and (_G.SEARCH or L["OPTWIN_SEARCH_TOGGLES"]) or home and TITLE or frame.page)
     local toggles = not searching and not pane and not home
     for _, button in ipairs(frame.pageButtons) do button:SetShown(toggles) end
-    O.ModuleHeader(frame, toggles)
+    local titleDrop = O.ModuleHeader(frame, toggles) or 0
+    ns.SetPointOnce(frame.pageTop, "TOPLEFT", frame, "TOPLEFT", LIST_X, -(LIST_TOP + titleDrop))
     local own = frame.pageSearch:GetText() or ""
     frame.pageSearch:SetShown(toggles)
     frame.pageSearch.hint:SetShown(own == "")
@@ -462,8 +463,8 @@ local function Show(frame, keepScroll)
     local note = not searching and not pane and not home and O.PAGE_NOTES[frame.page]
     frame.pageNote:SetText(note or "")
     frame.pageNote:SetShown(note and true or false)
-    FitList(frame, pane and pane.headH or home and HOME_HEAD or note and math.ceil(frame.pageNote:GetStringHeight()) + NOTE_GAP or 0,
-        toggles and PAGE_FOOT or 0)
+    FitList(frame, (pane and pane.headH or home and HOME_HEAD or note and math.ceil(frame.pageNote:GetStringHeight()) + NOTE_GAP or 0)
+        + titleDrop, toggles and PAGE_FOOT or 0)
     local child = pane and pane.child or frame.listChild
     if frame.list:GetScrollChild() ~= child then frame.list:SetScrollChild(child) end
     frame.listChild:SetShown(not pane)

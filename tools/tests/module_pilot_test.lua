@@ -343,41 +343,47 @@ Check("a refused re-apply keeps the entry as it was", kept and kept.was == "1" a
 
 ------------------------------------------------------------------ the options: the page header's switch, the module off at login
 
-local function Read(path)
-    local handle = assert(io.open(ROOT .. path, "r"))
-    local text = handle:read("a")
-    handle:close()
-    return text
-end
-local function Cut(path, from, to)
-    local source = Read(path)
-    local first = source:find(from, 1, true)
-    local last = first and source:find(to, first, true)
-    assert(first and last, path .. ": the code to test is in the file (" .. from .. ")")
-    return source:sub(first, last + #to - 1)
-end
 enabled[me][ADDON] = 0
 Session(false)
 local O = {}
--- The real header code, loaded against the session's namespace.
+-- The whole header file, loaded against the session's namespace.
 local function LoadHeader()
-    assert(load("local ns, O, L = ...\n" .. Cut("/Options/ModuleSwitch.lua", "local MODULE_GREEN", "\nend\n", 1)
-        .. Cut("/Options/ModuleSwitch.lua", "function O.ModuleClick(frame)", "\nend\n")
-        .. Cut("/Options/ModuleSwitch.lua", "function O.ModuleHeader(frame, toggles)",
-            "\n    frame.moduleSwitch:SetEnabled(f.installed == true)\nend\n"), "@Options/ModuleSwitch.lua"))(ns, O, ns.L)
+    ns.options = O
+    assert(loadfile(ROOT .. "/Options/ModuleSwitch.lua"))(ADDON, ns)
 end
 ns.TOGGLES = { { "namePlates", "Nameplates", group = "Nameplates", module = "Nameplates" }, { "fullPlates", "Full" },
     { "minimap", "Minimap", group = "Minimap" } }
 LoadHeader()
-local function Widget()
-    local w = { shown = false }
+-- Text widgets: a glyph is `per` wide in the large font (two thirds of it in the normal one), a line 16 high, words
+-- wrapped into the set width up to the set lines, IsTruncated when they do not fit.
+local function Widget(per)
+    local w = { shown = false, per = per or 8, width = 0, lines = 0, font = "GameFontNormalLarge" }
     function w:SetShown(on) self.shown = on end
     function w:SetText(t) self.text = t end
     function w:SetTextColor(r, g, b) self.color = { r, g, b } end
     function w:SetEnabled(on) self.enabled = on end
+    function w:SetWidth(n) self.width = n end
+    function w:GetWidth() return self.width > 0 and self.width or self:GetUnboundedStringWidth() end
+    function w:SetMaxLines(n) self.lines = n end
+    function w:SetFontObject(f) self.font = f end
+    function w:GetUnboundedStringWidth()
+        return #(self.text or "") * self.per * (self.font == "GameFontNormal" and 2 / 3 or 1)
+    end
+    function w:Wrapped()
+        if self.width <= 0 then return 1 end
+        local scale, lines, used = self.per * (self.font == "GameFontNormal" and 2 / 3 or 1), 1, 0
+        for word in (self.text or ""):gmatch("%S+") do
+            local need = (used > 0 and used + 1 or 0) + #word
+            if need * scale > self.width and used > 0 then lines, used = lines + 1, #word else used = need end
+        end
+        return lines
+    end
+    function w:IsTruncated() return self.lines > 0 and self:Wrapped() > self.lines end
+    function w:GetStringHeight() return 16 * math.min(self:Wrapped(), self.lines > 0 and self.lines or 99) end
     return w
 end
-local frame = { page = "Nameplates", moduleSwitch = Widget(), moduleState = Widget() }
+local frame = { page = "Nameplates", moduleSwitch = Widget(), moduleState = Widget(5), pageTitle = Widget(),
+    pageBox = { GetWidth = function() return 584 end }, stateRight = 16 + 190 + 12 + 90 + 8 }
 O.ModuleHeader(frame, true)
 Check("the module page's header shows its switch", frame.moduleSwitch.shown and frame.moduleState.shown)
 Check("off at login: it says Module off, the button says Turn on", frame.moduleState.text == "MODULE_IS_OFF"
@@ -406,6 +412,27 @@ ns.TOGGLES = { { "namePlates", "Nameplates", group = "Nameplates", module = "Nam
 LoadHeader()
 O.ModuleHeader(frame, true)
 Check("running and on: Module on, Turn off", frame.moduleState.text == "MODULE_IS_ON" and frame.moduleSwitch.text == "OPTWIN_TURN_OFF")
+
+-- The longest title and state there are (Italian Character page, a pending switch): never under the state.
+frame.pageTitle:SetText("Nameplates")
+Check("a short title stays one line at its own width", O.ModuleHeader(frame, true) == 0 and frame.pageTitle.width == 0)
+frame.pageTitle:SetText("Personaggio, incantesimi, talenti")
+local realL = ns.L
+ns.L = setmetatable({ MODULE_IS_ON = "Disattivato dopo il ricaricamento" }, { __index = realL })
+LoadHeader()
+local drop = O.ModuleHeader(frame, true)
+local titleRight = 14 + frame.pageTitle.width
+local stateLeft = 584 - frame.stateRight - frame.moduleState:GetWidth()
+Check("the long title is held left of the state (" .. titleRight .. " <= " .. stateLeft - 12 .. ")",
+    frame.pageTitle.width > 0 and titleRight <= stateLeft - 12)
+Check("and shown whole, on two lines", not frame.pageTitle:IsTruncated() and frame.pageTitle:Wrapped() == 2)
+Check("the list moves down by its second line (" .. tostring(drop) .. ")", drop == 16)
+ns.L = realL
+LoadHeader()
+frame.page = "Minimap"
+Check("a page without a module gets the title's own width back", O.ModuleHeader(frame, true) == 0
+    and frame.pageTitle.width == 0 and frame.pageTitle.font == "GameFontNormalLarge")
+frame.page = "Nameplates"
 
 ------------------------------------------------------------------ two pages' questions open at once
 

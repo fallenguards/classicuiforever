@@ -44,11 +44,12 @@ local search = Stub()
 search.GetText = function() return "" end
 search.hint, search.clear = Stub(), Stub()
 local frame = { search = search, pageSearch = search, page = "Action bars", panes = {}, pageTitle = Stub(), pageButtons = {}, homeButtons = {},
-    homeHint = Stub(), nav = {}, list = list, listChild = Stub(), listBar = bar, pageNote = Stub() }
+    homeHint = Stub(), nav = {}, list = list, listChild = Stub(), listBar = bar, pageNote = Stub(), pageTop = Stub() }
 
 local env = setmetatable({
     HOME = "Home", TITLE = "ClassicUI Forever", HOME_HEAD = 0, L = setmetatable({}, { __index = function(_, k) return k end }),
-    O = { PAGE_NOTES = {}, ModuleHeader = function() end }, NOTE_GAP = 8,
+    O = { PAGE_NOTES = {}, ModuleHeader = function() return 0 end }, NOTE_GAP = 8, LIST_X = 208, LIST_TOP = 72,
+    ns = { SetPointOnce = function() end },
     FitList = function() end,
     PlaceRows = function(f) f.listBar:SetRange(RANGE) end,
 }, { __index = _G })
