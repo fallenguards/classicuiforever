@@ -8,10 +8,6 @@ local padWhen = {}   -- button -> its pad's when()
 local padMacro = {}  -- button -> its pad's macro text function
 local mapPadCount = 0   -- pads are named: the gamepad's A binds to one by name (UI/PadNav.lua)
 local fightPads = {}    -- button -> its pad stands through this fight
--- Fight pads are off for the session once a press of one was not heard by the button under it (ns.FightPadsBroken).
-local fightBroken = false
-function ns.FightPadsTrusted() return not fightBroken end
-function ns.FightPadsBroken() fightBroken = true end
 local MapPad
 local Report = ns.Report
 
@@ -106,8 +102,8 @@ local function StandOver(mapPad, button, left, bottom)
     CopyHitInsets(mapPad, button, ratio)
 end
 
--- A fight pad passes its click on to what is under it, so one left over a shut window takes nothing from the world or
--- the window that opens there (0.53.0's leftover pad did); its owner turns its press off while it is not wanted.
+-- Set to pass its click on, though the button under it heard none of eight presses in the author's log (2026-12-01): its
+-- owner turns its press off while unwanted, so one left over a shut window presses nothing (0.53.0's opened the map).
 -- Set as the pad is made, out of a fight (the client refuses it in one).
 local function PassClicks(mapPad)
     if InCombatLockdown() or not mapPad.SetPropagateMouseClicks then return false end
@@ -117,8 +113,8 @@ end
 
 -- Why a fight pad does not stand as a fight starts (said in the dev log), nil when it does.
 local function NoStand(button, passes, text, placed)
-    local why = (not passes and "its click cannot be passed on") or (not ns.FightPadsTrusted() and "fight pads are off this session")
-        or (not text and "no macro for a fight") or (not placed and "its button has no place")
+    local why = (not passes and "its click cannot be passed on") or (not text and "no macro for a fight")
+        or (not placed and "its button has no place")
         or (not button:IsShown() and "its button is hidden") or (ns.EditMode.Live() and "edit mode is open") or nil
     if ns.debugSink then ns.Persist("pads: " .. tostring(button:GetName()) .. " as a fight starts: " .. (why or "its pad stands")) end
     return why
@@ -180,7 +176,7 @@ MapPad = function(button, strata, after, target, when, editMode, before, fight)
     -- As a fight starts (not yet locked as this dispatches): over its button where that stands, its window open or not.
     local function FightStand()
         fightPads[button] = nil
-        local text = passes and ns.FightPadsTrusted() and fight()
+        local text = passes and fight()
         local left, bottom = button:GetLeft(), button:GetBottom()
         if NoStand(button, passes, text, left and bottom) then return HidePad() end
         ns.SetAttributeIf(mapPad, "macrotext", text)
