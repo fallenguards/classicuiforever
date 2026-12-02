@@ -476,6 +476,8 @@ ns.TOGGLES = {
         search = "parchment backdrop background list page paper map" },
     { "mapFade", L["OPT_mapFade"], L["OPT_mapFade_TIP"] },
     { "mapMarkers", L["OPT_mapMarkers"], L["OPT_mapMarkers_TIP"], search = "town city capital settlement icon marker tower house continent" },
+    { "mapWritMarkers", L["OPT_mapWritMarkers"], string.format(L["OPT_mapWritMarkers_TIP"], SHOW_QUEST_OBJECTIVES_ON_MAP_TEXT or ""),
+        hideIf = OnRetail, search = "craftsman writ crafting profession daily quest marker objectives customer delivery" },
     { "mapUnlocked", L["OPT_mapUnlocked"], L["OPT_mapUnlocked_TIP"], search = "move map lock", needs = "worldMap" },
 
     { "questLog", L["OPT_questLog"], L["OPT_questLog_TIP"], group = L["GROUP_QUESTS"] },

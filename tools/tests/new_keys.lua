@@ -260,6 +260,7 @@ return {
     barsTakenNote = "same for everyone: on by default, a chat line at login only while another addon holds the action bars (#120)",
     foreverWelcome = "same for everyone: on by default, Forever's welcome line at each login till its options row turns it off",
     damageFlash ="off for everyone, a restyle: the game's red flash of lost health on the player frame goes, as 1.x had none (#85); checked brings it back",
+    mapWritMarkers = "same for everyone: off by default (#326); on, Craftsman's Writs keep their quest markers with the map's Quest Objectives filter off",
     mapMarkers ="on for everyone, a restyle: Era's tower on capitals and house on towns on the continent maps (#165); unchecked gives the game's markers back",
     leaveGameWindows ="same for everyone: opt-in, off by default; the game's windows keep our places, sizes and locks",
     bagsUnfolded = "same for everyone: off by default; the fold click's own state, nothing on screen without Bag bar: backpack only",

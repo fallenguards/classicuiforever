@@ -33,6 +33,7 @@ Locales\deDE_Legacy.lua
 Locales\deDE_Windows.lua
 Locales\deDE_Collections.lua
 Locales\deDE_Minimap.lua
+Locales\deDE_Map.lua
 Locales\frFR.lua
 Locales\frFR_Colors.lua
 Locales\frFR_WhatsNew.lua
@@ -42,6 +43,7 @@ Locales\frFR_Legacy.lua
 Locales\frFR_Windows.lua
 Locales\frFR_Collections.lua
 Locales\frFR_Minimap.lua
+Locales\frFR_Map.lua
 Locales\esES.lua
 Locales\esES_Colors.lua
 Locales\esES_WhatsNew.lua
@@ -51,6 +53,7 @@ Locales\esES_Legacy.lua
 Locales\esES_Windows.lua
 Locales\esES_Collections.lua
 Locales\esES_Minimap.lua
+Locales\esES_Map.lua
 Locales\itIT.lua
 Locales\itIT_Colors.lua
 Locales\itIT_WhatsNew.lua
@@ -60,6 +63,7 @@ Locales\itIT_Legacy.lua
 Locales\itIT_Windows.lua
 Locales\itIT_Collections.lua
 Locales\itIT_Minimap.lua
+Locales\itIT_Map.lua
 Core\Core.lua
 Core\Defaults.lua
 Core\Settings.lua
@@ -236,6 +240,7 @@ Map\WorldMapClassic.lua
 Map\WorldMapFightLay.lua
 Map\WorldMapCombined.lua
 Map\WorldMapMarkers.lua
+Map\WorldMapWrits.lua
 Windows\BagBand.lua
 Windows\BagGamepad.lua
 Windows\BagEmptySlots.lua

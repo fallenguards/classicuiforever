@@ -332,6 +332,7 @@ ns.DB_DEFAULTS = {
     worldMap = true,
     mapNavClassic = true,
     mapMarkers = true,
+    mapWritMarkers = false,
     mapNavBar = false,
     mapNavNone = false,
     mapQuestCombined = false,
