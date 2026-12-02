@@ -168,6 +168,14 @@ function ns.LedgerRestoreCVar(name)
     if book then RestoreOne(book, name) end
 end
 
+-- An older build's copies let go: the live value is no longer the one they were saved under.
+function ns.LegacyLetGo(name)
+    local legacy, db = legacyOf[name], ns.db
+    if not (legacy and db) then return end
+    db[legacy.key] = nil
+    if db.cvarWas then db.cvarWas[name] = nil end
+end
+
 -- An older build's saved copy (Full plates: savedSimplifiedTypes), the one path for it: given back only over the
 -- value we wrote (a newer one is kept and the copy let go), kept while the setting reads nothing or the write is
 -- refused. The whole addon's older copy of the same setting (cvarWas) goes with it, never written on its own.

@@ -648,7 +648,7 @@ local function Extras(entry, child, colW, add)
         end
         Step("swingTimers", "swingBorder", L["OPTWIN_BORDER_THICKNESS"], L["OPTWIN_HOW_THICK_THE_SWING_BARS"],
             ns.SWING_BORDER_MIN or -1, ns.SWING_BORDER_MAX or 5, ns.SetSwingBorder, "swing")
-    elseif key == "classColorPlates" then
+    elseif key == "classColorPlates" and ns.SetPlateNameSize then
         Step("namePlates", "plateNameSize", L["OPTWIN_NAME_TEXT_SIZE"], L["OPTWIN_POINTS_BIGGER_OR_SMALLER_THAN"],
             ns.PLATE_NAME_MIN or -6, ns.PLATE_NAME_MAX or 6, ns.SetPlateNameSize, "font")
     elseif key == "questMapPane" and ns.SetQuestListFontSize then

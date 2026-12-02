@@ -230,17 +230,15 @@ end)
 
 -- 1.x had no simplified plates (friendlies, minions, minor mobs small until targeted): off. The value before goes in the
 -- ledger (Core/Modules.lua), given back when this row or the module goes off. A value an older build saved
--- (savedSimplifiedTypes) keeps its own path, given back by this row or the whole addon's turn-off, as before.
+-- (savedSimplifiedTypes) goes back by the core's one path for it while our 0 still stands.
 local function FullPlatesApply()
     if not (C_CVar and C_CVar.GetCVar and C_CVar.SetCVar) or ns.ModuleReleased("Nameplates") then return end
     local current = ns.GetCVar(SIMPLIFIED_CVAR)
     -- Forever answers an empty string: only clear a real non-zero value.
     local value = tonumber(current)
     if not value or value == 0 then return end
-    if ns.db.savedSimplifiedTypes ~= nil then
-        ns.WriteCVar(SIMPLIFIED_CVAR, 0)
-        return
-    end
+    -- A real value here is not ours: an older build's saved copy no longer owns it, the ledger records this one.
+    ns.LegacyLetGo(SIMPLIFIED_CVAR)
     ns.LedgerWrite(SIMPLIFIED_CVAR, 0)
 end
 

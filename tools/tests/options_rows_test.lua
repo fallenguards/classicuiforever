@@ -80,6 +80,20 @@ for key in pairs(onPage) do
     Check(listed, key .. " on All windows is in its list")
 end
 
+-- The Nameplates module addon not loaded: no row of the core calls into it (its name size setter lives there), so a
+-- page or full reset never reaches an absent setter.
+local function HasRow(rows, key)
+    for _, row in ipairs(rows) do if row.key == key then return row end end
+end
+local sizeRow = HasRow(built.rows, "plateNameSize")
+Check(sizeRow ~= nil, "the module loaded: the plate name size row is there")
+ns.SetPlateNameSize, ns.DB_DEFAULTS = false, {}
+local off = O.BuildRows(Stub(), 300)
+Check(HasRow(off.rows, "plateNameSize") == nil, "the module not loaded: no plate name size row (its setter is absent)")
+for _, row in ipairs(off.rows) do
+    if row.reset then Check(pcall(row.reset), "reset of " .. tostring(row.key) .. " runs with the module not loaded") end
+end
+
 if failed > 0 then
     print("options rows: " .. failed .. " failures")
     os.exit(1)

@@ -302,6 +302,20 @@ Check("the whole addon off: the player's newer 3 stays, not the old copy's 1", S
 Check("the whole addon's hand-back still gives back its other settings", cvars.nameplateMinScale == "0.8")
 Check("and lets every older copy go", saved.cvarWas == nil)
 
+------------------------------------------------------------------ an older copy, then the player's own value, then a pass
+
+saved.ledger, saved.cvarWas = nil, nil
+saved.savedSimplifiedTypes = "1"
+cvars[SIMPLE] = "0"
+enabled[me][ADDON] = 2
+Session(true)
+cvars[SIMPLE] = "2"
+ns.ApplyAll()
+Check("the player's 2 under an older copy: the copy is let go", saved.savedSimplifiedTypes == nil and Simple() == "0")
+enabled[me][ADDON] = 0
+Logout()
+Check("unticked: the player's 2 comes back, not the older copy's 1", Simple() == "2")
+
 ------------------------------------------------------------------ a change of the player's between passes is the one given back
 
 saved.ledger = nil
