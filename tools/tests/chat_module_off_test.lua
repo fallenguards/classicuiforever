@@ -50,6 +50,43 @@ local left = {}
 for _, spot in ipairs(FrameSpots()) do left[#left + 1] = spot[1] end
 Check(table.concat(left, " ") == "ChatFrame1", "Unit Frames and Damage Meter off: only the chat's spot (" .. table.concat(left, " ") .. ")")
 
+-- The layout builder itself (Options/Layout.lua DressLayoutData), on a layout's data: a new Classic layout places the
+-- chat, the damage meter and the player frame only while their modules run; off, the preset's own spots stand.
+local layoutSource = Read("/Options/Layout.lua")
+local from = layoutSource:find("local function DressLayoutData(layout, counts, pins, fresh)", 1, true)
+local to = from and layoutSource:find("\nend\n", from, true)
+assert(from and to, "DressLayoutData is in Options/Layout.lua")
+Enum = { EditModeSystem = { ObjectiveTracker = 1, ChatFrame = 2, DamageMeter = 3, UnitFrame = 4, ActionBar = 5 },
+    EditModeUnitFrameSystemIndices = { Player = 1, Target = 2, Focus = 3 } }
+local keysOff = {}
+local lns = { ModuleKeyOff = function(key) return keysOff[key] == true end, PinLayoutData = function() end }
+local Dress = assert(load("local ns, ERA_FRAME_SPOTS, ChatY, CHAT_X, METER_X, METER_Y, FitTracker, PlaceTracker, PlaceEraSpot, "
+    .. "LAYOUT_NAME = ...\n" .. layoutSource:sub(from, to + 4) .. "return DressLayoutData", "@Options/Layout.lua", "t", _G))(
+    lns, { PlayerFrame = { -1, 0 }, TargetFrame = { 232, 0 }, FocusFrame = { 174, -178 } }, function() return 145 end, 35, 22, -399,
+    function() end, function() end, function() end, "ClassicUI Forever")
+local function Preset()
+    local function System(kind, index, point, y)
+        return { system = kind, systemIndex = index, isInDefaultPosition = true,
+            anchorInfo = { point = point, relativeTo = "UIParent", relativePoint = point, offsetX = 5, offsetY = y } }
+    end
+    return { systems = { System(2, nil, "BOTTOMLEFT", 100), System(3, nil, "TOPLEFT", -10), System(4, 1, "TOPLEFT", -4) } }
+end
+local function Placed()
+    local layout, moved = Preset(), {}
+    Dress(layout, {}, {}, true)
+    for i, name in ipairs({ "chat", "meter", "player" }) do
+        if not layout.systems[i].isInDefaultPosition then moved[#moved + 1] = name end
+    end
+    return table.concat(moved, " ")
+end
+Check(Placed() == "chat meter player", "every module on: a new layout places chat, meter and player frame (" .. Placed() .. ")")
+keysOff = { classicChat = true }
+Check(Placed() == "meter player", "the Chat module off: the preset's chat spot stands (" .. Placed() .. ")")
+keysOff = { damageMeter = true }
+Check(Placed() == "chat player", "the Damage Meter module off: the preset's meter spot stands (" .. Placed() .. ")")
+keysOff = { unitFrames = true }
+Check(Placed() == "chat meter", "the Unit Frames module off: the preset's frame spots stand (" .. Placed() .. ")")
+
 -- The pager's faces: the core's helper, with no file of the Chat module loaded.
 local icons = { ART = { HILIGHT = "hilight" }, BronzeCopy = function() return nil end }
 assert(loadfile(ROOT .. "/UI/ChatIcons.lua"))("ClassicUIForever", icons)
