@@ -229,6 +229,8 @@ local function Target(style)
 end
 
 local function Near(a, b) return a and math.abs(a - b) < 0.5 end
+-- A scale is told apart far finer than a length: the combined layout moves the picture's by a hundredth a step.
+local function SameScale(a, b) return a and math.abs(a - b) < 0.0005 end
 
 local function PointIs(region, i, point, rel, relPoint, x, y)
     local p, r, rp, px, py = region:GetPoint(i)
@@ -240,7 +242,7 @@ local function PictureLaid(t)
     local map = Map()
     local canvas = map.ScrollContainer
     return canvas:GetNumPoints() == 2 and PointIs(canvas, 1, "TOPLEFT", map, "TOPLEFT", t.l, t.t)
-        and PointIs(canvas, 2, "BOTTOMRIGHT", map, t.rp, t.r, t.b) and Near(canvas:GetScale(), t.k or 1)
+        and PointIs(canvas, 2, "BOTTOMRIGHT", map, t.rp, t.r, t.b) and SameScale(canvas:GetScale(), t.k or 1)
 end
 
 -- The window, the pane and the picture: what the header style's art is drawn round. The look hangs on these alone.
@@ -305,7 +307,7 @@ local function Lay(t)
     else
         laidAt = GetTime()
         local canvas = Map().ScrollContainer
-        local boxW, boxH, boxK = canvas:GetWidth(), canvas:GetHeight(), canvas:GetScale()
+        local boxW, boxH = canvas:GetWidth(), canvas:GetHeight()
         local lay = Layout()
         lay:SetAttribute("w", t.w)
         lay:SetAttribute("h", t.h)
@@ -322,12 +324,10 @@ local function Lay(t)
             geterrorhandler()("world map layout: " .. tostring(err))
             return
         end
-        -- The client fits the picture to the box it has as the map opens: a refit is owed only by a lay that changed
-        -- the box. The game's own size at an opening leaves the box as laid, and the refit's hide and show then threw a
-        -- seamless map addon's view to the middle and back (the map "bounced" as it opened, 2026-12-03).
-        if not (Near(canvas:GetWidth(), boxW) and Near(canvas:GetHeight(), boxH) and Near(canvas:GetScale(), boxK)) then
-            boxAt = laidAt
-        end
+        -- The client fits the picture to the box's own size as the map opens: a refit is owed only by a lay that
+        -- changed that size. Not by the window's (the game's own at an opening: the refit's hide and show threw a
+        -- seamless map addon's view about) nor by the box's scale (the combined layout's, through a drag).
+        if not (Near(canvas:GetWidth(), boxW) and Near(canvas:GetHeight(), boxH)) then boxAt = laidAt end
     end
     local held, part = Laid(t)
     if held then

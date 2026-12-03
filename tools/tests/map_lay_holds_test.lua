@@ -161,7 +161,7 @@ end
 function Frame:CreateTexture() return Stub() end
 function Frame:CreateFontString() return Stub() end
 local pass, onVisible, onEvent
-local function Load()
+local function Load(combined)
     snippetLays, refits, afterLay, errors, now, fight, layers = 0, 0, nil, {}, 0, false, nil
     GameMap()
     local border = New(map, 1046.9, 543.1)
@@ -190,7 +190,7 @@ local function Load()
             Pane = function(paneW) return 709.2, 48.7, 709.2 + paneW, 513.1 end,
             Frame = function() return border end,
         }),
-        MapCombined = Stub(), MapOptions = Stub(),
+        MapCombined = Stub(combined), MapOptions = Stub(),
         Sched = {
             Attach = function(_, spec) pass = spec.fn end,
             OnVisible = function(_, _, fn) onVisible = fn end,
@@ -290,6 +290,27 @@ ns.db.mapNavClassic, ns.db.mapNavNone = false, true   -- Era's small map: anothe
 Passes(4)
 Check(math.abs(canvas:GetWidth() - 580) < 0.5 and refits == 1,
     "a lay that changes the box with the map up is refitted once (" .. refits .. ", box " .. canvas:GetWidth() .. ")")
+
+-- 7. The combined layout scales the picture's box through a drag, a hundredth of its share a step, so that no refit
+-- is owed till the drag ends (WorldMapCombined.lua PictureBox). A scale a hundredth off is not held; a lay that
+-- changes the scale alone arms no refit; the drag's end, the box at another size, arms one.
+local boxR, boxB, boxK = 420, 360, 1
+ns = Load({ PictureBox = function() return 20, 60, boxR, boxB, 900, 600, boxK end })
+ns.db.mapQuestCombined = true
+layers = { { layerWidth = 1002, layerHeight = 668 } }
+canvas.baseScale = 0.065
+Passes(4)
+Check(ns.ClassicMapBorder() ~= nil and math.abs(canvas:GetWidth() - 400) < 0.5, "the combined layout's box is laid")
+local laysWere, refitsWere = snippetLays, refits
+boxK = 0.99
+Passes(4)
+Check(snippetLays == laysWere + 1 and math.abs(canvas:GetScale() - 0.99) < 1e-9,
+    "a scale a hundredth off the one asked is not held: laid again, at it (" .. canvas:GetScale() .. ")")
+Check(refits == refitsWere, "a lay that changed the scale alone arms no refit (" .. refits - refitsWere .. ")")
+boxR, boxB, boxK = 416, 357, 1
+Passes(4)
+Check(math.abs(canvas:GetWidth() - 396) < 0.5 and canvas:GetScale() == 1 and refits == refitsWere + 1,
+    "the drag's end, the box at its new size: one refit (" .. refits - refitsWere .. ")")
 
 if failed > 0 then
     print(string.format("map lay holds: %d failed", failed))
