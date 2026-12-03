@@ -31,6 +31,8 @@ local ART_SPLIT = (FRAME_H - ART_FOOT) / 128
 local ART = { coords = { 0.09375, 1, 0, ART_SPLIT }, w = FRAME_W, h = FRAME_H - ART_FOOT, point = "TOPLEFT", x = 20, y = -4 }
 local ART_STRIP = { own = "artFoot", layer = "BACKGROUND", sublevel = 2, coords = { 0.09375, 1, ART_SPLIT, 0.78125 },
     w = FRAME_W, h = ART_FOOT, point = "TOPLEFT", relPoint = "BOTTOMLEFT", show = true }
+-- The art whole in the one texture: a boss frame's sheet, and a target or focus frame's as its strip goes.
+local WHOLE_ART = { coords = { 0.09375, 1, 0, 0.78125 }, w = FRAME_W, h = FRAME_H, point = "TOPLEFT", x = 20, y = -4 }
 -- Under the portrait and frame art, as in 1.x: Forever draws its threat glow over them (ARTWORK 1).
 local FLASH = { point = "TOPLEFT", layer = "BACKGROUND", sublevel = 0 }
 local MASK = { w = PORTRAIT, h = PORTRAIT, point = "TOPRIGHT", x = -22, y = -16 }
@@ -60,7 +62,7 @@ local TOT_DEBUFFS = { { -23, -8 }, { -10, -8 }, { -23, -21 }, { -10, -21 } }
 local TARGET_EVENTS = { "PLAYER_TARGET_CHANGED", "PLAYER_FOCUS_CHANGED" }
 -- Boss frames: the target's bars on Wrath's boss sheet, no portrait or auras. Level, raid mark and threat percent where
 -- Wrath's TargetFrame.lua put them (its art 20 left of ours): the level in the ring, the mark on the bars' end.
-local BOSS_ART = { coords = { 0.09375, 1, 0, 0.78125 }, w = FRAME_W, h = FRAME_H, point = "TOPLEFT", x = 20, y = -4 }
+local BOSS_ART = WHOLE_ART
 local BOSS_FLASH = { 0, 0.9453125, 0, 0.73125 }
 local BOSS_LEVEL_X = 148
 local BOSS_SKULL = { coords = FULL, w = 16, h = 16, point = "CENTER", relPoint = "TOPLEFT", x = BOSS_LEVEL_X, y = -70 }
@@ -401,8 +403,13 @@ local function RestoreTargetLike(frame)
     if not frame or not UF.frames[frame] then return end
     UF.frames[frame] = nil
     HideOwnPvp(frame)
-    local foot = frame.TargetFrameContainer and frame.TargetFrameContainer.fcui and frame.TargetFrameContainer.fcui.artFoot
-    if foot then foot:Hide() end
+    -- The strip goes, and the art above it is whole again: left split it stood cut 23 short until the next load.
+    local container = frame.TargetFrameContainer
+    local foot = container and container.fcui and container.fcui.artFoot
+    if foot then
+        foot:Hide()
+        Dress(container.FrameTexture, nil, WHOLE_ART, frame)
+    end
     ns.Unfade(ns.Path(frame, "TargetFrameContent", "TargetFrameContentContextual", "PvpIcon"))
     HideHost(frame)
     local main = ns.Path(frame, "TargetFrameContent", "TargetFrameContentMain")
