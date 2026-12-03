@@ -235,7 +235,7 @@ end
 local CLASS_FRAMES = { player = "classColorHealthPlayer", target = "classColorHealthTarget", focus = "classColorHealthFocus" }
 local function ClassColored(unit)
     local db = ns.db
-    if not (db and not ns.ModuleKeyOff("classColorHealth") and db.classColorHealth and unit) then return false end
+    if not (db and ns.ModuleSetting("classColorHealth") and unit) then return false end
     local key = CLASS_FRAMES[unit]
     return key == nil or db[key] ~= false
 end
@@ -282,7 +282,7 @@ end
 local NAME_FRAMES = { player = "classColorNamesPlayer", target = "classColorNamesTarget", focus = "classColorNamesFocus" }
 function ns.NameBoxColor(unit)
     local db = ns.db
-    if not (db and not ns.ModuleKeyOff("classColorNames") and db.classColorNames == true and unit) then return nil end
+    if not (db and ns.ModuleSetting("classColorNames") == true and unit) then return nil end
     local key = NAME_FRAMES[unit]
     if key and db[key] == false then return nil end
     local isPlayer = UnitIsPlayer(unit)

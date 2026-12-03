@@ -83,19 +83,25 @@ MODULES = ('local MODULES = {\n    Bags = { addon = "ClassicUIForever_Bags", lab
            '        keys = { bags = true, oneBag = true },\n        cvars = {} },\n}\n')
 KEY_CASES = [
     (True, "a raw read", "Bar/Case.lua", "local on = ns.db.oneBag == true\n"),
-    (True, "a raw read through a local", "Bar/Case.lua", "local db = ns.db\nif db.oneBag then Step() end\n"),
+    (True, "a raw read through a local db", "Bar/Case.lua", "local db = ns.db\nif db.oneBag then Step() end\n"),
+    (True, "a raw read through a local of another name", "Bar/Case.lua", "local settings = ns.db\nStep(settings.oneBag)\n"),
+    (True, "by its key in brackets", "Bar/Case.lua", 'Step(ns.db["oneBag"])\n'),
     (True, "compared with false", "Bar/Case.lua", "local off = ns.db.oneBag == false\n"),
-    (True, "another key's test on the line", "Bar/Case.lua", 'local on = not ns.ModuleKeyOff("bags") and ns.db.oneBag\n'),
-    (True, "the test two lines above", "Bar/Case.lua",
-     'if not ns.ModuleKeyOff("oneBag") then\n    Step()\n    Step(ns.db.oneBag)\nend\n'),
-    (False, "its test on the line", "Bar/Case.lua", 'local on = not ns.ModuleKeyOff("oneBag") and ns.db.oneBag == true\n'),
-    (False, "its test on the line above", "Bar/Case.lua",
-     'if key == "oneBag" and not ns.ModuleKeyOff("oneBag") then\n    Step(ns.db.oneBag == true)\nend\n'),
+    (True, "behind a test of the right kind on the line", "Bar/Case.lua",
+     'local on = not ns.ModuleKeyOff("oneBag") and ns.db.oneBag == true\n'),
+    (True, "behind a test of the wrong polarity", "Bar/Case.lua", 'if ns.ModuleKeyOff("oneBag") then Step(ns.db.oneBag) end\n'),
+    (True, "after a guard block that closed", "Bar/Case.lua",
+     'if not ns.ModuleKeyOff("oneBag") then end\nStep(ns.db.oneBag)\n'),
+    (True, "in the else branch of its test", "Bar/Case.lua",
+     'if not ns.ModuleKeyOff("oneBag") then\n    Step()\nelse\n    Step(ns.db.oneBag)\nend\n'),
+    (True, "another module's file", "Modules/ClassicUIForever_ActionBars/Case.lua", "local on = ns.db.oneBag == true\n"),
+    (False, "through the helper", "Bar/Case.lua", 'local on = ns.ModuleSetting("oneBag") == true\n'),
     (False, "a write", "Bar/Case.lua", "ns.db.oneBag = true\n"),
     (False, "a write of two", "Bar/Case.lua", "ns.db.other, ns.db.oneBag = 1, false\n"),
+    (False, "a write by its key in brackets", "Bar/Case.lua", 'ns.db["oneBag"] = true\n'),
     (False, "a setting no module owns", "Bar/Case.lua", "local on = ns.db.lootToast == true\n"),
+    (False, "another table's field of the same name", "Bar/Case.lua", "local on = self.db.oneBag == true\n"),
     (False, "the owner's own file", "Modules/ClassicUIForever_Bags/Case.lua", "local on = ns.db.oneBag == true\n"),
-    (True, "another module's file", "Modules/ClassicUIForever_ActionBars/Case.lua", "local on = ns.db.oneBag == true\n"),
 ]
 key_failed = 0
 for want, what, path, code in KEY_CASES:

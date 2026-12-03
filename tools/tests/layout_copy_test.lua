@@ -46,6 +46,11 @@ ns.UnpinBandBars = function() unpinned = unpinned + 1 end
 ns.SafeCall = function(fn, ...) return pcall(fn, ...) end
 local barsOff = false   -- the Action Bars module turned off this session (Core/Modules.lua)
 ns.ModuleKeyOff = function(key) return key == "classicBar" and barsOff end
+-- The core's reader of another module's setting (Core/Modules.lua ns.ModuleSetting), over this test's stand-ins.
+function ns.ModuleSetting(key)
+    if not ns.db or ns.ModuleKeyOff(key) then return false end
+    return ns.db[key]
+end
 ns.DbTable = function(key)
     ns.db[key] = ns.db[key] or {}
     return ns.db[key]

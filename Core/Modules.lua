@@ -92,6 +92,13 @@ function ns.ModuleKeyOff(key)
     return id ~= nil and (not running[id] or released[id] == true)
 end
 
+-- A module's setting for a reader outside that module (the core, another module): false while the module is off, else
+-- the saved value. The one way to read it there: the checker (MODULEKEY) takes no raw read of another module's setting.
+function ns.ModuleSetting(key)
+    if not ns.db or ns.ModuleKeyOff(key) then return false end
+    return ns.db[key]
+end
+
 
 -- A module addon's first file: its namespace reads and writes ours. In a standalone piece its files are ours already.
 function ForeverClassicUI_AttachModule(addon, moduleNs)

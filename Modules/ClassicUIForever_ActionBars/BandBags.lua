@@ -517,7 +517,7 @@ local function OnColumns(value)
 end
 
 -- One Bag is the Bags module's: off, and its check and slider gray, while that module does not run.
-local function OneBagOn() return not ns.ModuleKeyOff("oneBag") and ns.db.oneBag == true end
+local function OneBagOn() return ns.ModuleSetting("oneBag") == true end
 
 -- Reset To Default Size (the client's dialog lacks it), beside Revert Changes: written as the interface reloads.
 local function ResetBagsSize() ns.AskSizeReset("bagsSize", "bags") end

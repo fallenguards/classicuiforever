@@ -95,7 +95,7 @@ function ns.BandLayoutStep()
     ns.SafeCall(ns.HandBackPlayerPins)
     -- The band off, or the Action Bars module off (turned off here, or in the game's list with its code gone): its pins
     -- go back once (Options/BandHandBack.lua, the core's).
-    if ns.db.classicBar == false or ns.ModuleKeyOff("classicBar") then
+    if ns.ModuleSetting("classicBar") == false then
         if not ns.db.bandHandedBack then ns.SafeCall(ns.UnpinBandBars) end
         return
     end

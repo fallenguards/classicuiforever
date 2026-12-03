@@ -515,7 +515,7 @@ end
 local function KeyEffects(key)
     -- One Bag is the Bags module's: with it off the game's Combined Bags stays the player's own.
     if key == "oneBag" and not ns.ModuleKeyOff("oneBag") then
-        ns.SetCVarOrHold("combinedBags", ns.db.oneBag == true and "1" or "0")
+        ns.SetCVarOrHold("combinedBags", ns.ModuleSetting("oneBag") == true and "1" or "0")
     end
     if key == "questLevels" then ns.SetCVarOrHold("showQuestLevel", ns.db.questLevels == true and "1" or "0") end
     if key == "questAutoTrack" then ns.SetCVarOrHold("autoQuestWatch", ns.db.questAutoTrack == true and "1" or "0") end
@@ -523,7 +523,7 @@ local function KeyEffects(key)
         ns.SetCVarOrHold("showQuestDifficultyColor", ns.db.questColors == true and "1" or "0")
     end
     if key == "plainNumbers" and not ns.ModuleKeyOff("plainNumbers") then
-        ns.SetCVarOrHold("breakUpLargeNumbers", ns.db.plainNumbers == true and "0" or "1")
+        ns.SetCVarOrHold("breakUpLargeNumbers", ns.ModuleSetting("plainNumbers") == true and "0" or "1")
     end
     if key == "platesOneSize" and ns.WritePlatesOneSize then ns.WritePlatesOneSize() end
     local coordCVar = ns.COORD_CVARS and ns.COORD_CVARS[key]

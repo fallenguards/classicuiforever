@@ -27,6 +27,7 @@ assert(first and last and last > first, "the health color code is in the file")
 local framesOff = false   -- the Unit Frames module off (Core/Modules.lua ns.ModuleKeyOff)
 local ns = { db = {}, ClassRGB = function() return 0.5, 0.25, 0.75 end,
     ModuleKeyOff = function(key) return framesOff and key == "classColorHealth" end }
+function ns.ModuleSetting(key) return not ns.ModuleKeyOff(key) and ns.db[key] end
 local players = { player = true, target = true, focus = true, targettarget = true }
 local env = setmetatable({
     ns = ns,

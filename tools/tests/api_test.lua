@@ -64,6 +64,11 @@ local ns = {
     QuestWatchFrame = function() return "watch" end,
     QuestWatchRoom = function(side, height, width) Log("room", side, tostring(height), tostring(width)) return true end,
 }
+-- The core's reader of another module's setting (Core/Modules.lua ns.ModuleSetting), over this test's stand-ins.
+function ns.ModuleSetting(key)
+    if not ns.db or ns.ModuleKeyOff(key) then return false end
+    return ns.db[key]
+end
 
 local env = setmetatable({
     ForeverClassicUISpellBook = book, ClassicUIForeverTalents = talents, ClassicUIForeverLegacy = legacy,

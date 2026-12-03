@@ -313,7 +313,7 @@ local function Kit()
         -- Our finder tabs by page (1 Create Listing, 2 Group Browser, 3 Who): { icon, text } each.
         FinderTabs = function() return S("FinderTabEntries")() end,
         FinderWhoOwn = function() return S("FinderWhoOwn")() end,
-        FinderWhoHidden = function() return ns.db ~= nil and not ns.ModuleKeyOff("hideFinderWho") and ns.db.hideFinderWho == true end,
+        FinderWhoHidden = function() return ns.ModuleSetting("hideFinderWho") == true end,
         WarmGroupFinder = function() if ns.WarmGroupFinder then ns.WarmGroupFinder() end end,
         -- The finder's Browse page in a companion's wider window: fn() -> its art's width and height while it holds
         -- the page (nil: ours). We size the window to it and keep the close button and side tabs; the page's art, eye

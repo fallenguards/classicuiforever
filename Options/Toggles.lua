@@ -19,11 +19,11 @@ local function MinimapRotates() return ns.GetCVarBool("rotateMinimap") == true e
 -- Windows Forever never opens: its Adventure Guide is held off and its items have no sockets (#210).
 local NotOnForever = ns.OnForever
 local function OnRetail() return not ns.OnForever() end
-local function OurFinderOff() return ns.OnForever() and ns.db.groupFinder == false end
+local function OurFinderOff() return ns.OnForever() and ns.ModuleSetting("groupFinder") == false end
 -- Forever's own bag bar keeps a socket per bag: a fold or hide there leaves empty ones (#205).
-local function ForeverGameBags() return ns.OnForever() and ns.db.classicBar == false end
-local function RetailGameBags() return not ns.OnForever() and ns.db.classicBar == false end
-local function NoFold() return ns.db.bagsBackpackOnly ~= true end
+local function ForeverGameBags() return ns.OnForever() and ns.ModuleSetting("classicBar") == false end
+local function RetailGameBags() return not ns.OnForever() and ns.ModuleSetting("classicBar") == false end
+local function NoFold() return ns.ModuleSetting("bagsBackpackOnly") ~= true end
 -- Broad mode's own rows (a package's broad flag, Art/GameArt.lua).
 local function NotBroad() return not (ns.PACKAGE and ns.PACKAGE.broad) end
 -- Every window, one list sorted by name; a window whose box is on a page of its own shows here too, as the same setting.

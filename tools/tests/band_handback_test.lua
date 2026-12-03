@@ -70,6 +70,11 @@ function ns.Popup(name, def)
     return def
 end
 function ns.ModuleName(id) return id end
+-- The core's reader of another module's setting (Core/Modules.lua ns.ModuleSetting), over this test's stand-ins.
+function ns.ModuleSetting(key)
+    if not ns.db or ns.ModuleKeyOff(key) then return false end
+    return ns.db[key]
+end
 setmetatable(ns, { __index = function(t, k)
     if k == "PinBandBars" or k == "db" then return nil end
     local v = Anything() rawset(t, k, v) return v

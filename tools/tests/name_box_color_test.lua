@@ -31,6 +31,7 @@ end
 local framesOff = false   -- the Unit Frames module off (Core/Modules.lua ns.ModuleKeyOff)
 local ns = { db = {}, ClassRGB = function() return 0.5, 0.25, 0.75 end,
     ModuleKeyOff = function(key) return framesOff and key == "classColorNames" end }
+function ns.ModuleSetting(key) return not ns.ModuleKeyOff(key) and ns.db[key] end
 local players = { player = true, target = true, focus = true }
 local env = setmetatable({
     ns = ns,

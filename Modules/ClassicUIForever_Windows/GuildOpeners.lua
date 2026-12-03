@@ -381,7 +381,7 @@ function ns.SocialTip(self)
     if type(MicroButtonTooltipText) == "function" then title = MicroButtonTooltipText(title, "TOGGLESOCIAL") end
     GameTooltip:SetText(title, 1, 1, 1)
     local desc = ns.EraText("NEWBIE_TOOLTIP_SOCIAL")
-    if desc and not ns.ModuleKeyOff("microTips") and ns.db.microTips then GameTooltip:AddLine(desc, 1, 0.82, 0, true) end
+    if desc and ns.ModuleSetting("microTips") then GameTooltip:AddLine(desc, 1, 0.82, 0, true) end
     GameTooltip:Show()
     return true
 end
