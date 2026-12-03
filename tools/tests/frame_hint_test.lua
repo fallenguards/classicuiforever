@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for Hide right-click hint (Modules/ClassicUIForever_Windows/Tooltips.lua TrimHint, Core/Scheduler.lua Sched.OnResize).
+-- Offline test under Lua 5.4 for Hide right-click hint (Modules/ClassicUIForever_UnitFrames/FrameHint.lua TrimHint, Core/Scheduler.lua Sched.OnResize).
 -- A unit frame's tooltip ends in a blank line and "<Right click for Frame Settings>" (Forever's UnitFrame_UpdateTooltip,
 -- rebuilt every 0.2 s); both are hidden in the layout pass that sizes the tooltip, read only. The size helper is one
 -- frame of the tooltip's size off screen (out of /fstack's list), made only once the setting is on; a secret line is
@@ -77,7 +77,7 @@ local ns = { Report = function() end, PassReads = function(fn) return fn end, db
     RegisterModule = function() end, ART = {} }
 assert(loadfile(ROOT .. "/Core/Scheduler.lua"))("ClassicUIForever", ns)
 ns.Sched.Attach = function() end
-assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/Tooltips.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_UnitFrames/FrameHint.lua"))("ClassicUIForever", ns)
 
 -- Off at login: nothing made; turned on: one helper of the tooltip's size, off screen.
 ns.db.hideFrameHint = false
@@ -131,7 +131,7 @@ trim()
 Check(lines[3].shown and lines[2].shown, "setting off: the hint stays")
 
 -- Read only, and our bar tooltips follow the setting.
-local source = Read("Modules/ClassicUIForever_Windows/Tooltips.lua")
+local source = Read("Modules/ClassicUIForever_UnitFrames/FrameHint.lua")
 local section = source:match("local hintWatched.-\nend\n\nlocal function WatchHint") or ""
 Check(section ~= "", "TrimHint found")
 Check(not section:find("hooksecurefunc", 1, true) and not section:find("HookScript", 1, true)

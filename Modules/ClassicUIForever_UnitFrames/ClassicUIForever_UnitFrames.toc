@@ -12,6 +12,7 @@
 Attach.lua
 UnitFrameCore.lua
 HoverNumbers.lua
+FrameHint.lua
 PlayerFrame.lua
 TargetFrame.lua
 ThreatNumber.lua
