@@ -1,7 +1,9 @@
--- Offline test under Lua 5.4: the band's pins go back with the Action Bars module turned off in the game's AddOns list,
--- its code not loaded. The core's reload press step (Options/LayoutCopy.lua ns.BandLayoutStep) runs the core's hand-back
--- (Options/BandHandBack.lua ns.UnpinBandBars): on the layout of ours every bar it placed goes back to the game's default;
--- on a player's own layout only bars at a pin of ours, a bar the player moved left where it is. Once per turn-off.
+-- Offline test under Lua 5.4: the band's pins go back with the Action Bars module off in the game's AddOns list, its
+-- code not loaded. Edit mode is shut at logout and a layout write mid-session taints, so the hand-back runs at the next
+-- reload press of ours (any of them: Options/Layout.lua ns.ReloadForLayout, here pressed through that real path), with
+-- the core's own code (Options/BandHandBack.lua ns.UnpinBandBars via Options/LayoutCopy.lua ns.BandLayoutStep): on the
+-- layout of ours every bar the band placed goes back to the game's default; on a player's own layout only bars at a pin
+-- of ours, a bar the player moved left where it is. Once per turn-off.
 -- Run from the addon root: lua tools/tests/band_handback_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
 -- luacheck: ignore 111 112 113 121 122 212
@@ -38,7 +40,7 @@ function InCombatLockdown() return false end
 
 local active
 local ns = {
-    sessionEnding = true, LAYOUT_NAME = "ClassicUI Forever", band = {},
+    sessionEnding = false, LAYOUT_NAME = "ClassicUI Forever", band = {},
     EditMode = { Live = function() return false end },
     ActiveLayoutInfo = function() return { layoutName = active, layoutType = 1 } end,
     ClassicLayoutActive = function() return active == "ClassicUI Forever" end,
@@ -52,20 +54,45 @@ function ns.DbTable(key)
     ns.db[key] = ns.db[key] or {}
     return ns.db[key]
 end
+-- The whole layout file for its reload press; anything else it asks for at load answers itself.
+local function Anything()
+    return setmetatable({}, { __index = function(t, k) local v = Anything() rawset(t, k, v) return v end,
+        __call = function() return nil end })
+end
+local reloads = 0
+C_UI = { Reload = function() reloads = reloads + 1 end }
+setmetatable(ns, { __index = function(t, k)
+    if k == "PinBandBars" or k == "db" then return nil end
+    local v = Anything() rawset(t, k, v) return v
+end })
+ns.L = setmetatable({}, { __index = function(_, k) return k end })
+ns.options = { TITLE = "ClassicUI Forever" }
+local env = setmetatable({}, { __index = function(_, k)
+    local v = _G[k]
+    if v ~= nil then return v end
+    return Anything()
+end })
+assert(loadfile(ROOT .. "/Options/Layout.lua", "t", env))("ClassicUIForever", ns)
 assert(loadfile(ROOT .. "/Options/LayoutCopy.lua"))("ClassicUIForever", ns)
 assert(loadfile(ROOT .. "/Options/BandHandBack.lua"))("ClassicUIForever", ns)
+ns.sessionEnding = false
+local function Press()
+    ns.ReloadForLayout()
+    ns.sessionEnding = false
+end
 Check(ns.PinBandBars == nil and type(ns.UnpinBandBars) == "function", "the hand-back is the core's, the pinning is not here")
 
 -- The layout of ours: every bar the band placed goes back.
 active = "ClassicUI Forever"
 ns.db = { barPins = { ["ClassicUI Forever"] = { MainActionBar = PIN } } }
 local main, right = Bar("MainActionBar", 1, PIN), Bar("MultiBarRight", 4, MOVED)
-ns.BandLayoutStep()
+Press()
+Check(reloads == 1, "the press reloads")
 Check(main.default and right.default, "our layout: the band's bars back to the game's default")
 Check(ns.db.bandHandedBack == true and ns.db.barPins["ClassicUI Forever"] == nil and saves == 1, "handed back once, saved")
 resets = {}
 main.default = false
-ns.BandLayoutStep()
+Press()
 Check(#resets == 0, "a later press leaves the bars to the player")
 
 -- A player's own layout up: only a bar at a pin of ours goes back; one the player moved stays.
@@ -73,7 +100,7 @@ active = "Mine"
 saves, resets = 0, {}
 ns.db = { barPins = { Mine = { MainActionBar = PIN } } }
 main, right = Bar("MainActionBar", 1, PIN), Bar("MultiBarRight", 4, MOVED)
-ns.BandLayoutStep()
+Press()
 Check(main.default and not right.default, "a player's layout: our pin back, the player's move kept")
 Check(ns.db.bandHandedBack == true, "and marked handed back")
 
