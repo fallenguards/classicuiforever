@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the settings window's Era skin (Options/SettingsPanel.lua): the frame border is our
+-- Offline test under Lua 5.4 for the settings window's Era skin (Modules/ClassicUIForever_Windows/SettingsPanel.lua): the frame border is our
 -- own themed art on the client's pieces (no atlas left for the client-copy path), set by file with its wraps so
 -- the theme's repaint keeps them, and every Era sheet the window draws is a themed sheet (masks in Art/ThemeArt.lua).
 -- The frame pass never walks the whole window on a frame where nothing happened (#251: the frame rate dropped).
@@ -136,7 +136,7 @@ ns.EachChild = function(frame, fn, ...)
 end
 local module
 ns.RegisterModule = function(_, spec) module = spec end
-assert(loadfile(ROOT .. "/Options/SettingsPanel.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/SettingsPanel.lua"))("ClassicUIForever", ns)
 
 ------------------------------------------------------------------ the border
 
@@ -158,7 +158,7 @@ end
 
 Check(keyed[header] == "eraOptions" and header.atlas == nil, "a category header draws from Era's options sheet")
 -- Every sheet the skin's atlas table names (its "era..." keys) is a themed sheet.
-local source = assert(io.open(ROOT .. "/Options/SettingsPanel.lua")):read("a")
+local source = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/SettingsPanel.lua")):read("a")
 local sheets, count = {}, 0
 for key in source:gmatch('= { "(era%w+)",') do
     if not sheets[key] then

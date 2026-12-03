@@ -3,7 +3,7 @@
 -- none, after a player's other addon held Ctrl+Right-click; our book still tested Ctrl+Right-click itself, so a
 -- player's picked click did nothing here and the old one still opened the note).
 -- The book now asks EasyFind (EasyFind:IsNoteClick, in its newer versions) and keeps Ctrl+Right-click for a version
--- without that answer. The real NoteClick and Button_PostClick of Spells/SpellBook.lua are run.
+-- without that answer. The real NoteClick and Button_PostClick of Modules/ClassicUIForever_Windows/SpellBook.lua are run.
 -- Run from the addon root: lua tools/tests/spellbook_note_click_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
 -- luacheck: ignore 111 112 113 121 122 212 431 432
@@ -17,7 +17,7 @@ local function Check(ok, what)
     if not ok then failed = failed + 1 end
 end
 
-local handle = assert(io.open(ROOT .. "/Spells/SpellBook.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/SpellBook.lua", "r"))
 local source = handle:read("a")
 handle:close()
 local first = assert(source:find("local function NoteClick(easyFind, button)", 1, true), "NoteClick is in the file")
@@ -38,7 +38,7 @@ local env = setmetatable({
 }, { __index = _G })
 rawset(env, "_G", env)
 local PostClick = assert(load("local ItemInfo, IsSecret, state, ns, MacroText = ...\n" .. source:sub(first, last + 4)
-    .. "\nreturn Button_PostClick", "@Spells/SpellBook.lua", "t", env))(
+    .. "\nreturn Button_PostClick", "@Modules/ClassicUIForever_Windows/SpellBook.lua", "t", env))(
     function(slot) return { spellID = 1000 + slot, name = "Serpent Sting" } end,
     function() return false end, { bank = 0 }, { HideSpellBook = function() hidden = hidden + 1 end }, function() return nil end)
 

@@ -136,7 +136,7 @@ SlashCmdList.FOREVERCLASSICUI = function(msg)
     elseif cmd == "layout" then
         ns.CreateClassicLayout()
     elseif cmd == "legacy" then
-        ns.ToggleLegacy()
+        if ns.ToggleLegacy then ns.ToggleLegacy() end
     elseif cmd == "welcome" then
         ns.ShowWelcome()
     elseif cmd == "whatsnew" or cmd == "news" then

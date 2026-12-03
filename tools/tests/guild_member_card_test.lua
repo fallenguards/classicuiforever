@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the guild member card (Social/GuildMemberCard.lua): our copy of the client's member
+-- Offline test under Lua 5.4 for the guild member card (Modules/ClassicUIForever_Windows/GuildMemberCard.lua): our copy of the client's member
 -- window opens from a row click in a fight only, and is never on screen with the client's window: it does not open
 -- while that one is in sight, yields the frame it comes into sight, and the note bridge hides it before docking it.
 -- Run from the addon root: lua tools/tests/guild_member_card_test.lua (CI runs every tools/tests/*_test.lua).
@@ -100,7 +100,7 @@ local G = {
 }
 ns.guild = G
 
-assert(loadfile(ROOT .. "/Social/GuildMemberCard.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/GuildMemberCard.lua"))("ClassicUIForever", ns)
 
 ------------------------------------------------------------------ checks
 
@@ -152,7 +152,7 @@ G.ShowMemberCard()
 Check(not CardUp(), "after the fight a click hands the member window back to the client")
 
 -- The bridge hides our card before the client's window takes the spot.
-local bridge = io.open(ROOT .. "/Social/GuildNoteBridge.lua"):read("a")
+local bridge = io.open(ROOT .. "/Modules/ClassicUIForever_Windows/GuildNoteBridge.lua"):read("a")
 local hideAt = bridge:find("G.HideMemberCard()", 1, true)
 local dockAt = bridge:find("G.DockMemberWindow(detail", 1, true)
 local parentAt = bridge:find("detail:SetParent(UIParent)", 1, true)

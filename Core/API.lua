@@ -206,7 +206,9 @@ end
 -- The window (part nil) or one of its parts; nil when unknown or not built yet.
 function API.GetFrame(name, part)
     local window = WINDOWS[name]
-    local frame = window and window.frame()
+    -- Its module addon off or let go this session: none of its frames (nor its code to ask).
+    if not window or ns.ModuleKeyOff(name) then return nil end
+    local frame = window.frame()
     if not frame or part == nil then return frame end
     local field = window.parts[part]
     if field then return frame[field] end
@@ -230,7 +232,7 @@ end
 -- The spell a spellbook page button shows right now (nil once its page turned away, or for any other frame): the stable way
 -- to tell a button from GetFrame("spellBook", "spell:<id>") still shows that spell.
 function API.SpellOnButton(button)
-    return ns.SpellBookButtonSpell(button)
+    return ns.SpellBookButtonSpell and ns.SpellBookButtonSpell(button) or nil
 end
 
 -- Another addon's round button wearing the game's minimap ring (MiniMap-TrackingBorder) where our scan of the map
@@ -267,7 +269,8 @@ end
 local kit
 local function Kit()
     if kit then return kit end
-    local S = ns.social
+    -- The social window's calls, at call time: nothing while the Windows and Menus module is off.
+    local function S(name) return ns.social and ns.social[name] or function() end end
     kit = {
         version = 1,
         IsOn = function(name) return API.IsOn(name) end,
@@ -306,20 +309,20 @@ local function Kit()
         SetSlotWidth = function(frame, width) ns.SetSlotWidth(frame, width) end,
         SIDE_TAB_SLOT = ns.SIDE_TAB_SLOT,
         -- The group finder: its pages turned by the client's own tabs over another window's (S.LendFinderTabs).
-        LendFinderTabs = function(window, hosts, onLit) S.LendFinderTabs(window, hosts, onLit) end,
+        LendFinderTabs = function(window, hosts, onLit) S("LendFinderTabs")(window, hosts, onLit) end,
         -- Our finder tabs by page (1 Create Listing, 2 Group Browser, 3 Who): { icon, text } each.
-        FinderTabs = function() return S.FinderTabEntries() end,
-        FinderWhoOwn = function() return S.FinderWhoOwn() end,
+        FinderTabs = function() return S("FinderTabEntries")() end,
+        FinderWhoOwn = function() return S("FinderWhoOwn")() end,
         FinderWhoHidden = function() return ns.db ~= nil and ns.db.hideFinderWho == true end,
         WarmGroupFinder = function() if ns.WarmGroupFinder then ns.WarmGroupFinder() end end,
         -- The finder's Browse page in a companion's wider window: fn() -> its art's width and height while it holds
         -- the page (nil: ours). We size the window to it and keep the close button and side tabs; the page's art, eye
         -- and pieces are the companion's, counted from FinderOrigin() (our art's top left).
-        HoldFinderBrowse = function(fn) S.HoldFinderBrowse(fn) end,
-        FinderOrigin = function() return ns.FinderOrigin() end,
+        HoldFinderBrowse = function(fn) S("HoldFinderBrowse")(fn) end,
+        FinderOrigin = function() return ns.FinderOrigin and ns.FinderOrigin() end,
         -- Fits the finder now (out of a fight), as after its host sized it.
-        FitFinder = function() ns.FitGroupFinder() end,
-        OpenWhoList = function() return ns.OpenWhoList() end,
+        FitFinder = function() if ns.FitGroupFinder then ns.FitGroupFinder() end end,
+        OpenWhoList = function() return ns.OpenWhoList and ns.OpenWhoList() end,
         SayNotInCombat = function() ns.SayNotInCombat() end,
         -- Era's eye: frame n of its sheet on tex; its frame count and beat.
         EraEyeFrame = function(tex, n, first) ns.EraEyeFrame(tex, n, first) end,

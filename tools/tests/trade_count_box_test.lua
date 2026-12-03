@@ -15,7 +15,7 @@ local function Check(ok, what)
     end
 end
 
-local extras = assert(io.open(ROOT .. "/Skills/TradeSkillExtras.lua")):read("a")
+local extras = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/TradeSkillExtras.lua")):read("a")
 local foot = extras:match("function ns%.TradeSkillFoot%(panel, craft, step%)\n(.-)\nend\n")
 Check(foot ~= nil, "TradeSkillFoot is found")
 

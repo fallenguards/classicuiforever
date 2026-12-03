@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the professions window's Era frames (Skills/ProfessionsBookFrame.lua T.EraFrame): the
+-- Offline test under Lua 5.4 for the professions window's Era frames (Modules/ClassicUIForever_Windows/ProfessionsBookFrame.lua T.EraFrame): the
 -- trade skill page's art comes up in a fight too (it waited for calm, so a profession opened in combat drew the bare
 -- chrome: no list inset, no detail box), the close button alone waiting for the fight's end. The art is made ahead out
 -- of combat, kept shown and faded in and out, as a fight protects the window's children.
@@ -75,7 +75,7 @@ local ns = {
         frame:SetPoint(...)
     end,
 }
-assert(loadfile(ROOT .. "/Skills/ProfessionsBookFrame.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/ProfessionsBookFrame.lua"))("ClassicUIForever", ns)
 
 -- Out of combat the art is made ahead: three kinds, faded out.
 T.PrepareEraFrames()

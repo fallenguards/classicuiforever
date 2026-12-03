@@ -1,5 +1,5 @@
--- Offline test under Lua 5.4 for What's Training's page on the professions book (Skills/ProfessionsTraining.lua, the
--- floor from Spells/BookTraining.lua). Under Textured color the book page's quarters carry theme layers one and two
+-- Offline test under Lua 5.4 for What's Training's page on the professions book (Modules/ClassicUIForever_Windows/ProfessionsTraining.lua, the
+-- floor from Modules/ClassicUIForever_Windows/BookTraining.lua). Under Textured color the book page's quarters carry theme layers one and two
 -- sublevels over them; the floor laid at sublevel 1 lost to them, and the quarters' seam and tiles drew lines through the
 -- list (look339 v1: a seam 111 down the list, 10 pieces). His pick (2026-11-24): the spellbook's What's Training marble,
 -- the same floor, drawn over all of them.
@@ -76,8 +76,8 @@ local function Load(path)
     handle:close()
     assert(load(source, "@" .. path, "t", env))("ClassicUIForever", ns)
 end
-Load("Spells/BookTraining.lua")
-Load("Skills/ProfessionsTraining.lua")
+Load("Modules/ClassicUIForever_Windows/BookTraining.lua")
+Load("Modules/ClassicUIForever_Windows/ProfessionsTraining.lua")
 
 -- What's Training's crafting list and its page, as its addon makes them.
 local page = Any()

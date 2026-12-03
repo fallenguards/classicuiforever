@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the spellbook's tab order (Spells/BookLines.lua): on Forever a class's three skill lines
+-- Offline test under Lua 5.4 for the spellbook's tab order (Modules/ClassicUIForever_Windows/BookLines.lua): on Forever a class's three skill lines
 -- stand in Era's order whatever order the client hands them in; General and any other line keep their places; hidden
 -- and other specs' lines are left out; retail keeps the client's order.
 -- Run from the addon root: lua tools/tests/book_lines_test.lua (CI runs every tools/tests/*_test.lua).
@@ -28,7 +28,7 @@ C_SpellBook = {
 
 local function Load()
     local ns = { OnForever = function() return forever end }
-    assert(loadfile(ROOT .. "/Spells/BookLines.lua"))("ClassicUIForever", ns)
+    assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/BookLines.lua"))("ClassicUIForever", ns)
     return ns
 end
 

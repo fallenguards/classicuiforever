@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the pet copy pool (Spells/PetPool.lua): a pet's book entries get two real copies each
+-- Offline test under Lua 5.4 for the pet copy pool (Modules/ClassicUIForever_Windows/PetPool.lua): a pet's book entries get two real copies each
 -- on the bonus pages' slots; a pass places only the copies missing, and a copy stays where it is. A pet swap used to
 -- re-place every copy (each one a stall in the game), so commands shared by pets must never move and another pet's
 -- copies must wait for its return. Run from the addon root: lua tools/tests/pet_pool_test.lua (CI runs every test).
@@ -75,7 +75,7 @@ C_SpellBook = {
 }
 
 local ns = { IsSecret = function() return false end }
-assert(loadfile(ROOT .. "/Spells/PetPool.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/PetPool.lua"))("ClassicUIForever", ns)
 
 local function Pass()
     placed, picked = 0, 0

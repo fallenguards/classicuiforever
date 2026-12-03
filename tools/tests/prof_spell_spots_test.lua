@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the professions book's spells in a fight (Skills/ProfessionsWindow.lua): the client
+-- Offline test under Lua 5.4 for the professions book's spells in a fight (Modules/ClassicUIForever_Windows/ProfessionsWindow.lua): the client
 -- lays a card's spells again as the book shows, fights included, where they are protected; the openers' secure click
 -- puts each one kept (spellIJ ref, x, y) back on its spot after the show. The click's own snippet is run here.
 -- Run from the addon root: lua tools/tests/prof_spell_spots_test.lua (CI runs every tools/tests/*_test.lua).
@@ -15,7 +15,7 @@ local function Check(ok, what)
     end
 end
 
-local source = assert(io.open(ROOT .. "/Skills/ProfessionsWindow.lua")):read("a")
+local source = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/ProfessionsWindow.lua")):read("a")
 local body = source:match('SecureHandlerWrapScript%(button, "OnClick", sizeWrap, %[%[.-%]%], %[%[(.-)%]%]%)')
 Check(body ~= nil, "the openers' click has its after-show snippet")
 body = body or ""

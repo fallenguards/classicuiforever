@@ -1,4 +1,4 @@
--- Offline test for the macro window's tabs (Windows/Tabs.lua, Windows/PanelAfters.lua) under Lua 5.4: they follow
+-- Offline test for the macro window's tabs (Windows/Tabs.lua, Modules/ClassicUIForever_Windows/PanelAfters.lua) under Lua 5.4: they follow
 -- Classic Era's TabButtonTemplate and its Blizzard_MacroUI.xml, not the character window's foot tabs turned over.
 -- A foot tab's label is never cut by a width the game fixed for an older word.
 -- Run from the addon root: lua tools/tests/top_tabs_test.lua (CI runs every tools/tests/*_test.lua).
@@ -56,7 +56,7 @@ ns.SetPointOnce = function(region, ...)
 end
 
 assert(loadfile(ROOT .. "/Windows/Tabs.lua"))("ClassicUIForever", ns)
-assert(loadfile(ROOT .. "/Windows/PanelAfters.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/PanelAfters.lua"))("ClassicUIForever", ns)
 
 ------------------------------------------------------------------ the checks
 

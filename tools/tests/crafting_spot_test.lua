@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for retail's crafting window's spot (Skills/TradeSkillRetail.lua OnLine): the game lays it
+-- Offline test under Lua 5.4 for retail's crafting window's spot (Modules/ClassicUIForever_Windows/TradeSkillRetail.lua OnLine): the game lays it
 -- 35 right of its slot, which comes off; opened beside our professions book, the game puts it in its center slot past
 -- the book's 575 wide space, while the book stands past it as ours in the row: it takes the row's start (#233).
 -- Run from the addon root: lua tools/tests/crafting_spot_test.lua (CI runs every tools/tests/*_test.lua).
@@ -69,7 +69,7 @@ ns.windowParts = {
 }
 
 ProfessionsFrame = Window()
-assert(loadfile(ROOT .. "/Skills/TradeSkillRetail.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/TradeSkillRetail.lua"))("ClassicUIForever", ns)
 Check(tick ~= nil, "the window's tick is attached")
 
 -- The game lays it again at x: the tick stands it; returns where it stood.

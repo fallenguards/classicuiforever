@@ -1,5 +1,5 @@
 -- Offline test under Lua 5.4 for other addons' side tabs on a window wearing ours (UI/SkillLineTab.lua ns.AdoptSideTabs,
--- Social/FinderTabs.lua S.AdoptFinderOthers). LFG Forever hangs the game's large side tab under the finder's own Who
+-- Modules/ClassicUIForever_Windows/FinderTabs.lua S.AdoptFinderOthers). LFG Forever hangs the game's large side tab under the finder's own Who
 -- tab, which we lend over our hidden one: it stood a slot low at the game's size (#335). It must wear our plate at our
 -- size under our last shown tab, keep its own click, and go back whole on the finder's own Who page.
 -- Run from the addon root: lua tools/tests/side_tab_adopt_test.lua (CI runs every tools/tests/*_test.lua).
@@ -284,7 +284,7 @@ ns.NewSideTab = function(parent, i, prev)
     tab:SetID(i)
     return tab
 end
--- Where Who lives (Social/SocialWindow.lua): our finder on here, so neither of its off-finder homes.
+-- Where Who lives (Modules/ClassicUIForever_Windows/SocialWindow.lua): our finder on here, so neither of its off-finder homes.
 ns.social.WhoInFinder = function() return false end
 ns.social.WhoInSocialOnly = function() return false end
 -- Events each watch frame is made for (Core/Util.lua's own, loaded above).
@@ -293,7 +293,7 @@ function ns.EventFrame(events, ...)
     for _, event in ipairs(events or {}) do heard[event] = true end
     return MakeEventFrame(events, ...)
 end
-Load("Social/FinderTabs.lua")
+Load("Modules/ClassicUIForever_Windows/FinderTabs.lua")
 local S = ns.social
 
 ------------------------------------------------------------------ LFG Forever's tab, as its core/blizzardtab.lua builds it
@@ -433,7 +433,7 @@ ns.AdoptSideTabs(lone, nil, nil, nil)
 Check(select(2, mine[1]:GetPoint(1)) == lone, "neither under nor first: the tabs go back to their own spots")
 
 -- The finder's pass calls it on both of its paths.
-local handle = assert(io.open(ROOT .. "/Social/GroupFinder.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/GroupFinder.lua", "r"))
 local fit = handle:read("a")
 handle:close()
 Check(select(2, fit:gsub("S%.AdoptFinderOthers%(parent%)", "")) == 2, "the finder's pass runs it, standing down too")

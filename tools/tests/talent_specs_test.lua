@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the talents window's spec tabs (Skills/TalentSpecs.lua): Era's main tree pick for a
+-- Offline test under Lua 5.4 for the talents window's spec tabs (Modules/ClassicUIForever_Windows/TalentSpecs.lua): Era's main tree pick for a
 -- tab's icon, the tabs only with two specs, Activate only on the spec not in use, the switch call, the dev fake.
 -- Run from the addon root: lua tools/tests/talent_specs_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
@@ -76,7 +76,7 @@ local SPEC_TREES = {
 }
 function TL.ReadSpecTrees(group) return SPEC_TREES[group or active] end
 
-assert(loadfile(ROOT .. "/Skills/TalentSpecs.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/TalentSpecs.lua"))("ClassicUIForever", ns)
 
 ------------------------------------------------------------------ Era's main tree
 

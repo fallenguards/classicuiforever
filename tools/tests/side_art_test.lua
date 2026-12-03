@@ -1,4 +1,4 @@
--- Offline test for the character sheet's side panel art (Character/EquipmentPane.lua) under Lua 5.4: its sheets are
+-- Offline test for the character sheet's side panel art (Modules/ClassicUIForever_Windows/EquipmentPane.lua) under Lua 5.4: its sheets are
 -- cut in parts, and a part that continues another hangs on that part's edge. Placed by its own offsets from the panel,
 -- the lower half left a one pixel see-through line at some interface sizes.
 -- Run from the addon root: lua tools/tests/side_art_test.lua (CI runs every tools/tests/*_test.lua).
@@ -36,7 +36,7 @@ local ns = setmetatable({ L = setmetatable({}, { __index = function(_, key) retu
 ns.NewFrame = function() return New("frame") end
 ns.SetTex = function(tex, key) tex.key = key end
 
-assert(loadfile(ROOT .. "/Character/EquipmentPane.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/EquipmentPane.lua"))("ClassicUIForever", ns)
 
 ------------------------------------------------------------------ the checks
 

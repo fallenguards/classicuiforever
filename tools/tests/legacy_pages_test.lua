@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the Legacy window's pages (Legacy/LegacyWindow.lua, Legacy/LegacyTree.lua): the
+-- Offline test under Lua 5.4 for the Legacy window's pages (Modules/ClassicUIForever_Windows/LegacyWindow.lua, Modules/ClassicUIForever_Windows/LegacyTree.lua): the
 -- tree's scroll bar, Apply foot and foot tabs show only on the tree page, from the window's first open on.
 -- Run from the addon root: lua tools/tests/legacy_pages_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
@@ -55,7 +55,7 @@ local window, apply
 -- Each change of shape and of the tree's pieces, in order.
 local steps = {}
 local function Step(what) steps[#steps + 1] = what end
--- UI/TalentTrees.lua's side by side: on when the page's wanted() says, as Reshape asks.
+-- Modules/ClassicUIForever_Windows/TalentTrees.lua's side by side: on when the page's wanted() says, as Reshape asks.
 local function TalentTrees(frame, opts)
     frame.panes = { Window(), Window(), Window() }
     frame.trees = { on = false }
@@ -96,13 +96,13 @@ local ns = {
     SetSlotWidth = NOOP, RegisterClassicWindow = NOOP, CloseOnEscape = NOOP, TalentWindowShown = NOOP,
     MicroButtonFollows = NOOP, RegisterEvents = NOOP, DrawTalentTab = NOOP, Print = NOOP,
 }
-assert(loadfile(ROOT .. "/Legacy/LegacyWindow.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/LegacyWindow.lua"))("ClassicUIForever", ns)
 local LG = ns.legacy
 -- The other two pages as plain pages: they draw their own and leave the tree's pieces alone.
 for tab, key in ipairs({ "rewards", "challenges" }) do
     LG.AddPage({ key = key, tab = tab, tip = {}, title = {}, build = NOOP, shown = NOOP, refresh = NOOP })
 end
-assert(loadfile(ROOT .. "/Legacy/LegacyTree.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/LegacyTree.lua"))("ClassicUIForever", ns)
 Check(LG.pages[3] and LG.pages[3].key == "tree", "the tree is the third page")
 
 apply()

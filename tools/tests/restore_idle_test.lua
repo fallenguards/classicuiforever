@@ -11,33 +11,33 @@ if ROOT == (arg and arg[0]) or ROOT == "" then ROOT = "." end
 -- Each group is loaded in load order into one addon table: a module's files share their state through it.
 local GROUPS = {
     { "Bar/Buttons.lua" }, { "Bar/CastAnim.lua" }, { "Bar/PageArrows.lua" },
-    { "Character/CharacterModel.lua", "Character/CharacterCore.lua", "Character/CharacterStats.lua",
-        "Character/CharacterLists.lua", "Character/SkillDetail.lua", "Character/ReputationDetail.lua",
-        "Character/CurrencyDetail.lua", "Character/CharacterSheet.lua", "Character/PetView.lua", "Character/StatPanes.lua",
-        "Character/EquipmentPane.lua" },
+    { "Modules/ClassicUIForever_Windows/CharacterModel.lua", "Modules/ClassicUIForever_Windows/CharacterCore.lua", "Modules/ClassicUIForever_Windows/CharacterStats.lua",
+        "Modules/ClassicUIForever_Windows/CharacterLists.lua", "Modules/ClassicUIForever_Windows/SkillDetail.lua", "Modules/ClassicUIForever_Windows/ReputationDetail.lua",
+        "Modules/ClassicUIForever_Windows/CurrencyDetail.lua", "Modules/ClassicUIForever_Windows/CharacterSheet.lua", "Modules/ClassicUIForever_Windows/PetView.lua", "Modules/ClassicUIForever_Windows/StatPanes.lua",
+        "Modules/ClassicUIForever_Windows/EquipmentPane.lua" },
     { "Modules/ClassicUIForever_WorldMap/MapFade.lua" }, { "Modules/ClassicUIForever_Minimap/Minimap.lua", "Modules/ClassicUIForever_Minimap/MinimapSquare.lua", "Modules/ClassicUIForever_Minimap/MinimapToggle.lua", "Modules/ClassicUIForever_Minimap/MinimapTracking.lua" }, { "Modules/ClassicUIForever_Minimap/MinimapButton.lua", "Modules/ClassicUIForever_Minimap/MinimapMicro.lua", "Modules/ClassicUIForever_Minimap/MinimapCollector.lua" },
     { "Modules/ClassicUIForever_Windows/QuestTracker.lua", "Modules/ClassicUIForever_Windows/QuestWatch.lua" },
     { "Quest/QuestLogData.lua", "Modules/ClassicUIForever_Windows/QuestLogShare.lua", "Modules/ClassicUIForever_Windows/QuestLogWindow.lua", "Quest/QuestLogDetail.lua",
         "Modules/ClassicUIForever_Windows/QuestLog.lua" },
     { "Modules/ClassicUIForever_WorldMap/QuestMapPane.lua" },
-    { "Skills/SkillShell.lua", "Skills/ProfessionsBook.lua", "Skills/ProfessionsBookFrame.lua",
-        "Skills/ProfessionsFootTabs.lua", "Skills/ProfessionsWindow.lua", "Skills/TradeSkillExtras.lua",
-        "Skills/TradeSkill.lua", "Skills/Talents.lua", "Skills/TalentsTree.lua", "Skills/TalentSpecs.lua" },
-    { "Social/SocialWindow.lua", "Social/SocialOpener.lua", "Social/GuildData.lua", "Social/GuildRoster.lua", "Social/GuildNoteBridge.lua",
-        "Social/GuildOpeners.lua", "Social/WhoFilters.lua", "Social/WhoList.lua", "Social/FinderTabs.lua",
-        "Social/GroupFinder.lua" },
-    { "Spells/SpellBook.lua" }, { "UI/ClassicFonts.lua" }, { "UI/ClientDialogs.lua" }, { "UI/ClientMenus.lua" },
-    { "UI/Dialogs.lua" }, { "UI/EditModeLook.lua" }, { "UI/Tooltips.lua" },
+    { "Modules/ClassicUIForever_Windows/SkillShell.lua", "Modules/ClassicUIForever_Windows/ProfessionsBook.lua", "Modules/ClassicUIForever_Windows/ProfessionsBookFrame.lua",
+        "Modules/ClassicUIForever_Windows/ProfessionsFootTabs.lua", "Modules/ClassicUIForever_Windows/ProfessionsWindow.lua", "Modules/ClassicUIForever_Windows/TradeSkillExtras.lua",
+        "Modules/ClassicUIForever_Windows/TradeSkill.lua", "Modules/ClassicUIForever_Windows/Talents.lua", "Modules/ClassicUIForever_Windows/TalentsTree.lua", "Modules/ClassicUIForever_Windows/TalentSpecs.lua" },
+    { "Modules/ClassicUIForever_Windows/SocialWindow.lua", "Modules/ClassicUIForever_Windows/SocialOpener.lua", "Modules/ClassicUIForever_Windows/GuildData.lua", "Modules/ClassicUIForever_Windows/GuildRoster.lua", "Modules/ClassicUIForever_Windows/GuildNoteBridge.lua",
+        "Modules/ClassicUIForever_Windows/GuildOpeners.lua", "Modules/ClassicUIForever_Windows/WhoFilters.lua", "Modules/ClassicUIForever_Windows/WhoList.lua", "Modules/ClassicUIForever_Windows/FinderTabs.lua",
+        "Modules/ClassicUIForever_Windows/GroupFinder.lua" },
+    { "Modules/ClassicUIForever_Windows/SpellBook.lua" }, { "UI/ClassicFonts.lua" }, { "Modules/ClassicUIForever_Windows/ClientDialogs.lua" }, { "Modules/ClassicUIForever_Windows/ClientMenus.lua" },
+    { "UI/Dialogs.lua" }, { "UI/EditModeLook.lua" }, { "Modules/ClassicUIForever_Windows/Tooltips.lua" },
     { "Units/UnitFrameCore.lua", "Units/HoverNumbers.lua", "Units/PlayerFrame.lua", "Units/TargetFrame.lua",
         "Units/ThreatNumber.lua", "Units/DruidMana.lua", "Units/PartyPetFrames.lua", "Units/RaidManager.lua",
         "Units/UnitFrames.lua" },
     { "Units/BuffArrow.lua" }, { "Units/CastBars.lua" }, { "Units/SwingTimers.lua" }, { "Units/ResourceDisplay.lua" },
     { "Units/StatusFont.lua" }, { "Units/MirrorTimers.lua" }, { "Units/ComboPoints.lua" },
     { "Modules/ClassicUIForever_Nameplates/NamePlates.lua", "Modules/ClassicUIForever_Nameplates/NamePlateOptions.lua" }, { "Units/LastNames.lua" },
-    { "Windows/Bags.lua" }, { "Modules/ClassicUIForever_Chat/Chat.lua" }, { "Windows/DamageMeter.lua" }, { "Windows/LootRoll.lua" },
-    { "Windows/WindowChrome.lua", "Windows/Panels.lua" },
+    { "Windows/Bags.lua" }, { "Modules/ClassicUIForever_Chat/Chat.lua" }, { "Windows/DamageMeter.lua" }, { "Modules/ClassicUIForever_Windows/LootRoll.lua" },
+    { "Windows/WindowChrome.lua", "Modules/ClassicUIForever_Windows/Panels.lua" },
 }
--- Left out: Bar/ClassicBar.lua and Skills/Trainer.lua, frozen paths.
+-- Left out: Bar/ClassicBar.lua and Modules/ClassicUIForever_Windows/Trainer.lua, frozen paths.
 
 -- Modules whose hand-back gives the game's parts back: turned on and off again it must still write, once. Only those
 -- whose apply runs under the stub client.

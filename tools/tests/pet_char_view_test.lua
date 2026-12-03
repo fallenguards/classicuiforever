@@ -1,5 +1,5 @@
 -- Offline test under Lua 5.4 for the pet pieces the client lays on the Character view (PetOnCharacterView in
--- Character/PetView.lua): a hunter pet's happiness face shows itself, so the client's summon put the pet in the player's
+-- Modules/ClassicUIForever_Windows/PetView.lua): a hunter pet's happiness face shows itself, so the client's summon put the pet in the player's
 -- model and its XP bar came up; ours, run after, hides the bar and gives the player back, and leaves the pet view alone.
 -- Run from the addon root: lua tools/tests/pet_char_view_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
@@ -16,7 +16,7 @@ local function Check(ok, what)
     end
 end
 
-local handle = assert(io.open(ROOT .. "/Character/PetView.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/PetView.lua", "r"))
 local source = handle:read("a")
 handle:close()
 local from = source:find("local function PetOnCharacterView(", 1, true)
@@ -88,7 +88,7 @@ Check(dress:find("fill:SetHeight(PET_XP_H)", 1, true) ~= nil, "the fill is the b
 
 -- The pet's stat boxes hold only what the game fills: it gives pets no attributes (all 0) and no weapon skill, so the
 -- left box lists its own pet pane's stats; five shown a box, the rest wheeled through with the stat panes' bar.
-handle = assert(io.open(ROOT .. "/Character/CharacterStats.lua", "r"))
+handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/CharacterStats.lua", "r"))
 local stats = handle:read("a")
 handle:close()
 for _, name in ipairs({ "UnitHealthMax", "GetUnitSpeed", "GetPetCritChance", "GetPetMeleeHaste" }) do

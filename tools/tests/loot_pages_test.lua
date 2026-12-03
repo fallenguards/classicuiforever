@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the classic loot window's whole pages (Windows/LootRows.lua ns.LootPageOf): four rows
+-- Offline test under Lua 5.4 for the classic loot window's whole pages (Modules/ClassicUIForever_Windows/LootRows.lua ns.LootPageOf): four rows
 -- a page, three once the arrows are needed, the page clamped to the last, and a page with nothing left on it turning to
 -- the next after a slot was looted, as Era's did.
 -- Run from the addon root: lua tools/tests/loot_pages_test.lua (CI runs every tools/tests/*_test.lua).
@@ -17,7 +17,7 @@ local function Check(ok, what)
 end
 
 local ns = {}
-assert(loadfile(ROOT .. "/Windows/LootRows.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/LootRows.lua"))("ClassicUIForever", ns)
 
 local taken = {}
 local function HasItem(slot) return not taken[slot] end

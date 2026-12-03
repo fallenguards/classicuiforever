@@ -27,7 +27,7 @@ end
 -- In these files `detail` and `SkillDetailFrame` name the client's pane.
 local PANE_CALLS = { "Show(", "Hide(", "SetShown(", "SetParent(", "ClearAllPoints(", "SetPoint(", "SetHeight(",
     "SetSize(", "SetFrameLevel(", "SetClipsChildren(", "Refresh(", "HookScript(" }
-for _, path in ipairs({ "Character/SkillDetail.lua", "Character/CharacterLists.lua", "Character/CharacterSheet.lua" }) do
+for _, path in ipairs({ "Modules/ClassicUIForever_Windows/SkillDetail.lua", "Modules/ClassicUIForever_Windows/CharacterLists.lua", "Modules/ClassicUIForever_Windows/CharacterSheet.lua" }) do
     local text = Source(path)
     for _, call in ipairs(PANE_CALLS) do
         Check(not text:find("detail:" .. call, 1, true), path .. ": the client's pane is called with " .. call)
@@ -38,14 +38,14 @@ for _, path in ipairs({ "Character/SkillDetail.lua", "Character/CharacterLists.l
     end
 end
 
-local detail = Source("Character/SkillDetail.lua")
+local detail = Source("Modules/ClassicUIForever_Windows/SkillDetail.lua")
 Check(not detail:find("FullUpdate", 1, true), "no scroll box of the client's is updated from the section")
 Check(not detail:find("KeepSidePane", 1, true), "the client's pane is not held open for the section")
 Check(detail:find('ns.NewFrame("Frame", nil, CharacterFrame)', 1, true) ~= nil, "the section is a frame of ours on the window")
 Check(detail:find("bar:SetParent(holder)", 1, true) ~= nil, "the client's rank bar is carried into our frame")
 Check(detail:find("holder:SetShown(onSkills)", 1, true) ~= nil, "our frame shows with the skills tab")
 
-local sheet = Source("Character/CharacterSheet.lua")
+local sheet = Source("Modules/ClassicUIForever_Windows/CharacterSheet.lua")
 Check(sheet:find("for _, pane in ipairs(frame.SidePanes or EMPTY) do Quiet(pane) end", 1, true) ~= nil,
     "every side pane of the client's is quieted, the skill detail too")
 

@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the classic stat panes' Hit Chance tooltip on Forever (Character/StatPanes.lua, #307):
+-- Offline test under Lua 5.4 for the classic stat panes' Hit Chance tooltip on Forever (Modules/ClassicUIForever_Windows/StatPanes.lua, #307):
 -- the client's CharacterHitFrame_OnEnter takes the off hand's hit as a sixth number and starts with max() over all
 -- four, so a call with five failed and no tooltip showed. Our lines pass the off hand as the client's own line does.
 -- Run from the addon root: lua tools/tests/hit_tip_test.lua (CI runs every tools/tests/*_test.lua).
@@ -16,12 +16,12 @@ local function Check(ok, what)
     end
 end
 
-local handle = assert(io.open(ROOT .. "/Character/StatPanes.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/StatPanes.lua", "r"))
 local source = handle:read("a")
 handle:close()
 local first = source:find("-- Melee, ranged and spell", 1, true)
 local last = first and source:find("local function HasRanged", first, true)
-assert(first and last, "the hit reader and tooltips are in Character/StatPanes.lua")
+assert(first and last, "the hit reader and tooltips are in Modules/ClassicUIForever_Windows/StatPanes.lua")
 
 local seen
 local function Load(globals)

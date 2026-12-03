@@ -1,6 +1,6 @@
 -- Offline test under Lua 5.4 for retail's talents: the game's spells window takes the classic dress under the Talent
--- window row (Windows/Panels.lua, Windows/PanelAfters.lua), and our own window stands down off Forever
--- (Skills/Talents.lua). On Forever nothing of this applies.
+-- window row (Modules/ClassicUIForever_Windows/Panels.lua, Modules/ClassicUIForever_Windows/PanelAfters.lua), and our own window stands down off Forever
+-- (Modules/ClassicUIForever_Windows/Talents.lua). On Forever nothing of this applies.
 -- Run from the addon root: lua tools/tests/spells_window_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
 -- luacheck: ignore 111 112 113 121 212
@@ -106,8 +106,8 @@ end
 
 do
     local ns, seen = Addon(false)
-    Load("Windows/PanelAfters.lua", ns)
-    Load("Windows/Panels.lua", ns)
+    Load("Modules/ClassicUIForever_Windows/PanelAfters.lua", ns)
+    Load("Modules/ClassicUIForever_Windows/Panels.lua", ns)
     local entry = Entry(ns)
     Check(entry ~= nil, "retail: the spells window is in the panels' list")
     Check(entry and entry.toggle == "talents", "retail: it follows the Talent window row")
@@ -148,7 +148,7 @@ do
     -- Our own window never takes the game's buttons there.
     local rowApply, rowRestore = function() end, function() end
     ns.panels.RowPass = function() return rowApply, rowRestore end
-    Load("Skills/Talents.lua", ns)
+    Load("Modules/ClassicUIForever_Windows/Talents.lua", ns)
     local module = seen.modules.talents
     Check(module and module.apply == rowApply and module.restore == rowRestore, "retail: the Talent window row runs the panels' pass")
     Check(module and not module.padHost and not module.padLogin, "retail: the game's spell window hosts nothing of ours")
@@ -159,12 +159,12 @@ end
 
 do
     local ns, seen = Addon(true)
-    Load("Windows/PanelAfters.lua", ns)
-    Load("Windows/Panels.lua", ns)
+    Load("Modules/ClassicUIForever_Windows/PanelAfters.lua", ns)
+    Load("Modules/ClassicUIForever_Windows/Panels.lua", ns)
     Check(Entry(ns) == nil, "Forever: the spells window is left out of the panels' list")
     local asked = false
     ns.panels.RowPass = function() asked = true end
-    Load("Skills/Talents.lua", ns)
+    Load("Modules/ClassicUIForever_Windows/Talents.lua", ns)
     local module = seen.modules.talents
     Check(module and not module.padHost and not module.padLogin and not asked,
         "Forever: the Talent window row is our own window, under the gamepad too")
@@ -176,7 +176,7 @@ end
 -- (retail, read live 2026-10-03). The pad's macro presses the layer itself, then a sized button whose PostClick lets
 -- the book follow.
 do
-    local file = assert(io.open(ROOT .. "/Spells/SpellBook.lua", "r"))
+    local file = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/SpellBook.lua", "r"))
     local text = file:read("a")
     file:close()
     local body = text:match("function ns%.BookPadMacro%(%)(.-)\nend")
@@ -194,7 +194,7 @@ end
 -- With the macro box focused the book hands it the spell's name and rank as text, as the client's own book does
 -- ("Serpent Sting(Rank 2)"); it handed a chat link, which is no spell to /cast (#124).
 do
-    local file = assert(io.open(ROOT .. "/Spells/SpellBook.lua", "r"))
+    local file = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/SpellBook.lua", "r"))
     local text = file:read("a")
     file:close()
     local source = text:match("(local function MacroText%(.-\nend)\n")
@@ -225,7 +225,7 @@ end
 -- A link click on a profession's button casts nothing, so neither the secure wrap nor the click shuts the book (a
 -- shift-click into a macro closed it; an ability's did not).
 do
-    local file = assert(io.open(ROOT .. "/Spells/SpellBook.lua", "r"))
+    local file = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/SpellBook.lua", "r"))
     local text = file:read("a")
     file:close()
     local pre = text:match("local TRADE_PRE = %[%[(.-)%]%]")
@@ -236,9 +236,9 @@ do
 end
 
 -- The classic talents window the same way: the talent's spell by name, tried before the link, never a passive. Its
--- talent buttons are the old talent window's, shared with the Legacy window (UI/TalentWindow.lua).
+-- talent buttons are the old talent window's, shared with the Legacy window (Modules/ClassicUIForever_Windows/TalentWindow.lua).
 do
-    local file = assert(io.open(ROOT .. "/UI/TalentWindow.lua", "r"))
+    local file = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/TalentWindow.lua", "r"))
     local text = file:read("a")
     file:close()
     local click = text:match("local function Button_OnClick%(.-\nend\n")

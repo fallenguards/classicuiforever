@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the Communities tab and button in a fight (Social/GuildOpeners.lua OpenCommunities).
+-- Offline test under Lua 5.4 for the Communities tab and button in a fight (Modules/ClassicUIForever_Windows/GuildOpeners.lua OpenCommunities).
 -- The client's toggle opens no window for an addon in a fight, so the tab only said "not in combat" (the author,
 -- 2026-11-27: "we dont let ppl open communities ... in combat. that is a big problem"). The Communities window is not
 -- a protected one: in a fight it is shown outside the panel list (ns.ShowPanel), the social window put away first.
@@ -71,9 +71,9 @@ local env = setmetatable({
 }, { __index = _G })
 rawset(env, "_G", env)
 local S = { OverSocial = function(frame, on) Did((on and "stands over the social window: " or "not over it: ") .. frame.name) end }
-local Open = assert(load("local ns, G, S, DropGhost, HideGuild = ...\n" .. Cut("/Social/GuildOpeners.lua",
+local Open = assert(load("local ns, G, S, DropGhost, HideGuild = ...\n" .. Cut("/Modules/ClassicUIForever_Windows/GuildOpeners.lua",
     "local function ClubsOpen()", "local function OpenCommunities()") .. "\nreturn OpenCommunities",
-    "@Social/GuildOpeners.lua", "t", env))(ns, G, S, function() end, function() end)
+    "@Modules/ClassicUIForever_Windows/GuildOpeners.lua", "t", env))(ns, G, S, function() end, function() end)
 function communities:Raise() Did("raised") end
 
 local function Run(setup)

@@ -321,7 +321,7 @@ local function WindowUp(name)
     if SHARED[name] then
         -- Talents by the window itself: retail's row dresses the client's, ours never opens there.
         local off
-        if BOOK_BUTTONS[name] then off = not ns.ModuleInForce("spellBook") else off = not ns.TalentsActive() end
+        if BOOK_BUTTONS[name] then off = not ns.ModuleInForce("spellBook") else off = not (ns.TalentsActive and ns.TalentsActive()) end
         local shared = _G["PlayerSpellsFrame"]
         if off and shared and shared:IsShown() then
             -- Each button follows its own half, as the client's update does; retail's talents button is down on any

@@ -1,5 +1,5 @@
 -- Offline test under Lua 5.4 for the character window's stat boxes while the game hides stat numbers from addons
--- (Character/StatPanes.lua and StatHidden.lua, #330). In a fight (and maybe a whole battleground) the numbers come back secret: the boxes
+-- (Modules/ClassicUIForever_Windows/StatPanes.lua and StatHidden.lua, #330). In a fight (and maybe a whole battleground) the numbers come back secret: the boxes
 -- kept their last text, and boxes never filled since a load stood empty with unnamed dropdowns. Now a line read off one
 -- number shows it live in its own text (never the Value our code reads back), a worked-out line keeps its last text,
 -- and a line this character has none of stays out.
@@ -160,8 +160,8 @@ local ns = Loose({
     Sched = Loose({ OnFrame = function() return Loose({}) end }),
     RegisterModule = function(_, def) module = def end,
 })
-assert(loadfile(ROOT .. "/Character/StatHidden.lua"))("ClassicUIForever", ns)
-assert(loadfile(ROOT .. "/Character/StatPanes.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/StatHidden.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/StatPanes.lua"))("ClassicUIForever", ns)
 Check(module and type(module.apply) == "function", "the stat panes register as a module")
 
 -- The game's wiring, as Blizzard_SharedXML's ScrollUtil: it compares the range it reads back.

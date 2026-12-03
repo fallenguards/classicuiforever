@@ -1,5 +1,5 @@
--- Offline test under Lua 5.4 for the professions window's side tabs with What's Training (Skills/ProfessionsSideTabs.lua,
--- Skills/ProfessionsFootTabs.lua). His report (2026-11-24): with the side tabs shown, our face tab stood under them as a
+-- Offline test under Lua 5.4 for the professions window's side tabs with What's Training (Modules/ClassicUIForever_Windows/ProfessionsSideTabs.lua,
+-- Modules/ClassicUIForever_Windows/ProfessionsFootTabs.lua). His report (2026-11-24): with the side tabs shown, our face tab stood under them as a
 -- second Professions tab; What's Training's tab ignored their hover fade; the game's tabs kept their own large look.
 -- Shown (always or hover): the classic look, no face tab, What's Training's under the last side tab, fading with them on
 -- hover. Hidden: the face tab and What's Training's stay up (the only way in). A side tab pressed turns the list back.
@@ -113,8 +113,8 @@ local function Load(path)
     handle:close()
     assert(load(source, "@" .. path, "t", env))("ClassicUIForever", ns)
 end
-Load("Skills/ProfessionsFootTabs.lua")
-Load("Skills/ProfessionsSideTabs.lua")
+Load("Modules/ClassicUIForever_Windows/ProfessionsFootTabs.lua")
+Load("Modules/ClassicUIForever_Windows/ProfessionsSideTabs.lua")
 -- What's Training's frames, read through _G by the code.
 _G.WhatsTrainingCraftingTab = env.WhatsTrainingCraftingTab
 _G.WhatsTrainingCraftingReturnTab = returnTab

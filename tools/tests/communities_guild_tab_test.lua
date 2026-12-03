@@ -1,7 +1,7 @@
--- Offline test under Lua 5.4 for the Guild tab in the Communities window's foot row (Social/CommunitiesTabs.lua) for a
+-- Offline test under Lua 5.4 for the Guild tab in the Communities window's foot row (Modules/ClassicUIForever_Windows/CommunitiesTabs.lua) for a
 -- player with no guild. The author, 2026-11-30, of a report that the Guild tab "does nothing": "guild tab is SUPPOSED
 -- to be dead when not in one ... we incorrectly show it as clickable from communities tab when not in one though".
--- The social window's own Guild tab is grayed and disabled without a guild (Social/GuildOpeners.lua KeepTabState), or
+-- The social window's own Guild tab is grayed and disabled without a guild (Modules/ClassicUIForever_Windows/GuildOpeners.lua KeepTabState), or
 -- gone while Communities stands in its place; the Communities window's copy stayed gold and clickable and took the
 -- player to the social window's Friends page. The real file is loaded whole; the guild rule is the real one too.
 -- Run from the addon root: lua tools/tests/communities_guild_tab_test.lua (CI runs every tools/tests/*_test.lua).
@@ -56,7 +56,7 @@ function Frame:Click()
 end
 function Frame:GetDisplayMode() return 1 end
 
----------------------------------------------------------------- the guild rule (Social/GuildOpeners.lua)
+---------------------------------------------------------------- the guild rule (Modules/ClassicUIForever_Windows/GuildOpeners.lua)
 
 local inGuild, button, swapOff = true, false, false
 local ns = { db = setmetatable({}, { __index = function(_, key)
@@ -66,8 +66,8 @@ local ns = { db = setmetatable({}, { __index = function(_, key)
 end }) }
 local S = {}
 ns.social = S
-assert(load("local ns, S = ...\n" .. Cut("/Social/GuildOpeners.lua", "local function InGuild()", "S.GuildTabSwapped = Swapped"),
-    "@Social/GuildOpeners.lua", "t", setmetatable({ IsInGuild = function() return inGuild end }, { __index = _G })))(ns, S)
+assert(load("local ns, S = ...\n" .. Cut("/Modules/ClassicUIForever_Windows/GuildOpeners.lua", "local function InGuild()", "S.GuildTabSwapped = Swapped"),
+    "@Modules/ClassicUIForever_Windows/GuildOpeners.lua", "t", setmetatable({ IsInGuild = function() return inGuild end }, { __index = _G })))(ns, S)
 Check(S.NoGuild() == false and S.GuildTabSwapped() == false, "in a guild: the Guild tab is a working one")
 inGuild = false
 Check(S.NoGuild() == true and S.GuildTabSwapped() == false, "no guild: dead, and in its own place while Communities is a tab")
@@ -80,7 +80,7 @@ ns.DevNoGuild = true
 Check(S.NoGuild() == true, "the dev addon's no-guild view answers as a player with none")
 ns.DevNoGuild = nil
 
----------------------------------------------------------------- the foot row (Social/CommunitiesTabs.lua)
+---------------------------------------------------------------- the foot row (Modules/ClassicUIForever_Windows/CommunitiesTabs.lua)
 
 local opened, rosters, laidRows, attached = 0, 0, {}, nil
 local tabsByName = {}
@@ -123,7 +123,7 @@ local env = setmetatable({
     wipe = function(t) for k in pairs(t) do t[k] = nil end return t end,
 }, { __index = _G })
 rawset(env, "_G", env)
-assert(loadfile(ROOT .. "/Social/CommunitiesTabs.lua", "t", env))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/CommunitiesTabs.lua", "t", env))("ClassicUIForever", ns)
 
 local function Gray(tab) return tab.label and tab.label.color and tab.label.color[1] == 0.5 end
 local function Row() return laidRows[#laidRows] end

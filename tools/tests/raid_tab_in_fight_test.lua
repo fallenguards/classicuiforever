@@ -1,6 +1,6 @@
 -- Offline test under Lua 5.4 for the social window's Raid and Friends tabs in a fight (UI/SecurePad.lua fight pads,
--- Social/FightTabs.lua, the tabs' clicks in Social/SocialWindow.lua, Escape's press in UI/Escape.lua, OpenSocial in
--- Social/CommunitiesTabs.lua). The author, 2026-11-27: "we dont let ppl open ... raid tab in combat. that is a big
+-- Modules/ClassicUIForever_Windows/FightTabs.lua, the tabs' clicks in Modules/ClassicUIForever_Windows/SocialWindow.lua, Escape's press in UI/Escape.lua, OpenSocial in
+-- Modules/ClassicUIForever_Windows/CommunitiesTabs.lua). The author, 2026-11-27: "we dont let ppl open ... raid tab in combat. that is a big
 -- problem"; then, of a fix that made the window a protected one for the fight (so /who results could not open it):
 -- "that's not an acceptable compromise". The raid page is protected, so a tab needs a secure pad that lives through
 -- the fight; the window stays a plain one. The pads stay up and their press is off while the window is shut or stands
@@ -200,7 +200,7 @@ Fire("PLAYER_REGEN_ENABLED")
 local late = ns.PadOf(lateTab)
 Check(late ~= nil and type(late.scripts.PreClick) == "function", "made as the fight ends, with its hook before the press")
 
----------------------------------------------------------------- the tabs' fight (Social/FightTabs.lua)
+---------------------------------------------------------------- the tabs' fight (Modules/ClassicUIForever_Windows/FightTabs.lua)
 
 handlers, later = {}, {}
 local newSocial, picked, broken = true, 1, 0
@@ -227,7 +227,7 @@ local friendsTab = Tab("ClassicUIForeverFriendsTab", 21)
 local fns, env, wraps, refs = LoadFightTabs()
 rawset(env, "FriendsFrameTab1", clientFriends)
 window.points = {}
-assert(loadfile(ROOT .. "/Social/FightTabs.lua", "t", env))("ClassicUIForever", fns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/FightTabs.lua", "t", env))("ClassicUIForever", fns)
 local S = fns.social
 
 Check(S.FightMacro(clientRaid) == "/click FriendsFrameTab4", "the Raid pad's press in a fight: the game's own Raid tab")
@@ -370,7 +370,7 @@ Check(swaps == 1, "out of a fight: the Communities window's own pad does it, as 
 -- Told before the social window's tabs exist (the Communities window built first): kept for them.
 local fnsT, envT = LoadFightTabs()
 rawset(envT, "FriendsFrameTab1", clientFriends)
-assert(loadfile(ROOT .. "/Social/FightTabs.lua", "t", envT))("ClassicUIForever", fnsT)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/FightTabs.lua", "t", envT))("ClassicUIForever", fnsT)
 fnsT.social.FightTwin(clientRaid, commRaid, host, Swap)
 fnsT.social.FightTab(raidTab, clientRaid)
 local twinState = fnsT.social.FightTabsState()[1]
@@ -379,18 +379,18 @@ Check(twinState and twinState.twin == "ClassicUIForeverCommunitiesRaidTab", "a t
 -- A client where a disabled button still takes a press: no pad may stay, its press could not be turned off.
 clickInert = false
 local fns2, env2 = LoadFightTabs()
-assert(loadfile(ROOT .. "/Social/FightTabs.lua", "t", env2))("ClassicUIForever", fns2)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/FightTabs.lua", "t", env2))("ClassicUIForever", fns2)
 Check(fns2.social.FightMacro(clientRaid) == nil, "a disabled button that still takes a press: no fight pads on that client")
 clickInert = true
 
----------------------------------------------------------------- the tabs' own clicks (Social/SocialWindow.lua)
+---------------------------------------------------------------- the tabs' own clicks (Modules/ClassicUIForever_Windows/SocialWindow.lua)
 
 local padUp, live, onRaid, said, worked = true, false, false, 0, 0
 local clickNs = { PadUp = function() return padUp end, SayNotInCombat = function() said = said + 1 end }
 local tabClicks = 0
 local clickS = { TabClicked = function() tabClicks = tabClicks + 1 end, FightLive = function() return live end }
 local FriendsTabClick = assert(load("local ns, S, OnRaidPage, HideOurLists, SyncFriendsTab = ...\n" .. Cut(
-    "/Social/SocialWindow.lua", "local function FriendsTabClick(self)") .. "\nreturn FriendsTabClick", "@Social/SocialWindow.lua",
+    "/Modules/ClassicUIForever_Windows/SocialWindow.lua", "local function FriendsTabClick(self)") .. "\nreturn FriendsTabClick", "@Modules/ClassicUIForever_Windows/SocialWindow.lua",
     "t", Env(clickNs, { PlaySound = function() end, SOUNDKIT = {} })))(clickNs, clickS, function() return onRaid end,
     function() worked = worked + 1 end, function() end)
 fight = false
@@ -463,11 +463,11 @@ h = Handle(false, true)
 Press(ESC, h, false, true, "locked")
 Check(h.shown and #h.calls == 0, "a plain window is left to our Lua close, as before")
 
----------------------------------------------------------------- the Communities window's own pads (Social/CommunitiesTabs.lua)
+---------------------------------------------------------------- the Communities window's own pads (Modules/ClassicUIForever_Windows/CommunitiesTabs.lua)
 
 local told = {}
-local PadTo = assert(load("local ns, S, Pressed, Up, OpenSocial, host = ...\n" .. Cut("/Social/CommunitiesTabs.lua",
-    "local function PadTo(tab, client)") .. "\nreturn PadTo", "@Social/CommunitiesTabs.lua", "t", Env(ns)))(ns,
+local PadTo = assert(load("local ns, S, Pressed, Up, OpenSocial, host = ...\n" .. Cut("/Modules/ClassicUIForever_Windows/CommunitiesTabs.lua",
+    "local function PadTo(tab, client)") .. "\nreturn PadTo", "@Modules/ClassicUIForever_Windows/CommunitiesTabs.lua", "t", Env(ns)))(ns,
     { StandInMacro = function() return "/click out" end, FightMacro = function() return "/click FriendsFrameTab4" end,
       FightTwin = function(...) told[#told + 1] = { ... } end },
     function() end, function() return true end, function() end, host)
@@ -485,8 +485,8 @@ End()
 ---------------------------------------------------------------- back from the Communities window
 
 local saidBack, hidHost, canShow = 0, 0, false
-local OpenSocial = assert(load("local ns, host = ...\n" .. Cut("/Social/CommunitiesTabs.lua", "local function OpenSocial()")
-    .. "\nreturn OpenSocial", "@Social/CommunitiesTabs.lua", "t", setmetatable({ FriendsFrame = window }, { __index = _G })))({
+local OpenSocial = assert(load("local ns, host = ...\n" .. Cut("/Modules/ClassicUIForever_Windows/CommunitiesTabs.lua", "local function OpenSocial()")
+    .. "\nreturn OpenSocial", "@Modules/ClassicUIForever_Windows/CommunitiesTabs.lua", "t", setmetatable({ FriendsFrame = window }, { __index = _G })))({
     ShowPanel = function() return canShow end,
     HidePanel = function() hidHost = hidHost + 1 end,
     SayNotInCombat = function() saidBack = saidBack + 1 end,

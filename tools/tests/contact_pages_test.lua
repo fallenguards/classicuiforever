@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the friends page's sub-tabs (Social/ContactPages.lua): Friends, Recent Allies and Friend
+-- Offline test under Lua 5.4 for the friends page's sub-tabs (Modules/ClassicUIForever_Windows/ContactPages.lua): Friends, Recent Allies and Friend
 -- Requests over the client's header tabs, our own lists for the last two. A page shows only on the friends page with no
 -- list of ours over it; the client's list and foot buttons step aside under it; recent allies list online first;
 -- requests are counted on their tab, accepted or declined by their invite id.
@@ -128,7 +128,7 @@ S.ScrollRows = function(page)
 end
 ns.social = S
 
-assert(loadfile(ROOT .. "/Social/ContactPages.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/ContactPages.lua"))("ClassicUIForever", ns)
 
 ------------------------------------------------------------------ checks
 

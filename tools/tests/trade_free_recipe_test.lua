@@ -4,7 +4,7 @@
 -- the reagents in reach make; with nothing to count it fell back to the client's numAvailable, empty on Forever, read
 -- that as "makes none" and grayed Create and Create All. The game's own page asks C_TradeSkillUI.HasNoReagentCost and
 -- then offers Create alone, one at a time (Blizzard_ProfessionsCrafting.lua ValidateControls).
--- The real Skills/TradeSkillReagents.lua is loaded whole, and the real Craft of Skills/TradeSkill.lua is run.
+-- The real Modules/ClassicUIForever_Windows/TradeSkillReagents.lua is loaded whole, and the real Craft of Modules/ClassicUIForever_Windows/TradeSkill.lua is run.
 -- Run from the addon root: lua tools/tests/trade_free_recipe_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
 -- luacheck: ignore 111 112 113 121 122 212 431 432
@@ -67,7 +67,7 @@ local env = setmetatable({
 rawset(env, "_G", env)
 
 local ns = { OnForever = function() return true end, EMPTY = {}, IsSecret = function() return false end }
-assert(loadfile(ROOT .. "/Skills/TradeSkillReagents.lua", "t", env))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/TradeSkillReagents.lua", "t", env))("ClassicUIForever", ns)
 local R = ns.tradeReagents
 
 local function Info(recipeID, more)
@@ -144,16 +144,16 @@ ns.DevNoCost = nil
 can = Buttons(poison)
 Check(can == false, "the view off: it counts its reagents again")
 
----------------------------------------------------------------- the window's own Create (Skills/TradeSkill.lua Craft)
+---------------------------------------------------------------- the window's own Create (Modules/ClassicUIForever_Windows/TradeSkill.lua Craft)
 
-local trade = Source("/Skills/TradeSkill.lua")
+local trade = Source("/Modules/ClassicUIForever_Windows/TradeSkill.lua")
 local first = assert(trade:find("local function Craft(all)", 1, true), "Craft is in the file")
 local last = assert(trade:find("\nend\n", first, true))
 local picked, box = free, 7
 local panel = { count = { GetNumber = function() return box end, SetNumber = function(_, n) box = n end, ClearFocus = function() end } }
 local needsOf = function(recipeID) return R.Read(recipeID) or false end
 local Craft = assert(load("local SelectedInfo, Craftable, panel, R, Needs, reagentsOf = ...\n" .. trade:sub(first, last + 4)
-    .. "\nreturn Craft", "@Skills/TradeSkill.lua", "t", env))(function() return picked end,
+    .. "\nreturn Craft", "@Modules/ClassicUIForever_Windows/TradeSkill.lua", "t", env))(function() return picked end,
     function(info) return R.Makes(info, needsOf(info.recipeID)) end, panel, R, needsOf, {})
 
 noCost[FREE_POISON] = true

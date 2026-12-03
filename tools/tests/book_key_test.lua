@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the spellbook key over the book's other pages (Spells/BookPages.lua): with a page up
+-- Offline test under Lua 5.4 for the spellbook key over the book's other pages (Modules/ClassicUIForever_Windows/BookPages.lua): with a page up
 -- it shuts that page; with none up it opens the spells. 0.31.0 reopened the page shown last (a profession, Collections)
 -- and players lost their spellbook key, so every button the key's snippet hands on may only shut a page.
 -- Run from the addon root: lua tools/tests/book_key_test.lua (CI runs every tools/tests/*_test.lua).
@@ -43,7 +43,7 @@ local ns = {
     OnForever = function() return true end,
     ModuleInForce = function() return true end,
 }
-assert(loadfile(ROOT .. "/Spells/BookPages.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/BookPages.lua"))("ClassicUIForever", ns)
 ns.WireBookPages()
 
 local press = snippets[bind]

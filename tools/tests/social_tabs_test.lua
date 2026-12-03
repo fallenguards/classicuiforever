@@ -1,6 +1,6 @@
 -- Offline test under Lua 5.4 for the social window's foot tabs: retail's client has a Who tab of its own, which leaves
 -- the row while ours stands in it and comes back when ours goes; a row too long for the window is pulled in to fit;
--- the lists' whole rows (Social/SocialWindow.lua).
+-- the lists' whole rows (Modules/ClassicUIForever_Windows/SocialWindow.lua).
 -- Run from the addon root: lua tools/tests/social_tabs_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
 -- luacheck: ignore 111 112 113 121 212
@@ -88,7 +88,7 @@ local function Social(clientWho)
         if name then _G[name] = tab end
         return tab
     end
-    Load("Social/SocialWindow.lua", ns)
+    Load("Modules/ClassicUIForever_Windows/SocialWindow.lua", ns)
     ns.social.whoTab = NewTab()
     return ns.social
 end

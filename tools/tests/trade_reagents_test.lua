@@ -1,4 +1,4 @@
--- Offline test for the trade skill window's reagent sums (Skills/TradeSkillReagents.lua) under Lua 5.4.
+-- Offline test for the trade skill window's reagent sums (Modules/ClassicUIForever_Windows/TradeSkillReagents.lua) under Lua 5.4.
 -- Retail: a slot's tiers count as one, a craft hands the game its tiered slots filled lowest first or best first, the
 -- expansion shown is ours to pick. Forever: bags only, no expansions, every recipe ours to run.
 -- Run from the addon root: lua tools/tests/trade_reagents_test.lua (CI runs every tools/tests/*_test.lua).
@@ -39,7 +39,7 @@ C_TradeSkillUI = {
 
 local function Load(forever)
     local ns = { EMPTY = {}, OnForever = function() return forever end }
-    assert(loadfile(ROOT .. "/Skills/TradeSkillReagents.lua"))("ClassicUIForever", ns)
+    assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/TradeSkillReagents.lua"))("ClassicUIForever", ns)
     return ns.tradeReagents
 end
 

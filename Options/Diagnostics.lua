@@ -138,7 +138,7 @@ local function Debug()
     end
     local ftex = PlayerFrame and PlayerFrame.PlayerFrameContainer and PlayerFrame.PlayerFrameContainer.FrameTexture
     ns.Print("player frame texture " .. tostring(ftex and ftex:GetTexture()) .. " atlas " .. tostring(ftex and ftex:GetAtlas()) .. " " .. (ftex and FrameInfo(ftex) or ""))
-    ns.Print("spellbook in a fight: " .. ns.SpellBookBindInfo())
+    if ns.SpellBookBindInfo then ns.Print("spellbook in a fight: " .. ns.SpellBookBindInfo()) end
     do
         local parts = {}
         for _, name in ipairs(COMBAT_WINDOWS) do

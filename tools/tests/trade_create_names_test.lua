@@ -15,7 +15,7 @@ local function Check(ok, what)
     end
 end
 
-local extras = assert(io.open(ROOT .. "/Skills/TradeSkillExtras.lua")):read("a")
+local extras = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/TradeSkillExtras.lua")):read("a")
 local foot = extras:match("function ns%.TradeSkillFoot%(panel, craft, step%)\n(.-)\nend\n")
 Check(foot ~= nil, "TradeSkillFoot is found")
 foot = foot or ""
@@ -24,7 +24,7 @@ Check(foot:find("panel%.createAll, panel%.create, panel%.count = createAll, crea
 Check(foot:find('create:SetScript%("OnClick", function%(%) craft%(false%) end%)') ~= nil,
     "Create makes the picked recipe")
 
-local trade = assert(io.open(ROOT .. "/Skills/TradeSkill.lua")):read("a")
+local trade = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/TradeSkill.lua")):read("a")
 Check(trade:find('panel = ns%.ShellPage%("ClassicUIForeverTradeSkill", host%)') ~= nil,
     "the window keeps its global name ClassicUIForeverTradeSkill")
 local build = trade:match("ns%.TradeSkillFoot%(panel, Craft,.-\n    end%)\n(.-)\n\n") or ""

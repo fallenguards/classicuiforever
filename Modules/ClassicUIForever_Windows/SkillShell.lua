@@ -5,38 +5,9 @@ local _, ns = ...
 local ROW_H, LIST_ROWS = 16, 8
 -- Scroll column's black rim stops under the window's metal line, which ends 2 in from the frame's right.
 local LIST_RIGHT = -17
--- Marble brightened: nothing lies or shines under it here, and plain it read near black.
-local MARBLE = 1.35
-local MARBLE_TILE = { coords = { 0, 1, 0, 1 } }
+local MARBLE = ns.MARBLE_BRIGHT   -- UI/InsetBox.lua
 local LIST_HL = "Interface\\Buttons\\UI-Listbox-Highlight2"
 local HEADER_R, HEADER_G, HEADER_B = 1, 0.82, 0
-
--- Sunken pane: dark marble in the game menu's metal border. edge sets border
--- weight; bare omits the floor (the foot stands on stone); fillAlpha adds a black fill.
-function ns.SkillInsetBox(parent, edge, bare, fillAlpha)
-    edge = edge or 16
-    local inset = edge / 4
-    local box = ns.NewFrame("Frame", nil, parent, ns.BACKDROP_TEMPLATE)
-    if not bare then
-        local floor = ns.TileTex(box:CreateTexture(nil, "BACKGROUND"), "marbleBg", MARBLE_TILE, MARBLE)
-        floor:SetPoint("TOPLEFT", box, "TOPLEFT", inset, -inset)
-        floor:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", -inset, inset)
-        box.floor = floor
-    end
-    ns.Backdrop(box, ns.DialogEdge(edge))
-    if fillAlpha then
-        local fill = box:CreateTexture(nil, "BACKGROUND")
-        fill:SetColorTexture(0, 0, 0, fillAlpha)
-        fill:SetPoint("TOPLEFT", box, "TOPLEFT", 4, -4)
-        fill:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", -4, 4)
-    end
-    return box
-end
-
--- The skill windows' black marble as a floor elsewhere (What's Training's pages); sublevel: over the host's own art.
-function ns.MarbleFloor(parent, sublevel)
-    return ns.TileTex(parent:CreateTexture(nil, "BACKGROUND", nil, sublevel or 0), "marbleBg", MARBLE_TILE, MARBLE)
-end
 
 -- Stone strip over border edges the old window tucked under its stone.
 local function StoneStrip(parent, level)

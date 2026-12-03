@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the professions window's shut size (Skills/ProfessionsWindow.lua SizeShut). A fight
+-- Offline test under Lua 5.4 for the professions window's shut size (Modules/ClassicUIForever_Windows/ProfessionsWindow.lua SizeShut). A fight
 -- cannot resize it (its casting buttons are protected), so it waits shut at the size it will open at. It waited at the
 -- trade skill's size: on Era's double pane trade skill the book, opened from the spellbook in a fight, stood in an empty
 -- double pane at another spot (his snip 16:16). His pick: the book's size whenever our book is on.
@@ -52,10 +52,10 @@ local env = setmetatable({ ProfessionsFrame = window, InCombatLockdown = functio
         if real ~= nil then return real end
         return Any()
     end })
-local handle = assert(io.open(ROOT .. "/Skills/ProfessionsWindow.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/ProfessionsWindow.lua", "r"))
 local source = handle:read("a")
 handle:close()
-assert(load(source, "@Skills/ProfessionsWindow.lua", "t", env))("ClassicUIForever", ns)
+assert(load(source, "@Modules/ClassicUIForever_Windows/ProfessionsWindow.lua", "t", env))("ClassicUIForever", ns)
 
 -- Our book on.
 pcall(module.apply)

@@ -9,7 +9,7 @@
 --     window at the row's start, 16,737). The readers here are the real ones, on the game's registration.
 --   Windows/WindowChrome.lua P.Reborder: the game lays its own border again at each open and ours refused in any
 --     fight, a plain window too.
---   Social/GuildNoteBridge.lua DropGhost: the unseen copy was put away through the game's panel call, which does
+--   Modules/ClassicUIForever_Windows/GuildNoteBridge.lua DropGhost: the unseen copy was put away through the game's panel call, which does
 --     nothing for an addon in a fight, so the window still stood shown and the open stopped there.
 -- Run from the addon root: lua tools/tests/fight_open_look_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
@@ -178,7 +178,7 @@ local bridgeNs = { guildGhost = true, HidePanel = function(frame)
     return true
 end }
 local DropGhost = assert(load("local ns, bridge, HidePads, ParkDetail, ClientDetail = ...\n" .. Cut(
-    "/Social/GuildNoteBridge.lua", "local function DropGhost()") .. "\nreturn DropGhost", "@Social/GuildNoteBridge.lua", "t",
+    "/Modules/ClassicUIForever_Windows/GuildNoteBridge.lua", "local function DropGhost()") .. "\nreturn DropGhost", "@Modules/ClassicUIForever_Windows/GuildNoteBridge.lua", "t",
     setmetatable({ CommunitiesFrame = copy, wipe = wipe, HideUIPanel = function() calls[#calls + 1] = "the game's" end },
         { __index = _G })))(bridgeNs, bridge, function() end, function() end, function() end)
 DropGhost()

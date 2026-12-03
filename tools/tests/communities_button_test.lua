@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for Communities as a button (SyncCommunities in Social/GuildOpeners.lua): off, both tabs
+-- Offline test under Lua 5.4 for Communities as a button (SyncCommunities in Modules/ClassicUIForever_Windows/GuildOpeners.lua): off, both tabs
 -- stand as before; on, the guild page carries the button and the row is 1.x's four; with no guild the Communities tab
 -- stands in the Guild tab's place, unless that is turned off too; the row is laid again only when something changed.
 -- Run from the addon root: lua tools/tests/communities_button_test.lua (CI runs every tools/tests/*_test.lua).
@@ -16,7 +16,7 @@ local function Check(ok, what)
     end
 end
 
-local handle = assert(io.open(ROOT .. "/Social/GuildOpeners.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/GuildOpeners.lua", "r"))
 local source = handle:read("a")
 handle:close()
 local from = source:find("local function SyncCommunities()", 1, true)

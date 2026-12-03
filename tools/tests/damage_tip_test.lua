@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the Damage row's tooltip numbers (FillHand in Character/CharacterStats.lua), as Era's
+-- Offline test under Lua 5.4 for the Damage row's tooltip numbers (FillHand in Modules/ClassicUIForever_Windows/CharacterStats.lua), as Era's
 -- PaperDollFrame_SetDamage works them out: the range before bonuses, the bonuses after it, and damage per second.
 -- Run from the addon root: lua tools/tests/damage_tip_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
@@ -15,7 +15,7 @@ local function Check(ok, what)
     end
 end
 
-local handle = assert(io.open(ROOT .. "/Character/CharacterStats.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/CharacterStats.lua", "r"))
 local source = handle:read("a"):gsub("\r\n", "\n")
 handle:close()
 local from = source:find("local function FillHand(", 1, true)

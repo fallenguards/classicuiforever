@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the spellbook's options arrow (Spells/SpellBook.lua ns.SpellBookOptionsSpot). It stood
+-- Offline test under Lua 5.4 for the spellbook's options arrow (Modules/ClassicUIForever_Windows/SpellBook.lua ns.SpellBookOptionsSpot). It stood
 -- left of the search box; with the search hidden (its option off, or What's Training's page up) it floated mid-page
 -- (his snip 17:09). Beside a shown search box; at the box's right end while it is hidden.
 -- Run from the addon root: lua tools/tests/book_options_spot_test.lua (CI runs every tools/tests/*_test.lua).
@@ -32,10 +32,10 @@ local env = setmetatable({}, { __index = function(_, k)
     if real ~= nil then return real end
     return Any()
 end })
-local handle = assert(io.open(ROOT .. "/Spells/SpellBook.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/SpellBook.lua", "r"))
 local source = handle:read("a")
 handle:close()
-assert(load(source, "@Spells/SpellBook.lua", "t", env))("ClassicUIForever", ns)
+assert(load(source, "@Modules/ClassicUIForever_Windows/SpellBook.lua", "t", env))("ClassicUIForever", ns)
 
 local search = { shown = true }
 function search:IsShown() return self.shown end

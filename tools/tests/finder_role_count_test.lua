@@ -5,7 +5,7 @@
 -- counts a raid shows: those kept this client's large template (27 icons, large numbers in 22 wide boxes, 174 wide
 -- from 39 in), and on our 289 wide rows they started left of where the activity ends.
 -- The row below is laid from the client's own XML (Blizzard_LFGVanilla_Browse.xml, RoleCountLargeNoScriptsTemplate) and
--- filled as its code fills it; Social/FinderRows.lua and Core/Setters.lua are the real files, loaded whole.
+-- filled as its code fills it; Modules/ClassicUIForever_Windows/FinderRows.lua and Core/Setters.lua are the real files, loaded whole.
 -- Run from the addon root: lua tools/tests/finder_role_count_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
 -- luacheck: ignore 111 112 113 121 122 212 213 431 432
@@ -98,7 +98,7 @@ end
 
 ---------------------------------------------------------------- the client's row (Mainline/Blizzard_LFGVanilla_Browse.xml)
 
--- Our list box runs from 22 to 311 of the window (Social/GroupFinder.lua PlaceList): a row is 289 wide.
+-- Our list box runs from 22 to 311 of the window (Modules/ClassicUIForever_Windows/GroupFinder.lua PlaceList): a row is 289 wide.
 local ROW_W = 289
 local function Row()
     local row = New("Button", ROW_W, 72, { x = 0 })
@@ -200,7 +200,7 @@ local env = setmetatable({ GameFontDisableSmallLeft = { GetFont = function() ret
     { __index = _G })
 rawset(env, "_G", env)
 assert(loadfile(ROOT .. "/Core/Setters.lua", "t", env))("ClassicUIForever", ns)
-assert(loadfile(ROOT .. "/Social/FinderRows.lua", "t", env))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/FinderRows.lua", "t", env))("ClassicUIForever", ns)
 
 local rows, errors = {}, {}
 local page = New("Frame")

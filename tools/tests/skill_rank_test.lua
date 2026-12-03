@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the skill bar's rank text (Character/CharacterLists.lua EraRank): the game's
+-- Offline test under Lua 5.4 for the skill bar's rank text (Modules/ClassicUIForever_Windows/CharacterLists.lua EraRank): the game's
 -- "250 / 300" is written as 1.x's "250/300", and a rank that is a secret string (the Defense row with a bonus) is never
 -- searched: it is written again from the row's own numbers. The code is cut out of the file and run.
 -- Run from the addon root: lua tools/tests/skill_rank_test.lua (CI runs every tools/tests/*_test.lua).
@@ -31,7 +31,7 @@ local SECRET = setmetatable({}, { __index = function() error("attempt to index a
 local SECRET_BONUS = setmetatable({}, { __index = function() error("attempt to index a secret number value") end })
 local ns = { IsSecret = function(v) return v == SECRET or v == SECRET_BONUS end }
 
-local code = Cut("/Character/CharacterLists.lua", 'local RANK_BONUS = ', "-- Reputation: old plate")
+local code = Cut("/Modules/ClassicUIForever_Windows/CharacterLists.lua", 'local RANK_BONUS = ', "-- Reputation: old plate")
 local EraRank = assert(load(code .. "\nreturn EraRank", "EraRank", "t", setmetatable({ ns = ns }, { __index = _G })))()
 
 local written
@@ -67,7 +67,7 @@ Check(ok and written == nil, "a secret rank on a row with no data is left as the
 
 -- The dressing pass judges by the text the game stored on the bar: a font string that once held a secret answers
 -- secret from GetText ever after, plain text or not, and would be written in the bonus form with a bonus of 0.
-local handle = assert(io.open(ROOT .. "/Character/CharacterLists.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/CharacterLists.lua", "r"))
 local source = handle:read("a")
 handle:close()
 Check(source:find("EraRank(bar, row, bar.barProgressText)", 1, true) ~= nil, "the dressing pass passes the bar's stored text")

@@ -1,5 +1,5 @@
--- Offline test under Lua 5.4 for the Legacy window's challenges list (Legacy/LegacyChallenges.lua over
--- Legacy/LegacyWindow.lua): sections nest under their parents as the game's own window nests them (the classes under
+-- Offline test under Lua 5.4 for the Legacy window's challenges list (Modules/ClassicUIForever_Windows/LegacyChallenges.lua over
+-- Modules/ClassicUIForever_Windows/LegacyWindow.lua): sections nest under their parents as the game's own window nests them (the classes under
 -- Classes), and the search keeps a whole section when its name, or a section's over it, holds the words.
 -- Run from the addon root: lua tools/tests/legacy_challenges_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
@@ -104,13 +104,13 @@ ns = {
     end,
     ShellFilterButton = function() return Stub() end,
 }
-assert(loadfile(ROOT .. "/Legacy/LegacyWindow.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/LegacyWindow.lua"))("ClassicUIForever", ns)
 local LG = ns.legacy
 LG.Earned = NOOP
 for _, tab in ipairs({ 1, 3 }) do
     LG.AddPage({ key = "other" .. tab, tab = tab, tip = {}, title = {}, build = NOOP, shown = NOOP, refresh = NOOP })
 end
-assert(loadfile(ROOT .. "/Legacy/LegacyChallenges.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/LegacyChallenges.lua"))("ClassicUIForever", ns)
 apply()
 Check(ns.ToggleLegacy(), "the window opens")
 tabs[2].click()

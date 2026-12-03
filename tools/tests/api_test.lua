@@ -40,8 +40,10 @@ local trainer = Frame({ train = "trainBtn" })
 local bookPage = Frame()
 local fight = false
 
+local keyOff = {}   -- a module addon's keys while it is off (Core/Modules.lua ns.ModuleKeyOff)
 local ns = {
     ModuleInForce = function(name) return inForce[name] == true end,
+    ModuleKeyOff = function(name) return keyOff[name] == true end,
     SpellBookShowSpell = function(id) Log("showSpell", id) return id == 133 end,
     ShowSpellBookBank = function(pet) Log("bank", tostring(pet)) end,
     SpellBookButtonFor = function(id) return "spellButton" .. id end,
@@ -137,6 +139,23 @@ end
 Check(Has("talents", "talent:<spellID>") and Has("tradeSkill", "recipe:<recipeID>") and Has("trainer", "service:<index>")
     and Has("legacyWindow", "tab:<n>") and Has("professionsBook", "primary:<n>") and Has("microMenu", "<micro button name>"),
     "Windows lists the new patterns")
+
+-- The Windows and Menus module off: its windows have no frame, and nothing of its code is called.
+for _, name in ipairs({ "SpellBookButtonFor", "TradeSkillPanel", "TrainerPanel", "SpellBookButtonSpell" }) do ns[name] = nil end
+for _, key in ipairs({ "spellBook", "talents", "tradeSkill", "trainer", "professionsBook", "whoList", "guildRoster" }) do
+    keyOff[key] = true
+end
+local ok, frame = pcall(API.GetFrame, "tradeSkill")
+Check(ok and frame == nil, "a module that is off: GetFrame gives nil, its code not called")
+ok, frame = pcall(API.GetFrame, "spellBook", "spell:133")
+Check(ok and frame == nil, "nor a part of its window")
+ok, frame = pcall(API.SpellOnButton, {})
+Check(ok and frame == nil, "SpellOnButton: nil with the spellbook's code gone")
+local kit
+env.ForeverClassicUI_AttachSkin(function(k) kit = k end)
+ok = kit and pcall(kit.HoldFinderBrowse, function() end) and pcall(kit.FitFinder) and pcall(kit.FinderOrigin)
+    and pcall(kit.OpenWhoList) and pcall(kit.LendFinderTabs, Frame(), {}, nil)
+Check(ok, "the companion kit's group finder calls do nothing with the social window's code gone")
 
 if failed > 0 then
     print(failed .. " failed")

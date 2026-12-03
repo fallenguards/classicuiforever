@@ -1,5 +1,5 @@
 -- Offline test under Lua 5.4: the spellbook ring copy (media/UI-SpellbookPanel-Ring.tga) is drawn over the same ring
--- in the art under it (Skills/ProfessionsBookFrame.lua): a soft pixel drawn twice came out darker, and the professions
+-- in the art under it (Modules/ClassicUIForever_Windows/ProfessionsBookFrame.lua): a soft pixel drawn twice came out darker, and the professions
 -- book's portrait differed from the spellbook's. Soft pixels stay only on the inner rim, over the game's portrait.
 -- Run from the addon root: lua tools/tests/ring_copy_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54

@@ -59,11 +59,11 @@ ALLOWED = {
               "Options/Options.lua": "/fcui reset wipes the saved table, never inside a pass"},
     "COMBATMOUSE": {"Core/Scheduler.lua": "Sched.OnHover answers refused in a fight before it calls",
                     "UI/SecurePad.lua": "PassClicks answers false in a fight before it calls; a pad is made out of one",
-                    "Social/GuildNoteBridge.lua": "the sensor is built from PlacePads only, which stops in a fight",
+                    "Modules/ClassicUIForever_Windows/GuildNoteBridge.lua": "the sensor is built from PlacePads only, which stops in a fight",
                     "Modules/ClassicUIForever_WorldMap/WorldMapWrits.lua": "a writ marker's right click is passed on only out of a fight"},
     "STRETCHED": {"Core/Scheduler.lua": "the move helpers, let go in edit mode and for every drag of ours (LetGo)",
                   "Modules/ClassicUIForever_Minimap/MinimapEye.lua": "the eye's catch, let go through edit mode's drag of the eye (CatchMoves)"},
-    "SETTLE": {"Social/SocialWindow.lua": "S.SettleFrame lives there"},
+    "SETTLE": {"Modules/ClassicUIForever_Windows/SocialWindow.lua": "S.SettleFrame lives there"},
     "PLATESHIELD": {"Units/CastBars.lua": "the player's and unit frames' cast bars, whose shields measure"},
     "HOOK": {"Core/Hooks.lua": "the hook installers"},
     "ONUPDATE": {"Core/Scheduler.lua": "the one OnUpdate owner"},
@@ -81,7 +81,7 @@ ALLOWED = {
     "SETIF": {"Core/Setters.lua": "the compare-before-set setters"},
     "THEME": {"Art/": "the theme owns its registries", "Options/Welcome.lua": "the theme's first-run offer",
               "Options/LookPick.lua": "the color picker's first-run look pick"},
-    "GAMEMENU": {"UI/Escape.lua": "ns.CloseWithGameMenu", "Options/GameMenu.lua": "the game menu look"},
+    "GAMEMENU": {"UI/Escape.lua": "ns.CloseWithGameMenu", "Modules/ClassicUIForever_Windows/GameMenu.lua": "the game menu look"},
     "OWNRELOAD": {"Options/Layout.lua": "ns.ReloadForLayout and the turn-off popup's own press"},
     "PLATES": {"Modules/ClassicUIForever_Nameplates/NamePlates.lua": "ns.NP.EachPlate"},
     "CLASSCOLOR": {"UI/Colors.lua": "ns.ClassRGB"},
@@ -97,14 +97,14 @@ ALLOWED = {
         "Art/", "Bar/", "Character/", "Core/", "Map/", "Options/", "Quest/", "Skills/", "Social/", "Spells/",
         "UI/", "Windows/")},
     "SEARCHBOX": {"UI/Controls.lua": "ns.SearchBox",
-                  "Social/SocialWindow.lua": "the who line: the lens, ns.SearchClear",
-                  "Spells/SpellBook.lua": "its search, X built in, Escape keeps the text"},
+                  "Modules/ClassicUIForever_Windows/SocialWindow.lua": "the who line: the lens, ns.SearchClear",
+                  "Modules/ClassicUIForever_Windows/SpellBook.lua": "its search, X built in, Escape keeps the text"},
     # Another addon's list, not the game's: its own code wrote these, and under the gamepad it takes its page out of
     # the window the navigator walks.
     # The side stat list's own scroll frame and bar: the game's ScrollUtil wiring made this call in our name already;
     # ours only takes the range from our lay, the game's comes back hidden in a fight (#330).
-    "LISTWRITE": {"Skills/ProfessionsTraining.lua": "What's Training's recipe list, folded to the spellbook list's lines",
-                  "Character/StatHidden.lua": "the side stat list's own bar, ScrollUtil's wiring with our range"},
+    "LISTWRITE": {"Modules/ClassicUIForever_Windows/ProfessionsTraining.lua": "What's Training's recipe list, folded to the spellbook list's lines",
+                  "Modules/ClassicUIForever_Windows/StatHidden.lua": "the side stat list's own bar, ScrollUtil's wiring with our range"},
 }
 # Frames allowed a pattern by file and variable: plan 4.2 keeps their own frames and registrations untouched.
 ALLOWED_SITES = {
@@ -130,12 +130,12 @@ ALLOWED_SITES = {
         "Units/UnitFrames.lua:driver": "plan 4.2: the unit-frame driver keeps its frame",
         "Units/UnitFrames.lua:powerKick": "plan 4.2: its own frame for the power steps",
         "Units/UnitFrames.lua:auraKick": "plan 4.2: its own frame for the aura row",
-        "Spells/SpellBook.lua:follow": "plan 4.2: one of SpellBook's REGEN_ENABLED frames",
-        "Spells/SpellBook.lua:waiting": "plan 4.2: one of SpellBook's REGEN_ENABLED frames",
-        "Social/GuildRoster.lua:regen": "plan 4.2: Guild's regen frame",
-        "Social/SocialWindow.lua:frame": "plan 4.2: Guild's settle frame, one per module where it loads",
-        "Social/GuildOpeners.lua:afterFight": "plan 4.2: Guild's afterFight frame",
-        "Skills/ProfessionsWindow.lua:watch": "plan 4.2: the professions watch",
+        "Modules/ClassicUIForever_Windows/SpellBook.lua:follow": "plan 4.2: one of SpellBook's REGEN_ENABLED frames",
+        "Modules/ClassicUIForever_Windows/SpellBook.lua:waiting": "plan 4.2: one of SpellBook's REGEN_ENABLED frames",
+        "Modules/ClassicUIForever_Windows/GuildRoster.lua:regen": "plan 4.2: Guild's regen frame",
+        "Modules/ClassicUIForever_Windows/SocialWindow.lua:frame": "plan 4.2: Guild's settle frame, one per module where it loads",
+        "Modules/ClassicUIForever_Windows/GuildOpeners.lua:afterFight": "plan 4.2: Guild's afterFight frame",
+        "Modules/ClassicUIForever_Windows/ProfessionsWindow.lua:watch": "plan 4.2: the professions watch",
         # Secure buttons (guildBind, SpellBook's bind button) are Button frames, which the rule never matches.
     },
     # By frame: Era's panel table shifts it -16, +12 (an old 384 x 512 frame whose art has a margin).
@@ -188,7 +188,7 @@ FIX = {
     "SECRETALPHA": "read it into a local and test it with ns.IsSecret before the compare, and skip the work when secret",
     "SECRETATLAS": "test it with ns.IsSecret before a method call or table key on it, and skip that region when secret",
     "SECRETTEXT": "test it with ns.IsSecret before any string method on it; a secret text is written again from its "
-                  "own numbers with SetFormattedText (EraRank in Character/CharacterLists.lua)",
+                  "own numbers with SetFormattedText (EraRank in Modules/ClassicUIForever_Windows/CharacterLists.lua)",
     "NAMEDTEMPLATE": "give the frame a name of ours: retail's copy of the template anchors its pieces by $parent names",
     "CLIENTTEMPLATE": "run python tools/client_templates.py: it checks the name in Forever's and retail's XML "
                       "and lists it in tools/client_templates.txt; a name neither client has needs the bare "
@@ -203,7 +203,7 @@ FIX = {
                   "(HonorArt in Units/UnitFrameCore.lua)",
     "DBRAW": "read and write settings by key (db.x, db[key]); a pass's reader notes each key read, and a whole-table "
              "walk sees none of them",
-    "FLOORSIZE": "add a slack under one pixel before the floor (ROW_SLACK in S.RowCount, Social/SocialWindow.lua)",
+    "FLOORSIZE": "add a slack under one pixel before the floor (ROW_SLACK in S.RowCount, Modules/ClassicUIForever_Windows/SocialWindow.lua)",
     "PANELWORD": "read a window's side with ns.GamePanelArea(frame) (UI/GameSpot.lua)",
     "CLUSTERSCALE": "scale the map container and our pieces' frame (MM.scaled) instead, the cluster's box grown to "
                     "match at scale 1 (Layout in Modules/ClassicUIForever_Minimap/Minimap.lua)",
@@ -211,12 +211,12 @@ FIX = {
     "SNIPPETHIDE": "pass true to leave statehidden alone (button:Show(true), button:Hide(true)); on a frame of ours where "
                    "statehidden is meant, say so with a statehidden comment on the line",
     "PAGEINK": "color it through ns.PageInk(r, g, b) at paint time and repaint on ns.ThemeKey toggles (MISSING_INK in "
-               "Skills/ProfessionsBook.lua)",
+               "Modules/ClassicUIForever_Windows/ProfessionsBook.lua)",
     "COMBATMOUSE": "set it through ns.Sched.OnHover (it answers refused in a fight) or guard the call with InCombatLockdown() and list the file in ALLOWED with the guard",
     "PCALLMANY": "pcall a function of ours that walks them and returns one value (ns.EachChildProtected, "
                  "ns.EachRegionProtected in Core/Util.lua), never the getter itself",
     "PADLIST": "change the list's size only in a secure snippet that measures it there too (LIST_TALL / LIST_BACK in "
-               "Skills/Trainer.lua, GROW in Social/GuildNoteBridge.lua); our Lua never sizes, places or measures that list",
+               "Modules/ClassicUIForever_Windows/Trainer.lua, GROW in Modules/ClassicUIForever_Windows/GuildNoteBridge.lua); our Lua never sizes, places or measures that list",
     "POINTEXACT": "compare the offset with ns.Near(x, want, 1) (Core/Setters.lua), or place through ns.SetPointIf: the "
                   "game hands an offset back a hair off (4000 came back 4000.000244), so an exact test never passes",
     "SELFBOX": "anchor an edit mode Selection to its own frame (offsets for a wider box): the client sets the frame's "
@@ -242,7 +242,7 @@ FIX = {
                   "moment",
     "THROTTLEFRAME": "ns.Sched.Job{ every } shares the sleeping driver; ns.Sched.Attach(host, spec) runs only while "
                      "its window shows (Core/Scheduler.lua)",
-    "SETTLE": "use S.SettleFrame(state) (Social/SocialWindow.lua) where the module loads",
+    "SETTLE": "use S.SettleFrame(state) (Modules/ClassicUIForever_Windows/SocialWindow.lua) where the module loads",
     "SECRET": "use ns.IsSecret / ns.Safe / ns.AnySecret (Core/Util.lua)",
     "EDITQUERY": "use ns.InDefaultPosition / ns.EditMode.Live / ns.ActiveLayoutInfo (Core/EditMode.lua)",
     "THEME": "use ns.ThemeLook / ns.ThemeTurned / ns.KeepDrained / ns.DrainInput / ns.INPUT_GREY / ns.DrainSlice / "
@@ -267,7 +267,7 @@ FIX = {
     "LAYOUTFIELD": "write no layout field on any frame; keep watcher children off client layout frames (hang them "
                    "under a child the client marks out of layout, e.g. EditModeManagerFrame.Border)",
     "LISTWRITE": "write no row height, padding or scroll spot into a game list's view: lay our rows round the game's, "
-                 "or write only where the gamepad navigator never walks (Windows/Loot.lua PadList)",
+                 "or write only where the gamepad navigator never walks (Modules/ClassicUIForever_Windows/Loot.lua PadList)",
     "PADART": "give a secure pad no art or text of its own: light the control under it (LockHighlight in OnEnter, "
               "UnlockHighlight in OnLeave), so a pad that outlives its window (a fight blocks its hide) draws nothing",
     "ADDONCHAR": "name the character by UnitGUID(\"player\"), as the game's AddOns list does",
@@ -355,7 +355,7 @@ REGISTRY_METHODS = re.compile(r"(?:RegisterCallback|RegisterCallbackWithHandle|U
 REGISTRY_SITES = {
     # The game's menu show signal names every menu frame, submenus too, before it draws; its listeners run in
     # protected calls, as Menu.ModifyMenu's do (#199, 2026-10-17).
-    "UI/ClientMenus.lua": re.compile(r'\bEventRegistry\s*:\s*(?:Register|Unregister)Callback\s*\(\s*"MenuProxy\.OnShow"'),
+    "Modules/ClassicUIForever_Windows/ClientMenus.lua": re.compile(r'\bEventRegistry\s*:\s*(?:Register|Unregister)Callback\s*\(\s*"MenuProxy\.OnShow"'),
     # The game's tooltip post-call for addons, run through a forbidden delegate with securecallfunction as
     # Menu.ModifyMenu's are: Classic coins rewrites a finished tooltip's text coins (2026-10-20).
     "Windows/EraCoins.lua": re.compile(r"\bTooltipDataProcessor\s*\.\s*AddTooltipPostCall\s*\("),
@@ -836,7 +836,7 @@ def onupdate_lines(lx):
 # A module addon's files keep the folder rules of the folders they came from (the same code, moved).
 MODULE_ORIGIN = {
     "ClassicUIForever_WorldMap": ("Map/", "Quest/"),
-    "ClassicUIForever_Windows": ("Quest/",),
+    "ClassicUIForever_Windows": ("Character/", "Collections/", "Legacy/", "Options/", "Quest/", "Skills/", "Social/", "Spells/", "UI/", "Windows/"),
     "ClassicUIForever_Minimap": ("Map/",),
     "ClassicUIForever_Nameplates": ("Units/",),
     "ClassicUIForever_Chat": ("Windows/",),
@@ -1475,7 +1475,7 @@ def point_exact_hits(lx):
 
 
 # Lists whose rows a secure pad clicks; only the pad's snippet may size them.
-PADLIST_FILES = ("Skills/Trainer.lua", "Social/GuildNoteBridge.lua")
+PADLIST_FILES = ("Modules/ClassicUIForever_Windows/Trainer.lua", "Modules/ClassicUIForever_Windows/GuildNoteBridge.lua")
 PADLIST_ANY_LOCAL = re.compile(r"\blocal\s+(\w+)\s*=")
 PADLIST_LOCAL = re.compile(r"\blocal\s+(\w+)\s*=\s*(?:[\w.]+\s+and\s+)?[\w.]+\.Scroll(?:Box|Bar)\b")
 PADLIST_CALL = re.compile(r"([\w.]+)\s*:\s*(?:Set(?:Height|Width|Size|Point|AllPoints)|ClearAllPoints"

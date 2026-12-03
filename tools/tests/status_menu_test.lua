@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for Appear Offline in our social window's status menu (Social/StatusMenu.lua), over a
+-- Offline test under Lua 5.4 for Appear Offline in our social window's status menu (Modules/ClassicUIForever_Windows/StatusMenu.lua), over a
 -- stand-in of the game's old status menu (Camelot FriendsFrame.lua: three entries that set only what changed from the
 -- status they last set themselves). The fourth entry hides you; every entry after it shows you again; the button's
 -- check and tooltip follow the real presence; Social unchecked or a client menu with its own entry stays the game's.
@@ -100,7 +100,7 @@ local ns = {
     Safe = function(v, fallback) if v == nil then return fallback end return v end,
     HookScriptOnce = function(frame, script, fn) frame.scripts[script] = fn end,
 }
-assert(loadfile(ROOT .. "/Social/StatusMenu.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/StatusMenu.lua"))("ClassicUIForever", ns)
 Check(modify ~= nil, "the status menu's entries are added through the game's hook")
 
 local function Build(withOffline)

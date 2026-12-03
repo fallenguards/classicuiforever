@@ -37,7 +37,7 @@ local ALL_WINDOWS = { "characterSheet", "spellBook", "talents", "professionsBook
 -- Pages by kind, not name (same in every language): Look; on screen; finding the way; game windows; Other last.
 ns.TOGGLES = {
     -- The page's list rides its first row; each window is its own switch.
-    { "gameMenu", L["OPT_gameMenu"], L["OPT_gameMenu_TIP"], group = L["GROUP_ALL_WINDOWS"], windows = ALL_WINDOWS },
+    { "gameMenu", L["OPT_gameMenu"], L["OPT_gameMenu_TIP"], group = L["GROUP_ALL_WINDOWS"], module = "Windows", windows = ALL_WINDOWS },
     { "lootRoll", L["OPT_lootRoll"], L["OPT_lootRoll_TIP"] },
     { "panelAuction", L["OPT_panelAuction"], L["OPT_panelAuction_TIP"], checks = "panelWindows" },
     { "panelBank", L["OPT_panelBank"], L["OPT_panelBank_TIP"], checks = "panelWindows" },
@@ -500,7 +500,7 @@ ns.TOGGLES = {
     { "hideTrackerHeader", L["OPT_hideTrackerHeader"]:format(_G.TRACKER_ALL_OBJECTIVES or "All Objectives"),
         L["OPT_hideTrackerHeader_TIP"], search = "all objectives header title top line tracker" },
 
-    { "characterSheet", L["OPT_characterSheet"], L["OPT_characterSheet_TIP"], group = L["GROUP_CHARACTER_AND_SPELLS"] },
+    { "characterSheet", L["OPT_characterSheet"], L["OPT_characterSheet_TIP"], group = L["GROUP_CHARACTER_AND_SPELLS"], module = "Windows" },
     { "statPanes", L["OPT_statPanes"], L["OPT_statPanes_TIP"], parent = "characterSheet" },
     { "equipmentQuickButton", L["OPT_equipmentQuickButton"], L["OPT_equipmentQuickButton_TIP"], parent = "characterSheet" },
     { "weaponSkillDetail", L["OPT_weaponSkillDetail"], L["OPT_weaponSkillDetail_TIP"], parent = "characterSheet" },
@@ -522,7 +522,7 @@ ns.TOGGLES = {
         search = "collections tab foot mounts pets toys appearances hide" },
     { "talents", L["OPT_talents"], ns.OnForever() and L["OPT_talents_TIP"] or L["OPT_talents_GAME_TIP"] },
 
-    { "professionsBook", L["OPT_professionsBook"], L["OPT_professionsBook_TIP"], group = L["GROUP_PROFESSIONS"] },
+    { "professionsBook", L["OPT_professionsBook"], L["OPT_professionsBook_TIP"], group = L["GROUP_PROFESSIONS"], module = "Windows" },
     { "profBookBig", L["OPT_profBookBig"], L["OPT_profBookBig_TIP"], parent = "professionsBook", search = "big large popout" },
     { "profBookBands", L["OPT_profBookBands"], L["OPT_profBookBands_TIP"], parent = "professionsBook",
         search = "cataclysm banded page bands background old" },
@@ -543,7 +543,7 @@ ns.TOGGLES = {
         search = "search find filter spells skills recipes trainer list" },
 
     -- Both lists live in our social window: with Social off the window is the game's, with none of our tabs (#333).
-    { "whoList", L["OPT_whoList"], L["OPT_whoList_TIP"], group = L["GROUP_SOCIAL"], needs = "panelSocial" },
+    { "whoList", L["OPT_whoList"], L["OPT_whoList_TIP"], group = L["GROUP_SOCIAL"], module = "Windows", needs = "panelSocial" },
     -- With our finder off these have nothing to act on: Who in the social window or the finder is the pick under it.
     { "hideWhoTab", L["OPT_hideWhoTab"], L["OPT_hideWhoTab_TIP"], search = "who tab hide remove social group finder",
         hideIf = OurFinderOff },

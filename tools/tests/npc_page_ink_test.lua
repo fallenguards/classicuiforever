@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the gossip window's text on a themed page (Windows/NpcWindows.lua PaintGossipRows): the
+-- Offline test under Lua 5.4 for the gossip window's text on a themed page (Modules/ClassicUIForever_Windows/NpcWindows.lua PaintGossipRows): the
 -- game paints every greeting and option line dark again on each update, and the painter skipped lines it remembered
 -- lighting, so the text stayed dark on the dark page.
 -- Run from the addon root: lua tools/tests/npc_page_ink_test.lua (CI runs every tools/tests/*_test.lua).
@@ -16,12 +16,12 @@ local function Check(ok, what)
     end
 end
 
-local handle = assert(io.open(ROOT .. "/Windows/NpcWindows.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/NpcWindows.lua", "r"))
 local source = handle:read("a")
 handle:close()
 local first = source:find("local lit = setmetatable", 1, true)
 local last = first and source:find("local watching", first, true)
-assert(first and last, "the page painter is in Windows/NpcWindows.lua")
+assert(first and last, "the page painter is in Modules/ClassicUIForever_Windows/NpcWindows.lua")
 
 local GAME = { 0.18, 0.12, 0.06 }
 local function Line()

@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for dropping Classic style windows (Windows/Panels.lua ns.DropWindowsSwitch): the switch's
+-- Offline test under Lua 5.4 for dropping Classic style windows (Modules/ClassicUIForever_Windows/Panels.lua ns.DropWindowsSwitch): the switch's
 -- saved value goes, from the account and every profile, and every window box keeps its own tick. The first upgrade
 -- step forced every window off for a save with the switch off, and a player lost their classic bags and windows.
 -- Run from the addon root: lua tools/tests/windows_switch_test.lua (CI runs every tools/tests/*_test.lua).

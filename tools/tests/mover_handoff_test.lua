@@ -1,5 +1,5 @@
 -- Offline test under Lua 5.4 for game windows another addon moves (MoveAny), with the real hand-off code cut out of
--- UI/GameSpot.lua (ns.MoverTakes, ns.MoverHolds), Social/GroupFinder.lua (YieldToMover) and UI/WindowsEditMode.lua
+-- UI/GameSpot.lua (ns.MoverTakes, ns.MoverHolds), Modules/ClassicUIForever_Windows/GroupFinder.lua (YieldToMover) and UI/WindowsEditMode.lua
 -- (HeldBy, RowTip, SyncHeld) and run.
 -- #338: MoveAny drags the group finder by its own mouse press, and our art's frame over the window took that press, so
 -- neither moved it. #336: our Edit Mode list offered a held window's row, and ticking it did nothing and said nothing
@@ -56,7 +56,7 @@ local ns = { db = { leaveGameWindows = false },
 local env = setmetatable({ ns = ns, _G = game }, { __index = function(_, k) return game[k] ~= nil and game[k] or _G[k] end })
 assert(load(Cut("/UI/GameSpot.lua", "-- A window mover took this game window", "-- A window's scale against UIParent's"),
     "game spot", "t", env))()
-local Yield = assert(load(Cut("/Social/GroupFinder.lua", "local function YieldToMover", "local watcher")
+local Yield = assert(load(Cut("/Modules/ClassicUIForever_Windows/GroupFinder.lua", "local function YieldToMover", "local watcher")
     .. "\nreturn YieldToMover", "yield", "t", env))()
 
 ------------------------------------------------------------------ #338: the press reaches the window a mover holds

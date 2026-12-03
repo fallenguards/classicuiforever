@@ -7,6 +7,11 @@ local L = ns.L
 -- piece: laid by ns.LayPiece; ringKey: minimap angle (while ringIf, a ring icon's Stay on minimap switch); stays: fixed at its
 -- minimap spot while its switch is on; fixedIf: no drag; choice; switch; client; follows (while followIf), followSize; gameEdit; row.
 local SNAP = L["MAP_EYE_SNAP"]
+-- A game window's Classic style window box dresses it now (Windows/Panels.lua, the Windows and Menus module's).
+local function Dressing(key)
+    local P = ns.panels
+    return P ~= nil and P.Dressing ~= nil and P.Dressing(key) or false
+end
 
 -- Edit mode's reset and size steps: a piece laid at its picked spot again, by whichever layer lays it (the minimap's,
 -- the gryphons', the quest watch's); a layer whose module is off is not there.
@@ -113,21 +118,21 @@ ns.WINDOW_LIST = {
     { key = "social", label = L["UI_SOCIAL"], name = "FriendsFrame", w = 338, h = 424, client = true,
         stripH = function() return ns.db.socialTitleDrag == true and 24 or nil end,
         over = { "FriendsFrameStatusDropdown", "FriendsFrameBattlenetFrame" },   -- lifted over the drag strip, so they keep their clicks
-        dressed = function() return ns.panels and ns.panels.Dressing("panelSocial") end },
+        dressed = function() return Dressing("panelSocial") end },
     -- Dressed as the social window, the group finder stands in its place at its size.
     { key = "groupFinder", label = L["OPT_groupFinder"], name = "LFGParentFrame", w = 338, h = 424, client = true,
         follows = "social", followIf = "groupFinder", followX = 0, followY = 0,
         dressed = function() return ns.ModuleInForce("groupFinder") end },
     -- An NPC's windows (quest, gossip, shop, trainer) open one at a time on one spot: one place, lock and size.
     { key = "questGiver", label = L["UI_QUEST_GIVER"], name = "QuestFrame", w = 338, h = 427, client = true,
-        dressed = function() return ns.panels and ns.panels.Dressing("panelQuest") end },
+        dressed = function() return Dressing("panelQuest") end },
     { key = "gossip", label = L["UI_GOSSIP"], name = "GossipFrame", w = 338, h = 427, client = true,
         follows = "questGiver", followX = 0, followY = 0, followSize = true,
-        dressed = function() return ns.panels and ns.panels.Dressing("panelGossip") end },
+        dressed = function() return Dressing("panelGossip") end },
     -- The trainer's Train pad is laid by measure (UI/SecurePad.lua), so it follows the window's size.
     { key = "merchant", label = L["UI_MERCHANT"], name = "MerchantFrame", w = 336, h = 444, client = true,
         follows = "questGiver", followX = 0, followY = 0, followSize = true,
-        dressed = function() return ns.panels and ns.panels.Dressing("panelMerchant") end },
+        dressed = function() return Dressing("panelMerchant") end },
     { key = "trainer", label = L["UI_TRAINER"], name = "ClassTrainerFrame", w = 338, h = 424, client = true,
         follows = "questGiver", followX = 0, followY = 0, followSize = true,
         dressed = function() return ns.ModuleInForce("trainer") end },

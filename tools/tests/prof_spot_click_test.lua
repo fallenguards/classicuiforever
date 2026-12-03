@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the professions window's spot when our openers show it (Skills/ProfessionsWindow.lua
+-- Offline test under Lua 5.4 for the professions window's spot when our openers show it (Modules/ClassicUIForever_Windows/ProfessionsWindow.lua
 -- ns.ProfessionsSizeWrap). The book and the spellbook are one window in our addon: the professions window follows the
 -- spellbook's place (UI/WindowList.lua follows = "spellBook", 12 right and 14 down). In a fight the window is protected,
 -- so our place waited till the fight's end and the game's panel manager stood it in its own slot: the window jumped
@@ -67,10 +67,10 @@ local env = setmetatable({
     if real ~= nil then return real end
     return Any()
 end })
-local handle = assert(io.open(ROOT .. "/Skills/ProfessionsWindow.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/ProfessionsWindow.lua", "r"))
 local source = handle:read("a")
 handle:close()
-assert(load(source, "@Skills/ProfessionsWindow.lua", "t", env))("ClassicUIForever", ns)
+assert(load(source, "@Modules/ClassicUIForever_Windows/ProfessionsWindow.lua", "t", env))("ClassicUIForever", ns)
 
 -- The spellbook's Professions tab wrapped, out of a fight (its attributes written then).
 local tab = Any()

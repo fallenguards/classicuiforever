@@ -1,7 +1,7 @@
 -- Offline test under Lua 5.4: a window is either our full Era version or the game's own, never the game's window in our
 -- frame art beside an Era version (his word, 2026-11-24: "they should all either be full era or not. UNLESS we don't
 -- have an era version"). Collections, Legacy and the group finder have ours: All windows lists no frame-only row for
--- them (Options/Toggles.lua) and the window frames module dresses none of them (Windows/Panels.lua). Windows with no Era
+-- them (Options/Toggles.lua) and the window frames module dresses none of them (Modules/ClassicUIForever_Windows/Panels.lua). Windows with no Era
 -- version of ours (the auction house) keep their frame row.
 -- Run from the addon root: lua tools/tests/era_only_windows_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
@@ -64,10 +64,10 @@ local env = setmetatable({}, { __index = function(_, k)
     if real ~= nil then return real end
     return Any()
 end })
-local handle = assert(io.open(ROOT .. "/Windows/Panels.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/Panels.lua", "r"))
 local source = handle:read("a")
 handle:close()
-pcall(assert(load(source, "@Windows/Panels.lua", "t", env)), "ClassicUIForever", pns)
+pcall(assert(load(source, "@Modules/ClassicUIForever_Windows/Panels.lua", "t", env)), "ClassicUIForever", pns)
 local dressed = {}
 for _, entry in ipairs(type(P.WINDOWS) == "table" and P.WINDOWS or {}) do dressed[entry[1]] = entry end
 Check(next(dressed) ~= nil, "the window frames module's list is read")

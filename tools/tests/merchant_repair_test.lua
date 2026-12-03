@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the merchant's repair buttons (Windows/PanelAfters.lua EraRepairIcons): Era's icons
+-- Offline test under Lua 5.4 for the merchant's repair buttons (Modules/ClassicUIForever_Windows/PanelAfters.lua EraRepairIcons): Era's icons
 -- from the client's UI-Merchant-RepairIcons sheet at Vanilla MerchantFrame.xml's cells, Forever's slot behind each
 -- hidden. Forever's own art is SpellIcon atlases (2026-11-15).
 -- Run from the addon root: lua tools/tests/merchant_repair_test.lua (CI runs every tools/tests/*_test.lua).
@@ -47,7 +47,7 @@ function ns.DressNew() return { Show = function() end, Hide = function() end, Se
 function ns.Once() return false end
 ns.Sched = setmetatable({}, { __index = function() return function() end end })
 
-assert(loadfile(ROOT .. "/Windows/PanelAfters.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/PanelAfters.lua"))("ClassicUIForever", ns)
 local after = P.after.MerchantFrame
 Check(type(after) == "function", "the merchant dressing loads")
 if type(after) == "function" then

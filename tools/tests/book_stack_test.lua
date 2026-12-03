@@ -1,5 +1,5 @@
 -- Offline test under Lua 5.4 for how our spellbook and its casting layer stack with other windows (UI/StackOver.lua,
--- the layer's creation in Spells/SpellBook.lua). The layer was on strata HIGH, so its spell icons showed and took the
+-- the layer's creation in Modules/ClassicUIForever_Windows/SpellBook.lua). The layer was on strata HIGH, so its spell icons showed and took the
 -- mouse through a window moved over the book (his winstack log 2026-11-24, the macro window). The stand-in client
 -- stacks as his client measured (/fcuidev stacktest v1 to v4): higher strata wins, then raise order; frame level
 -- does not count; only a toplevel frame is raised, by Raise, by a show, or by the client on a press; a fight locks the
@@ -160,7 +160,7 @@ local book = NewFrame("ForeverClassicUISpellBook", UIParent)
 book:SetToplevel(true)
 book.shown = false
 env.f = book
-local layer = assert(load(Cut("/Spells/SpellBook.lua",
+local layer = assert(load(Cut("/Modules/ClassicUIForever_Windows/SpellBook.lua",
     'local clicks = CreateFrame("Button", "ForeverClassicUISpellBookClicks"', "f.Clicks = clicks")
     .. "\nreturn clicks", "layer", "t", env))()
 local macro = NewFrame("MacroFrame", UIParent)

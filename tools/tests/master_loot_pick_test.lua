@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for a master looter's click on the classic loot window (Windows/LootRows.lua). The game's
+-- Offline test under Lua 5.4 for a master looter's click on the classic loot window (Modules/ClassicUIForever_Windows/LootRows.lua). The game's
 -- list of who may take an item reads the clicked slot, row and item off its loot window, as its own rows leave them
 -- (GroupLootFrame.lua: GetMasterLootCandidate(LootFrame.selectedSlot, i)); ours left none, so the names never showed
 -- (CurseForge reports, 2026-11-21). A click sets them before looting, as the game's own row does.
@@ -68,7 +68,7 @@ local ns = {
     end,
     DressNew = function() end,
 }
-assert(loadfile(ROOT .. "/Windows/LootRows.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/LootRows.lua"))("ClassicUIForever", ns)
 ns.FillLootRows({}, 0, 4)
 
 local row = made[2]
@@ -98,7 +98,7 @@ Check(LootFrame.selectedSlot == 2, "a modified click leaves the last pick")
 
 -- The Assign Loot window hangs on the loot window (GroupLootFrame.xml parent="LootFrame"): our skin's fade of the
 -- game's art on that window and its children kept it unseen, the first name blank (the probe's empty click, 2026-11-21).
-local loot = assert(io.open(ROOT .. "/Windows/Loot.lua")):read("a")
+local loot = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/Loot.lua")):read("a")
 local skin = loot:match("local function SkinLoot%(frame%)\n(.-)\nend\n") or ""
 local kept = skin:find("local assign = _G.MasterLooterFrame", 1, true)
 local guard = skin:find("if assign then keep[assign] = true end", 1, true)

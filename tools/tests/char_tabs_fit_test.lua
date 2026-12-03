@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the character window's foot tabs (FitTabs and CenterTabs in Character/CharacterSheet.lua):
+-- Offline test under Lua 5.4 for the character window's foot tabs (FitTabs and CenterTabs in Modules/ClassicUIForever_Windows/CharacterSheet.lua):
 -- a row too wide for the art is squeezed: the whole foot from the portrait corner (3), tabs tucked 17, short tabs down to
 -- 40, narrowed by exactly what it must and centered there. A row that fits keeps its widths and the body's centering
 -- (the border under the portrait, 11). The German row with a pet had only 10 px each side of its labels.
@@ -17,7 +17,7 @@ local function Check(ok, what)
     end
 end
 
-local handle = assert(io.open(ROOT .. "/Character/CharacterSheet.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/CharacterSheet.lua", "r"))
 local source = handle:read("a")
 handle:close()
 local function Body(header)

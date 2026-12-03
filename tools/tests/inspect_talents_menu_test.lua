@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the unit menu's Inspect Talents (Skills/Talents.lua). The game's entry asks for the
+-- Offline test under Lua 5.4 for the unit menu's Inspect Talents (Modules/ClassicUIForever_Windows/Talents.lua). The game's entry asks for the
 -- inspect, then opens its own spells window from its event registry; that show ran tainted, so in a fight both windows
 -- stood open and an action failed (his snip 16:35, SecureHandlers.lua:52 "Invalid 'self' frame handle"). The entry must
 -- ask for the inspect and open ours alone on that player once it is ready; the game's own click never runs.
@@ -77,10 +77,10 @@ local env = setmetatable({
     if real ~= nil then return real end
     return Any()
 end })
-local handle = assert(io.open(ROOT .. "/Skills/Talents.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/Talents.lua", "r"))
 local source = handle:read("a")
 handle:close()
-assert(load(source, "@Skills/Talents.lua", "t", env))("ClassicUIForever", ns)
+assert(load(source, "@Modules/ClassicUIForever_Windows/Talents.lua", "t", env))("ClassicUIForever", ns)
 pcall(module.apply)
 -- The tree's readers live in the sibling files (TalentsTree.lua, TalentSpecs.lua): stand-ins here.
 setmetatable(ns.talents, { __index = function() return function() return nil end end })

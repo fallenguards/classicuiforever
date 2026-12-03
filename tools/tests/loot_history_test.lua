@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for Era's Loot Rolls window in place of the game's /loot window (Windows/LootHistory.lua).
+-- Offline test under Lua 5.4 for Era's Loot Rolls window in place of the game's /loot window (Modules/ClassicUIForever_Windows/LootHistory.lua).
 -- The game's window kept Forever's insides under our frame: an encounter pick, a roll timer and 48 px icons in 58 px
 -- cards, not Era's (2026-11-21). Era's (Classic LootHistory.xml): a 210 x 175 tooltip box, 36 px rows with 28 px icons,
 -- winner, roll type and roll on a done row, + to list the rolls (players who rolled, or everyone while it runs).
@@ -18,7 +18,7 @@ local function Check(ok, what)
 end
 
 local function Read(path) return assert(io.open(ROOT .. "/" .. path)):read("a") end
-Check(Read("Windows/Panels.lua"):find('{ "GroupLootHistoryFrame", key = "panelLootHistory", replaced = true, '
+Check(Read("Modules/ClassicUIForever_Windows/Panels.lua"):find('{ "GroupLootHistoryFrame", key = "panelLootHistory", replaced = true, '
     .. 'after = A.GroupLootHistoryFrame }', 1, true) ~= nil, "the window list has ours stand in for GroupLootHistoryFrame")
 local mine, list
 for i, file in ipairs(dofile(ROOT .. "/tools/tests/toc_list.lua")(ROOT).files) do
@@ -212,7 +212,7 @@ local ns = {
         return bar
     end,
 }
-assert(loadfile(ROOT .. "/Windows/LootHistory.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/LootHistory.lua"))("ClassicUIForever", ns)
 
 local after = P.after.GroupLootHistoryFrame
 Check(type(after) == "function", "the game's window has its after")
@@ -351,7 +351,7 @@ Check(game:IsVisible() and gameShows == 1 and not win:IsShown(), "the game's own
 dressing = true
 local up = Frame("Frame", "GroupLootHistoryFrame")
 up.parent = UIParent
-assert(loadfile(ROOT .. "/Windows/LootHistory.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/LootHistory.lua"))("ClassicUIForever", ns)
 P.after.GroupLootHistoryFrame(up)
 Check(up.parent == UIParent and up:IsVisible(), "an open game window stays open")
 up:SetShown(false)

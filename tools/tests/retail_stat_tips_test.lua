@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the classic stat panes' crit and haste tooltips on each client (Character/StatPanes.lua,
+-- Offline test under Lua 5.4 for the classic stat panes' crit and haste tooltips on each client (Modules/ClassicUIForever_Windows/StatPanes.lua,
 -- #208): they called Forever's CharacterCritChanceFrame_OnEnter and CharacterHasteFrame_OnEnter, which retail has not, so
 -- the call failed in the line's pcall and retail showed nothing. Retail's come from its own line functions instead.
 -- Run from the addon root: lua tools/tests/retail_stat_tips_test.lua (CI runs every tools/tests/*_test.lua).
@@ -16,12 +16,12 @@ local function Check(ok, what)
     end
 end
 
-local handle = assert(io.open(ROOT .. "/Character/StatPanes.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/StatPanes.lua", "r"))
 local source = handle:read("a")
 handle:close()
 local first = source:find("-- Retail has one crit and one haste", 1, true)
 local last = first and source:find("local function School", first, true)
-assert(first and last, "the stat tooltips are in Character/StatPanes.lua")
+assert(first and last, "the stat tooltips are in Modules/ClassicUIForever_Windows/StatPanes.lua")
 
 local shown
 local function Frame()

@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4: the Skills tab's lower pane (Character/SkillDetail.lua) hangs on the character window and
+-- Offline test under Lua 5.4: the Skills tab's lower pane (Modules/ClassicUIForever_Windows/SkillDetail.lua) hangs on the character window and
 -- shows only while the tab is seen. Closed on Skills, the tab's shown flag stays on; a full pass then turned the pane
 -- on, and C switches tabs before the window shows (no OnHide), so the pane stood on the Character tab (#301).
 -- Run from the addon root: lua tools/tests/skill_pane_seen_test.lua (CI runs every tools/tests/*_test.lua).
@@ -15,7 +15,7 @@ local function Check(ok, what)
     end
 end
 
-local file = assert(io.open(ROOT .. "/Character/SkillDetail.lua", "rb"))
+local file = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/SkillDetail.lua", "rb"))
 local source = file:read("a")
 file:close()
 

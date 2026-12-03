@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the social window's opener (Social/SocialOpener.lua): with the game's new social window
+-- Offline test under Lua 5.4 for the social window's opener (Modules/ClassicUIForever_Windows/SocialOpener.lua): with the game's new social window
 -- on, the social keys open ours while any list of ours is on (the who list alone too), and go back to the game's when
 -- none is; a fight holds the change until it ends.
 -- Run from the addon root: lua tools/tests/social_opener_test.lua (CI runs every tools/tests/*_test.lua).
@@ -54,7 +54,7 @@ ns.RegisterEvents = function(f, list) f.events = list end
 ns.MapPad = function(button, _, _, _, when) if button == QuickJoinToastButton then padWhen = when end end
 ns.ShowPanel = function(f) f.shown = true end
 ns.HidePanel = function(f) f.shown = false end
-assert(loadfile(ROOT .. "/Social/SocialOpener.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/SocialOpener.lua"))("ClassicUIForever", ns)
 local S = ns.social
 
 local OPENER_KEY = "ForeverClassicUISocialOpenKey"

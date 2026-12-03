@@ -1,5 +1,5 @@
 -- Offline test under Lua 5.4 for a companion holding the group finder's Browse page in a wider window
--- (kit.HoldFinderBrowse): Social/GroupFinder.lua is loaded whole over stub frames and fitted.
+-- (kit.HoldFinderBrowse): Modules/ClassicUIForever_Windows/GroupFinder.lua is loaded whole over stub frames and fitted.
 -- "LFG - How It Should Be" sizes the finder to 995 x 593 on Browse while we cut it to Era's 354 x 440 ten times a second:
 -- its panel squashed into ours and jumped on every pick. Its companion now lays Browse out in a double frame and tells
 -- us its size; we size the window to it, hang the side tabs and close button off its edge, and leave the page's art and
@@ -90,7 +90,7 @@ local env = setmetatable({ _G = game }, { __index = function(_, k)
     if k == "unpack" then return table.unpack end
     return _G[k]
 end })
-local handle = assert(io.open(ROOT .. "/Social/GroupFinder.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/GroupFinder.lua", "r"))
 local source = handle:read("a")
 handle:close()
 assert(load(source, "GroupFinder", "t", env))(nil, ns)

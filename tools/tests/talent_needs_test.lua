@@ -1,10 +1,10 @@
--- Offline test under Lua 5.4 for the talents window's red needs (UI/TalentWindow.lua AddNeeds): Forever's points-in-
+-- Offline test under Lua 5.4 for the talents window's red needs (Modules/ClassicUIForever_Windows/TalentWindow.lua AddNeeds): Forever's points-in-
 -- the-tree need is a condition the client marks no gate (isGate false, /fcuidev talentgates 2026-11-15) whose amount is
 -- the points still missing; the line names Era's total (missing plus spent in the tree), once, while unmet.
 -- The talents it hangs from (the author's snip, 2026-11-30: Intimidation, Rank 1/1, with a red "Requires 1 point in
 -- Bestial Wrath"): every unfilled talent with a link to the hovered one was listed as a need, and the game was never
 -- asked whether the hovered talent's links are met. A talent you have meets them (the game's meetsEdgeRequirements, the
--- answer its own talent buttons go by); the tree below is read by the real UI/TraitTree.lua.
+-- answer its own talent buttons go by); the tree below is read by the real Modules/ClassicUIForever_Windows/TraitTree.lua.
 -- Run from the addon root: lua tools/tests/talent_needs_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
 
@@ -19,7 +19,7 @@ local function Check(ok, what)
     end
 end
 
-local source = assert(io.open(ROOT .. "/UI/TalentWindow.lua")):read("a")
+local source = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/TalentWindow.lua")):read("a")
 local body = source:match("local function AddNeeds%(talent, tree, tab%)\n(.-)\nend\n")
 Check(body ~= nil, "AddNeeds is found")
 
@@ -92,7 +92,7 @@ local treeEnv = setmetatable({
     C_Spell = { GetSpellTexture = function() return 1 end },
 }, { __index = _G })
 local treeNs = { EMPTY = {} }
-assert(loadfile(ROOT .. "/UI/TraitTree.lua", "t", treeEnv))("ClassicUIForever", treeNs)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/TraitTree.lua", "t", treeEnv))("ClassicUIForever", treeNs)
 env.ns = treeNs
 env.C_Spell.GetSpellName = function(id) return NAMES[id] end
 
@@ -139,7 +139,7 @@ Check(#Needs(FRENZY) == 0, "Ferocity full: Frenzy's line is gone, as before")
 game[SWIFT].ranksPurchased, game[INTIM].meetsEdgeRequirements = 1, true
 Check(#Needs(INTIM) == 0, "Bestial Swiftness taken, Intimidation open: no line")
 
----------------------------------------------------------------- the arrows (UI/TalentWindow.lua, the buttons' draw)
+---------------------------------------------------------------- the arrows (Modules/ClassicUIForever_Windows/TalentWindow.lua, the buttons' draw)
 
 local arrows = source:match("    %-%- The arrows: from a talent to each one it opens%.\n(.-\n    end)\nend\n")
 Check(arrows ~= nil, "the arrows' loop is found")

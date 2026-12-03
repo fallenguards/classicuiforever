@@ -1,7 +1,7 @@
 -- Offline test under Lua 5.4 for another addon's switch button on the professions window's title bar
--- (Skills/ProfessionsWindow.lua T.KeepSwitchLeft). It stands its 60 x 15 button 30 in from the window's top right, over
+-- (Modules/ClassicUIForever_Windows/ProfessionsWindow.lua T.KeepSwitchLeft). It stands its 60 x 15 button 30 in from the window's top right, over
 -- our lock and reset (his snip 17:22); his pick: the title bar's left end, past the portrait ring
--- (Skills/ProfessionsBookFrame.lua T.RingRight).
+-- (Modules/ClassicUIForever_Windows/ProfessionsBookFrame.lua T.RingRight).
 -- Run from the addon root: lua tools/tests/title_switch_spot_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
 -- luacheck: ignore 111 112 113 121 122 212 431 432
@@ -52,7 +52,7 @@ local env = setmetatable({}, { __index = function(_, k)
     if real ~= nil then return real end
     return Any()
 end })
-for _, path in ipairs({ "Skills/ProfessionsBookFrame.lua", "Skills/ProfessionsWindow.lua" }) do
+for _, path in ipairs({ "Modules/ClassicUIForever_Windows/ProfessionsBookFrame.lua", "Modules/ClassicUIForever_Windows/ProfessionsWindow.lua" }) do
     local handle = assert(io.open(ROOT .. "/" .. path, "r"))
     local source = handle:read("a")
     handle:close()

@@ -1,4 +1,4 @@
--- Offline tests for Character/PvPDetail.lua under Lua 5.4: the PvP tab's side panel opens from its arrow, stays shut
+-- Offline tests for Modules/ClassicUIForever_Windows/PvPDetail.lua under Lua 5.4: the PvP tab's side panel opens from its arrow, stays shut
 -- or open as it was left, and lists the rank, the season's points and the next rank's rewards as the game reads them.
 -- Run from the addon root: lua tools/tests/pvp_detail_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
@@ -110,7 +110,7 @@ local ns = {
     PlaceSheetChrome = function() chrome = chrome + 1 end,
     SignalSheetLaid = function() laid = laid + 1 end,
 }
-assert(loadfile(ROOT .. "/Character/PvPDetail.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/PvPDetail.lua"))("ClassicUIForever", ns)
 local T = ns.sheet
 
 ------------------------------------------------------------------ checks

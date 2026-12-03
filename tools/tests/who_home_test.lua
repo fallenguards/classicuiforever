@@ -1,5 +1,5 @@
--- Offline test under Lua 5.4 for where Who lives (Social/SocialWindow.lua S.WhoInFinder, S.WhoInSocialOnly,
--- S.WhoTabHidden; Social/FinderTabs.lua the game's finder Who tab; Options/OptionsWindow.lua parentOff). His ask
+-- Offline test under Lua 5.4 for where Who lives (Modules/ClassicUIForever_Windows/SocialWindow.lua S.WhoInFinder, S.WhoInSocialOnly,
+-- S.WhoTabHidden; Modules/ClassicUIForever_Windows/FinderTabs.lua the game's finder Who tab; Options/OptionsWindow.lua parentOff). His ask
 -- (2026-11-24): with our group finder off, the game's finder keeps its own Who tab (no jump to the social window) and the
 -- social window shows none; "Who tab in the social window", usable only with Group finder unchecked, moves Who there and
 -- takes the finder's Who tab away. With our finder on, both and the two Hide picks, as before.
@@ -58,10 +58,10 @@ rawset(env, "_G", env)
 local function Run(chunk, name, ...)
     return assert(load(chunk, "@" .. name, "t", env))(...)
 end
-Run("local ns, S = ...\n" .. Cut("/Social/SocialWindow.lua", "local function OurFinderOff()",
-    "    return ns.db.hideWhoTab == true\nend"), "Social/SocialWindow.lua", ns, S)
-local finderChunk = Cut("/Social/FinderTabs.lua", "local function FinderWhoHidden()", "    return true\nend)")
-local FinderWhoHidden = Run("local ns, S = ...\n" .. finderChunk .. "\nreturn FinderWhoHidden", "Social/FinderTabs.lua", ns, S)
+Run("local ns, S = ...\n" .. Cut("/Modules/ClassicUIForever_Windows/SocialWindow.lua", "local function OurFinderOff()",
+    "    return ns.db.hideWhoTab == true\nend"), "Modules/ClassicUIForever_Windows/SocialWindow.lua", ns, S)
+local finderChunk = Cut("/Modules/ClassicUIForever_Windows/FinderTabs.lua", "local function FinderWhoHidden()", "    return true\nend)")
+local FinderWhoHidden = Run("local ns, S = ...\n" .. finderChunk .. "\nreturn FinderWhoHidden", "Modules/ClassicUIForever_Windows/FinderTabs.lua", ns, S)
 if attached then attached() end
 
 local function Setup(finderOn, whoList, inSocial, hideWhoTab, hideFinderWho)
@@ -119,8 +119,8 @@ local whoPage = {}
 local wenv = setmetatable({ LFGWhoListFrame = whoPage }, { __index = env })
 rawset(wenv, "_G", wenv)
 assert(load("local ns, S = ...\nlocal active, clientWho, whoShown = true, nil, nil\nlocal function HideBlizzardPanels() end\n"
-    .. Cut("/Social/WhoList.lua", "    ns.AttachWhenLoaded(function()\n        local who = _G[\"LFGWhoListFrame\"]",
-        "        return true\n    end)"), "@Social/WhoList.lua", "t", wenv))(wns, S)
+    .. Cut("/Modules/ClassicUIForever_Windows/WhoList.lua", "    ns.AttachWhenLoaded(function()\n        local who = _G[\"LFGWhoListFrame\"]",
+        "        return true\n    end)"), "@Modules/ClassicUIForever_Windows/WhoList.lua", "t", wenv))(wns, S)
 Check(type(sentAway) == "function", "the game's Who page is watched")
 Setup(false, true, false, false, true)
 opened = 0

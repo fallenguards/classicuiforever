@@ -2,10 +2,10 @@
   "about": "Violations that existed when the checker arrived; a file passes a rule while its count is at or below this number. Regenerate with python tools/check.py --update-baseline after a cleanup.",
   "rules": {
     "CVAR": {
-      "Social/GuildNoteBridge.lua": 1
+      "Modules/ClassicUIForever_Windows/GuildNoteBridge.lua": 1
     },
     "CVARLOGIN": {
-      "Character/CharacterSheet.lua": 1,
+      "Modules/ClassicUIForever_Windows/CharacterSheet.lua": 1,
       "Core/Core.lua": 1,
       "Modules/ClassicUIForever_WorldMap/MapFade.lua": 1,
       "Units/LastNames.lua": 2,
@@ -13,36 +13,36 @@
     },
     "HOOK": {
       "Bar/BarSkins.lua": 6,
-      "Character/CharacterLists.lua": 4,
-      "Social/SocialWindow.lua": 2,
+      "Modules/ClassicUIForever_Windows/CharacterLists.lua": 4,
+      "Modules/ClassicUIForever_Windows/SocialWindow.lua": 2,
       "UI/ScrollBars.lua": 2,
       "Windows/Bags.lua": 1,
-      "Windows/Bank.lua": 3
+      "Modules/ClassicUIForever_Windows/Bank.lua": 3
     },
     "ONUPDATE": {
       "Bar/BandWatch.lua": 1
     },
     "SINCE": {
-      "Skills/ProfessionsWindow.lua": 1
+      "Modules/ClassicUIForever_Windows/ProfessionsWindow.lua": 1
     },
     "TIMER": {
-      "Character/CharacterModel.lua": 1,
+      "Modules/ClassicUIForever_Windows/CharacterModel.lua": 1,
       "Core/Core.lua": 1,
-      "Social/GuildOpeners.lua": 1,
-      "Spells/SpellBook.lua": 3
+      "Modules/ClassicUIForever_Windows/GuildOpeners.lua": 1,
+      "Modules/ClassicUIForever_Windows/SpellBook.lua": 3
     },
     "THROTTLEFRAME": {
-      "Character/CharacterLists.lua": 1,
-      "Character/ReputationDetail.lua": 1,
+      "Modules/ClassicUIForever_Windows/CharacterLists.lua": 1,
+      "Modules/ClassicUIForever_Windows/ReputationDetail.lua": 1,
       "Modules/ClassicUIForever_Windows/QuestLogWindow.lua": 1,
-      "Skills/Talents.lua": 1,
-      "Skills/Trainer.lua": 1,
+      "Modules/ClassicUIForever_Windows/Talents.lua": 1,
+      "Modules/ClassicUIForever_Windows/Trainer.lua": 1,
       "UI/ListPieces.lua": 1,
-      "Windows/Loot.lua": 1
+      "Modules/ClassicUIForever_Windows/Loot.lua": 1
     },
     "LOADADDON": {
-      "Skills/ProfessionsWindow.lua": 4,
-      "Social/GroupFinder.lua": 1
+      "Modules/ClassicUIForever_Windows/ProfessionsWindow.lua": 4,
+      "Modules/ClassicUIForever_Windows/GroupFinder.lua": 1
     },
     "EDITMODE": {
       "Options/Layout.lua": 9
@@ -53,13 +53,13 @@
     },
     "PANELMGR": {
       "Bar/BandWatch.lua": 2,
-      "Skills/ProfessionsWindow.lua": 2,
-      "Social/GuildNoteBridge.lua": 2
+      "Modules/ClassicUIForever_Windows/ProfessionsWindow.lua": 2,
+      "Modules/ClassicUIForever_Windows/GuildNoteBridge.lua": 2
     },
     "REGEVENTS": {
       "Bar/BandWatch.lua": 3,
-      "Social/GuildOpeners.lua": 1,
-      "Spells/SpellBook.lua": 5,
+      "Modules/ClassicUIForever_Windows/GuildOpeners.lua": 1,
+      "Modules/ClassicUIForever_Windows/SpellBook.lua": 5,
       "Units/LastNames.lua": 1
     },
     "EVENTFRAME": {
@@ -68,35 +68,35 @@
       "Bar/ClassicBar.lua": 1,
       "Modules/ClassicUIForever_WorldMap/MapFade.lua": 1,
       "Modules/ClassicUIForever_Minimap/MinimapEye.lua": 1,
-      "Skills/ProfessionsWindow.lua": 1,
-      "Skills/TradeSkill.lua": 1,
+      "Modules/ClassicUIForever_Windows/ProfessionsWindow.lua": 1,
+      "Modules/ClassicUIForever_Windows/TradeSkill.lua": 1,
       "Units/HoverNumbers.lua": 1,
       "Units/MirrorTimers.lua": 1,
       "Modules/ClassicUIForever_Nameplates/NamePlates.lua": 1,
       "Units/UnitFrames.lua": 1
     },
     "POINTONCE": {
-      "Spells/SpellBook.lua": 2
+      "Modules/ClassicUIForever_Windows/SpellBook.lua": 2
     },
     "SETIF": {
       "Bar/BandStatus.lua": 1,
-      "Character/CharacterSheet.lua": 1,
+      "Modules/ClassicUIForever_Windows/CharacterSheet.lua": 1,
       "Modules/ClassicUIForever_Minimap/MinimapEye.lua": 1,
-      "UI/ClientMenus.lua": 1,
+      "Modules/ClassicUIForever_Windows/ClientMenus.lua": 1,
       "Units/CastBars.lua": 1
     },
     "ONCEFLAG": {
       "Bar/Buttons.lua": 1,
-      "Character/CharacterLists.lua": 1,
-      "Character/CharacterModel.lua": 1,
-      "Character/CharacterSheet.lua": 4,
-      "Skills/TradeSkill.lua": 1,
-      "Social/GroupFinder.lua": 1,
-      "Social/GuildOpeners.lua": 2,
-      "Spells/SpellBook.lua": 2,
+      "Modules/ClassicUIForever_Windows/CharacterLists.lua": 1,
+      "Modules/ClassicUIForever_Windows/CharacterModel.lua": 1,
+      "Modules/ClassicUIForever_Windows/CharacterSheet.lua": 4,
+      "Modules/ClassicUIForever_Windows/TradeSkill.lua": 1,
+      "Modules/ClassicUIForever_Windows/GroupFinder.lua": 1,
+      "Modules/ClassicUIForever_Windows/GuildOpeners.lua": 2,
+      "Modules/ClassicUIForever_Windows/SpellBook.lua": 2,
       "UI/ScrollBars.lua": 3,
-      "Windows/Bank.lua": 3,
-      "Windows/NpcWindows.lua": 1,
+      "Modules/ClassicUIForever_Windows/Bank.lua": 3,
+      "Modules/ClassicUIForever_Windows/NpcWindows.lua": 1,
       "Windows/Tabs.lua": 1
     },
     "FRAMEFIELD": {
@@ -104,40 +104,40 @@
       "Bar/BandArt.lua": 1,
       "Bar/BandStatus.lua": 8,
       "Bar/Buttons.lua": 8,
-      "Character/CharacterLists.lua": 7,
-      "Character/CharacterModel.lua": 2,
-      "Character/CharacterSheet.lua": 13,
-      "Character/ReputationDetail.lua": 1,
-      "Character/SkillDetail.lua": 5,
-      "Character/StatPanes.lua": 2,
+      "Modules/ClassicUIForever_Windows/CharacterLists.lua": 7,
+      "Modules/ClassicUIForever_Windows/CharacterModel.lua": 2,
+      "Modules/ClassicUIForever_Windows/CharacterSheet.lua": 13,
+      "Modules/ClassicUIForever_Windows/ReputationDetail.lua": 1,
+      "Modules/ClassicUIForever_Windows/SkillDetail.lua": 5,
+      "Modules/ClassicUIForever_Windows/StatPanes.lua": 2,
       "Modules/ClassicUIForever_Minimap/Minimap.lua": 1,
       "Modules/ClassicUIForever_WorldMap/QuestMapPane.lua": 1,
       "Modules/ClassicUIForever_Windows/QuestTracker.lua": 2,
-      "Skills/Talents.lua": 1,
-      "Skills/TradeSkill.lua": 1,
-      "Social/GuildOpeners.lua": 3,
-      "Social/SocialWindow.lua": 1,
-      "Spells/SpellBook.lua": 3,
+      "Modules/ClassicUIForever_Windows/Talents.lua": 1,
+      "Modules/ClassicUIForever_Windows/TradeSkill.lua": 1,
+      "Modules/ClassicUIForever_Windows/GuildOpeners.lua": 3,
+      "Modules/ClassicUIForever_Windows/SocialWindow.lua": 1,
+      "Modules/ClassicUIForever_Windows/SpellBook.lua": 3,
       "UI/Dialogs.lua": 2,
       "UI/Escape.lua": 2,
-      "UI/FriendsWindow.lua": 3,
+      "Modules/ClassicUIForever_Windows/FriendsWindow.lua": 3,
       "UI/Portraits.lua": 4,
       "UI/ScrollBars.lua": 6,
       "UI/Windows.lua": 4,
-      "Windows/Bank.lua": 3,
-      "Windows/Loot.lua": 1,
-      "Windows/NpcWindows.lua": 1,
+      "Modules/ClassicUIForever_Windows/Bank.lua": 3,
+      "Modules/ClassicUIForever_Windows/Loot.lua": 1,
+      "Modules/ClassicUIForever_Windows/NpcWindows.lua": 1,
       "Windows/Tabs.lua": 2,
       "Windows/WindowChrome.lua": 2
     },
     "GAMEMENU": {
-      "Spells/SpellBook.lua": 1
+      "Modules/ClassicUIForever_Windows/SpellBook.lua": 1
     },
     "SHAREDART": {
-      "Spells/SpellBook.lua": 2
+      "Modules/ClassicUIForever_Windows/SpellBook.lua": 2
     },
     "LISTWRITE": {
-      "Windows/Loot.lua": 3
+      "Modules/ClassicUIForever_Windows/Loot.lua": 3
     },
     "PASSWRITE": {
       "Bar/Band.lua": 2,
@@ -157,43 +157,43 @@
       "Bar/ClassicBar.lua": 7
     },
     "SECRETLAYER": {
-      "Character/CharacterCore.lua": 1,
+      "Modules/ClassicUIForever_Windows/CharacterCore.lua": 1,
       "Options/Diagnostics.lua": 1,
-      "Options/SettingsPanel.lua": 1,
+      "Modules/ClassicUIForever_Windows/SettingsPanel.lua": 1,
       "Modules/ClassicUIForever_WorldMap/QuestMapPane.lua": 1,
-      "Skills/ProfessionsWindow.lua": 1,
+      "Modules/ClassicUIForever_Windows/ProfessionsWindow.lua": 1,
       "Windows/Tabs.lua": 1
     },
     "MASKWEAR": {
       "Bar/Buttons.lua": 4,
-      "Character/CharacterCore.lua": 2,
+      "Modules/ClassicUIForever_Windows/CharacterCore.lua": 2,
       "Modules/ClassicUIForever_Minimap/MinimapTracking.lua": 2,
       "UI/Portraits.lua": 1,
       "Units/DruidMana.lua": 2
     },
     "SNIPPETHIDE": {
-      "Skills/Talents.lua": 1,
-      "Spells/BookFlyouts.lua": 3,
-      "Spells/SpellBook.lua": 8
+      "Modules/ClassicUIForever_Windows/Talents.lua": 1,
+      "Modules/ClassicUIForever_Windows/BookFlyouts.lua": 3,
+      "Modules/ClassicUIForever_Windows/SpellBook.lua": 8
     },
     "FILESIZE": {
-      "Spells/SpellBook.lua": 1
+      "Modules/ClassicUIForever_Windows/SpellBook.lua": 1
     },
     "FUNCSIZE": {
-      "Character/CharacterLists.lua": 1,
-      "Character/SkillDetail.lua": 1,
+      "Modules/ClassicUIForever_Windows/CharacterLists.lua": 1,
+      "Modules/ClassicUIForever_Windows/SkillDetail.lua": 1,
       "Modules/ClassicUIForever_Minimap/Minimap.lua": 1,
-      "Skills/TradeSkill.lua": 1,
-      "Social/GuildRoster.lua": 1,
-      "Spells/SpellBook.lua": 1
+      "Modules/ClassicUIForever_Windows/TradeSkill.lua": 1,
+      "Modules/ClassicUIForever_Windows/GuildRoster.lua": 1,
+      "Modules/ClassicUIForever_Windows/SpellBook.lua": 1
     },
     "COMMENT": {
-      "Social/GuildNoteBridge.lua": 3,
-      "Spells/SpellBook.lua": 3
+      "Modules/ClassicUIForever_Windows/GuildNoteBridge.lua": 3,
+      "Modules/ClassicUIForever_Windows/SpellBook.lua": 3
     },
     "SECRETTEXT": {
       "Options/HelpPanes.lua": 2,
-      "Social/ContactPages.lua": 1
+      "Modules/ClassicUIForever_Windows/ContactPages.lua": 1
     }
   }
 }

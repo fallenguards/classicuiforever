@@ -1,4 +1,4 @@
--- Offline test for the client menus' look (UI/ClientMenus.lua) under Lua 5.4: a menu opened from a drop down button
+-- Offline test for the client menus' look (Modules/ClassicUIForever_Windows/ClientMenus.lua) under Lua 5.4: a menu opened from a drop down button
 -- gets Classic Era's iron list, a right-click menu the thin rim. The game keeps what it writes on an open menu in a
 -- side table behind the frame's metatable, so a raw read of the owner finds nothing and every menu got the rim.
 -- A submenu is dressed as the game's show signal names it: a session's first one kept the game's art until hovered (#199).
@@ -123,7 +123,7 @@ ns.TipRim = function(frame) return Made(frame, "rim") end
 -- The real reach and shift numbers; the art itself is the stub's.
 assert(loadfile(ROOT .. "/UI/Menus.lua"))("ClassicUIForever", ns)
 ns.IronMenuArt = function(frame) return Made(frame, "iron") end
-assert(loadfile(ROOT .. "/UI/ClientMenus.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/ClientMenus.lua"))("ClassicUIForever", ns)
 module.apply()
 
 ------------------------------------------------------------------ the checks
