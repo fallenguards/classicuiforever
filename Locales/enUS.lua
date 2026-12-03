@@ -253,6 +253,7 @@ L["MODULE_SWITCH_TIP"] = "This page belongs to a module: its own entry in the ga
 L["MODULE_OFF_ASK"] = "Turn the %s module off for this character? After the reload none of its code loads, and the game settings it overrode for its look come back. The interface reloads."
 L["MODULE_ON_ASK"] = "Turn the %s module on for this character? The interface reloads."
 L["MODULE_PAGES"] = "Its pages: %s."
+L["BAND_HANDBACK_ASK"] = "The %s module is off, but your edit mode layout still holds the bar positions it set. Put the game's bars back at the game's own positions? The interface reloads."
 L["GROUP_NAMEPLATES"] = "Nameplates"
 L["OPT_classColorPlates"] = "Class colors"
 L["OPT_classColorPlates_TIP"] = "Players' plates take their class color."

@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 
 -- The game's bars the band takes, and their hand-back as the band goes: run by the core, so the band's pins go back with
 -- the Action Bars module turned off in the game's AddOns list too (its code is not there then).
@@ -119,4 +120,24 @@ function ns.UnpinBandBars()
         pcall(mgr.SaveLayouts, mgr)
     end
     return changed
+end
+
+-- Action Bars off in the game's AddOns list: its pins go back only on a reload press of ours (ns.BandLayoutStep), so the
+-- press is offered once, at a login that finds the module not running and pins of ours still saved. Asked again only
+-- after the band has been back.
+ns.Popup("FCUI_BAND_HANDBACK", {
+    text = L["BAND_HANDBACK_ASK"]:format(ns.ModuleName("ActionBars")),
+    button1 = L["OPTWIN_RESET_AND_RELOAD"], button2 = L["UI_LATER"],
+    OnAccept = function() ns.ReloadForLayout() end,
+})
+function ns.OfferBandHandBack()
+    local db = ns.db
+    if not db then return end
+    if not ns.ModuleKeyOff("classicBar") then
+        db.bandHandBackAsked = nil
+        return
+    end
+    if db.bandHandedBack or db.bandHandBackAsked or type(db.barPins) ~= "table" or next(db.barPins) == nil then return end
+    db.bandHandBackAsked = true
+    if StaticPopup_Show then StaticPopup_Show("FCUI_BAND_HANDBACK") end
 end

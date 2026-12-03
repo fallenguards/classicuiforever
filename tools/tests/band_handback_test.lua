@@ -61,6 +61,15 @@ local function Anything()
 end
 local reloads = 0
 C_UI = { Reload = function() reloads = reloads + 1 end }
+-- The popups by their real table, and what was shown.
+StaticPopupDialogs = {}
+local shown = {}
+function StaticPopup_Show(name) shown[#shown + 1] = name end
+function ns.Popup(name, def)
+    StaticPopupDialogs[name] = def
+    return def
+end
+function ns.ModuleName(id) return id end
 setmetatable(ns, { __index = function(t, k)
     if k == "PinBandBars" or k == "db" then return nil end
     local v = Anything() rawset(t, k, v) return v
@@ -103,6 +112,35 @@ main, right = Bar("MainActionBar", 1, PIN), Bar("MultiBarRight", 4, MOVED)
 Press()
 Check(main.default and not right.default, "a player's layout: our pin back, the player's move kept")
 Check(ns.db.bandHandedBack == true, "and marked handed back")
+
+-- The login offer (ns.OfferBandHandBack): with the module off in the game's list no press of ours is due, so a popup
+-- asks for one, once. Its button is the same reload press.
+local offer = StaticPopupDialogs.FCUI_BAND_HANDBACK
+Check(type(offer) == "table" and type(offer.OnAccept) == "function" and offer.button1 ~= nil and offer.button2 ~= nil,
+    "the popup is made, with its two buttons")
+active = "ClassicUI Forever"
+ns.db = { barPins = { ["ClassicUI Forever"] = { MainActionBar = PIN } } }
+main, right = Bar("MainActionBar", 1, PIN), Bar("MultiBarRight", 4, MOVED)
+reloads, saves, resets = 0, 0, {}
+ns.OfferBandHandBack()
+Check(#shown == 1 and shown[1] == "FCUI_BAND_HANDBACK", "the module off, pins of ours saved: the popup is shown")
+Check(#resets == 0 and reloads == 0, "nothing moves before the button")
+ns.OfferBandHandBack()
+Check(#shown == 1, "asked once: the next login shows nothing")
+offer.OnAccept()
+ns.sessionEnding = false
+Check(reloads == 1 and main.default and right.default and ns.db.bandHandedBack == true, "the button: the bars go back, then the reload")
+-- Later with nothing to hand back, or the module running: no popup; the band's return clears the mark.
+shown = {}
+ns.db = { barPins = {} }
+ns.OfferBandHandBack()
+ns.db = { bandHandedBack = true, barPins = { Mine = { MainActionBar = PIN } } }
+ns.OfferBandHandBack()
+Check(#shown == 0, "no pins of ours, or already handed back: no popup")
+ns.ModuleKeyOff = function() return false end
+ns.db = { bandHandBackAsked = true, barPins = { Mine = { MainActionBar = PIN } } }
+ns.OfferBandHandBack()
+Check(#shown == 0 and ns.db.bandHandBackAsked == nil, "the module running: no popup, and the mark is cleared for a later turn-off")
 
 if failed > 0 then
     print(string.format("band hand-back: %d failed", failed))

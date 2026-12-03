@@ -259,6 +259,7 @@ L["MODULE_SWITCH_TIP"] = "Cette page fait partie d'un module : son entrée à pa
 L["MODULE_OFF_ASK"] = "Désactiver le module %s pour ce personnage ? Après le rechargement, rien de son code ne se charge et les réglages du jeu qu'il avait remplacés pour son apparence reviennent. L'interface se recharge."
 L["MODULE_ON_ASK"] = "Activer le module %s pour ce personnage ? L'interface se recharge."
 L["MODULE_PAGES"] = "Ses pages : %s."
+L["BAND_HANDBACK_ASK"] = "Le module %s est désactivé, mais votre disposition du mode Édition garde encore les positions de barres qu'il avait fixées. Remettre les barres du jeu aux positions propres au jeu ? L'interface se recharge."
 L["GROUP_NAMEPLATES"] = "Barres de nom"
 L["OPT_classColorPlates"] = "Couleurs de classe"
 L["OPT_classColorPlates_TIP"] = "Les barres des joueurs prennent la couleur de leur classe."

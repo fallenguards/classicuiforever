@@ -259,6 +259,7 @@ L["MODULE_SWITCH_TIP"] = "Diese Seite gehört zu einem Modul: einem eigenen Eint
 L["MODULE_OFF_ASK"] = "Das Modul %s für diesen Charakter ausschalten? Nach dem Neuladen wird nichts davon geladen, und die Spieleinstellungen, die es für sein Aussehen überschrieben hat, kommen zurück. Die Oberfläche wird neu geladen."
 L["MODULE_ON_ASK"] = "Das Modul %s für diesen Charakter einschalten? Die Oberfläche wird neu geladen."
 L["MODULE_PAGES"] = "Seine Seiten: %s."
+L["BAND_HANDBACK_ASK"] = "Das Modul %s ist aus, aber dein Layout des Bearbeitungsmodus enthält noch die Leistenpositionen, die es gesetzt hat. Die Leisten des Spiels an die eigenen Positionen des Spiels zurücksetzen? Die Oberfläche wird neu geladen."
 L["GROUP_NAMEPLATES"] = "Namensplaketten"
 L["OPT_classColorPlates"] = "Klassenfarben"
 L["OPT_classColorPlates_TIP"] = "Die Plaketten von Spielern nehmen ihre Klassenfarbe an."

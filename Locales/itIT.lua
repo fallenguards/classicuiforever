@@ -259,6 +259,7 @@ L["MODULE_SWITCH_TIP"] = "Questa pagina appartiene a un modulo: una voce a sé n
 L["MODULE_OFF_ASK"] = "Disattivare il modulo %s per questo personaggio? Dopo il ricaricamento nessuna parte del suo codice viene caricata e tornano le impostazioni del gioco che aveva sostituito per il suo aspetto. L'interfaccia viene ricaricata."
 L["MODULE_ON_ASK"] = "Attivare il modulo %s per questo personaggio? L'interfaccia viene ricaricata."
 L["MODULE_PAGES"] = "Le sue pagine: %s."
+L["BAND_HANDBACK_ASK"] = "Il modulo %s è disattivato, ma la tua disposizione della modalità modifica conserva ancora le posizioni delle barre che aveva impostato. Riportare le barre del gioco alle posizioni proprie del gioco? L'interfaccia viene ricaricata."
 L["GROUP_NAMEPLATES"] = "Targhette"
 L["OPT_classColorPlates"] = "Colori della classe"
 L["OPT_classColorPlates_TIP"] = "Le targhette dei giocatori prendono il colore della loro classe."

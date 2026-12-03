@@ -690,6 +690,7 @@ frame:SetScript("OnEvent", function(_, event, arg1)
                 if ns.OfferBarSize then ns.OfferBarSize() end
                 if ns.OfferClassicLook then ns.OfferClassicLook() end
                 if ns.OfferEraScale then ns.OfferEraScale() end
+                if ns.OfferBandHandBack then ns.OfferBandHandBack() end
             end)
         end
     end
