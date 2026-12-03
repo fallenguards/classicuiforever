@@ -70,7 +70,7 @@ local WINDOWS = {
         end,
         frame = function() return _G.ClassicUIForeverTalents end,
         parts = { learn = "learn", reset = "reset" },
-        -- tab:<n> the tree tabs, talent:<spellID> its button on the tab shown.
+        -- tab:<n> the tree tabs, talent:<spellID> its button on the tab shown, scrolled into view.
         patterns = { "tab:<n>", "talent:<spellID>" },
         part = function(frame, part)
             local n = Numbered(part, "tab")

@@ -563,12 +563,25 @@ local function DrawBackground(frame, name, height, gray)
     art.BottomRight:SetTexCoord(0, 1, 0, 75 / 128)
 end
 
--- Public API (Core/API.lua): a talent window's shown button for a talent's spell (talents, the Legacy tree).
+-- A button out of its view's sight scrolled to the middle, through the bar (DrawView keeps its value).
+local function ScrollIntoView(view, button)
+    local _, _, _, _, y = button:GetPoint(1)
+    if not (view.bar and view.scroll and y) then return end
+    local at, room, now = -y, view.scroll:GetHeight() or VIEW_H, view.bar:GetValue() or 0
+    if at >= now and at + BUTTON <= now + room then return end
+    view.bar:SetValue(at - (room - BUTTON) / 2)
+end
+
+-- Public API (Core/API.lua): a talent window's shown button for a talent's spell (talents, the Legacy tree),
+-- scrolled into its view.
 function ns.TalentWindowButtonFor(frame, spellID)
     if not (frame and frame:IsShown() and frame.buttons) or type(spellID) ~= "number" then return nil end
     for _, view in ipairs(frame.panes or { frame }) do
         for _, button in ipairs(view.buttons) do
-            if button:IsVisible() and button.talent and button.talent.spellID == spellID then return button end
+            if button:IsVisible() and button.talent and button.talent.spellID == spellID then
+                ScrollIntoView(view, button)
+                return button
+            end
         end
     end
 end
