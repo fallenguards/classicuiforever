@@ -24,7 +24,7 @@ function geterrorhandler() return function() errors = errors + 1 end end
 function wipe(t) for k in pairs(t) do t[k] = nil end return t end
 C_Timer = { After = function() end }
 
-local ns = { L = setmetatable({}, { __index = function(_, k) return k end }) }
+local ns = { L = setmetatable({}, { __index = function(_, k) return k end }), IsModuleAddon = function() return false end }
 assert(loadfile(ROOT .. "/Core/Core.lua"))("ClassicUIForever", ns)
 function ns.PackageRuns() return true end
 function ns.WriteHeldCVars() end

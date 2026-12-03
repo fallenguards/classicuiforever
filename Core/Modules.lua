@@ -41,9 +41,10 @@ local MODULES = {
         cvars = { nameplateSimplifiedTypes = { key = "savedSimplifiedTypes", ours = 0 } } },
 }
 
-local moduleOfKey, ownerOfCVar, legacyOf = {}, {}, {}
+local moduleOfKey, ownerOfCVar, legacyOf, idOfAddon = {}, {}, {}, {}
 for id, m in pairs(MODULES) do
     m.id = id
+    idOfAddon[m.addon] = id
     for key in pairs(m.keys) do moduleOfKey[key] = id end
     for name, legacy in pairs(m.cvars) do
         ownerOfCVar[name] = id
@@ -94,16 +95,27 @@ end
 
 -- A module addon's first file: its namespace reads and writes ours. In a standalone piece its files are ours already.
 function ForeverClassicUI_AttachModule(addon, moduleNs)
-    for id, m in pairs(MODULES) do
-        if m.addon == addon then
-            if moduleNs ~= ns and getmetatable(moduleNs) == nil then
-                setmetatable(moduleNs, { __index = ns, __newindex = ns })
-            end
-            running[id] = true
-            return true
-        end
+    local id = idOfAddon[addon]
+    if not id then return false end
+    if moduleNs ~= ns and getmetatable(moduleNs) == nil then
+        setmetatable(moduleNs, { __index = ns, __newindex = ns })
     end
-    return false
+    running[id] = true
+    return true
+end
+
+-- The game names a module addon, not the core, where moved code is blamed (a blocked call) or listed (the AddOns list).
+function ns.IsModuleAddon(addon) return idOfAddon[addon] ~= nil end
+
+-- The modules not running this session, for the status report.
+function ns.ModulesNotRunning()
+    local off = {}
+    if ns.PACKAGE then return off end
+    for id in pairs(MODULES) do
+        if not running[id] then off[#off + 1] = id end
+    end
+    table.sort(off)
+    return off
 end
 
 ------------------------------------------------------------------ ledger: game settings a module wrote

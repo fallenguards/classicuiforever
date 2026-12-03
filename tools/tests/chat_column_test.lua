@@ -105,7 +105,7 @@ general.ScrollToBottomButton = toBottom
 
 ------------------------------------------------------------------ the addon
 
-local ns = { db = {}, EMPTY = {}, ART = { HILIGHT = "hilight" } }
+local ns = { db = {}, EMPTY = {}, ART = { HILIGHT = "hilight" }, MEDIA = "media/" }
 local noop = function() end
 local module, shownHooks = nil, {}
 local function NewJob(spec) return { Wake = noop, Sleep = noop, Kick = function(job) spec.fn(job, 0) end } end

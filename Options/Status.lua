@@ -27,7 +27,7 @@ local function OtherAddons()
     for i = 1, count do
         local name = C_AddOns.GetAddOnInfo(i)
         local loaded = C_AddOns.IsAddOnLoaded(i)
-        if loaded and name and name ~= ADDON and not name:find("^Blizzard_") then
+        if loaded and name and name ~= ADDON and not ns.IsModuleAddon(name) and not name:find("^Blizzard_") then
             local ok, version = pcall(C_AddOns.GetAddOnMetadata, i, "Version")
             names[#names + 1] = (ok and version and version ~= "") and (name .. " " .. version) or name
         end
@@ -133,6 +133,8 @@ local function StatusText()
     for _, line in ipairs(Wrapped("Settings changed: ", ChangedSettings(), "none, all as shipped")) do Add(line) end
     local others = OtherAddons()
     for _, line in ipairs(Wrapped("Other addons on (" .. #others .. "): ", others, "none")) do Add(line) end
+    local off = ns.ModulesNotRunning()
+    if #off > 0 then Add("Modules off: " .. table.concat(off, ", ")) end
     local blocked = ns.blocked or {}
     if #blocked == 0 then
         Add("Blocked by the game this session: nothing")

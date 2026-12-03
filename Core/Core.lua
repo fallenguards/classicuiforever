@@ -8,8 +8,10 @@ if ns.PACKAGE then
     L["CORE_CLASSICUI_FOREVER_N_NX"] = NAME .. "\n\n%s"
 end
 
+-- The art folder, the core's: a module addon's files read it here (their own addon name is their module's).
+ns.MEDIA = "Interface\\AddOns\\" .. ADDON .. "\\media\\"
 -- Chat lines lead with the 1.x bar's gryphon (the addon list icon), cut to its body: 128 x 76 of the file at 24 x 14.
-ns.PREFIX = "|TInterface\\AddOns\\" .. ADDON .. "\\media\\UI-MainMenuBar-EndCap-Dwarf:14:24:0:0:128:128:0:128:52:128|t "
+ns.PREFIX = "|T" .. ns.MEDIA .. "UI-MainMenuBar-EndCap-Dwarf:14:24:0:0:128:128:0:128:52:128|t "
     .. "|cffe6c56c" .. NAME .. "|r: "
 
 -- { key = db key, apply, restore, init, id }, walked in ns.MODULE_ORDER so bar art lays out
@@ -741,7 +743,7 @@ local watchdog = CreateFrame("Frame")
 watchdog:RegisterEvent("ADDON_ACTION_BLOCKED")
 watchdog:RegisterEvent("ADDON_ACTION_FORBIDDEN")
 watchdog:SetScript("OnEvent", function(_, event, addon, func)
-    if addon ~= ADDON then return end
+    if addon ~= ADDON and not ns.IsModuleAddon(addon) then return end
     table.insert(ns.blocked, 1, {
         event = event,
         func = tostring(func),

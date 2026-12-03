@@ -1,9 +1,9 @@
-local ADDON, ns = ...
+local _, ns = ...
 
 -- 1.x chat buttons: one column at the chat's left (friends, voice, menu, up,
 -- down, bottom), the old square voice button, no scroll bar on any chat window.
 
-local MEDIA = "Interface\\AddOns\\" .. ADDON .. "\\media\\"
+local MEDIA = ns.MEDIA
 local BLINK = "Interface\\ChatFrame\\UI-ChatIcon-BlinkHilight"
 local VOICE = MEDIA .. "UI-ChatIcon-Voice"
 local SIZE = 32
