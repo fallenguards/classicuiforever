@@ -20,9 +20,11 @@ end
 local function Read(path) return assert(io.open(ROOT .. "/" .. path)):read("a") end
 Check(Read("Windows/Panels.lua"):find('{ "GroupLootHistoryFrame", key = "panelLootHistory", replaced = true, '
     .. 'after = A.GroupLootHistoryFrame }', 1, true) ~= nil, "the window list has ours stand in for GroupLootHistoryFrame")
-local toc = Read("ClassicUIForever.toc")
-local mine, list = toc:find("Windows\\LootHistory.lua", 1, true), toc:find("Windows\\Panels.lua", 1, true)
-Check(mine and list and mine < list, "the toc loads Windows/LootHistory.lua before Windows/Panels.lua")
+local mine, list
+for i, file in ipairs(dofile(ROOT .. "/tools/tests/toc_list.lua")(ROOT).files) do
+    if file:match("/LootHistory%.lua$") then mine = i elseif file:match("/Panels%.lua$") then list = i end
+end
+Check(mine and list and mine < list, "the TOCs load LootHistory.lua before Panels.lua")
 
 -- Frames and regions that remember what is done to them.
 local function Region(kind)

@@ -54,7 +54,9 @@ ns.WINDOW_LIST = {
     -- A page of the spellbook: on its spot, at its size, moved with it; page: no box of its own while it follows.
     { key = "collections", label = L["UI_COLLECTIONS"], name = "ClassicUIForeverCollections", w = 350, h = 433, cut = { 34, 79 },
         follows = "spellBook", followX = 0, followY = 0, followSize = true },
-    { key = "questLog", label = L["UI_QUEST_LOG"], name = "ForeverClassicUIQuestLog", w = 349, h = 437, cut = { 35, 75 } },
+    -- The Windows and Menus module's frame: no box while that module is off.
+    { key = "questLog", label = L["UI_QUEST_LOG"], name = "ForeverClassicUIQuestLog", w = 349, h = 437, cut = { 35, 75 },
+        dressed = function() return not ns.ModuleKeyOff("questLog") end },
     { key = "map", label = L["UI_WORLD_MAP"], name = "WorldMapFrame", w = 1035, h = 534, stripH = 24, toggle = "mapUnlocked",
         quests = true, dressed = function() return ns.db.worldMap ~= false and not ns.ModuleKeyOff("worldMap") end },
     { key = "calendar", label = L["UI_CALENDAR"], name = "ForeverClassicUICalendarHome", w = 28, h = 28, section = L["UI_MINIMAP"],

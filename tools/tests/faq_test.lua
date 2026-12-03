@@ -137,11 +137,8 @@ Check(picker.FAQ_SUITE_Q == "FAQ_SUITE_PICKER_A", "the picker says where it was 
 -- Every setting or module an answer depends on exists.
 local known = {}
 for key in Read("Options/Toggles.lua"):gmatch('{ "(%w+)", L%[') do known[key] = true end
-for file in Read("ClassicUIForever.toc"):gmatch("([%w\\/_]+%.lua)") do
-    local ok, text = pcall(Read, (file:gsub("\\", "/")))
-    if ok then
-        for name in text:gmatch('ns%.RegisterModule%("(%w+)"') do known[name] = true end
-    end
+for _, file in ipairs(dofile(ROOT .. "/tools/tests/toc_list.lua")(ROOT).files) do
+    for name in Read(file):gmatch('ns%.RegisterModule%("(%w+)"') do known[name] = true end
 end
 for list in chunk:gmatch("needs = (%b{})") do
     for key in list:gmatch('"(%w+)"') do Check(known[key], "needs " .. key .. " is a setting or module") end

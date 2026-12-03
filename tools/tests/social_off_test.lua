@@ -42,10 +42,8 @@ assert(loadfile(ROOT .. "/Options/Toggles.lua"))("ClassicUIForever", opts)
 
 -- The modules that take the social window's opener, read from the source.
 local takers = {}
-local toc = Read("ClassicUIForever.toc")
-for path in toc:gmatch("(Social\\[%w_]+%.lua)") do
-    local text = Read((path:gsub("\\", "/")))
-    for key in text:gmatch('S%.UseOpener%(%s*"([%w_]+)"%s*,%s*true') do takers[key] = true end
+for _, path in ipairs(dofile(ROOT .. "/tools/tests/toc_list.lua")(ROOT).files) do
+    for key in Read(path):gmatch('S%.UseOpener%(%s*"([%w_]+)"%s*,%s*true') do takers[key] = true end
 end
 Check(takers.whoList and takers.guildRoster, "the who list and the guild roster take the opener")
 

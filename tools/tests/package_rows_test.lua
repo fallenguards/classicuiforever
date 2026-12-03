@@ -83,11 +83,8 @@ local function Specs()
 end
 
 local modules = {}
-for file in Read("ClassicUIForever.toc"):gmatch("([%w\\/_]+%.lua)") do
-    local ok, text = pcall(Read, (file:gsub("\\", "/")))
-    if ok then
-        for name in text:gmatch('ns%.RegisterModule%("(%w+)"') do modules[#modules + 1] = name end
-    end
+for _, file in ipairs(dofile(ROOT .. "/tools/tests/toc_list.lua")(ROOT).files) do
+    for name in Read(file):gmatch('ns%.RegisterModule%("(%w+)"') do modules[#modules + 1] = name end
 end
 
 local function Fresh(forever)

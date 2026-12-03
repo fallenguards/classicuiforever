@@ -94,13 +94,8 @@ end
 -- Every package names real options pages, options rows and modules.
 local rows, modules, pages = {}, {}, {}
 for key in Read("Options/Toggles.lua"):gmatch('{ "(%w+)", L%[') do rows[key] = true end
-for _, path in ipairs({ "ClassicUIForever.toc" }) do
-    for file in Read(path):gmatch("([%w\\/_]+%.lua)") do
-        local ok, text = pcall(Read, (file:gsub("\\", "/")))
-        if ok then
-            for name in text:gmatch('ns%.RegisterModule%("(%w+)"') do modules[name] = true end
-        end
-    end
+for _, file in ipairs(dofile(ROOT .. "/tools/tests/toc_list.lua")(ROOT).files) do
+    for name in Read(file):gmatch('ns%.RegisterModule%("(%w+)"') do modules[name] = true end
 end
 for key in Read("Locales/enUS.lua"):gmatch('L%["(GROUP_[%u_]+)"%]') do pages[key] = true end
 local packages = Read("tools/standalone.py"):match("PACKAGES = (%b[])")

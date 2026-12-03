@@ -51,6 +51,11 @@ Check(not byKey.questWatch.dressed(), "the quest watch has no box without its mo
 ns.LayQuestWatch = function() end
 Check(byKey.questWatch.dressed(), "and has it with the module loaded")
 ns.LayQuestWatch = nil
+-- The quest log is the Windows and Menus module's own frame: no box with that module off, its box with it on.
+ns.ModuleKeyOff = function(key) return key == "questLog" end
+Check(not byKey.questLog.dressed(), "the Windows and Menus module off: no quest log box")
+ns.ModuleKeyOff = function() return false end
+Check(byKey.questLog.dressed(), "the module on: the quest log has its box")
 -- The shop and the trainer: sized and placed by the player only while their own restyle is on.
 ns.panels.Dressing = function(key) return key == "panelMerchant" end
 Check(byKey.merchant and byKey.merchant.dressed() and not byKey.trainer.dressed(), "the shop's box dresses the shop alone")
