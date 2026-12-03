@@ -279,7 +279,8 @@ end
 
 local PANE_KEYS = { "qp", "qx1", "qy1", "qr", "qx2", "qy2", "dy", "dh", "dtx", "dty", "dth" }
 local layFailed   -- a refused snippet stops the layout for the session, reported once
-local laidAt      -- when a lay last moved the picture's box; its fit is checked a frame later
+local laidAt      -- when a lay last ran out of a fight: the window is fitted to the screen in that pass
+local boxAt       -- when a lay last changed the picture's box; its fit is checked a frame later
 -- A lay that leaves the layout not as asked is not run again every frame: after this many in a row it rests until
 -- the map is next shown or shut, a fight ends, a setting changes or another size is asked. Out of a fight the part
 -- that did not hold is reported once a session.
@@ -303,6 +304,8 @@ local function Lay(t)
         ns.LayMapInFight(t)
     else
         laidAt = GetTime()
+        local canvas = Map().ScrollContainer
+        local boxW, boxH, boxK = canvas:GetWidth(), canvas:GetHeight(), canvas:GetScale()
         local lay = Layout()
         lay:SetAttribute("w", t.w)
         lay:SetAttribute("h", t.h)
@@ -318,6 +321,12 @@ local function Lay(t)
             layFailed = true
             geterrorhandler()("world map layout: " .. tostring(err))
             return
+        end
+        -- The client fits the picture to the box it has as the map opens: a refit is owed only by a lay that changed
+        -- the box. The game's own size at an opening leaves the box as laid, and the refit's hide and show then threw a
+        -- seamless map addon's view to the middle and back (the map "bounced" as it opened, 2026-12-03).
+        if not (Near(canvas:GetWidth(), boxW) and Near(canvas:GetHeight(), boxH) and Near(canvas:GetScale(), boxK)) then
+            boxAt = laidAt
         end
     end
     local held, part = Laid(t)
@@ -347,8 +356,8 @@ end
 -- Once per lay, out of combat. Never with the gamepad on: the hide drops the map from its focus, and the show from a
 -- snippet never gives it back (nothing selected until Start). The box is laid while the map is shut instead.
 local function Refit()
-    if not laidAt or laidAt == GetTime() or layFailed or InCombatLockdown() then return end
-    laidAt = nil
+    if not boxAt or boxAt == GetTime() or layFailed or InCombatLockdown() then return end
+    boxAt = nil
     if ns.GamepadUI() or not Map():IsShown() or Fitted() then return end
     local ok, err = pcall(Layout().Execute, Layout(), REFIT)
     if not ok then geterrorhandler()("world map refit: " .. tostring(err)) end

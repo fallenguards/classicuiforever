@@ -4,6 +4,8 @@
 -- the details' text one too: two anchors set a frame's height, so the height the lay asked was never read back. The
 -- lay then ran every frame, in a fight too, and the map wore the game's own border and navigation bar in place of
 -- the Classic header (the author's snips and the dev addon's map probe, 2026-12-03).
+-- And the refit (the map hidden and shown from a snippet, for the client to fit its picture again) follows only a lay
+-- that changed the picture's box: after the game's own size at an opening it made the map "bounce" with that addon.
 -- Run from the addon root: lua tools/tests/map_lay_holds_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
 -- luacheck: ignore 111 112 113 121 122 212 431 432
@@ -97,9 +99,11 @@ function Frame:SetFrameRef(name, frame) self.refs = self.refs or {} self.refs[na
 function Frame:GetFrameRef(name) return self.refs and self.refs[name] end
 function Frame:SetAttribute(name, value) self.attrs = self.attrs or {} self.attrs[name] = value end
 function Frame:GetAttribute(name) return self.attrs and self.attrs[name] end
-local snippetLays, afterLay = 0, nil
+function Frame:SetAllPoints() end
+local snippetLays, refits, afterLay = 0, 0, nil
 function Frame:Execute(body)
     assert(load("local self = ...\n" .. body, "snippet"))(self)
+    if body:find("map:Hide(true)", 1, true) then refits = refits + 1 end
     if body:find("canvas:ClearAllPoints", 1, true) then
         snippetLays = snippetLays + 1
         if afterLay then afterLay() end
@@ -145,7 +149,8 @@ function InCombatLockdown() return fight end
 function geterrorhandler() return function(message) errors[#errors + 1] = tostring(message) end end
 function CreateFrame(_, _, parent) return New(parent) end
 function wipe(t) for k in pairs(t) do t[k] = nil end return t end
-C_Map = { GetMapArtLayers = function() return nil end, GetMapInfo = function() return nil end }
+local layers   -- the map's art layers, for the client's fit (nil: none read, the fit is taken as right)
+C_Map = { GetMapArtLayers = function() return layers end, GetMapInfo = function() return nil end }
 Enum = { UIMapType = { Continent = 2 } }
 unpack = table.unpack
 
@@ -153,9 +158,11 @@ local function Quiet() end
 local function Stub(fields)
     return setmetatable(fields or {}, { __index = function() return Quiet end })
 end
+function Frame:CreateTexture() return Stub() end
+function Frame:CreateFontString() return Stub() end
 local pass, onVisible, onEvent
 local function Load()
-    snippetLays, afterLay, errors, now, fight = 0, nil, {}, 0, false
+    snippetLays, refits, afterLay, errors, now, fight, layers = 0, 0, nil, {}, 0, false, nil
     GameMap()
     local border = New(map, 1046.9, 543.1)
     local ns
@@ -264,6 +271,25 @@ afterLay = Stretch
 fight = true
 Passes(120)
 Check(fightLays() == 10 and #errors == 0, "in a fight it rests after ten and reports nothing there (" .. fightLays() .. ")")
+
+-- 6. The game's own size at an opening leaves the picture's box as laid: no refit follows, whatever another addon
+-- has made of the canvas's base scale. A lay that does change the box with the map up is still refitted, once.
+ns = Load()
+layers = { { layerWidth = 1002, layerHeight = 668 } }
+Passes(1)
+canvas.baseScale = math.min(canvas:GetWidth() / 1002, canvas:GetHeight() / 668)   -- the client's fit as the map opens
+Passes(3)
+Check(snippetLays == 1 and refits == 0, "the first lay, the client's fit the box's own: no refit (" .. refits .. ")")
+map:SetSize(1035, 534)      -- the game's own size as it opens the map
+canvas.baseScale = 0.065    -- another addon's zoom levels: never the box's fit
+Passes(4)
+Check(snippetLays == 2 and math.abs(map:GetWidth() - 1046.9) < 0.5 and math.abs(canvas:GetWidth() - 696.8) < 0.5,
+    "the window is laid at our size again, the picture's box as it was (" .. snippetLays .. " lays)")
+Check(refits == 0, "that lay did not change the box: the map is not hidden and shown (" .. refits .. " refits)")
+ns.db.mapNavClassic, ns.db.mapNavNone = false, true   -- Era's small map: another box
+Passes(4)
+Check(math.abs(canvas:GetWidth() - 580) < 0.5 and refits == 1,
+    "a lay that changes the box with the map up is refitted once (" .. refits .. ", box " .. canvas:GetWidth() .. ")")
 
 if failed > 0 then
     print(string.format("map lay holds: %d failed", failed))
