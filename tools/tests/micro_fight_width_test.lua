@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for a hidden micro button pick on the game's own micro menu (Bar/GameMicro.lua) in a
+-- Offline test under Lua 5.4 for a hidden micro button pick on the game's own micro menu (Modules/ClassicUIForever_ActionBars/GameMicro.lua) in a
 -- fight. The game shows the shop button again on every micro button update (StoreMicroButtonMixin:UpdateMicroButton
 -- calls self:Show()), each button's OnShow and OnHide lay the menu out again, and the layout counts the menu's shown
 -- children; the container is protected in a fight, so our hide waits for calm. A pick shown and counted in a fight
@@ -126,7 +126,7 @@ local ns = {
     RegisterModule = function(_, d) def = d end,
     NewFrame = function(_, name, parent) return NewFrame(name, parent) end,
 }
-assert(loadfile(ROOT .. "/Bar/GameMicro.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_ActionBars/GameMicro.lua"))("ClassicUIForever", ns)
 local function Apply()
     byUs = true
     def.apply()

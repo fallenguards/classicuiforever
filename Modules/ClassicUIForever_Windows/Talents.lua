@@ -116,7 +116,7 @@ local function Build()
         ns.CloseOnEscape(frame)
         -- The game's button locks itself down on a press and only its own click lifts it.
         for _, name in ipairs({ "TalentMicroButton", "PlayerSpellsMicroButton" }) do
-            ns.MicroButtonFollows(_G[name], function() return frame:IsShown() end, frame)
+            if ns.MicroButtonFollows then ns.MicroButtonFollows(_G[name], function() return frame:IsShown() end, frame) end
         end
     end
 

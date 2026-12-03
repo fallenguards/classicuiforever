@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the shop on the 1.x micro row (Bar/BandMicro.lua, Bar/GameMicro.lua ns.ShopOffRow):
+-- Offline test under Lua 5.4 for the shop on the 1.x micro row (Modules/ClassicUIForever_ActionBars/BandMicro.lua, Core/Upgrades.lua ns.ShopOffRow):
 -- hidden by default, by its own box even with Hide micro buttons off, and an upgrade shows no shop it never showed: a
 -- classic bar's save hides it, the game's own micro menu keeps its pick (the account and every profile).
 -- Run from the addon root: lua tools/tests/shop_row_test.lua (CI runs every tools/tests/*_test.lua).
@@ -34,17 +34,17 @@ assert(loadfile(ROOT .. "/Core/Localization.lua"))("ClassicUIForever", ns)
 assert(loadfile(ROOT .. "/Locales/enUS.lua"))("ClassicUIForever", ns)
 assert(loadfile(ROOT .. "/Core/Defaults.lua"))("ClassicUIForever", ns)
 Check(ns.DB_DEFAULTS.hideMicroShop == true, "the shop is hidden by default")
-Check(Read("Bar/Band.lua"):find("B.MICRO_SKIP = { HelpMicroButton = true }", 1, true) ~= nil,
+Check(Read("Modules/ClassicUIForever_ActionBars/Band.lua"):find("B.MICRO_SKIP = { HelpMicroButton = true }", 1, true) ~= nil,
     "only the game's Help is kept off the row for good")
 
 local env = setmetatable({ ns = ns }, { __index = _G })
-local hidden = assert(load(Cut(Read("Bar/BandMicro.lua"), "local OWN_ROW", "local function MicroSkipped")
+local hidden = assert(load(Cut(Read("Modules/ClassicUIForever_ActionBars/BandMicro.lua"), "local OWN_ROW", "local function MicroSkipped")
     .. "\nreturn HiddenByOption", "row", "t", env))()
 Check(hidden({ hideMicroShop = true, hideMicroButtons = false }, "hideMicroShop"), "hidden by its own box, Hide micro buttons off")
 Check(not hidden({ hideMicroShop = false, hideMicroButtons = true }, "hideMicroShop"), "unchecked, it shows")
 Check(not hidden({ hideMicroGuild = true, hideMicroButtons = false }, "hideMicroGuild"), "other buttons still follow Hide micro buttons")
 
-local migrate = Cut(Read("Bar/GameMicro.lua"), "function ns.ShopOffRow", "\nend") .. "\nend"
+local migrate = Cut(Read("Core/Upgrades.lua"), "function ns.ShopOffRow", "\nend") .. "\nend"
 assert(load(migrate, "migrate", "t", env))()
 ns.db = { classicBar = true, hideMicroShop = false, profiles = {
     band = { hideMicroShop = false }, game = { classicBar = false }, gameShown = { classicBar = false, hideMicroShop = true } } }

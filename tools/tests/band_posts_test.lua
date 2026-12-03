@@ -1,6 +1,6 @@
--- Offline test under Lua 5.4 for the client's XP bar segment posts under our strips (Bar/BandStatusHide.lua): faded
+-- Offline test under Lua 5.4 for the client's XP bar segment posts under our strips (Modules/ClassicUIForever_ActionBars/BandStatusHide.lua): faded
 -- posts that come back at full alpha with no rebuild (the holder's fade-in ending after a login in a fight) are seen,
--- and the band's per-frame trip and its put-back both ask for them (Bar/BandStatus.lua).
+-- and the band's per-frame trip and its put-back both ask for them (Modules/ClassicUIForever_ActionBars/BandStatus.lua).
 -- Run from the addon root: lua tools/tests/band_posts_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
 
@@ -33,7 +33,7 @@ local holder = { HorizontalDividersPool = {
 
 local ns = { L = setmetatable({}, { __index = function(_, k) return k end }), band = {} }
 ns.SetAlphaIf = function(region, a) region:SetAlpha(a) end
-assert(loadfile(ROOT .. "/Bar/BandStatusHide.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_ActionBars/BandStatusHide.lua"))("ClassicUIForever", ns)
 local B = ns.band
 
 Check(not B.PostsBack(holder), "posts never faded are not counted as back")
@@ -48,7 +48,7 @@ B.SetDividers(holder, 1)
 posts[1].alpha = 1
 Check(not B.PostsBack(holder), "posts handed back (band off) are not counted as back")
 
-local status = assert(io.open(ROOT .. "/Bar/BandStatus.lua")):read("a")
+local status = assert(io.open(ROOT .. "/Modules/ClassicUIForever_ActionBars/BandStatus.lua")):read("a")
 local trip = status:match("function B%.hot%.StatusTrip%(%)(.-)\nend")
 Check(trip ~= nil and trip:find("PostsBack%(") ~= nil, "the per-frame trip looks for posts back")
 local back = status:match("function B%.StatusBack%(%)(.-)\nend")

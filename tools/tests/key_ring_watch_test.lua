@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the watch that hides the client's key ring again (Bar/BandSection.lua), on the real
+-- Offline test under Lua 5.4 for the watch that hides the client's key ring again (Modules/ClassicUIForever_ActionBars/BandSection.lua), on the real
 -- scheduler (Core/Scheduler.lua). The watch ran every frame while the key ring showed, which is when it has nothing
 -- to do. Now its frame is hidden unless the key ring is held off, so it runs only for a key ring the client showed
 -- again; what it does then is unchanged.
@@ -66,7 +66,7 @@ end
 
 ------------------------------------------------------------------ the key ring's piece, cut out of the file and run
 
-local handle = assert(io.open(ROOT .. "/Bar/BandSection.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_ActionBars/BandSection.lua", "r"))
 local source = handle:read("a")
 handle:close()
 

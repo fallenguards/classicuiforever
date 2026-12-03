@@ -68,7 +68,7 @@ local function ShowGuild()
     SelectOurTab(true)
     DressWindow(true)
     Refresh()
-    ns.RefreshMicroButtons()
+    if ns.RefreshMicroButtons then ns.RefreshMicroButtons() end
 end
 
 local function HideGuild()
@@ -78,7 +78,7 @@ local function HideGuild()
     SelectOurTab(false)
     DressWindow(false)
     ShowBlizzardPanels()
-    ns.RefreshMicroButtons()
+    if ns.RefreshMicroButtons then ns.RefreshMicroButtons() end
 end
 ns.HideGuildRoster = HideGuild
 
@@ -324,7 +324,7 @@ local function AfterSocialPress(toRoster)
     else
         HideGuild()
     end
-    ns.RefreshMicroButtons()
+    if ns.RefreshMicroButtons then ns.RefreshMicroButtons() end
 end
 
 -- A press that changed nothing (window up: the opener turns a page; toast
@@ -368,7 +368,7 @@ local function BuildSecureOpener()
         SelectOurTab(true)
         DressWindow(true)
         Refresh()
-        ns.RefreshMicroButtons()
+        if ns.RefreshMicroButtons then ns.RefreshMicroButtons() end
     end)
     UpdateGuildBinding()
 end
@@ -399,7 +399,7 @@ local function HookGuildOpeners()
         ToggleSocial()
     end)
     -- Pressed look while the social window is up.
-    ns.MicroButtonFollows(button, SocialShown)
+    if ns.MicroButtonFollows then ns.MicroButtonFollows(button, SocialShown) end
     button:HookScript("OnEnter", ns.SocialTip)
 end
 

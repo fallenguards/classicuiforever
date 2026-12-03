@@ -63,8 +63,9 @@ local function HoldTick(job)
         return
     end
     local held = GetTime() - box.watchHeldAt
-    local busy = ns.StatusBarsBusy()
-    local there = ns.StatusBarsShowFaction() == box.watchWanted
+    -- The status bars are the Action Bars module's: without them nothing waits.
+    local busy, there = false, true
+    if ns.StatusBarsShowFaction then busy, there = ns.StatusBarsBusy(), ns.StatusBarsShowFaction() == box.watchWanted end
     if held > 3 or (held > 0.1 and there and not busy) then
         ReleaseWatch(box)
         RefreshRepDetail()

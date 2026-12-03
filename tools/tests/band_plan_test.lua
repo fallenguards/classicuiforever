@@ -1,4 +1,4 @@
--- Offline test for the band plan (Bar/BandShape.lua) under Lua 5.4.
+-- Offline test for the band plan (Modules/ClassicUIForever_ActionBars/BandShape.lua) under Lua 5.4.
 -- Run from the addon root: lua tools/tests/band_plan_test.lua (CI runs every tools/tests/*_test.lua).
 -- The latency and key ring section may drop its own left post only right after a real post (the micro row's, the
 -- bags' end); what follows the page number slot starts at its post, not past the dark stone beside the box.
@@ -26,12 +26,12 @@ local ns = setmetatable({
     ValidPlace = function(p) return type(p) == "table" and p.point ~= nil end,
     db = {},
 }, { __index = function() return Loose end })
-for _, file in ipairs({ "Bar/Band.lua", "Bar/BandShape.lua" }) do
+for _, file in ipairs({ "Modules/ClassicUIForever_ActionBars/Band.lua", "Modules/ClassicUIForever_ActionBars/BandShape.lua" }) do
     local chunk = assert(loadfile(ROOT .. "/" .. file))
     chunk("ClassicUIForever", ns)
 end
 local B = ns.band
--- Later files' answers the band reads (Bar/BandBagsShow.lua): no pick, nothing folded.
+-- Later files' answers the band reads (Modules/ClassicUIForever_ActionBars/BandBagsShow.lua): no pick, nothing folded.
 B.BagsFolded = function() return false end
 B.BagExtraCells = function() return B.ReagentSlot() and 1 or 0 end
 

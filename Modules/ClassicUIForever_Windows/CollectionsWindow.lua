@@ -741,7 +741,7 @@ local function Build()
     ns.RegisterClassicWindow(frame, 0)
     ns.CloseOnEscape(frame)
     ns.CloseWithGameMenu(frame)
-    ns.MicroButtonFollows(_G.CollectionsMicroButton, function() return frame:IsShown() end, frame)
+    if ns.MicroButtonFollows then ns.MicroButtonFollows(_G.CollectionsMicroButton, function() return frame:IsShown() end, frame) end
     ShowPage(CW.pages[1])
     -- The legend under the foot tabs (their centre 61 up, drawn 30 tall), in from the art's left.
     ns.PadNav(frame, { foot = 46, footX = 12 })

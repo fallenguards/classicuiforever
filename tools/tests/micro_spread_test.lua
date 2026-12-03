@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for Spread the rest evenly (Bar/BandMicro.lua SpreadStep, run from the file itself): the
+-- Offline test under Lua 5.4 for Spread the rest evenly (Modules/ClassicUIForever_ActionBars/BandMicro.lua SpreadStep, run from the file itself): the
 -- shown buttons span the whole kept row, and a lone one stands on the last seat by the latency bar (#213: it kept its
 -- own seat, a hidden seat's gap after it).
 -- Run from the addon root: lua tools/tests/micro_spread_test.lua (CI runs every tools/tests/*_test.lua).
@@ -15,7 +15,7 @@ local function Check(ok, what)
     end
 end
 
-local handle = assert(io.open(ROOT .. "/Bar/BandMicro.lua", "rb"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_ActionBars/BandMicro.lua", "rb"))
 local src = handle:read("a"):gsub("\r\n", "\n")
 handle:close()
 local w, step = src:match("local MICRO_Y, MICRO_W, MICRO_H, MICRO_STEP = %-?%d+, (%-?%d+), %-?%d+, (%-?%d+)")

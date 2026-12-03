@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the One bar art offer (Bar/BandShape.lua LeftOn, ShowArt): a save from before 0.35.0
+-- Offline test under Lua 5.4 for the One bar art offer (Modules/ClassicUIForever_ActionBars/BandShape.lua LeftOn, ShowArt): a save from before 0.35.0
 -- that turned One bar on and off has any mix of its six pieces left on, the micro and bag art hidden with the key
 -- ring's shown again in one; the offer must come for any art still hidden, and Show them must turn off exactly what
 -- is on, in the settings in use and in each profile. The all-six rule showed the popup for a profile and did nothing.
@@ -17,12 +17,12 @@ local function Check(ok, what)
     end
 end
 
-local handle = assert(io.open(ROOT .. "/Bar/BandShape.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_ActionBars/BandShape.lua", "r"))
 local source = handle:read("a"):gsub("\r\n", "\n")
 handle:close()
 local first = source:find("-- Turned on with One bar", 1, true)
 local last = first and source:find("function ns.ShowOneBarArt", first, true)
-assert(first and last, "the One bar art offer is in Bar/BandShape.lua")
+assert(first and last, "the One bar art offer is in Modules/ClassicUIForever_ActionBars/BandShape.lua")
 
 local popup, changed
 local ns = {

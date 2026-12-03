@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the totem bar's buttons in the classic button skin's walk (Bar/Buttons.lua). The bar
+-- Offline test under Lua 5.4 for the totem bar's buttons in the classic button skin's walk (Modules/ClassicUIForever_ActionBars/Buttons.lua). The bar
 -- keeps no button list of its own: its summon and recall spells and the twelve totem action buttons are walked by name,
 -- and its slot buttons (the colored totem frames) are not. A client without the bar walks nothing of it.
 -- Run from the addon root: lua tools/tests/totem_buttons_test.lua (CI runs every tools/tests/*_test.lua).
@@ -22,7 +22,7 @@ end
 function wipe(t) for k in pairs(t) do t[k] = nil end return t end
 
 local ns = { RegisterModule = function() end }
-assert(loadfile(ROOT .. "/Bar/Buttons.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_ActionBars/Buttons.lua"))("ClassicUIForever", ns)
 
 local function Walk()
     local seen = {}

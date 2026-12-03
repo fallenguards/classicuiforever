@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for bars 2 and 3 on the classic band (Bar/ClassicBar.lua PairWidths): the pair keeps its
+-- Offline test under Lua 5.4 for bars 2 and 3 on the classic band (Modules/ClassicUIForever_ActionBars/ClassicBar.lua PairWidths): the pair keeps its
 -- spots when either bar is turned off, as Era's bars never move. The one left on jumped to its old spot (2026-11-20).
 -- Run from the addon root: lua tools/tests/bar_pair_keep_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
@@ -14,7 +14,7 @@ local function Check(ok, what)
     end
 end
 
-local source = assert(io.open(ROOT .. "/Bar/ClassicBar.lua")):read("a")
+local source = assert(io.open(ROOT .. "/Modules/ClassicUIForever_ActionBars/ClassicBar.lua")):read("a")
 local function Body(pattern, what)
     local body = source:match(pattern)
     Check(body ~= nil, what .. " is found")

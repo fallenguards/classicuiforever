@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for Bar/BarFade.lua's linked fading: a faded bar linked with others lights while the mouse
+-- Offline test under Lua 5.4 for Modules/ClassicUIForever_ActionBars/BarFade.lua's linked fading: a faded bar linked with others lights while the mouse
 -- is on any linked bar (a bar shown in full included), stays faded for an unlinked one, and fades back on leaving.
 -- Run from the addon root: lua tools/tests/bar_fade_link_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
@@ -100,7 +100,7 @@ ns.OnToggle = function(fn) watch = fn end
 ns.DialogExtra = function() end
 ns.LightEditFoot = function() end
 
-assert(loadfile(ROOT .. "/Bar/BarFade.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_ActionBars/BarFade.lua"))("ClassicUIForever", ns)
 
 ------------------------------------------------------------------ the checks
 

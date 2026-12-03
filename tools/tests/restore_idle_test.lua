@@ -10,7 +10,7 @@ if ROOT == (arg and arg[0]) or ROOT == "" then ROOT = "." end
 
 -- Each group is loaded in load order into one addon table: a module's files share their state through it.
 local GROUPS = {
-    { "Bar/Buttons.lua" }, { "Bar/CastAnim.lua" }, { "Bar/PageArrows.lua" },
+    { "Modules/ClassicUIForever_ActionBars/Buttons.lua" }, { "Modules/ClassicUIForever_ActionBars/CastAnim.lua" }, { "Modules/ClassicUIForever_ActionBars/PageArrows.lua" },
     { "Modules/ClassicUIForever_Windows/CharacterModel.lua", "Modules/ClassicUIForever_Windows/CharacterCore.lua", "Modules/ClassicUIForever_Windows/CharacterStats.lua",
         "Modules/ClassicUIForever_Windows/CharacterLists.lua", "Modules/ClassicUIForever_Windows/SkillDetail.lua", "Modules/ClassicUIForever_Windows/ReputationDetail.lua",
         "Modules/ClassicUIForever_Windows/CurrencyDetail.lua", "Modules/ClassicUIForever_Windows/CharacterSheet.lua", "Modules/ClassicUIForever_Windows/PetView.lua", "Modules/ClassicUIForever_Windows/StatPanes.lua",
@@ -37,7 +37,7 @@ local GROUPS = {
     { "Modules/ClassicUIForever_Bags/Bags.lua" }, { "Modules/ClassicUIForever_Chat/Chat.lua" }, { "Modules/ClassicUIForever_DamageMeter/DamageMeter.lua" }, { "Modules/ClassicUIForever_Windows/LootRoll.lua" },
     { "Windows/WindowChrome.lua", "Modules/ClassicUIForever_Windows/Panels.lua" },
 }
--- Left out: Bar/ClassicBar.lua and Modules/ClassicUIForever_Windows/Trainer.lua, frozen paths.
+-- Left out: Modules/ClassicUIForever_ActionBars/ClassicBar.lua and Modules/ClassicUIForever_Windows/Trainer.lua, frozen paths.
 
 -- Modules whose hand-back gives the game's parts back: turned on and off again it must still write, once. Only those
 -- whose apply runs under the stub client.

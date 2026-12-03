@@ -632,7 +632,7 @@ end
 local function LogShown()
     PlaySound(SOUNDKIT.IG_QUEST_LOG_OPEN)
     UpdateAll()
-    ns.RefreshMicroButtons()
+    if ns.RefreshMicroButtons then ns.RefreshMicroButtons() end
     QL.SayColorsOff()
 end
 
@@ -641,7 +641,7 @@ local function LogHidden()
     GameTooltip:Hide()
     -- The share pad lingers until its next tick; unaimed, a click there presses nothing.
     PointShare()
-    ns.RefreshMicroButtons()
+    if ns.RefreshMicroButtons then ns.RefreshMicroButtons() end
 end
 
 -- The pad at the list's shown end scrolls it a row, the pointer staying on that row (UI/PadNav.lua).
@@ -750,7 +750,7 @@ local function Build()
     })
     frame:HookScript("OnShow", LogShown)
     frame:HookScript("OnHide", LogHidden)
-    ns.MicroButtonFollows(QuestLogMicroButton, function() return QL.active and frame:IsShown() end, frame)
+    if ns.MicroButtonFollows then ns.MicroButtonFollows(QuestLogMicroButton, function() return QL.active and frame:IsShown() end, frame) end
     frame.dual = ns.db.questLogDual == true
     Layout()
 end

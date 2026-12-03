@@ -40,7 +40,7 @@ function S.ToggleSocial()
     else
         ns.ShowPanel(FriendsFrame)
     end
-    ns.RefreshMicroButtons()
+    if ns.RefreshMicroButtons then ns.RefreshMicroButtons() end
 end
 
 local function Wanted() return next(users) ~= nil end
@@ -89,7 +89,7 @@ local function Build()
         if down or not Wanted() then return end
         if self.was == S.SocialShown() then S.ToggleSocial() end
         self.was = nil
-        ns.RefreshMicroButtons()
+        if ns.RefreshMicroButtons then ns.RefreshMicroButtons() end
     end)
     if S.SecureToggle then S.SecureToggle(opener) end
     ns.RegisterEvents(opener, KEY_EVENTS)

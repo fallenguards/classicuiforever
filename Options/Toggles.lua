@@ -120,7 +120,7 @@ ns.TOGGLES = {
     { "dressUpLarge", L["OPT_dressUpLarge"], L["OPT_dressUpLarge_TIP"], needs = "panelDressUp",
         search = "dressing room size large big enlarged small" },
 
-    { "classicBar", L["OPT_classicBar"], L["OPT_classicBar_TIP"], group = L["GROUP_ACTION_BARS"] },
+    { "classicBar", L["OPT_classicBar"], L["OPT_classicBar_TIP"], group = L["GROUP_ACTION_BARS"], module = "ActionBars" },
     { "classicBarSize", L["OPT_classicBarSize"], L["OPT_classicBarSize_TIP"], parent = "classicBar", search = "scale size 1.25 small big large buttons 36 45 game era forever" },
     { "oneBar", L["OPT_oneBar"], L["OPT_oneBar_TIP"], parent = "classicBar" },
     { "modernPageArrows", L["OPT_modernPageArrows"], L["OPT_modernPageArrows_TIP"], parent = "oneBar",

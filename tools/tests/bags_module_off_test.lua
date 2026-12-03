@@ -1,5 +1,5 @@
 -- Offline test under Lua 5.4: with the Bags module addon off the band still wraps the game's open bag windows
--- (Bar/BandWatch.lua WrapOpenBags) and none is taken for parked: ns.BagIsParked is the Bags module's (its Bags.lua), so
+-- (Modules/ClassicUIForever_ActionBars/BandWatch.lua WrapOpenBags) and none is taken for parked: ns.BagIsParked is the Bags module's (its Bags.lua), so
 -- the game's reagent window takes its place in the column like any other.
 -- Run from the addon root: lua tools/tests/bags_module_off_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
@@ -16,18 +16,18 @@ local function Check(ok, what)
     end
 end
 
-local handle = assert(io.open(ROOT .. "/Bar/BandWatch.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_ActionBars/BandWatch.lua", "r"))
 local source = handle:read("a"):gsub("\r\n", "\n")
 handle:close()
 local first = source:find("local function WrapOpenBags(shown)", 1, true)
 local last = first and source:find("\nlocal function AnchorOpenBags()", first, true)
-assert(first and last, "WrapOpenBags is in Bar/BandWatch.lua")
+assert(first and last, "WrapOpenBags is in Modules/ClassicUIForever_ActionBars/BandWatch.lua")
 
 local placed = {}
 local ns = { SetPointOnce = function(frame, point, rel, relPoint, x, y) placed[frame] = { point, rel, relPoint, x, y } end }
 local UIParent = { GetEffectiveScale = function() return 1 end, GetTop = function() return 1000 end }
 local Wrap = assert(load("local ns, UIParent = ...\n" .. source:sub(first, last) .. "\nreturn WrapOpenBags",
-    "@Bar/BandWatch.lua", "t", _G))(ns, UIParent)
+    "@Modules/ClassicUIForever_ActionBars/BandWatch.lua", "t", _G))(ns, UIParent)
 
 local function Bag(name, bottom, right)
     return { name = name, GetEffectiveScale = function() return 1 end, GetBottom = function() return bottom end,

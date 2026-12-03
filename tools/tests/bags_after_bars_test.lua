@@ -1,5 +1,5 @@
--- Offline test under Lua 5.4 for the bag windows beside the right bars (Bar/BandWatch.lua, B.ColumnBox in
--- Bar/BandBars.lua). The game sends a right bar the layout holds as default to the screen's edge (an item on the cursor,
+-- Offline test under Lua 5.4 for the bag windows beside the right bars (Modules/ClassicUIForever_ActionBars/BandWatch.lua, B.ColumnBox in
+-- Modules/ClassicUIForever_ActionBars/BandBars.lua). The game sends a right bar the layout holds as default to the screen's edge (an item on the cursor,
 -- a stance change, a fight) and outside edit mode leaves it there; its buttons stay on our slots. The width beside the
 -- bars is read from the slots, so the bags stay where they were (they jumped 39 sideways when it read the frame). With
 -- the band off the buttons are the bar's again and the frame is what is drawn.
@@ -18,7 +18,7 @@ local function Check(ok, what)
     end
 end
 
-local handle = assert(io.open(ROOT .. "/Bar/BandWatch.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_ActionBars/BandWatch.lua", "r"))
 local source = handle:read("a")
 handle:close()
 
@@ -46,12 +46,12 @@ local last = source:find("B.SideColumnsWidth = SideColumnsWidth", 1, true)
 Check(first and last and last > first, "the width's two functions are in the file")
 local chunk = first and last and source:sub(first, last + #"B.SideColumnsWidth = SideColumnsWidth") or ""
 
-handle = assert(io.open(ROOT .. "/Bar/BandBars.lua", "r"))
+handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_ActionBars/BandBars.lua", "r"))
 local barsSource = handle:read("a")
 handle:close()
 local boxFrom = barsSource:find("function B.ColumnBox(bar)", 1, true)
 local boxTo = boxFrom and barsSource:find("\nend\n", boxFrom, true)
-Check(boxFrom and boxTo, "the drawn box's function is in Bar/BandBars.lua")
+Check(boxFrom and boxTo, "the drawn box's function is in Modules/ClassicUIForever_ActionBars/BandBars.lua")
 local boxChunk = boxFrom and boxTo and barsSource:sub(boxFrom, boxTo + 4) or ""
 
 local fight = false

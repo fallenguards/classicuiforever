@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for handing the client's action buttons back (Bar/Buttons.lua Unskin): a small button
+-- Offline test under Lua 5.4 for handing the client's action buttons back (Modules/ClassicUIForever_ActionBars/Buttons.lua Unskin): a small button
 -- (pet, stance, possess: SmallActionButtonMixin) gets the client's small art sizes back, a full one its own; a pet bar
 -- reused by a bar addon showed 46 x 45 checked boxes off its 30 px buttons (2026-11-15).
 -- Run from the addon root: lua tools/tests/button_unskin_test.lua (CI runs every tools/tests/*_test.lua).
@@ -15,7 +15,7 @@ local function Check(ok, what)
     end
 end
 
-local source = assert(io.open(ROOT .. "/Bar/Buttons.lua")):read("a")
+local source = assert(io.open(ROOT .. "/Modules/ClassicUIForever_ActionBars/Buttons.lua")):read("a")
 local function Body(pattern, what)
     local body = source:match(pattern)
     Check(body ~= nil, what .. " is found")

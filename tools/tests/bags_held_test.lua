@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for our record of bags dropped on the band (Bar/ClassicBar.lua ReadBagsHeld). A band drop
+-- Offline test under Lua 5.4 for our record of bags dropped on the band (Modules/ClassicUIForever_ActionBars/ClassicBar.lua ReadBagsHeld). A band drop
 -- never writes the layout, so the layout keeps the bag bar at the drop spot and the record (bagsHeld) is what seats it.
 -- At login every bar reads as default until edit mode sets it up: the record is kept through that. A save without the
 -- record (fresh, or cleared) takes a bag bar the layout holds at a band spot as dropped there.
@@ -17,7 +17,7 @@ local function Check(ok, what)
     end
 end
 
-local handle = assert(io.open(ROOT .. "/Bar/ClassicBar.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_ActionBars/ClassicBar.lua", "r"))
 local source = handle:read("a")
 handle:close()
 
@@ -25,7 +25,7 @@ handle:close()
 
 local first = source:find("local function ReadBagsHeld(moved)", 1, true)
 local last = first and source:find("\nend\n", first, true)
-Check(first and last, "ReadBagsHeld is in Bar/ClassicBar.lua")
+Check(first and last, "ReadBagsHeld is in Modules/ClassicUIForever_ActionBars/ClassicBar.lua")
 local chunk = first and last and source:sub(first, last + 4) or ""
 
 local writes = 0

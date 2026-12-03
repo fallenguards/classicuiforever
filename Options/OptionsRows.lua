@@ -25,7 +25,7 @@ local function TipLabel(self) return self.label end
 local function TipBody(self) return self.tooltip end
 local function TipHeld(self)
     local key = self.setting or self.key
-    return key and ns.BarRowHeld(key) and L["BARS_TAKEN_TIP"] or nil
+    return key and ns.BarRowHeld and ns.BarRowHeld(key) and L["BARS_TAKEN_TIP"] or nil
 end
 -- Grayed for a toggle on another page (needs): which one turns it back on.
 local function TipNeeds(self)
@@ -555,7 +555,8 @@ local function Extras(entry, child, colW, add)
         columns.needs = "bags"
     elseif key == "hideKeyText" then
         Step("buttons", "keyTextSize", L["OPTWIN_KEY_TEXT_SIZE"], L["OPTWIN_HOW_BIG_THE_KEY_NAMES"],
-            ns.KEY_TEXT_MIN or 8, ns.KEY_TEXT_MAX or 20, ns.SetKeyTextSize, "keybind font hotkey")
+            ns.KEY_TEXT_MIN or 8, ns.KEY_TEXT_MAX or 20,
+            function(value) if ns.SetKeyTextSize then ns.SetKeyTextSize(value) end end, "keybind font hotkey")
     elseif key == "padGroupsCustom" and ns.PadPlace then
         -- Each trigger's bar and first button, after the Trigger groups pick.
         local bars, starts = {}, {}

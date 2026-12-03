@@ -1,0 +1,42 @@
+## Interface: 16001, 120100, 120105, 120107
+## Title: ClassicUI Forever: Action Bars
+## Notes: The 1.x gryphon bar of ClassicUI Forever: square buttons, micro menu, XP bar, key ring and bag bar. Off: the game's own bars come back.
+## Author: justawower
+## Version: 0.66.0
+## IconTexture: Interface\MainMenuBar\UI-MainMenuBar-EndCap-Dwarf
+## Category: UI
+## Group: ClassicUIForever
+## Dependencies: ClassicUIForever
+## DefaultState: enabled
+
+Attach.lua
+BarSkins.lua
+MicroFlash.lua
+Band.lua
+BandShape.lua
+BandBare.lua
+BandArt.lua
+BandBars.lua
+BandBags.lua
+BandBagsShow.lua
+BandLatency.lua
+BandSection.lua
+BandMicro.lua
+GameMicro.lua
+BandStatusHide.lua
+RestedTip.lua
+TotemBar.lua
+BarFade.lua
+BandStatus.lua
+BandStatusBack.lua
+BandCast.lua
+BandBottom.lua
+BandPins.lua
+BandHangers.lua
+BandWatch.lua
+BandSentinel.lua
+ClassicBar.lua
+BarsTaken.lua
+Buttons.lua
+CastAnim.lua
+PageArrows.lua

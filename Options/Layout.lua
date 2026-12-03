@@ -458,8 +458,8 @@ local function ResetNow()
     for _, system in ipairs(active and active.systems or {}) do
         if system.system == Enum.EditModeSystem.ObjectiveTracker then PlaceTracker(system) else PlaceEraSpot(system, scale) end
     end
-    -- Settings too (Hide Bar Art, slot counts and the rest).
-    ns.ResetLayoutSettingsNow()
+    -- Settings too (Hide Bar Art, slot counts and the rest), while the Action Bars module is there.
+    if ns.ResetLayoutSettingsNow then ns.ResetLayoutSettingsNow() end
     -- ReloadForLayout's pin step writes the pins after this.
     ns.ApplyAll()
     ns.ApplyClassicFrameSpots()
@@ -593,7 +593,7 @@ local function ClassicNow(job)
     local layouts = mgr and mgr.layoutInfo and mgr.layoutInfo.layouts
     if not layouts or not (C_EditMode and C_EditMode.SaveLayouts and C_EditMode.SetActiveLayout) or not EditModePresetLayoutManager then return false end
     local counts = type(job) == "table" and job.counts or {}
-    local pins = ns.BandPinAnchors()
+    local pins = ns.BandPinAnchors and ns.BandPinAnchors() or {}
     local index, layout = LayoutIndexByName(LAYOUT_NAME)
     if layout then
         DressLayoutData(layout, counts, pins, false)
@@ -645,12 +645,12 @@ function ns.RunLayoutJobsBeforePin()
     end
     if jobs.adopt then
         jobs.adopt = nil
-        ns.SafeCall(ns.AdoptBandBars)
+        if ns.AdoptBandBars then ns.SafeCall(ns.AdoptBandBars) end
     end
     if jobs.eraScale then ns.SafeCall(ns.EraScaleBeforePin) end
     -- A slot-count job queued before 0.11.0 (the bar size no longer trims the bars).
     jobs.fit = nil
-    ns.SafeCall(ns.ResetSizesNow, jobs)
+    if ns.ResetSizesNow then ns.SafeCall(ns.ResetSizesNow, jobs) end
 end
 
 function ns.RunLayoutJobsAfterPin()

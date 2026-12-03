@@ -93,12 +93,13 @@ end
 function ns.BandLayoutStep()
     if not ns.sessionEnding then return end
     ns.SafeCall(ns.HandBackPlayerPins)
-    if ns.db.classicBar == false then
-        if not ns.db.bandHandedBack then ns.SafeCall(ns.UnpinBandBars) end
+    -- The band off, or the Action Bars module turned off this session (its code still here): its pins go back.
+    if ns.db.classicBar == false or ns.ModuleKeyOff("classicBar") then
+        if not ns.db.bandHandedBack and ns.UnpinBandBars then ns.SafeCall(ns.UnpinBandBars) end
         return
     end
     -- Leaving for the classic layout: it gets its pins as it is built (Options/Layout.lua ClassicNow).
     local jobs = ns.db.layoutJobs
     if jobs and (jobs.classic or jobs.select) then return end
-    if ns.OurLayoutActive() then ns.SafeCall(ns.PinBandBars) end
+    if ns.OurLayoutActive() and ns.PinBandBars then ns.SafeCall(ns.PinBandBars) end
 end

@@ -1,4 +1,4 @@
--- Offline tests for Bar/BandBare.lua under Lua 5.4: on our layout bar 1's Hide Bar Art counts only as the player's own
+-- Offline tests for Modules/ClassicUIForever_ActionBars/BandBare.lua under Lua 5.4: on our layout bar 1's Hide Bar Art counts only as the player's own
 -- tick in edit mode, an install from before keeps what its layout held, and another layout follows the client's flag.
 -- Run from the addon root: lua tools/tests/bar_art_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
@@ -28,7 +28,7 @@ local ns = {
     ClassicLayoutActive = function() return ours end,
     ActiveLayoutInfo = function() return layout end,
 }
-assert(loadfile(ROOT .. "/Bar/BandBare.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_ActionBars/BandBare.lua"))("ClassicUIForever", ns)
 assert(loadfile(ROOT .. "/Core/Upgrades.lua"))("ClassicUIForever", ns)
 
 -- The client's side of a tick, a layout switch or a write from elsewhere: the data and the bar's field together.

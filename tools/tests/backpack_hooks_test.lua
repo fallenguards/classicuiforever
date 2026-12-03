@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the backpack's skin hooks (Bar/BarSkins.lua ns.SkinBagButton): the classic bar stays
+-- Offline test under Lua 5.4 for the backpack's skin hooks (Modules/ClassicUIForever_ActionBars/BarSkins.lua ns.SkinBagButton): the classic bar stays
 -- down until world entry, so its hand-back (ns.GameBackpackFreeSlots) makes the backpack's record before the skin does.
 -- The skin hooked only a record it made itself, so the game's texture passes (any bag change: looting, buying) left
 -- Forever's backpack until the next re-lay (2026-11-15).
@@ -17,12 +17,12 @@ local function Check(ok, what)
     end
 end
 
-local handle = assert(io.open(ROOT .. "/Bar/BarSkins.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_ActionBars/BarSkins.lua", "r"))
 local source = handle:read("a")
 handle:close()
 local first = source:find("-- Our bar off: the game's own backpack", 1, true)
 local last = first and source:find("function ns.UnskinBagButton", first, true)
-assert(first and last, "the bag skin's record and hooks are in Bar/BarSkins.lua")
+assert(first and last, "the bag skin's record and hooks are in Modules/ClassicUIForever_ActionBars/BarSkins.lua")
 
 -- The game's backpack: its texture pass puts Forever's icon on; a hook wraps the method in place.
 local backpack = { Count = {}, icon = "era" }

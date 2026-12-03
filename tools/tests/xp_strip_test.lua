@@ -1,5 +1,5 @@
--- Offline test under Lua 5.4: the XP bar on the band sits where Era's does (Bar/BandStatus.lua, Bar/BandArt.lua,
--- Bar/Band.lua). Era's band is 53 tall with its 43-row body at the foot; the XP rail fills the 10 above the body, so the
+-- Offline test under Lua 5.4: the XP bar on the band sits where Era's does (Modules/ClassicUIForever_ActionBars/BandStatus.lua, Modules/ClassicUIForever_ActionBars/BandArt.lua,
+-- Modules/ClassicUIForever_ActionBars/Band.lua). Era's band is 53 tall with its 43-row body at the foot; the XP rail fills the 10 above the body, so the
 -- body's top edge line shows under it. One lower, the fill hid that line and the bar read short beside Era's (#303).
 -- Run from the addon root: lua tools/tests/xp_strip_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
@@ -22,7 +22,7 @@ local function Read(path)
     return text
 end
 
-local status, art, band = Read("Bar/BandStatus.lua"), Read("Bar/BandArt.lua"), Read("Bar/Band.lua")
+local status, art, band = Read("Modules/ClassicUIForever_ActionBars/BandStatus.lua"), Read("Modules/ClassicUIForever_ActionBars/BandArt.lua"), Read("Modules/ClassicUIForever_ActionBars/Band.lua")
 local stripH = tonumber(status:match("\nlocal STRIP_H = (%-?%d+)"))
 local lowerY = tonumber(status:match("\nlocal LOWER_Y = (%-?%d+)"))
 local upperY = tonumber(status:match("\nlocal UPPER_Y = (%-?%d+)"))

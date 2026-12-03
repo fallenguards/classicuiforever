@@ -70,7 +70,7 @@ ALLOWED = {
     "ONUPDATE": {"Core/Scheduler.lua": "the one OnUpdate owner"},
     "SINCE": {"Core/Scheduler.lua": "the scheduler's own counters"},
     "TIMER": {"Core/Scheduler.lua": "NextFrame, Soon and AfterPerFrame wrap the client timers"},
-    "EDITMODE": {"Bar/BandPins.lua": "the session-end pin writer",
+    "EDITMODE": {"Modules/ClassicUIForever_ActionBars/BandPins.lua": "the session-end pin writer",
                  "Options/LayoutSpots.lua": "ns.ApplyClassicFrameSpots, a session-end job (ns.sessionEnding)",
                  "Options/LayoutCopy.lua": "the session-end hand back of old pins in the player's own layouts"},
     "EDITQUERY": {"Core/EditMode.lua": "the edit mode query helpers"},
@@ -89,6 +89,7 @@ ALLOWED = {
     "CLASSCOLOR": {"UI/Colors.lua": "ns.ClassRGB"},
     # Frames that never stand inside a window the gamepad navigates.
     "NAVFRAME": {"Core/": "ns.NewFrame itself, and the core's own frames", "Art/": "no windows",
+                 "UI/EditWidgets.lua": "edit mode's dialogs, boxes and sliders, moved out of the band as they were",
                  "Bar/": "the band stands on UIParent", "Units/": "unit frames and plates are no windows",
                  "Modules/ClassicUIForever_Minimap/Minimap.lua": "the minimap cluster is no window", "Modules/ClassicUIForever_Minimap/MinimapButton.lua": "on the minimap",
                  "Modules/ClassicUIForever_Minimap/MinimapCalendar.lua": "on the minimap", "Modules/ClassicUIForever_Minimap/MinimapEye.lua": "on the minimap",
@@ -114,7 +115,7 @@ ALLOWED = {
 ALLOWED_SITES = {
     # By list name (or the first UNIT_ event of a literal): why every unit's copy is wanted or cheap.
     "UNITEVENTS": {
-        "Bar/BandBottom.lua:RESTAND_EVENTS": "UNIT_TARGETABLE_CHANGED is rare; it only re-stands the band container",
+        "Modules/ClassicUIForever_ActionBars/BandBottom.lua:RESTAND_EVENTS": "UNIT_TARGETABLE_CHANGED is rare; it only re-stands the band container",
         "Modules/ClassicUIForever_Windows/QuestLogWindow.lua:LOG_EVENTS": "other units only mark the party counts, and only while the log shows",
         "Modules/ClassicUIForever_UnitFrames/HoverNumbers.lua:HOVER_EVENTS": "registered only while a hover number shows; HoverRefresh matches the unit",
         "Units/LastNames.lua:TRIM_EVENTS": "only with Hide Last Names on; the trim is keyed per frame",
@@ -128,8 +129,8 @@ ALLOWED_SITES = {
     },
     "EVENTFRAME": {
         "Core/Package.lua:notice": "an inert standalone package: Core/Util.lua returned at its first line",
-        "Bar/BandWatch.lua:placer": "plan 4.2: the band placer (the lane and its last word) keeps its frame and order",
-        "Bar/Band.lua:hot.watch": "plan 4.2: hot.watch keeps its frame and event order",
+        "Modules/ClassicUIForever_ActionBars/BandWatch.lua:placer": "plan 4.2: the band placer (the lane and its last word) keeps its frame and order",
+        "Modules/ClassicUIForever_ActionBars/Band.lua:hot.watch": "plan 4.2: hot.watch keeps its frame and event order",
         "Units/LastNames.lua:after": "plan 4.2: re-registered behind each new plate",
         "Modules/ClassicUIForever_UnitFrames/UnitFrames.lua:driver": "plan 4.2: the unit-frame driver keeps its frame",
         "Modules/ClassicUIForever_UnitFrames/UnitFrames.lua:powerKick": "plan 4.2: its own frame for the power steps",
@@ -185,7 +186,7 @@ FIX = {
               "it to every language file in Locales/; the game's own strings (_G globals like SPELLBOOK) need no entry",
     "KEYUP": "bind the key to ns.KeyProxy(name) (Core/Util.lua): it acts on press, as the game's own windows do, and "
              "clicks the button; a snippet's SetBindingClick names that proxy (name .. \"Key\")",
-    "FADEDPIECE": "hide the client's cap in a hidden frame of ours (StashCap in Bar/BandArt.lua): edit mode snaps other "
+    "FADEDPIECE": "hide the client's cap in a hidden frame of ours (StashCap in Modules/ClassicUIForever_ActionBars/BandArt.lua): edit mode snaps other "
                   "pieces only to what is visible, and a snap to an unnamed cap is saved at the screen's top",
     "SECRETLAYER": "test it with ns.AnySecret(layer, sub) before any compare or math, and skip that region when secret",
     "SECRETBAR": "test it with ns.IsSecret / ns.AnySecret before any compare or math, and skip the work when secret",
@@ -314,7 +315,7 @@ FIX = {
                 "neither close nor place windows); open and close through ns.ShowPanel / ns.HidePanel",
     "EDITMODE": "never write layouts mid-session; writes run only as the session ends: the ns.sessionEnding jobs in "
                 "Options/Layout.lua (ns.QueueLayoutJob: FitNow, ResetNow, ClassicNow, SelectNow, "
-                "ns.ApplyClassicFrameSpots) and the pin writer in Bar/BandPins.lua",
+                "ns.ApplyClassicFrameSpots) and the pin writer in Modules/ClassicUIForever_ActionBars/BandPins.lua",
     "FILESIZE": "split by responsibility into a sibling file listed in the .toc; " + DOC + " Folder map",
     "FUNCSIZE": "extract named local helpers, and reuse the shared ones in Core/ and UI/",
     "COMMENT": "comments are one-line essential whys; history and proofs belong in the commit message",
@@ -841,6 +842,7 @@ def onupdate_lines(lx):
 
 # A module addon's files keep the folder rules of the folders they came from (the same code, moved).
 MODULE_ORIGIN = {
+    "ClassicUIForever_ActionBars": ("Bar/",),
     "ClassicUIForever_Gamepad": ("UI/",),
     "ClassicUIForever_UnitFrames": ("Units/",),
     "ClassicUIForever_DamageMeter": ("Windows/",),
@@ -1948,12 +1950,24 @@ def split_or(text):
 def modulecall_hits(corpus_lex, funcs):
     """An ns name only another module addon defines (Modules/<X>/), used where it can be nil: called or indexed with no
     test in force, or its value kept (local fn = ns.X, a call's argument) where nothing tests it (ns.BagIsParked in
-    Bar/BandWatch.lua, 2026-12-03). A test of any name that module defines proves it loaded. A test is in force inside
+    Modules/ClassicUIForever_ActionBars/BandWatch.lua, 2026-12-03). A test of any name that module defines proves it loaded. A test is in force inside
     `if ... ns.X ... then` up to its elseif, else or end; after a one-line `if not ns.X [or ...] then return` to the end
     of the block that holds it; after `ns.X and` on the same line. A test joined by `or` proves nothing."""
-    owners = {}
+    # A field of a shared table (ns.band.X, or B.X after local B = ns.band) is a name of its own, ns.band__X, owned by
+    # the files that define it: the core makes ns.band, a module fills it.
+    norm = {}
     for path, lx in corpus_lex.items():
+        aliases = dict(re.findall(r"\blocal\s+(\w+)\s*=\s*ns\s*\.\s*(\w+)\s*$", "\n".join(lx.blank), re.M))
+        lines = []
         for line in lx.blank:
+            line = re.sub(r"\bns\s*\.\s*(\w+)\s*\.\s*(\w+)", r"ns.\1__\2", line)
+            for alias, table in aliases.items():
+                line = re.sub(r"(?<![.\w])%s\s*\.\s*(\w+)" % re.escape(alias), r"ns.%s__\1" % table, line)
+            lines.append(line)
+        norm[path] = lines
+    owners = {}
+    for path, lines in norm.items():
+        for line in lines:
             names = {m.group(1) or m.group(2) for m in NS_DEF_ANY.finditer(line)}
             m = NS_DEF_LIST.match(line)
             if m:
@@ -1980,7 +1994,7 @@ def modulecall_hits(corpus_lex, funcs):
                     if not t.group(1) and not re.match(r"\s*==", text[t.end():])}
 
         stack = [{"kind": "file", "tests": set()}]
-        for no, line in enumerate(lx.blank, 1):
+        for no, line in enumerate(norm[path], 1):
             # A one-line `if <cond> then return`: each `not ns.X`, `ns.X == nil` or `not (a and ns.X)` joined by `or` holds
             # after it.
             early = re.search(r"\bif\s+(.+?)\s+then\s+return\b", line)
@@ -2032,7 +2046,7 @@ def modulecall_hits(corpus_lex, funcs):
                         what = "kept as a value nothing tests"
                     hits.setdefault(path, []).append(
                         ("MODULECALL", no, "ns.%s is %s's, %s: nil while that module is off"
-                         % (name, "/".join(sorted(mine)), what)))
+                         % (name.replace("__", "."), "/".join(sorted(mine)), what)))
             # An `if` whose `then` is not on this line: its block opens with no test (a condition over lines proves
             # nothing here); an elseif's keeps none.
             if cond is not None:
@@ -2045,7 +2059,7 @@ def modulecall_hits(corpus_lex, funcs):
 
 def loadorder_hits(corpus_lex, funcs, toc_text):
     """ns fields read while a file loads (outside any function) that only a later file, or a later line, defines: nil
-    then, and the rest of the file never runs (ns.options in Bar/BandShape.lua, 2026-10-20)."""
+    then, and the rest of the file never runs (ns.options in Modules/ClassicUIForever_ActionBars/BandShape.lua, 2026-10-20)."""
     order = {}
     for i, (_, entry) in enumerate(toc_entries(toc_text or "")):
         order.setdefault(entry, i)

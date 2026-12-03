@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the band's bag row in a fight (Bar/BandBags.lua B.LayoutBags). At a level-up in a fight
+-- Offline test under Lua 5.4 for the band's bag row in a fight (Modules/ClassicUIForever_ActionBars/BandBags.lua B.LayoutBags). At a level-up in a fight
 -- the game laid its bags piece again by the micro menu (a specialization event's edit mode pass) and only it may move
 -- that piece then; the row hung from the piece and went with it, 135 left and 4 up, until the fight ended (a ding
 -- watch, 2026-11-21). In a fight the row hangs from the band where the piece's end stands; out of one, from the piece.
@@ -77,7 +77,7 @@ local ns = Loose({
     SetShownIf = function() end,
     Near = function(a, b, d) return math.abs(a - b) <= d end,
 })
-assert(loadfile(ROOT .. "/Bar/BandBags.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_ActionBars/BandBags.lua"))("ClassicUIForever", ns)
 Check(type(B.LayoutBags) == "function", "the band lays its bag row")
 
 local function Last(f) return f.points[#f.points] or {} end

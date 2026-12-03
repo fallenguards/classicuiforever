@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the band's stance, possess and pet row at Era's spots (Bar/BandBars.lua, Bar/ClassicBar.lua):
+-- Offline test under Lua 5.4 for the band's stance, possess and pet row at Era's spots (Modules/ClassicUIForever_ActionBars/BandBars.lua, Modules/ClassicUIForever_ActionBars/ClassicBar.lua):
 -- Era's x, spacing and gap over bar 2 (EditModePresetLayouts, UIParentManageFramePositions), the row down on the band's top
 -- while bar 2's spot is free, and Era's backing pieces by form count (StanceBar.xml, StanceBarOverrides.lua).
 -- Run from the addon root: lua tools/tests/stance_row_test.lua (CI runs every tools/tests/*_test.lua).
@@ -22,7 +22,7 @@ local function Source(path)
     return text
 end
 
-local bars, classic = Source("Bar/BandBars.lua"), Source("Bar/ClassicBar.lua")
+local bars, classic = Source("Modules/ClassicUIForever_ActionBars/BandBars.lua"), Source("Modules/ClassicUIForever_ActionBars/ClassicBar.lua")
 
 ------------------------------------------------------------------ Era's numbers
 

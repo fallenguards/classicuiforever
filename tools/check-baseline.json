@@ -12,7 +12,7 @@
       "Modules/ClassicUIForever_Nameplates/NamePlateOptions.lua": 1
     },
     "HOOK": {
-      "Bar/BarSkins.lua": 6,
+      "Modules/ClassicUIForever_ActionBars/BarSkins.lua": 6,
       "Modules/ClassicUIForever_Windows/CharacterLists.lua": 4,
       "Modules/ClassicUIForever_Windows/SocialWindow.lua": 2,
       "UI/ScrollBars.lua": 2,
@@ -20,7 +20,7 @@
       "Modules/ClassicUIForever_Windows/Bank.lua": 3
     },
     "ONUPDATE": {
-      "Bar/BandWatch.lua": 1
+      "Modules/ClassicUIForever_ActionBars/BandWatch.lua": 1
     },
     "SINCE": {
       "Modules/ClassicUIForever_Windows/ProfessionsWindow.lua": 1
@@ -48,24 +48,24 @@
       "Options/Layout.lua": 9
     },
     "EDITQUERY": {
-      "Bar/BandPins.lua": 2,
+      "Modules/ClassicUIForever_ActionBars/BandPins.lua": 2,
       "Options/Layout.lua": 1
     },
     "PANELMGR": {
-      "Bar/BandWatch.lua": 2,
+      "Modules/ClassicUIForever_ActionBars/BandWatch.lua": 2,
       "Modules/ClassicUIForever_Windows/ProfessionsWindow.lua": 2,
       "Modules/ClassicUIForever_Windows/GuildNoteBridge.lua": 2
     },
     "REGEVENTS": {
-      "Bar/BandWatch.lua": 3,
+      "Modules/ClassicUIForever_ActionBars/BandWatch.lua": 3,
       "Modules/ClassicUIForever_Windows/GuildOpeners.lua": 1,
       "Modules/ClassicUIForever_Windows/SpellBook.lua": 5,
       "Units/LastNames.lua": 1
     },
     "EVENTFRAME": {
-      "Bar/Band.lua": 1,
-      "Bar/BandBottom.lua": 1,
-      "Bar/ClassicBar.lua": 1,
+      "Modules/ClassicUIForever_ActionBars/Band.lua": 1,
+      "Modules/ClassicUIForever_ActionBars/BandBottom.lua": 1,
+      "Modules/ClassicUIForever_ActionBars/ClassicBar.lua": 1,
       "Modules/ClassicUIForever_WorldMap/MapFade.lua": 1,
       "Modules/ClassicUIForever_Minimap/MinimapEye.lua": 1,
       "Modules/ClassicUIForever_Windows/ProfessionsWindow.lua": 1,
@@ -79,14 +79,14 @@
       "Modules/ClassicUIForever_Windows/SpellBook.lua": 2
     },
     "SETIF": {
-      "Bar/BandStatus.lua": 1,
+      "Modules/ClassicUIForever_ActionBars/BandStatus.lua": 1,
       "Modules/ClassicUIForever_Windows/CharacterSheet.lua": 1,
       "Modules/ClassicUIForever_Minimap/MinimapEye.lua": 1,
       "Modules/ClassicUIForever_Windows/ClientMenus.lua": 1,
       "Modules/ClassicUIForever_UnitFrames/CastBars.lua": 1
     },
     "ONCEFLAG": {
-      "Bar/Buttons.lua": 1,
+      "Modules/ClassicUIForever_ActionBars/Buttons.lua": 1,
       "Modules/ClassicUIForever_Windows/CharacterLists.lua": 1,
       "Modules/ClassicUIForever_Windows/CharacterModel.lua": 1,
       "Modules/ClassicUIForever_Windows/CharacterSheet.lua": 4,
@@ -101,9 +101,9 @@
     },
     "FRAMEFIELD": {
       "Art/Bronze.lua": 1,
-      "Bar/BandArt.lua": 1,
-      "Bar/BandStatus.lua": 8,
-      "Bar/Buttons.lua": 8,
+      "Modules/ClassicUIForever_ActionBars/BandArt.lua": 1,
+      "Modules/ClassicUIForever_ActionBars/BandStatus.lua": 8,
+      "Modules/ClassicUIForever_ActionBars/Buttons.lua": 8,
       "Modules/ClassicUIForever_Windows/CharacterLists.lua": 7,
       "Modules/ClassicUIForever_Windows/CharacterModel.lua": 2,
       "Modules/ClassicUIForever_Windows/CharacterSheet.lua": 13,
@@ -140,21 +140,21 @@
       "Modules/ClassicUIForever_Windows/Loot.lua": 3
     },
     "PASSWRITE": {
-      "Bar/Band.lua": 2,
-      "Bar/BandArt.lua": 4,
-      "Bar/BandBags.lua": 12,
-      "Bar/BandBars.lua": 11,
-      "Bar/BandCast.lua": 1,
-      "Bar/BandHangers.lua": 2,
-      "Bar/BandLatency.lua": 1,
-      "Bar/BandMicro.lua": 4,
-      "Bar/BandPins.lua": 1,
-      "Bar/BandSection.lua": 4,
-      "Bar/BandStatus.lua": 6,
-      "Bar/BandStatusBack.lua": 1,
-      "Bar/BandStatusHide.lua": 1,
-      "Bar/BandWatch.lua": 3,
-      "Bar/ClassicBar.lua": 7
+      "Modules/ClassicUIForever_ActionBars/Band.lua": 2,
+      "Modules/ClassicUIForever_ActionBars/BandArt.lua": 4,
+      "Modules/ClassicUIForever_ActionBars/BandBags.lua": 12,
+      "Modules/ClassicUIForever_ActionBars/BandBars.lua": 11,
+      "Modules/ClassicUIForever_ActionBars/BandCast.lua": 1,
+      "Modules/ClassicUIForever_ActionBars/BandHangers.lua": 2,
+      "Modules/ClassicUIForever_ActionBars/BandLatency.lua": 1,
+      "Modules/ClassicUIForever_ActionBars/BandMicro.lua": 4,
+      "Modules/ClassicUIForever_ActionBars/BandPins.lua": 1,
+      "Modules/ClassicUIForever_ActionBars/BandSection.lua": 4,
+      "Modules/ClassicUIForever_ActionBars/BandStatus.lua": 6,
+      "Modules/ClassicUIForever_ActionBars/BandStatusBack.lua": 1,
+      "Modules/ClassicUIForever_ActionBars/BandStatusHide.lua": 1,
+      "Modules/ClassicUIForever_ActionBars/BandWatch.lua": 3,
+      "Modules/ClassicUIForever_ActionBars/ClassicBar.lua": 7
     },
     "SECRETLAYER": {
       "Modules/ClassicUIForever_Windows/CharacterCore.lua": 1,
@@ -165,7 +165,7 @@
       "Windows/Tabs.lua": 1
     },
     "MASKWEAR": {
-      "Bar/Buttons.lua": 4,
+      "Modules/ClassicUIForever_ActionBars/Buttons.lua": 4,
       "Modules/ClassicUIForever_Windows/CharacterCore.lua": 2,
       "Modules/ClassicUIForever_Minimap/MinimapTracking.lua": 2,
       "UI/Portraits.lua": 1,

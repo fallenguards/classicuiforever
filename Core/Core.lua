@@ -181,7 +181,7 @@ ns.worldEntered = false   -- bar pieces first run at world entry: a bar addon af
 local function Runs(mod)
     if not ModuleOn(mod.key) then return false end
     if mod.padLogin and ns.padSession then return false end
-    if mod.barPiece and (not ns.worldEntered or ns.BarsTaken()) then return false end
+    if mod.barPiece and (not ns.worldEntered or (ns.BarsTaken and ns.BarsTaken())) then return false end
     return not (mod.padOff and ns.GamepadUI and ns.GamepadUI())
 end
 

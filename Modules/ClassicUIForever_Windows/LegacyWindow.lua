@@ -162,7 +162,7 @@ local function Build()
     ns.RegisterClassicWindow(frame, 6)
     ns.CloseOnEscape(frame)
     -- The game's button locks itself down on a press and only its own click lifts it.
-    ns.MicroButtonFollows(_G.LegacyMicroButton, function() return frame:IsShown() end, frame)
+    if ns.MicroButtonFollows then ns.MicroButtonFollows(_G.LegacyMicroButton, function() return frame:IsShown() end, frame) end
     -- The talent art, scroll bar, Apply foot and foot tabs are the tree page's: hidden until it shows.
     ns.TalentTreeShown(frame, false)
     ShowPage(LG.pages[1])

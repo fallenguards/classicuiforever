@@ -1,4 +1,4 @@
--- Offline test for Icon Padding on the band (Bar/Band.lua B.PadGap, Bar/BandShape.lua) under Lua 5.4: the game's
+-- Offline test for Icon Padding on the band (Modules/ClassicUIForever_ActionBars/Band.lua B.PadGap, Modules/ClassicUIForever_ActionBars/BandShape.lua) under Lua 5.4: the game's
 -- slider past its least (2) spreads the buttons, and bar 1's sockets (and bar 2's on the line) widen with them, every
 -- pit under its button and the runs edge to edge; at the least nothing moves.
 -- Run from the addon root: lua tools/tests/icon_padding_test.lua (CI runs every tools/tests/*_test.lua).
@@ -22,7 +22,7 @@ local ns = setmetatable({
     ValidPlace = function(p) return type(p) == "table" and p.point ~= nil end,
     db = { hideLatencyBar = true, hideKeyRing = true },
 }, { __index = function() return Loose end })
-for _, file in ipairs({ "Bar/Band.lua", "Bar/BandShape.lua" }) do
+for _, file in ipairs({ "Modules/ClassicUIForever_ActionBars/Band.lua", "Modules/ClassicUIForever_ActionBars/BandShape.lua" }) do
     assert(loadfile(ROOT .. "/" .. file))("ClassicUIForever", ns)
 end
 local B = ns.band

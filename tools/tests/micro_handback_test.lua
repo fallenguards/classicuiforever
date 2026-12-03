@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for handing a micro button its own art back (Bar/MicroFlash.lua ns.ClientMicroArt): the
+-- Offline test under Lua 5.4 for handing a micro button its own art back (Modules/ClassicUIForever_ActionBars/MicroFlash.lua ns.ClientMicroArt): the
 -- four atlases and the tabard tint as the client's LoadMicroButtonTextures draws them, with no field written on the
 -- button. That call writes textureName, and written by us the client's next micro pass ran in our name: the character
 -- window refused its health text and the game menu its Log Out and Exit (2026-11-15). No file of ours calls it.
@@ -17,7 +17,7 @@ local function Check(ok, what)
 end
 
 local ns = {}
-assert(loadfile(ROOT .. "/Bar/MicroFlash.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_ActionBars/MicroFlash.lua"))("ClassicUIForever", ns)
 Check(type(ns.ClientMicroArt) == "function", "ns.ClientMicroArt exists")
 
 local function Tex()

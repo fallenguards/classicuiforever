@@ -492,33 +492,7 @@ ns.EventFrame({ "ACTIONBAR_SHOWGRID", "ACTIONBAR_HIDEGRID" }, function(_, event)
     end
 end)
 
--- An extra panel's foot: addon settings save on click, outside Save/Revert, and it says so (a dark Save reads as
--- "nothing happened"); and its red size reset, placed beside Revert Changes by its owner. Returns the button.
-function B.DialogFoot(extra, note, label, onClick)
-    local saved = extra:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-    saved:SetPoint("BOTTOMLEFT", extra, "BOTTOMLEFT", 26, 14)
-    saved:SetText(note)
-    local resize = CreateFrame("Button", nil, extra, "UIPanelButtonTemplate")
-    resize:SetHeight(28)
-    resize:SetText(label)
-    resize:SetFrameLevel(210)
-    resize:SetScript("OnClick", onClick)
-    ns.EditModeRed(resize)
-    return resize
-end
 
--- A check row in an extra panel under edit mode's dialog (the bags', the queue eye's), or in our edit mode's.
-function B.DialogCheck(extra, rel, relPoint, x, y, label, onClick)
-    local check = CreateFrame("CheckButton", nil, extra, "UICheckButtonTemplate")
-    check:SetSize(30, 30)
-    check:SetPoint("TOPLEFT", rel, relPoint, x, y)
-    check:SetScript("OnClick", onClick)
-    ns.EditModeCheck(check)
-    check.label = check:CreateFontString(nil, "ARTWORK", "GameFontHighlightMedium")
-    check.label:SetPoint("LEFT", check, "RIGHT", 6, 0)
-    check.label:SetText(label)
-    return check
-end
 
 local function FollowClick(self)
     ns.db.bagWindowsFollow = self:GetChecked() and true or false

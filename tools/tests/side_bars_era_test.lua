@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for bars 4 and 5 at Era's spot (Bar/BandBars.lua SideTop, ns.KeepSideBarSpot): Era's
+-- Offline test under Lua 5.4 for bars 4 and 5 at Era's spot (Modules/ClassicUIForever_ActionBars/BandBars.lua SideTop, ns.KeepSideBarSpot): Era's
 -- edit mode (UpdateRightActionBarPositions) hangs bar 4 on the screen's right edge with its middle 35 under the
 -- screen's, at any icon size; ours hung both from the bottom right corner 98 up, as 1.12 did. An install from before
 -- keeps that spot (dbVersion 27) until the classic layout button.
@@ -17,12 +17,12 @@ local function Check(ok, what)
     end
 end
 
-local handle = assert(io.open(ROOT .. "/Bar/BandBars.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_ActionBars/BandBars.lua", "r"))
 local source = handle:read("a")
 handle:close()
 local first = source:find("local ERA_SIDE_Y", 1, true)
 local last = first and source:find("local function SideColumn", first, true)
-assert(first and last, "the side bar spot is in Bar/BandBars.lua")
+assert(first and last, "the side bar spot is in Modules/ClassicUIForever_ActionBars/BandBars.lua")
 
 local ns = { db = {} }
 local env = setmetatable({ ns = ns }, { __index = _G })

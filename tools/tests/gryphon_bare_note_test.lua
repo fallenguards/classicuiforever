@@ -1,6 +1,6 @@
 -- Offline test under Lua 5.4 for the gryphons' edit mode box while the game's Hide Bar Art on Action Bar 1 hides them
 -- (the author, 2026-11-30, on a layout of his own with that setting on: "says gryphon showing when clearly not").
--- A gryphon goes with bar 1's art (Bar/BandBare.lua B.BarBare, Bar/BandArt.lua GryphonShown), but its box in our edit
+-- A gryphon goes with bar 1's art (Modules/ClassicUIForever_ActionBars/BandBare.lua B.BarBare, Modules/ClassicUIForever_ActionBars/BandArt.lua GryphonShown), but its box in our edit
 -- mode read only its own option, "Shown". The box now says in red what overrules it (the entry's note, UI/WindowList.lua).
 -- The real BandBare.lua and WindowList.lua are loaded whole; the dialog's row is the real one from WindowHandles.lua.
 -- Run from the addon root: lua tools/tests/gryphon_bare_note_test.lua (CI runs every tools/tests/*_test.lua).
@@ -37,7 +37,7 @@ local ns = {
 }
 local env = setmetatable({ Enum = {} }, { __index = _G })
 rawset(env, "_G", env)
-assert(loadfile(ROOT .. "/Bar/BandBare.lua", "t", env))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_ActionBars/BandBare.lua", "t", env))("ClassicUIForever", ns)
 assert(loadfile(ROOT .. "/UI/WindowList.lua", "t", env))("ClassicUIForever", ns)
 
 local gryphons = {}

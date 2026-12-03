@@ -1,5 +1,5 @@
--- Offline test under Lua 5.4: every micro button of ours (Bar/BandMicro.lua) has its 1.x sheet named in
--- Bar/BarSkins.lua's MICRO_ART. Without the entry the whole 32x64 sheet is squeezed into the 29x37 button.
+-- Offline test under Lua 5.4: every micro button of ours (Modules/ClassicUIForever_ActionBars/BandMicro.lua) has its 1.x sheet named in
+-- Modules/ClassicUIForever_ActionBars/BarSkins.lua's MICRO_ART. Without the entry the whole 32x64 sheet is squeezed into the 29x37 button.
 -- Run from the addon root: lua tools/tests/micro_art_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
 
@@ -21,9 +21,9 @@ local function Check(ok, what)
     end
 end
 
-local skins = Read("Bar/BarSkins.lua")
+local skins = Read("Modules/ClassicUIForever_ActionBars/BarSkins.lua")
 local art = skins:match("local MICRO_ART = (%b{})")
-Check(art ~= nil, "MICRO_ART is found in Bar/BarSkins.lua")
+Check(art ~= nil, "MICRO_ART is found in Modules/ClassicUIForever_ActionBars/BarSkins.lua")
 
 local sheets = {}
 for name in Read("Art/TextureData.lua"):match('for _, name in ipairs%((%b{})%) do%s+for _, state'):gmatch('"(%w+)"') do
@@ -31,7 +31,7 @@ for name in Read("Art/TextureData.lua"):match('for _, name in ipairs%((%b{})%) d
 end
 
 local count = 0
-for name in Read("Bar/BandMicro.lua"):gmatch('CreateFrame%("Button", "(ForeverClassicUI%w+MicroButton)"') do
+for name in Read("Modules/ClassicUIForever_ActionBars/BandMicro.lua"):gmatch('CreateFrame%("Button", "(ForeverClassicUI%w+MicroButton)"') do
     count = count + 1
     local sheet = art and art:match(name .. ' = "(%w+)"')
     Check(sheet ~= nil, name .. " has a MICRO_ART entry")

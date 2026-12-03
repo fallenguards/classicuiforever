@@ -1,4 +1,4 @@
--- Offline tests for Bar/BarSkins.lua under Lua 5.4: with the game menu or settings open the client disables the other
+-- Offline tests for Modules/ClassicUIForever_ActionBars/BarSkins.lua under Lua 5.4: with the game menu or settings open the client disables the other
 -- micro buttons, which halves them and grays the portrait; ours keep their look, a hidden seat stays unseen.
 -- Run from the addon root: lua tools/tests/micro_menu_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
@@ -87,8 +87,8 @@ local ns = {
         AfterShow = function(host, _, fn) afterShow[host] = fn end,
     },
 }
-assert(loadfile(ROOT .. "/Bar/BarSkins.lua"))("ClassicUIForever", ns)
-assert(loadfile(ROOT .. "/Bar/MicroFlash.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_ActionBars/BarSkins.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_ActionBars/MicroFlash.lua"))("ClassicUIForever", ns)
 
 local character = MicroButton("CharacterMicroButton", true)
 local finder = MicroButton("LFDMicroButton")

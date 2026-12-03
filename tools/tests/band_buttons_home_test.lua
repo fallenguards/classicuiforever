@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the classic bar standing down (Bar/BandBars.lua B.ButtonsHome): a button still in our
+-- Offline test under Lua 5.4 for the classic bar standing down (Modules/ClassicUIForever_ActionBars/BandBars.lua B.ButtonsHome): a button still in our
 -- slot goes back to the client's container; one another addon moved onto its own bar stays there (a bar addon that
 -- reuses the client's buttons and parks the client's bars hidden lost every bar to the hand-back, 2026-11-15).
 -- Run from the addon root: lua tools/tests/band_buttons_home_test.lua (CI runs every tools/tests/*_test.lua).
@@ -15,7 +15,7 @@ local function Check(ok, what)
     end
 end
 
-local source = assert(io.open(ROOT .. "/Bar/BandBars.lua")):read("a")
+local source = assert(io.open(ROOT .. "/Modules/ClassicUIForever_ActionBars/BandBars.lua")):read("a")
 local body = source:match("function B%.ButtonsHome%(%)\n(.-)\nend\n")
 Check(body ~= nil, "ButtonsHome is found")
 
@@ -79,7 +79,7 @@ Check(source:find("local function LayoutButtons%b()\n%s*%-%-[^\n]*\n%s*%-%-[^\n]
 
 -- Remembered frames (micro and bag buttons on our art): one another addon moved onto its bar is not pulled back
 -- (B.TakenAway), and the put-back leaves its place alone (the micro buttons stacked on one spot, 2026-11-15).
-local band = assert(io.open(ROOT .. "/Bar/Band.lua")):read("a")
+local band = assert(io.open(ROOT .. "/Modules/ClassicUIForever_ActionBars/Band.lua")):read("a")
 local takenBody = band:match("function B%.TakenAway%(frame%)\n(.-)\nend\n")
 Check(takenBody ~= nil, "B.TakenAway is found")
 local art, menu, otherMenu = Frame("art"), Frame("client menu"), Frame("other addon's menu bar")
@@ -109,7 +109,7 @@ Check(not TakenAway(onArt), "a button on our art is ours")
 Check(TakenAway(gone), "a button on another addon's bar is taken away")
 Check(not TakenAway(Micro("MainMenuMicroButton", menu)), "a button never remembered is not taken away")
 
-local classic = assert(io.open(ROOT .. "/Bar/ClassicBar.lua")):read("a")
+local classic = assert(io.open(ROOT .. "/Modules/ClassicUIForever_ActionBars/ClassicBar.lua")):read("a")
 local putBody = classic:match("local function PutBackSaved%(art%)\n(.-)\nend\n")
 Check(putBody ~= nil, "PutBackSaved is found")
 local putEnv = setmetatable({

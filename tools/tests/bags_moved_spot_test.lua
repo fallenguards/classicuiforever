@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for a moved bags piece once edit mode closes (Bar/BandBags.lua HoldBackpackEnd). Edit mode
+-- Offline test under Lua 5.4 for a moved bags piece once edit mode closes (Modules/ClassicUIForever_ActionBars/BandBags.lua HoldBackpackEnd). Edit mode
 -- keeps the spot at the size the piece wore there (our unfolded row, 205 x 39) and, closing, lays the piece again at the
 -- game's own bags bar size (247 x 45). Held by its backpack corner at that size and sized back to ours, the bags went 21
 -- right and 6 down at every close (/fcuidev bagdrag, 2026-11-23). Numbers from that run; the code is cut out and run.
@@ -53,7 +53,7 @@ local ns = { db = { bagsOldSpot = false }, ActiveLayoutInfo = function() return 
     SetPointIf = function(f, point, rel, relPoint, x, y) f:SetPoint(point, rel, relPoint, x, y) end }
 local env = setmetatable({ B = B, ns = ns, UIParent = UIParent, UnitGUID = function() return "Player-1" end,
     Enum = { EditModeSystem = { Bags = 9 }, EditModeLayoutType = { Account = 0, Character = 1 } } }, { __index = _G })
-local Hold = assert(load(Cut("/Bar/BandBags.lua", "local END_CORNER = ", "-- One bar: on the micro group box")
+local Hold = assert(load(Cut("/Modules/ClassicUIForever_ActionBars/BandBags.lua", "local END_CORNER = ", "-- One bar: on the micro group box")
     .. "\nreturn HoldBackpackEnd", "hold backpack end", "t", env))()
 local LEFT = { turn = nil }
 

@@ -44,6 +44,8 @@ ns.ClassicLayoutActive = function() return layouts[active].layoutName == "Classi
 ns.PinBandBars = function() pinned = pinned + 1 end
 ns.UnpinBandBars = function() unpinned = unpinned + 1 end
 ns.SafeCall = function(fn, ...) return pcall(fn, ...) end
+local barsOff = false   -- the Action Bars module turned off this session (Core/Modules.lua)
+ns.ModuleKeyOff = function(key) return key == "classicBar" and barsOff end
 ns.DbTable = function(key)
     ns.db[key] = ns.db[key] or {}
     return ns.db[key]
@@ -73,6 +75,10 @@ Press(4, { layoutJobs = { select = true } })
 Check(pinned == 0, "a switch still queued: nothing pinned before it")
 Press(4, { classicBar = false })
 Check(unpinned == 1 and pinned == 0, "band off: our pins handed back")
+barsOff = true
+Press(4)
+Check(unpinned == 1 and pinned == 0, "the Action Bars module turned off: its pins handed back at the switch's press")
+barsOff = false
 
 local data = { systems = { { system = 0, systemIndex = 1, isInDefaultPosition = true },
     { system = 0, systemIndex = 2, isInDefaultPosition = false, anchorInfo = { point = "CENTER", relativeTo = "UIParent" } } } }

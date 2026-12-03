@@ -524,7 +524,7 @@ function O.RefreshRows(built)
             if ns.db[up] == false or ns.ModuleKeyOff(up) then on = false break end
             up = parentOf[up]
         end
-        if on and (ns.BarRowHeld(row.setting or row.key) or doneBy or (row.grayWhen and ns.db[row.grayWhen] == true)
+        if on and ((ns.BarRowHeld and ns.BarRowHeld(row.setting or row.key)) or doneBy or (row.grayWhen and ns.db[row.grayWhen] == true)
             or (row.grayIf and row.grayIf())) then on = false end
         row:SetEnabled(on)
         -- A button row's label keeps the button's own fonts.

@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for a piece the player snapped to a band bar (Bar/BandHangers.lua UnhookPieces). Outside
+-- Offline test under Lua 5.4 for a piece the player snapped to a band bar (Modules/ClassicUIForever_ActionBars/BandHangers.lua UnhookPieces). Outside
 -- edit mode the game holds the bar's own frame at its spot while the band draws the buttons elsewhere, so a snap
 -- measured on the frame put the totem bar three slots right of where edit mode showed it (#263). The screen anchor is
 -- measured on the bar's drawn box (its slots); a holder with no buttons, or a bar whose buttons are not on slots,
@@ -57,7 +57,7 @@ local function Anchor(piece, point, rel, relPoint, x, y)
     piece.left, piece.bottom = rel:GetLeft() + x, relY + y
 end
 ns.SetPointOnce, ns.SetPointIf = Anchor, Anchor
-assert(loadfile(ROOT .. "/Bar/BandHangers.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_ActionBars/BandHangers.lua"))("ClassicUIForever", ns)
 local B = ns.band
 
 local function AnchorOf(piece)

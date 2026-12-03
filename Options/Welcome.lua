@@ -120,7 +120,7 @@ local function OnItemRef(link)
         ns.ShowBarsNote()
     elseif target == "look" then
         ns.ShowBarsLook()
-    elseif target == "onebar" then
+    elseif target == "onebar" and ns.ShowOneBarArt then
         ns.ShowOneBarArt()
     elseif target == "scale" then
         ns.ShowScaleHelp()
@@ -356,7 +356,7 @@ function ns.FirstRun()
         ns.SafeCall(ns.AnnounceWhatsNew)
         ns.SafeCall(ns.AnnounceBarsNote)
         ns.SafeCall(ns.AnnounceBarsLook)
-        ns.SafeCall(ns.AnnounceOneBarArt)
+        if ns.AnnounceOneBarArt then ns.SafeCall(ns.AnnounceOneBarArt) end
         ns.SafeCall(ns.AnnounceScaleBack)
         ns.CheckLayoutPosition()
         return

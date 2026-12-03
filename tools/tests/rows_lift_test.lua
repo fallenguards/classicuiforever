@@ -1,5 +1,5 @@
--- Offline test under Lua 5.4 for the rows over the band at max level (Bar/BandStatus.lua B.RowsLift and BarsTick,
--- Bar/ClassicBar.lua): with no status bar on the band only the thin strip is left, and Era drops bars 2 and 3, the stance
+-- Offline test under Lua 5.4 for the rows over the band at max level (Modules/ClassicUIForever_ActionBars/BandStatus.lua B.RowsLift and BarsTick,
+-- Modules/ClassicUIForever_ActionBars/ClassicBar.lua): with no status bar on the band only the thin strip is left, and Era drops bars 2 and 3, the stance
 -- and the pet row 5 to it (UIParentManageFramePositions: a shown holder at its spot adds 5). Ours stayed at the XP
 -- height, a see-through gap over the strip. Losing the XP bar must re-lay the rows, not only the strip.
 -- Run from the addon root: lua tools/tests/rows_lift_test.lua (CI runs every tools/tests/*_test.lua).
@@ -23,12 +23,12 @@ local function Source(path)
     handle:close()
     return text
 end
-local status, classic = Source("Bar/BandStatus.lua"), Source("Bar/ClassicBar.lua")
+local status, classic = Source("Modules/ClassicUIForever_ActionBars/BandStatus.lua"), Source("Modules/ClassicUIForever_ActionBars/ClassicBar.lua")
 
 local function Between(text, from, to)
     local a = text:find(from, 1, true)
     local b = a and text:find(to, a, true)
-    assert(a and b, "found in Bar/BandStatus.lua: " .. from)
+    assert(a and b, "found in Modules/ClassicUIForever_ActionBars/BandStatus.lua: " .. from)
     return text:sub(a, b - 1)
 end
 local chunk = table.concat({

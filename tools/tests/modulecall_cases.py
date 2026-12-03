@@ -8,7 +8,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import check  # noqa: E402
 
 OWNER = {"Modules/ClassicUIForever_Bags/Bags.lua": "local _, ns = ...\nfunction ns.BagIsParked(frame) return frame end\n"
-         "ns.BAG_SIZES = {}\nns.bagFlag = true\n"}
+         "ns.BAG_SIZES = {}\nns.bagFlag = true\nlocal B = ns.band\nfunction B.PetRowTop() return 1 end\n",
+         # The core makes the shared table and fills it with its own; the module adds its fields.
+         "UI/Widgets.lua": "local _, ns = ...\nlocal B = ns.band or {}\nns.band = B\nfunction B.SelectionHandle() end\n"}
 CASES = [
     # Unsafe: each must be flagged.
     (True, "an alias kept and called", "local function F(frame)\n    local fn = ns.BagIsParked\n    fn(frame)\nend\n"),
@@ -55,6 +57,11 @@ CASES = [
     (False, "~= nil inside the branch", "local function F(frame)\n    if ns.BagIsParked ~= nil then ns.BagIsParked(frame) end\nend\n"),
     (False, "an early return on == nil", "local function F(frame)\n    if ns.BagIsParked == nil then return end\n"
      "    ns.BagIsParked(frame)\nend\n"),
+    (True, "a module's field of a core table, called bare", "local function F()\n    return ns.band.PetRowTop()\nend\n"),
+    (True, "a module's field through a local alias", "local function F()\n    local B = ns.band\n    return B.PetRowTop()\nend\n"),
+    (False, "a module's field behind its test", "local function F()\n    local B = ns.band\n"
+     "    if B.PetRowTop then return B.PetRowTop() end\nend\n"),
+    (False, "the core's own field of the table", "local function F()\n    return ns.band.SelectionHandle()\nend\n"),
     (False, "a value kept behind its test",
      "local function F(frame)\n    if ns.BagIsParked then\n        local fn = ns.BagIsParked\n        fn(frame)\n    end\nend\n"),
 ]
