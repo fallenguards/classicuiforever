@@ -22,9 +22,9 @@ assert(loadfile(ROOT .. "/Options/OptionsSearch.lua"))("ClassicUIForever", ns)
 local handle = assert(io.open(ROOT .. "/Options/OptionsWindow.lua", "r"))
 local source = handle:read("a"):gsub("\r\n", "\n")
 handle:close()
-local first = source:find("local function Blocks(built, text, page, pageOnly)", 1, true)
+local first = source:find("local function Blocks(built, text, page, pageOnly, moduled)", 1, true)
 local last = first and source:find("\nend\n", first, true)
-assert(first and last, "Blocks(built, text, page, pageOnly) is in Options/OptionsWindow.lua")
+assert(first and last, "Blocks(built, text, page, pageOnly, moduled) is in Options/OptionsWindow.lua")
 local env = setmetatable({ ns = ns, EMPTY = {} }, { __index = _G })
 local Blocks = assert(load(source:sub(first, last + 4) .. "\nreturn Blocks", "Blocks", "t", env))()
 
@@ -42,10 +42,15 @@ local SPEC = {
     { "x", "B", nil, "x window" },
     { "b1", "B", nil, "b one" },
     { "gone", "B", nil, "gone window" },
+    -- Page C: its own switch row (Gamepad's), its rows under it, a heading among them.
+    { "pad", "C", nil, "pad switch", nil, true },
+    { "p1", "C", "pad", "pad one" },
+    { "sub:Pad", "C", "pad", "", true },
+    { "p2", "C", "pad", "pad two" },
 }
 local built = { rows = {}, kids = {}, parentOf = {}, heads = { A = { head = "A" }, B = { head = "B" } } }
 for _, s in ipairs(SPEC) do
-    local row = { key = s[1], page = s[2], parent = s[3], keyLow = s[4], tipLow = "", sub = s[5] or nil }
+    local row = { key = s[1], page = s[2], parent = s[3], keyLow = s[4], tipLow = "", sub = s[5] or nil, header = s[6] }
     function row.Hide() end
     if s[1] == "gone" then row.hideIf = function() return true end end
     built.rows[#built.rows + 1] = row
@@ -88,6 +93,17 @@ for _, block in ipairs(blocks) do
     Check(not block.head, "a page's own search puts no page titles over its rows")
 end
 Check(shown.a1 and not shown.b1, "a page's own search shows that page's rows only")
+
+-- The page's own switch row stands beside the title; on a module page (its header holds the module's switch) it is
+-- the first row of the list, its rows under it as before.
+local header
+blocks, _, _, header = Blocks(built, "", "C")
+Check(header and header.key == "pad", "the page's switch row goes to the header")
+Check(blocks[1] and Keys(blocks[1]) == "p1" and blocks[2] and Keys(blocks[2]) == "sub:Pad p2", "its rows are the page's blocks")
+blocks, _, _, header = Blocks(built, "", "C", false, true)
+Check(header == nil, "a module page: no row beside the title")
+Check(blocks[1] and Keys(blocks[1]) == "pad p1" and blocks[2] and Keys(blocks[2]) == "sub:Pad p2",
+    "the switch row heads the list, its rows as before: " .. tostring(blocks[1] and Keys(blocks[1])))
 
 if failed > 0 then
     print("options blocks: " .. failed .. " failures")

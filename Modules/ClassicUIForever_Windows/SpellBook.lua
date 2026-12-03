@@ -1796,7 +1796,7 @@ local function CreateBook()
     ns.PadNav(f, { roots = { f, clicks }, close = function() ns.HideSpellBook() end, first = FirstSpell,
         foot = TAB_Y - 15, footX = ART_LEFT, prompts = {
         { key = GAMEPAD_FACE_LEFT or "PAD3", text = CONTEXT_ACTION_LABEL_BIND_TO_GAMEPAD_ACTION_BAR,
-            fn = function(_, button) ns.PadBindSpell(button) end },
+            fn = function(_, button) if ns.PadBindSpell then ns.PadBindSpell(button) end end },
         { key = GAMEPAD_FACE_TOP or "PAD4", text = FRAME_ACTION_EDIT_ACTION_BAR, click = "GamepadActionBarEditFrameEnterEditMode" } } })
     return f
 end

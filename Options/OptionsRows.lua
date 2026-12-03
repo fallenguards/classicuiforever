@@ -556,7 +556,7 @@ local function Extras(entry, child, colW, add)
     elseif key == "hideKeyText" then
         Step("buttons", "keyTextSize", L["OPTWIN_KEY_TEXT_SIZE"], L["OPTWIN_HOW_BIG_THE_KEY_NAMES"],
             ns.KEY_TEXT_MIN or 8, ns.KEY_TEXT_MAX or 20, ns.SetKeyTextSize, "keybind font hotkey")
-    elseif key == "padGroupsCustom" then
+    elseif key == "padGroupsCustom" and ns.PadPlace then
         -- Each trigger's bar and first button, after the Trigger groups pick.
         local bars, starts = {}, {}
         for n = 1, 5 do bars[n] = { key = n, label = L["PAD_BAR_N"]:format(n) } end
@@ -568,7 +568,7 @@ local function Extras(entry, child, colW, add)
             Drop("padClassic", "padStart" .. trigger, L["OPT_padStart"]:format(name), L["OPT_padPlace_TIP"], starts,
                 ns.PadPlace, "gamepad trigger first button custom")
         end
-    elseif key == "padCursorMenu" then
+    elseif key == "padCursorMenu" and ns.PadPick then
         -- The buttons for autorun and chat, after the cursor's clicks.
         local runs = { { key = "", label = L["PAD_KEY_NONE"] } }
         for _, pad in ipairs({ "PADBACK", "PADFORWARD", "PADLSTICK", "PADRSTICK" }) do runs[#runs + 1] = { key = pad } end

@@ -321,7 +321,7 @@ end
 -- Word starts in name, keywords or page title first, tooltip only when nothing matched those. A page shows its rows, each
 -- top-level row and its own with them a block for the columns; searching shows every page's matches with the boxes above
 -- them, each page under its title, matches lit; pageOnly: a page's own search, its matches laid as the page lays them.
-local function Blocks(built, text, page, pageOnly)
+local function Blocks(built, text, page, pageOnly, moduled)
     local words = {}
     for word in text:gmatch("%S+") do words[#words + 1] = word:gsub("%p", "%%%0") end
     local level, best = {}, 0
@@ -363,8 +363,9 @@ local function Blocks(built, text, page, pageOnly)
         local shown = hit[row.key] and (across or row.page == page) and not (row.hideIf and row.hideIf())
         if not shown then
             row:Hide()
-        elseif row.header and not across then
-            -- The page's own switch (Gamepad's): beside the title, its rows the page's blocks, split at headings.
+        elseif row.header and not across and not moduled then
+            -- The page's own switch (Gamepad's): beside the title, its rows the page's blocks, split at headings. On a
+            -- module page the header holds the module's switch, so this one stands first in the list.
             header = row
             section = AddKids(NewBlock(), row.key)
         elseif not row.parent then
@@ -390,7 +391,7 @@ local function PlaceRows(frame)
     local text, own = Clean(frame.search), Clean(frame.pageSearch)
     local pageOnly = text == "" and own ~= ""
     if pageOnly then text = own end
-    local blocks, count, matched, header = Blocks(built, text, frame.page, pageOnly)
+    local blocks, count, matched, header = Blocks(built, text, frame.page, pageOnly, frame.pageModule ~= nil)
     for _, head in pairs(built.heads) do head:Hide() end
     -- Column-major, whole blocks in order: split where the taller column is shortest.
     local split, shortest, before = #blocks, math.huge, 0

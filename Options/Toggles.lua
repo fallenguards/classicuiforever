@@ -559,7 +559,7 @@ ns.TOGGLES = {
     { "communitiesNoGuildTab", L["OPT_communitiesNoGuildTab"], L["OPT_communitiesNoGuildTab_TIP"], parent = "communitiesButton",
         search = "communities tab no guild" },
 
-    { "padClassic", L["OPT_padClassic"], L["OPT_padClassic_TIP"], group = L["GROUP_GAMEPAD"], header = true,
+    { "padClassic", L["OPT_padClassic"], L["OPT_padClassic_TIP"], group = L["GROUP_GAMEPAD"], module = "Gamepad", header = true,
         search = "gamepad controller pad xbox playstation console triggers glyphs" },
     { "padTrigSwap", L["OPT_padTrigSwap"], L["OPT_padTrigSwap_TIP"], parent = "padClassic", sub = L["SUB_PAD_BARS"],
         search = "swap triggers lt rt left right bar 2 3 backwards" },

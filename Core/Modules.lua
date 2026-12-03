@@ -9,6 +9,9 @@ local L = ns.L
 -- setting from the core (Core/Core.lua KeyEffects: quest levels, colors, auto track) and the Bags page's bag bar (the band's).
 -- cvars: name -> the older builds' saved copy (a db key) and the value we wrote, or true when there is none.
 local MODULES = {
+    Gamepad = { addon = "ClassicUIForever_Gamepad", label = "GROUP_GAMEPAD",
+        keys = { padClassic = true, padCursorMenu = true, padCursorSticks = true, padFace = true, padFaceAbove = true, padFaceBar = true, padFaceLeft = true, padFaceRight = true, padGlowDim = true, padGlowLit = true, padGlowOff = true, padGroupsBars = true, padGroupsCustom = true, padGroupsRun = true, padInteract = true, padMarkBoth = true, padMarkIcon = true, padMarkNone = true, padMarkPlate = true, padRangeFar = true, padRangeNear = true, padRangeNormal = true, padTargetCone = true, padTargetGamepad = true, padTargetLock = true, padTargetTab = true, padTrigSwap = true },
+        cvars = {} },
     UnitFrames = { addon = "ClassicUIForever_UnitFrames", label = "GROUP_UNIT_FRAMES",
         keys = { barUnitTips = true, buffArrow = true, buffArrowHidden = true, buffArrowHover = true, buffArrowShown = true, castBarInterrupter = true, castBarShake = true, castBars = true, classColorHealth = true, classColorHealthEnemies = true, classColorHealthFocus = true, classColorHealthFriends = true, classColorHealthPlayer = true, classColorHealthTarget = true, classColorNames = true, classColorNamesEnemies = true, classColorNamesFocus = true, classColorNamesFriends = true, classColorNamesPlayer = true, classColorNamesTarget = true, classicStatusFont = true, comboPoints = true, damageFlash = true, druidMana = true, druidManaGlowAround = true, druidManaGlowBehind = true, druidManaGlowOver = true, eliteFrameFocus = true, eliteFramePlayer = true, eliteFrameTarget = true, eliteFrames = true, eliteUnitNPCs = true, eliteUnitPlayers = true, hideCombatGlow = true, hideFrameHint = true, hideThreatGlow = true, honorBadge = true, hoverBothNumbers = true, mirrorTimers = true, nameBoxFocus = true, nameBoxPlayer = true, nameBoxTarget = true, plainNumbers = true, raidManagerEdge = true, raidManagerHover = true, resourceDisplay = true, swingFlash = true, swingTimers = true, thickHealth = true, thickHealthFocus = true, thickHealthMana = true, thickHealthName = true, thickHealthPlayer = true, thickHealthTarget = true, threatNumber = true, threatNumberGrouped = true, unitFrameBoss = true, unitFrameFocus = true, unitFrameParty = true, unitFramePet = true, unitFramePlayer = true, unitFrameTarget = true, unitFrames = true },
         cvars = {} },
@@ -232,11 +235,19 @@ end
 
 -- Off as if each of its rows were turned off (their own restores, older builds' saved values included, as before),
 -- then whatever the ledger holds for it. Its writers stand down for the rest of the session.
+-- A module's own hand-back beyond its rows' restores (the Gamepad layer's engine settings): run as it is handed back.
+local handBacks = {}
+function ns.OnModuleHandBack(id, fn)
+    handBacks[id] = handBacks[id] or {}
+    table.insert(handBacks[id], fn)
+end
+
 function ns.ModuleHandBack(id)
     released[id] = true
     for _, mod in ipairs(ns.modules) do
         if moduleOfKey[mod.key] == id and mod.restore then ns.SafeCall(mod.restore) end
     end
+    for _, fn in ipairs(handBacks[id] or {}) do ns.SafeCall(fn) end
     RestoreWhere(function(owner) return owner == id end)
 end
 

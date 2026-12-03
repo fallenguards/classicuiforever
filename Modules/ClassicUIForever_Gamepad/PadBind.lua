@@ -708,3 +708,6 @@ ns.OnToggle(function(key)
     ns.WhenCalm("padClassic.cvars", function() PadCVars(ns.db.padClassic == true) end)
     PadSync()
 end)
+
+-- The Gamepad module turned off: the engine settings the layer wrote go back with it (Core/Modules.lua ns.ModuleHandBack).
+ns.OnModuleHandBack("Gamepad", function() PadCVars(false) end)
