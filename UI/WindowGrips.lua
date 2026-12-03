@@ -96,7 +96,7 @@ end
 
 local function DefaultSize(entry)
     -- The map's reset takes its combined layout's share back too.
-    if entry.quests then ns.MapCombined.Reset() end
+    if entry.quests and ns.MapCombined then ns.MapCombined.Reset() end
     local scales, key = W.Scales(), W.SizeKey(entry)
     if scales[key] == nil then return end
     scales[key] = nil

@@ -34,7 +34,7 @@
     "THROTTLEFRAME": {
       "Character/CharacterLists.lua": 1,
       "Character/ReputationDetail.lua": 1,
-      "Quest/QuestLogWindow.lua": 1,
+      "Modules/ClassicUIForever_Windows/QuestLogWindow.lua": 1,
       "Skills/Talents.lua": 1,
       "Skills/Trainer.lua": 1,
       "UI/ListPieces.lua": 1,
@@ -112,7 +112,7 @@
       "Character/StatPanes.lua": 2,
       "Modules/ClassicUIForever_Minimap/Minimap.lua": 1,
       "Quest/QuestMapPane.lua": 1,
-      "Quest/QuestTracker.lua": 2,
+      "Modules/ClassicUIForever_Windows/QuestTracker.lua": 2,
       "Skills/Talents.lua": 1,
       "Skills/TradeSkill.lua": 1,
       "Social/GuildOpeners.lua": 3,

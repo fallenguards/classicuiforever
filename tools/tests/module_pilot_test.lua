@@ -95,7 +95,7 @@ local function Session(attached)
     function ns.ReloadForLayout() reloads = reloads + 1 end
     function ns.Popup(name, def) popups[name] = def end
     function ns.BeingTurnedOff() return suiteOff == true end
-    function StaticPopup_Show(name, _, _, data) popups.shown, popups.data = name, data end
+    function StaticPopup_Show(name, text, _, data) popups.shown, popups.text, popups.data = name, text, data end
     ns.RELOAD_KEYS = {}
     ns.db, ns.ready = saved, true
     if attached then
@@ -447,6 +447,27 @@ Check(offAsk.data == "Nameplates" and chatAsk.data == "Chat", "each question car
 popups[offAsk.name].OnAccept(nil, offAsk.data)
 Check(State(ADDON, me) == 0 and State("ClassicUIForever_Chat", me) == 2,
     "answering the first turns off its own module, never the other's")
+
+------------------------------------------------------------------ a module of several pages
+
+Session(true)
+ns.L.MODULE_PAGES, ns.L.MODULE_NAME_WINDOWS = "pages: %s", "Windows and Menus"
+ns.TOGGLES = { { "questLog", "Quest log", group = "Quests", module = "Windows" },
+    { "characterSheet", "Character", group = "Character", module = "Windows" },
+    { "namePlates", "Nameplates", group = "Nameplates", module = "Nameplates" } }
+ns.AskModuleSwitch("Windows", false)
+Check(popups.data == "Windows" and popups.text:find("pages: Quests, Character", 1, true) ~= nil,
+    "turning off a module of several pages names every page it holds (" .. tostring(popups.text) .. ")")
+ns.AskModuleSwitch("Nameplates", false)
+Check(not popups.text:find("pages:", 1, true), "a one-page module's question lists no pages")
+LoadHeader()
+frame.page = "Character"
+O.ModuleHeader(frame, true)
+Check(frame.moduleState.text:find("^Windows and Menus: ") ~= nil and frame.pageModule == "Windows",
+    "a page of a bigger module says which module its button turns (" .. tostring(frame.moduleState.text) .. ")")
+frame.page = "Nameplates"
+O.ModuleHeader(frame, true)
+Check(not frame.moduleState.text:find(":", 1, true), "a one-page module's header needs no name")
 
 ------------------------------------------------------------------ a missing module folder
 

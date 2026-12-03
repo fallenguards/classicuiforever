@@ -17,7 +17,8 @@ local function Check(ok, what)
 end
 
 local ns = { L = setmetatable({}, { __index = function(_, k) return k end }), OnForever = function() return true end,
-    db = { worldMap = false }, ModuleInForce = function() return false end, panels = { Dressing = function() return false end } }
+    db = { worldMap = false }, ModuleInForce = function() return false end, panels = { Dressing = function() return false end },
+    ModuleKeyOff = function() return false end }
 assert(loadfile(ROOT .. "/UI/WindowList.lua"))("ClassicUIForever", ns)
 
 local seen = 0
@@ -42,6 +43,14 @@ ns.panels.Dressing = function(key) return key == "panelSocial" end
 Check(byKey.social.dressed() and not byKey.questGiver.dressed(), "Classic style windows' social box dresses social alone")
 ns.db.worldMap = true
 Check(byKey.map.dressed(), "the classic map dresses the map")
+-- A module addon off: its windows and pieces are the game's (World Map), or have no frame of ours (the quest watch).
+ns.ModuleKeyOff = function(key) return key == "worldMap" end
+Check(not byKey.map.dressed(), "the World Map module off: the map is the game's, none of our place or size on it")
+ns.ModuleKeyOff = function() return false end
+Check(not byKey.questWatch.dressed(), "the quest watch has no box without its module's layer")
+ns.LayQuestWatch = function() end
+Check(byKey.questWatch.dressed(), "and has it with the module loaded")
+ns.LayQuestWatch = nil
 -- The shop and the trainer: sized and placed by the player only while their own restyle is on.
 ns.panels.Dressing = function(key) return key == "panelMerchant" end
 Check(byKey.merchant and byKey.merchant.dressed() and not byKey.trainer.dressed(), "the shop's box dresses the shop alone")

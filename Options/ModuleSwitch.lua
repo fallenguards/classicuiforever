@@ -55,6 +55,8 @@ function O.ModuleHeader(frame, toggles)
         text, color, label = live and L["MODULE_OFF_NEXT"] or L["MODULE_IS_OFF"], live and MODULE_YELLOW or MODULE_RED,
             L["MODULE_TURN_ON"]
     end
+    -- A module of several pages: the state says which module the button turns.
+    if #ns.ModulePages(id) > 1 then text = ns.ModuleName(id) .. ": " .. text end
     frame.moduleState:SetText(text)
     frame.moduleState:SetTextColor(color[1], color[2], color[3])
     frame.moduleSwitch:SetText(label)

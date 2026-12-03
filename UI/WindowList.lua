@@ -56,7 +56,7 @@ ns.WINDOW_LIST = {
         follows = "spellBook", followX = 0, followY = 0, followSize = true },
     { key = "questLog", label = L["UI_QUEST_LOG"], name = "ForeverClassicUIQuestLog", w = 349, h = 437, cut = { 35, 75 } },
     { key = "map", label = L["UI_WORLD_MAP"], name = "WorldMapFrame", w = 1035, h = 534, stripH = 24, toggle = "mapUnlocked",
-        quests = true, dressed = function() return ns.db.worldMap ~= false end },
+        quests = true, dressed = function() return ns.db.worldMap ~= false and not ns.ModuleKeyOff("worldMap") end },
     { key = "calendar", label = L["UI_CALENDAR"], name = "ForeverClassicUICalendarHome", w = 28, h = 28, section = L["UI_MINIMAP"],
         piece = true, ringKey = "calendarAngle", ringIf = "calendarRing", fixedIf = "calendarBehind", choice = "calendarSpot",
         choiceLabel = L["UI_MODE"], stays = true, switch = "calendarSnap", switchLabel = SNAP },
@@ -99,8 +99,9 @@ ns.WINDOW_LIST = {
         section = L["UI_MINIMAP"], piece = true, ringKey = "minimapCollectorAngle", choice = "addonBagShow", choiceLabel = L["UI_SHOW"],
         ringIf = "minimapCollectorSnap", switch = "minimapCollectorSnap", switchLabel = SNAP },
     -- Era's quest watch (Quest/QuestWatch.lua), under the minimap until placed.
+    -- Laid by the Quests module (Quest/QuestWatch.lua): no box without it.
     { key = "questWatch", label = L["UI_QUEST_WATCH"], name = "ForeverClassicUIQuestWatch", w = 200, h = 80, piece = true,
-        section = L["UI_QUEST_WATCH"] },
+        section = L["UI_QUEST_WATCH"], dressed = function() return ns.LayQuestWatch ~= nil end },
     -- The classic bar's gryphons (Bar/BandArt.lua), on the band ends until placed.
     { key = "gryphonLeft", label = L["UI_GRYPHON_LEFT"], name = "ForeverClassicUIGryphonLeft", w = 128, h = 128,
         piece = true, gameEdit = true, choice = "gryphonLeftShow", choiceLabel = L["UI_SHOW"], note = GryphonNote },

@@ -94,13 +94,13 @@ Check(Source("Core/Core.lua"):find('if key == "questColors" and ns.OnForever() t
     "a click on the row writes the game's filter, on Forever only")
 Check(Source("Core/Core.lua"):find('if key == "questAutoTrack" then ns.SetCVarOrHold("autoQuestWatch",', 1, true) ~= nil,
     "a click on Automatic quest tracking writes the game's setting")
-Check(Source("Quest/QuestLogWindow.lua"):find('name ~= "autoQuestWatch" then return end', 1, true) ~= nil,
+Check(Source("Modules/ClassicUIForever_Windows/QuestLogWindow.lua"):find('name ~= "autoQuestWatch" then return end', 1, true) ~= nil,
     "Automatic quest tracking follows the setting changed elsewhere")
 Check(toggles:find('{ "questAutoTrack", L["OPT_questAutoTrack"], L["OPT_questAutoTrack_TIP"],', 1, true) ~= nil,
     "the Quests page has the Automatic quest tracking row")
 Check(Source("Options/Welcome.lua"):find('target == "questcolors" then\n%s*ns.OpenOptionsAt%("questColors"%)') ~= nil,
     "the chat line's link opens the options at the row")
-Check(Source("Quest/QuestLogWindow.lua"):find("QL.SayColorsOff()", 1, true) ~= nil, "the quest log's open says it")
+Check(Source("Modules/ClassicUIForever_Windows/QuestLogWindow.lua"):find("QL.SayColorsOff()", 1, true) ~= nil, "the quest log's open says it")
 local help = Source("Options/HelpPanes.lua")
 Check(help:find('{ "FAQ_QUESTCOLORS_Q", "FAQ_QUESTCOLORS_A", on = "forever", needs = { "questColors" }', 1, true) ~= nil,
     "the FAQ answers it")

@@ -101,8 +101,8 @@ local listNs = { QuestTitlesColored = function() return true end,
     end }
 local listEnv = setmetatable({ ns = listNs,
     C_QuestLog = { GetQuestDifficultyLevel = function(questID) return questID == 101 and 12 or 0 end } }, { __index = _G })
-local Tracker = assert(load("local ns = ...\n" .. Cut("/Quest/QuestTracker.lua", "local function QuestLevelAndColor(block)",
-    "local function QuestLevelAndColor(block)") .. "\nreturn QuestLevelAndColor", "@Quest/QuestTracker.lua", "t", listEnv))(listNs)
+local Tracker = assert(load("local ns = ...\n" .. Cut("/Modules/ClassicUIForever_Windows/QuestTracker.lua", "local function QuestLevelAndColor(block)",
+    "local function QuestLevelAndColor(block)") .. "\nreturn QuestLevelAndColor", "@Modules/ClassicUIForever_Windows/QuestTracker.lua", "t", listEnv))(listNs)
 got = nil
 Tracker({ id = 101 })
 Check(got and got[1] == 12 and got[2] == 101, "the tracker asks by the quest, with its level")

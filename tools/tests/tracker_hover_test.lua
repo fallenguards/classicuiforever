@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the classic look's colors on the game's objective tracker (Quest/QuestTracker.lua).
+-- Offline test under Lua 5.4 for the classic look's colors on the game's objective tracker (Modules/ClassicUIForever_Windows/QuestTracker.lua).
 -- The game highlights a block under the mouse and, as the mouse leaves, writes its own title and line colors back:
 -- ours go on again then, and under the mouse the game's highlight stays. A title has its level color only while
 -- Forever's map filter Quest Difficulty Color is on (gold when off), and a change of that filter or of Show Quest
@@ -19,7 +19,7 @@ local function Check(ok, what)
 end
 
 local function Cut(from, to)
-    local handle = assert(io.open(ROOT .. "/Quest/QuestTracker.lua", "r"))
+    local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/QuestTracker.lua", "r"))
     local source = handle:read("a")
     handle:close()
     local first = source:find(from, 1, true)

@@ -111,7 +111,7 @@ ALLOWED_SITES = {
     # By list name (or the first UNIT_ event of a literal): why every unit's copy is wanted or cheap.
     "UNITEVENTS": {
         "Bar/BandBottom.lua:RESTAND_EVENTS": "UNIT_TARGETABLE_CHANGED is rare; it only re-stands the band container",
-        "Quest/QuestLogWindow.lua:LOG_EVENTS": "other units only mark the party counts, and only while the log shows",
+        "Modules/ClassicUIForever_Windows/QuestLogWindow.lua:LOG_EVENTS": "other units only mark the party counts, and only while the log shows",
         "Units/HoverNumbers.lua:HOVER_EVENTS": "registered only while a hover number shows; HoverRefresh matches the unit",
         "Units/LastNames.lua:TRIM_EVENTS": "only with Hide Last Names on; the trim is keyed per frame",
         "Units/LastNames.lua:NAME_EVENTS": "only with Hide Last Names on; a unit's event re-trims only its own texts",
@@ -835,6 +835,7 @@ def onupdate_lines(lx):
 
 # A module addon's files keep the folder rules of the folders they came from (the same code, moved).
 MODULE_ORIGIN = {
+    "ClassicUIForever_Windows": ("Quest/",),
     "ClassicUIForever_Minimap": ("Map/",),
     "ClassicUIForever_Nameplates": ("Units/",),
     "ClassicUIForever_Chat": ("Windows/",),

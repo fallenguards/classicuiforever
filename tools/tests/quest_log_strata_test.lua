@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the quest log's strata (Quest/QuestLogWindow.lua Build): it was HIGH, so no game
+-- Offline test under Lua 5.4 for the quest log's strata (Modules/ClassicUIForever_Windows/QuestLogWindow.lua Build): it was HIGH, so no game
 -- window (MEDIUM; a click raises one only within its strata) could be dragged over it, and its secure pads sat on
 -- DIALOG over whatever covered its buttons (his report 2026-11-24). Then 0.65.0's MEDIUM pads sat under the raised
 -- log and Share Quest stopped sharing (a player's report, /fcuidev questpads FAIL): each pad must ride over the log
@@ -71,10 +71,10 @@ rawset(env, "UIParent", Frame(nil, nil))
 rawset(env, "InCombatLockdown", function() return false end)
 rawset(env, "CreateFrame", function(_, name, parent) return Frame(name, type(parent) == "table" and parent or nil) end)
 
-local handle = assert(io.open(ROOT .. "/Quest/QuestLogWindow.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/QuestLogWindow.lua", "r"))
 local source = handle:read("a")
 handle:close()
-assert(load(source, "@Quest/QuestLogWindow.lua", "t", env))("ClassicUIForever", ns)
+assert(load(source, "@Modules/ClassicUIForever_Windows/QuestLogWindow.lua", "t", env))("ClassicUIForever", ns)
 -- What runs after Build (the first fill) may trip on the stand-ins; the window and its pads are made by then.
 pcall(ns.ShowQuestLog)
 

@@ -5,8 +5,13 @@ local L = ns.L
 -- for this character; that list is the switch. Desired (the list), running (attached) and each owned setting's
 -- outcome (the ledger) stay apart. A module's game settings go back through the ledger when it is turned off.
 
+-- keys: the settings that need the module's code (grayed while it is off); a page's rows that only mirror a game
+-- setting from the core (Core/Core.lua KeyEffects: quest levels, colors, auto track) stay out and stay usable.
 -- cvars: name -> the older builds' saved copy (a db key) and the value we wrote, or true when there is none.
 local MODULES = {
+    Windows = { addon = "ClassicUIForever_Windows", label = "MODULE_NAME_WINDOWS",
+        keys = { gameObjectiveTracker = true, hideObjectiveTracker = true, hideTrackerHeader = true, questLog = true, questLogDual = true, questLogSearch = true, questTracker = true, questWatch = true },
+        cvars = {} },
     Minimap = { addon = "ClassicUIForever_Minimap", label = "GROUP_MINIMAP",
         keys = { calendarBehind = true, calendarRing = true, calendarZone = true, characterMinimapButton = true, collectionsMinimapButton = true, gameMenuMinimapButton = true, guildMinimapButton = true, helpMinimapButton = true, hideBorderAddons = true, hideBorderCalendar = true, hideBorderClock = true, hideBorderDayNight = true, hideBorderIcons = true, hideBorderMail = true, hideBorderTracking = true, hideBorderZoom = true, hideButtonBorders = true, hideMinimapAddonButtons = true, hideMinimapBorder = true, hideMinimapCalendar = true, hideMinimapClock = true, hideMinimapCoords = true, hideMinimapDiel = true, hideMinimapHeader = true, hideMinimapMail = true, hideMinimapNorth = true, hideMinimapTracking = true, hideMinimapTrackingIcon = true, hideMinimapZone = true, hideMinimapZoomIn = true, hideMinimapZoomOut = true, hoverAddonBag = true, hoverGroupFinderButton = true, hoverMinimapAddonButtons = true, hoverMinimapCalendar = true, hoverMinimapClock = true, hoverMinimapCoords = true, hoverMinimapDiel = true, hoverMinimapMail = true, hoverMinimapTracking = true, hoverMinimapTrackingIcon = true, hoverMinimapZone = true, hoverMinimapZoomIn = true, hoverMinimapZoomOut = true, legacyMinimapButton = true, lfgMinimapButton = true, microMinimapButtons = true, minimap = true, minimapButton = true, minimapCollector = true, minimapShiftDrag = true, minimapSquare = true, minimapToggleButton = true, professionsMinimapButton = true, questLogMinimapButton = true, shopMinimapButton = true, showAddonBag = true, showGroupFinderButton = true, showMinimapAddonButtons = true, showMinimapCalendar = true, showMinimapClock = true, showMinimapCoords = true, showMinimapDiel = true, showMinimapMail = true, showMinimapTracking = true, showMinimapTrackingIcon = true, showMinimapZone = true, showMinimapZoomIn = true, showMinimapZoomOut = true, spellbookMinimapButton = true, talentsMinimapButton = true, trackingSameSize = true, worldMapMinimapButton = true },
         cvars = {} },
@@ -294,17 +299,28 @@ local function MakePopups()
         OnAccept = function(_, id) if id then ns.SwitchModule(id, true) end end })
 end
 
--- The options box's click: nothing changes until the popup's button.
+-- A module's name, and the options pages it holds (each page's group row names its module, Options/Toggles.lua).
+function ns.ModuleName(id)
+    local m = MODULES[id]
+    return m and L[m.label] or id
+end
+function ns.ModulePages(id)
+    local pages = {}
+    for _, entry in ipairs(ns.TOGGLES or {}) do
+        if entry.module == id and entry.group then pages[#pages + 1] = entry.group end
+    end
+    return pages
+end
+
+-- The options box's click: nothing changes until the popup's button. A module of several pages names them.
 function ns.AskModuleSwitch(id, on)
     local m = MODULES[id]
     if not m or InCombatLockdown() then return end
     MakePopups()
-    local name = L[m.label] or id
-    if on then
-        StaticPopup_Show("FCUI_MODULE_ON", L["MODULE_ON_ASK"]:format(name), nil, id)
-    else
-        StaticPopup_Show("FCUI_MODULE_OFF", L["MODULE_OFF_ASK"]:format(name), nil, id)
-    end
+    local text = L[on and "MODULE_ON_ASK" or "MODULE_OFF_ASK"]:format(ns.ModuleName(id))
+    local pages = ns.ModulePages(id)
+    if #pages > 1 then text = text .. "\n\n" .. L["MODULE_PAGES"]:format(table.concat(pages, ", ")) end
+    StaticPopup_Show(on and "FCUI_MODULE_ON" or "FCUI_MODULE_OFF", text, nil, id)
 end
 
 ------------------------------------------------------------------ the session's end

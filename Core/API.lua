@@ -34,10 +34,11 @@ local WINDOWS = {
     questLog = {
         -- arg: a quest ID to select.
         open = function(questID)
+            if not ns.ShowQuestLog then return false end   -- the Quests module off
             ns.ShowQuestLog(questID)
             return Shown(ns.QL.Frame())
         end,
-        frame = function() return ns.QL and ns.QL.Frame() end,
+        frame = function() return ns.QL and ns.QL.Frame and ns.QL.Frame() end,
         parts = { abandon = "abandon", share = "share", close = "close" },
     },
     spellBook = {
@@ -173,12 +174,12 @@ local WINDOWS = {
     worldMap = {
         -- No open: the game's own key and button. The frame: the Era border drawn now, its right edge the art's outer
         -- edge (the quest pane counted); nil in the game's own look.
-        frame = function() return ns.ClassicMapBorder() end,
+        frame = function() return ns.ClassicMapBorder and ns.ClassicMapBorder() end,
         parts = {},
     },
     questWatch = {
         -- No open: the Era quest watch shows while picked and anything is in it. Room for a block: API.WatchRoom.
-        frame = function() return ns.QuestWatchFrame() end,
+        frame = function() return ns.QuestWatchFrame and ns.QuestWatchFrame() end,
         parts = {},
     },
     whoList = {
@@ -243,6 +244,7 @@ end
 -- block a side: height and width in the watch's scale, height nil gives it back. The block draws itself at
 -- GetFrame("questWatch")'s top left or bottom left; false while the watch is not the pick.
 function API.WatchRoom(side, height, width)
+    if not ns.QuestWatchRoom then return false end   -- the Quests module off: no watch of ours
     return ns.QuestWatchRoom(side, height, width)
 end
 

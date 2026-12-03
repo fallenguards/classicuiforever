@@ -312,7 +312,7 @@ end
 
 -- The placeholder's size in the window's own units: as drawn, the map (Era's or the client's) in the width picked.
 local function PreviewSize(entry, frame)
-    if entry.quests then
+    if entry.quests and ns.ClassicMapSize then
         local w, h, quests = ns.ClassicMapSize()
         return w + (mapOnly and 0 or quests), h
     end

@@ -1,4 +1,4 @@
--- Offline tests for Quest/QuestWatch.lua under Lua 5.4: Classic Era's quest watch lines over the game's watch list.
+-- Offline tests for Modules/ClassicUIForever_Windows/QuestWatch.lua under Lua 5.4: Classic Era's quest watch lines over the game's watch list.
 -- Run from the addon root: lua tools/tests/quest_watch_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
 -- luacheck: ignore 111 112 113 121 212
@@ -78,7 +78,7 @@ local ns = {
     TOGGLE_RADIO = {},
     Sched = { OnVisible = noop },
 }
-assert(loadfile(ROOT .. "/Quest/QuestWatch.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/QuestWatch.lua"))("ClassicUIForever", ns)
 assert(loadfile(ROOT .. "/Core/Upgrades.lua"))("ClassicUIForever", ns)
 apply()
 

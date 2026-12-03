@@ -1,4 +1,4 @@
--- Offline tests for Quest/QuestLogShare.lua under Lua 5.4: one press of the quest log's Share runs the whole macro against
+-- Offline tests for Modules/ClassicUIForever_Windows/QuestLogShare.lua under Lua 5.4: one press of the quest log's Share runs the whole macro against
 -- a stub of the game's map as the client behaves: the map opens in its saved mode, every map open folds the headers of
 -- other zones, a header's click only marks it, the Back button draws the rows again at once, and the map's toggle shuts
 -- it only from a state the game agrees to. Run from the addon root: lua tools/tests/quest_share_test.lua.
@@ -153,7 +153,7 @@ local ns = {
     GetCVar = function(name) return game.cvars[name] end,
     SayNotInCombat = function() errors[#errors + 1] = "not in combat" end,
 }
-assert(loadfile(ROOT .. "/Quest/QuestLogShare.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/QuestLogShare.lua"))("ClassicUIForever", ns)
 local QL = ns.QL
 
 -- One press of the pad: the placer's macro text, each /click in order, then the pad's after.

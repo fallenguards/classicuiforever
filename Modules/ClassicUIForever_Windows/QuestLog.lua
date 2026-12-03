@@ -30,7 +30,7 @@ end
 local function QuestDetailsOpened(questID)
     if not QL.active then return end
     -- The combined map up: picked in its own list, the map stays.
-    if ns.QuestMapList.Take(questID) then return end
+    if ns.QuestMapList and ns.QuestMapList.Take(questID) then return end
     if WorldMapFrame and WorldMapFrame:IsShown() then ns.HidePanel(WorldMapFrame) end
     ns.ShowQuestLog(questID)
 end

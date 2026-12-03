@@ -480,7 +480,7 @@ ns.TOGGLES = {
         hideIf = OnRetail, search = "craftsman writ crafting profession daily quest marker objectives customer delivery" },
     { "mapUnlocked", L["OPT_mapUnlocked"], L["OPT_mapUnlocked_TIP"], search = "move map lock", needs = "worldMap" },
 
-    { "questLog", L["OPT_questLog"], L["OPT_questLog_TIP"], group = L["GROUP_QUESTS"] },
+    { "questLog", L["OPT_questLog"], L["OPT_questLog_TIP"], group = L["GROUP_QUESTS"], module = "Windows" },
     { "questLogDual", L["OPT_questLogDual"], L["OPT_questLogDual_TIP"], parent = "questLog" },
     { "questLogSearch", L["OPT_questLogSearch"], L["OPT_questLogSearch_TIP"], parent = "questLogDual",
         search = "quest log search find filter box" },
