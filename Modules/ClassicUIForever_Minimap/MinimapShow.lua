@@ -6,8 +6,8 @@ local _, ns = ...
 local MM = ns.MM
 
 local ADDON_ID = "MinimapAddonButtons"
--- Our options button's key among the addon buttons' picks.
-MM.OUR_BUTTON = "ForeverClassicUIMinimapButton"
+-- Our options button's key among the addon buttons' picks (the core's: its old-save step reads the same one).
+MM.OUR_BUTTON = ns.MINIMAP_OUR_BUTTON
 local PICK_STATE = { show = false, hover = "hover", hide = "hide" }
 
 -- "hide", "hover" or nil (shown).

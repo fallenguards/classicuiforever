@@ -19,11 +19,17 @@ end
 
 local ns = { MM = {}, L = setmetatable({}, { __index = function(_, key) return key end }) }
 function ns.OnToggle() end
+assert(loadfile(ROOT .. "/Core/Upgrades.lua"))("ClassicUIForever", ns)
 assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Minimap/MinimapShow.lua"))("ClassicUIForever", ns)
 assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Minimap/MinimapButtonPicks.lua"))("ClassicUIForever", ns)
-assert(loadfile(ROOT .. "/Core/Upgrades.lua"))("ClassicUIForever", ns)
 local MM = ns.MM
 local OUR = MM.OUR_BUTTON
+-- One name: the core's old-save step, the module's key and the button's own frame name.
+local buttonFile = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Minimap/MinimapButton.lua", "r"))
+local buttonSource = buttonFile:read("a")
+buttonFile:close()
+Check(OUR == "ForeverClassicUIMinimapButton" and OUR == ns.MINIMAP_OUR_BUTTON, "the module's key is the core's")
+Check(buttonSource:find('name = "' .. OUR .. '",', 1, true) ~= nil, "and the button's frame carries that name")
 
 -- A button's state: its own pick, else Addon buttons'; all shown in the addon bag; hidden with the minimap closed.
 ns.db = { showMinimapAddonButtons = true }

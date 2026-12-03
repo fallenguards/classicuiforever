@@ -4,14 +4,16 @@ local _, ns = ...
 -- core: a module addon's files load after that, and its settings in the account and profiles upgrade even while it
 -- is off. Each takes the account and every profile from one dbVersion to the next.
 
--- The windows Classic style windows dressed at dbVersion 19 (Windows/Panels.lua WINDOWS, the keyed entries).
+-- The windows Classic style windows dressed at dbVersion 19 (the Windows module's Panels.lua WINDOWS, its keyed
+-- entries; tools/tests/windows_switch_test.lua holds the two lists equal).
 local GAME_WINDOW_KEYS = { "panelMerchant", "panelMail", "panelSocial", "panelChannels", "panelQuest",
     "panelGossip", "panelTrade", "panelTaxi", "panelDressUp", "panelStable", "panelBooks", "panelTabard",
     "panelCharter", "panelGuildControl", "panelBank", "panelInspect", "panelMacros", "panelAuction",
     "panelCommunities", "panelJournal", "panelAchievements", "panelGuildBank", "panelCalendar", "panelSocketing",
     "panelAddons", "panelHelp", "panelClock", "panelClickBinding", "panelCooldowns", "panelLootHistory" }
--- Our options button's name among the minimap's addon buttons (Map/MinimapShow.lua MM.OUR_BUTTON).
+-- Our options button's name among the minimap's addon buttons: the one value, the Minimap module's MM.OUR_BUTTON too.
 local OUR_BUTTON = "ForeverClassicUIMinimapButton"
+ns.MINIMAP_OUR_BUTTON = OUR_BUTTON
 -- The minimap's pieces with a Show, Hover and Hide pick (Map/Minimap.lua).
 ns.MINIMAP_SHOW_IDS = { "MinimapZone", "MinimapTracking", "MinimapTrackingIcon", "MinimapMail", "MinimapZoomIn", "MinimapZoomOut",
     "MinimapClock", "MinimapDiel", "MinimapCalendar", "MinimapCoords", "MinimapDifficulty", "MinimapAddonButtons" }
