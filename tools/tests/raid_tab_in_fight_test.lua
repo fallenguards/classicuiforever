@@ -106,6 +106,7 @@ end
 
 local UIParent = NewFrame("UIParent")
 local made = {}   -- every frame the files make, in order, with its template
+local padWraps = {}   -- every secure wrap the pads' file makes: { frame, script, body before, body after }
 local handlers = {}
 local function Fire(event)
     for _, fn in ipairs(handlers[event] or {}) do fn({ UnregisterAllEvents = function() end }, event) end
@@ -135,6 +136,7 @@ local function BaseNs()
 end
 local function Env(ns, extra)
     local env = setmetatable({ ns = ns, UIParent = UIParent, InCombatLockdown = function() return fight end,
+        SecureHandlerWrapScript = function(frame, script, _, pre, post) padWraps[#padWraps + 1] = { frame, script, pre, post } end,
         CreateFrame = function(_, name, parent, template)
             local frame = NewFrame(name, parent)
             frame.template = template
@@ -209,11 +211,39 @@ ns.PadCover(raidTab, true)
 Check(cover.shown, "its owner covers the sensor (the window shut in the fight)")
 ns.PadCover(raidTab, false)
 Check(not cover.shown, "and uncovers it (the window opened again)")
+-- The window shut with the mouse resting on the spot and the pad up: a cover raised then would end the sensor's
+-- hover with no motion, its code would not run and the pad would stay up under the cover for the rest of the fight.
+Hover("_onenter")
+sensor.hooks.OnEnter()
+ns.PadCover(raidTab, true)
+Check(pad.shown and not cover.shown, "the window shut under a resting mouse, the pad up: the cover waits")
+-- A press there meanwhile: the pad takes it and goes down with it (its press is off; the next click is the chat's).
+local wrapped
+for _, wrap in ipairs(padWraps) do
+    if wrap[1] == pad and wrap[2] == "OnClick" then wrapped = wrap end
+end
+Check(wrapped ~= nil, "a fight pad's press is wrapped; an everyday pad's is not")
+local function Press(down)
+    local pre = assert(load("local self, button, down, PlayerInCombat = ...\n" .. wrapped[3], "pre"))
+    local _, message = pre(pad, "LeftButton", down, function() return fight end)
+    if message ~= nil then assert(load("local self, message = ...\n" .. wrapped[4], "post"))(pad, message) end
+end
+Press(true)
+Check(pad.shown, "the press's down half leaves the pad up")
+Press(false)
+Check(not pad.shown, "the press takes the pad down with it")
+Hover("_onenter")
+sensor.hooks.OnLeave()
+Hover("_onleave")
+Check(not pad.shown and cover.shown, "the mouse goes: the pad down by the sensor's code, and the waiting cover goes up")
+ns.PadCover(raidTab, false)
 End()
 Check(pad.shown and not ns.PadFights(raidTab) and not sensor.shown and not cover.shown,
     "the fight over: an everyday pad again, the sensor and the cover put away")
 Hover("_onleave")
 Check(pad.shown, "out of a fight the sensor's code does nothing")
+Press(false)
+Check(pad.shown, "nor does a press take the pad down out of a fight")
 
 -- Its window shut as the fight starts: over the tab's place all the same, for the window opened in the fight.
 window.shown = false

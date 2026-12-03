@@ -116,8 +116,21 @@ end
 -- of ours over the sensor (motion, no click) keeps the sensor deaf while the pad's press is not wanted.
 local HOVER_SHOW = [[ if PlayerInCombat() then self:GetFrameRef("pad"):Show(true) end ]]
 local HOVER_HIDE = [[ if PlayerInCombat() then self:GetFrameRef("pad"):Hide(true) end ]]
-local hovers = {}   -- button -> { sensor, cover } of its fight pad
+-- The sensor's code runs only as the mouse moves on or off (the client's rule), so a pad brought up can outlast its
+-- window: a press in a fight takes the pad down with it, whatever came of the press.
+local PRESS_PRE = [[ if not down and PlayerInCombat() then return nil, "down" end ]]
+local PRESS_POST = [[ self:Hide(true) ]]
+local hoverHeader
+local hovers = {}   -- button -> { sensor, cover, inside, covered } of its fight pad
+-- The cover as its owner last asked. Not raised with the mouse on the sensor: that would end the sensor's hover with
+-- no motion, its code would not run and the pad would stay up under the cover; it goes up as the mouse leaves.
+local function LayCover(hover)
+    if hover.covered and hover.inside then return end
+    ns.SetShownIf(hover.cover, hover.covered == true)
+end
 local function FightHover(mapPad, button)
+    hoverHeader = hoverHeader or CreateFrame("Frame", nil, UIParent, "SecureHandlerBaseTemplate")
+    SecureHandlerWrapScript(mapPad, "OnClick", hoverHeader, PRESS_PRE, PRESS_POST)
     local sensor = CreateFrame("Frame", nil, UIParent, "SecureHandlerEnterLeaveTemplate")
     sensor:SetFrameRef("pad", mapPad)
     sensor:SetAttribute("_onenter", HOVER_SHOW)
@@ -128,11 +141,18 @@ local function FightHover(mapPad, button)
         part:SetMouseClickEnabled(false)
         part:Hide()
     end
-    -- The tab under shows the mouse on it, as under the pad's own hover.
-    sensor:HookScript("OnEnter", function() if button:IsVisible() then button:LockHighlight() end end)
-    sensor:HookScript("OnLeave", function() button:UnlockHighlight() end)
     local hover = { sensor = sensor, cover = cover }
     hovers[button] = hover
+    -- The tab under shows the mouse on it, as under the pad's own hover; and a cover waiting for the mouse to go.
+    sensor:HookScript("OnEnter", function()
+        hover.inside = true
+        if button:IsVisible() then button:LockHighlight() end
+    end)
+    sensor:HookScript("OnLeave", function()
+        hover.inside = false
+        button:UnlockHighlight()
+        LayCover(hover)
+    end)
     return hover
 end
 
@@ -149,12 +169,14 @@ local function StandHover(hover, mapPad, covered)
     end
     sensor:SetAttribute("_entered", nil)
     sensor:Show()
-    cover:SetShown(covered)
+    hover.inside, hover.covered = false, covered and true or false
+    cover:SetShown(hover.covered)
     mapPad:Hide()
 end
 
 local function LayHover(hover)
     if not hover then return end
+    hover.inside, hover.covered = false, false
     hover.cover:Hide()
     if not InCombatLockdown() and hover.sensor:IsShown() then hover.sensor:Hide() end
 end
@@ -163,7 +185,9 @@ end
 -- not wanted (its window shut, or stood elsewhere).
 function ns.PadCover(button, on)
     local hover = hovers[button]
-    if hover then ns.SetShownIf(hover.cover, on and true or false) end
+    if not hover then return end
+    hover.covered = on and true or false
+    LayCover(hover)
 end
 
 -- Why a fight pad does not stand as a fight starts (said in the dev log), nil when it does.
