@@ -127,7 +127,9 @@ do
         "@Modules/ClassicUIForever_ActionBars/BandBars.lua", "t", setmetatable({}, { __index = _G })))(ns, B, rowOf)
     local function Art(scale)
         local art = Row(scale)
-        function art:SetPoint(...) self.point = { ... } end
+        art.points = 0
+        function art:ClearAllPoints() self.points, self.point = 0, nil end
+        function art:SetPoint(...) self.points, self.point = self.points + 1, { ... } end
         return art
     end
     for _, by in ipairs({ "BOTTOM", "CENTER", "BOTTOMRIGHT", "TOPLEFT", "BOTTOMLEFT" }) do
@@ -150,10 +152,33 @@ do
     bar.points = 2
     B.HangArtOnBar(art, bar, -150, -4)
     Check(art.point[3] == "BOTTOMLEFT", "bar 1 hung by two points: on the corner")
+    -- A session's first layout: no size of ours yet as the art is hung, then bar 1's buttons are laid (which gives the
+    -- bar its size and keeps it) and the art is hung again, in that same pass. The client's size then, with no other
+    -- pass before the fight, must not move the band.
+    do
+        local first, band = Bar("BOTTOM", 900, 80, 562, 45), Art(0.9)
+        B.HangArtOnBar(band, first, -150, -4)
+        Check(band.point[3] == "BOTTOMLEFT", "the first pass, before bar 1 is sized: on the corner")
+        first.w, first.h = 498, 36                  -- LayoutButtons sizes the bar ...
+        rowOf[first] = { wide = 498, tall = 36 }    -- ... and keeps the size
+        B.HangArtOnBar(band, first, -150, -4)
+        Check(band.points == 1 and band.point[3] == "BOTTOM", "hung again in the same pass: one anchor, on the bar's own point")
+        local wantX, wantY = first:Spot("BOTTOMLEFT")
+        wantX, wantY = wantX - 150 * 0.9, wantY - 4 * 0.9
+        first.w, first.h = 562, 45                  -- the client's size in the fight, no pass of ours in between
+        local x, y = band:Corner()
+        Check(Near(x, wantX) and Near(y, wantY), string.format("the client's size after that one pass: the band stays (moved %.1f, %.1f)",
+            x - wantX, y - wantY))
+    end
     local classic = assert(io.open(ROOT .. "/Modules/ClassicUIForever_ActionBars/ClassicBar.lua", "r"))
     local text = classic:read("a")
     classic:close()
-    Check(text:find("B.HangArtOnBar(art, bar, -CurrentPlan().bar1X, -ROW_Y)", 1, true) ~= nil, "the band's layout hangs its art that way on a dragged bar 1")
+    local hang = "B.HangArtOnBar(art, bar, -CurrentPlan().bar1X, -ROW_Y)"
+    local firstHang = text:find(hang, 1, true)
+    local sized = text:find('LayoutButtons(bar, 1, "BOTTOMLEFT", art, "BOTTOMLEFT", CurrentPlan().bar1X, ROW_Y)', 1, true)
+    local secondHang = firstHang and text:find(hang, firstHang + 1, true)
+    Check(firstHang and sized and secondHang and firstHang < sized and sized < secondHang,
+        "the band's layout hangs its art on a dragged bar 1 before bar 1's buttons are laid and again after, with that pass's size")
     Check(source:find("if not held then hung.wide, hung.tall = wide, tall end", 1, true) ~= nil, "and the size we give a bar is kept for it")
 end
 

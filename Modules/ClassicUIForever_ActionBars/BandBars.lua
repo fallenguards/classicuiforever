@@ -178,11 +178,13 @@ end
 B.HangOnBar = HangOnBar
 
 -- The band's art on a bar 1 the player dragged, the same way: on the point the bar hangs by, the corner from the size
--- we last gave the bar; x, y (the art's units) from that corner. Before any size of ours, on the corner itself.
+-- we gave the bar; x, y (the art's units) from that corner. Before any size of ours, on the corner itself: the band's
+-- layout hangs it there first and again once bar 1's buttons are laid, with that pass's size (ClassicBar.lua).
 function B.HangArtOnBar(art, bar, x, y)
     local hung = rowOf[bar]
     local by = bar:GetNumPoints() == 1 and bar:GetPoint(1) or nil
     local k = bar:GetEffectiveScale() / art:GetEffectiveScale()
+    art:ClearAllPoints()
     if not (hung and hung.wide) or type(by) ~= "string" or ns.IsSecret(by) or ns.IsSecret(k) then
         art:SetPoint("BOTTOMLEFT", bar, "BOTTOMLEFT", x, y)
         return

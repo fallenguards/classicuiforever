@@ -200,6 +200,9 @@ local function Layout()
     if bar.HorizontalDividersPool then bar.HorizontalDividersPool:ReleaseAll() end
     if bar.VerticalDividersPool then bar.VerticalDividersPool:ReleaseAll() end
     LayoutButtons(bar, 1, "BOTTOMLEFT", art, "BOTTOMLEFT", CurrentPlan().bar1X, ROW_Y)
+    -- Hung again with the size this pass just gave bar 1: a session's first pass had none to hang by, and may be the
+    -- only one before a fight.
+    if moved or bar.isDragging then B.HangArtOnBar(art, bar, -CurrentPlan().bar1X, -ROW_Y) end
     LayoutPageArrows(bar)
 
     local lower, upper = MultiBarBottomLeft, MultiBarBottomRight
