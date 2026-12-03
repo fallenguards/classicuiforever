@@ -177,6 +177,20 @@ local function HangOnBar(row, bar, corner, wide, tall)
 end
 B.HangOnBar = HangOnBar
 
+-- The band's art on a bar 1 the player dragged, the same way: on the point the bar hangs by, the corner from the size
+-- we last gave the bar; x, y (the art's units) from that corner. Before any size of ours, on the corner itself.
+function B.HangArtOnBar(art, bar, x, y)
+    local hung = rowOf[bar]
+    local by = bar:GetNumPoints() == 1 and bar:GetPoint(1) or nil
+    local k = bar:GetEffectiveScale() / art:GetEffectiveScale()
+    if not (hung and hung.wide) or type(by) ~= "string" or ns.IsSecret(by) or ns.IsSecret(k) then
+        art:SetPoint("BOTTOMLEFT", bar, "BOTTOMLEFT", x, y)
+        return
+    end
+    local byX, byY = Share(by)
+    art:SetPoint("BOTTOMLEFT", bar, by, x - byX * hung.wide * k, y - byY * hung.tall * k)
+end
+
 -- One bar's buttons in a 1.x row or column: containers on a scaled row frame, so buttons come out 36 px (30 on pet/stance),
 -- 6 apart and the bar's Icon Padding more.
 local function LayoutButtons(bar, rowIndex, point, relTo, relPoint, x, y, vertical, pitch, target, origin, rows)
@@ -250,6 +264,8 @@ local function LayoutButtons(bar, rowIndex, point, relTo, relPoint, x, y, vertic
             Remember(bar)
             bar:SetSize(wide, tall)
         end
+        -- The size we give a bar we size, kept for what else hangs on it (B.HangArtOnBar).
+        if not held then hung.wide, hung.tall = wide, tall end
         if ownBar then
             HangOnBar(row, bar, point, wide, tall)
             ownBar = false

@@ -188,7 +188,7 @@ local function Layout()
     -- Default place: the band stands on the screen (the client carries bar 1 off mid-fight; its buttons hang on the band);
     -- it follows bar 1 only while dragged or once placed.
     if moved or bar.isDragging then
-        art:SetPoint("BOTTOMLEFT", bar, "BOTTOMLEFT", -CurrentPlan().bar1X, -ROW_Y)
+        B.HangArtOnBar(art, bar, -CurrentPlan().bar1X, -ROW_Y)
     else
         art:SetPoint("BOTTOMLEFT", UIParent, "BOTTOM", (ns.db.barOffsetX or 0) - ArtWidth() / 2, ns.db.barOffsetY or 0)
     end

@@ -118,6 +118,45 @@ Check(source:find("            HangOnBar(row, bar, point, wide, tall)", 1, true)
 Check(source:find("    if ownBar then ns.SetPointOnce(row, point, relTo, relPoint, x, y) end", 1, true) ~= nil,
     "a bar with no button to size by keeps the corner")
 
+-- The band's art on a bar 1 the player dragged (B.HangArtOnBar): the whole band hung on that bar's bottom left corner
+-- and went with it the same way. It hangs on the bar's own point, the corner from the size we last gave the bar.
+do
+    local rowOf = {}
+    local B = {}
+    assert(load("local ns, B, rowOf = ...\n" .. Cut("local function Share(point)") .. Cut("function B.HangArtOnBar(art, bar, x, y)"),
+        "@Modules/ClassicUIForever_ActionBars/BandBars.lua", "t", setmetatable({}, { __index = _G })))(ns, B, rowOf)
+    local function Art(scale)
+        local art = Row(scale)
+        function art:SetPoint(...) self.point = { ... } end
+        return art
+    end
+    for _, by in ipairs({ "BOTTOM", "CENTER", "BOTTOMRIGHT", "TOPLEFT", "BOTTOMLEFT" }) do
+        local bar, art = Bar(by, 900, 80, 498, 36), Art(0.9)
+        rowOf[bar] = { wide = 498, tall = 36 }
+        B.HangArtOnBar(art, bar, -150, -4)
+        local cornerX, cornerY = bar:Spot("BOTTOMLEFT")
+        local wantX, wantY = cornerX - 150 * 0.9, cornerY - 4 * 0.9
+        local x, y = art:Corner()
+        Check(Near(x, wantX) and Near(y, wantY), by .. ": the art stands off the bar's bottom left as planned, at our size")
+        bar.w, bar.h = 562, 45
+        local x2, y2 = art:Corner()
+        Check(Near(x2, wantX) and Near(y2, wantY), string.format("%s: the client sizes bar 1 its own way and the band stays (moved %.1f, %.1f)",
+            by, x2 - wantX, y2 - wantY))
+    end
+    local bar, art = Bar("BOTTOM", 900, 80, 562, 45), Art(1)
+    B.HangArtOnBar(art, bar, -150, -4)
+    Check(art.point[3] == "BOTTOMLEFT" and art.point[4] == -150 and art.point[5] == -4, "no size of ours known yet: on the corner, as before")
+    rowOf[bar] = { wide = 498, tall = 36 }
+    bar.points = 2
+    B.HangArtOnBar(art, bar, -150, -4)
+    Check(art.point[3] == "BOTTOMLEFT", "bar 1 hung by two points: on the corner")
+    local classic = assert(io.open(ROOT .. "/Modules/ClassicUIForever_ActionBars/ClassicBar.lua", "r"))
+    local text = classic:read("a")
+    classic:close()
+    Check(text:find("B.HangArtOnBar(art, bar, -CurrentPlan().bar1X, -ROW_Y)", 1, true) ~= nil, "the band's layout hangs its art that way on a dragged bar 1")
+    Check(source:find("if not held then hung.wide, hung.tall = wide, tall end", 1, true) ~= nil, "and the size we give a bar is kept for it")
+end
+
 if failed > 0 then
     print(string.format("band row hang: %d failed", failed))
     os.exit(1)
