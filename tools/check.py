@@ -2091,7 +2091,8 @@ def modulekey_hits(corpus_lex):
     module: the box stays checked in the save while its module is off, so the reader acts for a module that does not run
     (the bag bar's One Bag check with Bags off, the tooltip hint with Unit Frames off, 2026-12-03). Every raw read counts,
     whatever test stands around it (a test's polarity and reach are not weighed): ns.ModuleSetting(key) is the one way
-    in. The saved table is ns.db, db, or a local set to either, by field or by ["key"]. A write is not a read."""
+    in. The saved table is ns.db, db, or a local set to either, by field or by ["key"]. A write is not a read. Not
+    followed: a saved table handed on as a function's argument under another name."""
     core = corpus_lex.get("Core/Modules.lua")
     if not core:
         return {}
