@@ -86,6 +86,13 @@ KEY_CASES = [
     (True, "a raw read through a local db", "Bar/Case.lua", "local db = ns.db\nif db.oneBag then Step() end\n"),
     (True, "a raw read through a local of another name", "Bar/Case.lua", "local settings = ns.db\nStep(settings.oneBag)\n"),
     (True, "by its key in brackets", "Bar/Case.lua", 'Step(ns.db["oneBag"])\n'),
+    (True, "a name set to another name for it", "Bar/Case.lua",
+     "local settings = ns.db\nlocal config = settings\nStep(config.oneBag)\n"),
+    (True, "a name set with a fallback table", "Bar/Case.lua", "local settings = ns.db or {}\nStep(settings.oneBag)\n"),
+    (True, "a name set without local", "Bar/Case.lua", "local settings\nsettings = ns.db\nStep(settings.oneBag)\n"),
+    # The stated limit: a saved table handed on as an argument under another name is not followed.
+    (False, "the limit: an argument of another name", "Bar/Case.lua",
+     "local function Read(saved)\n    return saved.oneBag\nend\nRead(ns.db)\n"),
     (True, "compared with false", "Bar/Case.lua", "local off = ns.db.oneBag == false\n"),
     (True, "behind a test of the right kind on the line", "Bar/Case.lua",
      'local on = not ns.ModuleKeyOff("oneBag") and ns.db.oneBag == true\n'),

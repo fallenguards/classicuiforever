@@ -2091,8 +2091,9 @@ def modulekey_hits(corpus_lex):
     module: the box stays checked in the save while its module is off, so the reader acts for a module that does not run
     (the bag bar's One Bag check with Bags off, the tooltip hint with Unit Frames off, 2026-12-03). Every raw read counts,
     whatever test stands around it (a test's polarity and reach are not weighed): ns.ModuleSetting(key) is the one way
-    in. The saved table is ns.db, db, or a local set to either, by field or by ["key"]. A write is not a read. Not
-    followed: a saved table handed on as a function's argument under another name."""
+    in. The saved table is ns.db, db, or a name set to either or to another such name (with or without local, and with
+    an `or {}` fallback), by field or by ["key"]. A write is not a read. Not followed: a saved table handed on as a
+    function's argument under another name, or set as one of several names on a line."""
     core = corpus_lex.get("Core/Modules.lua")
     if not core:
         return {}
@@ -2102,7 +2103,16 @@ def modulekey_hits(corpus_lex):
         if allowed("MODULEKEY", path):
             continue
         group = module_group(path)
-        names = {"db"} | set(re.findall(r"\blocal\s+(\w+)\s*=\s*(?:ns\s*\.\s*)?db\s*$", "\n".join(lx.blank), re.M))
+        # Names for the saved table, to a fixed point: a name set to ns.db or to a name already known, alone on its
+        # line, with or without local and an `or {}` fallback.
+        names, text = {"db"}, "\n".join(lx.blank)
+        while True:
+            known = "|".join(sorted(re.escape(n) for n in names))
+            found = set(re.findall(r"^\s*(?:local\s+)?(\w+)\s*=\s*(?:ns\s*\.\s*db|%s)\s*(?:or\s*\{\s*\})?\s*$" % known,
+                                   text, re.M))
+            if found <= names:
+                break
+            names |= found
         table = r"(?<![\w.])(?:ns\s*\.\s*db|%s)" % "|".join(sorted(re.escape(n) for n in names))
         field = re.compile(table + r"\s*\.\s*(\w+)\b" + MODULE_KEY_WRITE)
         index = re.compile(table + r"\s*\[\s*[\"'](\w+)[\"']\s*\]" + MODULE_KEY_WRITE)
