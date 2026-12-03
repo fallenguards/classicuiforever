@@ -207,7 +207,7 @@ function ns.KeepBookPageSpot()
     if not (page and P.Seen(page)) then return end
     -- The row's watch, asleep while none of ours showed: a game window shut beside the page re-lays the row.
     ns.WakeWindowWatch()
-    if ns.MoverTakes(page) then return ns.BookFollowsPage(page) end
+    if ns.MoverTakes(page) and ns.BookFollowsPage then return ns.BookFollowsPage(page) end
     -- Its first open: the row (which settles the sheet first), then the page, this frame.
     if not P.pageX then ns.LayWindowsNow() end
     if not P.pageX then return end

@@ -442,8 +442,9 @@ local function WrapOpenBags(shown)
     local prev = first
     for i = 2, #shown do
         local frame = shown[i]
-        -- The game's reagent window parked out of sight while our slots fill the combined bag (Windows/Bags.lua).
-        if not ns.BagIsParked(frame) then
+        -- The game's reagent window parked out of sight while our slots fill the combined bag (the Bags module's
+        -- Bags.lua); with that module off none is parked and every window takes its place.
+        if not (ns.BagIsParked and ns.BagIsParked(frame)) then
             k = frame:GetEffectiveScale() / ui
             local w, h = frame:GetWidth() * k, frame:GetHeight() * k
             local wrap = prev.IsCombinedBagContainer and prev:IsCombinedBagContainer()

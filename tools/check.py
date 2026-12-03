@@ -39,7 +39,7 @@ RULES = ["CVAR", "CVARREAD", "CVARLOGIN", "CVARREG", "REGISTRY", "HOOK", "ONUPDA
          "LOADADDON", "EDITMODE", "EDITQUERY", "SETTLE",
          "PANELMGR", "SECRET", "WALK", "REGEVENTS", "EVENTFRAME", "POINTONCE", "SETIF", "THEME", "ONCEFLAG",
          "FRAMEFIELD", "GAMEMENU", "SHAREDART", "PLATES", "FORBIDDEN", "SYSBASE", "LAYOUTFIELD", "LISTWRITE", "CLIENTKEY",
-         "PADART", "SECRETMOUSE", "BARCLICK", "AURAREAD", "CLASSCOLOR", "UNITEVENTS", "DRAGPOINT", "STRETCHED", "ERASPOT", "WINDOWORIGIN", "CHECKLABEL", "LUA51", "EDITSAVE", "KEYUP", "MOUSEORDER", "SELFBOX", "PADLIST", "POINTEXACT", "FADEDPIECE", "PCALLMANY", "PLATESHIELD", "PASSWRITE", "ADDONFORBID", "SECRETLAYER", "SECRETATLAS", "SECRETTEXT", "SECRETBAR", "SECRETALPHA", "LOCALE", "OWNRELOAD", "HELDCVAR", "NAVFRAME", "NAMEDTEMPLATE", "CLIENTTEMPLATE", "COMBATMOUSE", "MASKPATH", "MASKWEAR", "EDITDRAG", "PAGEINK", "SNIPPETHIDE", "PVPINFOART", "CLUSTERSCALE", "DBRAW", "FLOORSIZE", "PANELWORD", "FRAMEWALK", "OTHERADDON", "FILESIZE", "FUNCSIZE", "COMMENT", "DUP", "DUPFN", "DEADNS", "UNDEFNS", "LOADORDER", "TOC"]
+         "PADART", "SECRETMOUSE", "BARCLICK", "AURAREAD", "CLASSCOLOR", "UNITEVENTS", "DRAGPOINT", "STRETCHED", "ERASPOT", "WINDOWORIGIN", "CHECKLABEL", "LUA51", "EDITSAVE", "KEYUP", "MOUSEORDER", "SELFBOX", "PADLIST", "POINTEXACT", "FADEDPIECE", "PCALLMANY", "PLATESHIELD", "PASSWRITE", "ADDONFORBID", "SECRETLAYER", "SECRETATLAS", "SECRETTEXT", "SECRETBAR", "SECRETALPHA", "LOCALE", "OWNRELOAD", "HELDCVAR", "NAVFRAME", "NAMEDTEMPLATE", "CLIENTTEMPLATE", "COMBATMOUSE", "MASKPATH", "MASKWEAR", "EDITDRAG", "PAGEINK", "SNIPPETHIDE", "PVPINFOART", "CLUSTERSCALE", "DBRAW", "FLOORSIZE", "PANELWORD", "FRAMEWALK", "OTHERADDON", "FILESIZE", "FUNCSIZE", "COMMENT", "DUP", "DUPFN", "DEADNS", "UNDEFNS", "LOADORDER", "MODULECALL", "TOC"]
 # A hit of these on a line the change adds fails even within the baseline, so swapping one call for another fails.
 # SINCE, DEADNS, FRAMEFIELD, CVARLOGIN and THROTTLEFRAME stay count-only, so a kept line can still be rewritten.
 LINE_RULES = ("CVAR", "REGISTRY", "HOOK", "ONUPDATE", "LOADADDON", "FRAMEWALK", "EDITMODE", "PANELMGR", "SEARCHBOX", "ADDONCHAR",
@@ -50,7 +50,8 @@ LINE_RULES = ("CVAR", "REGISTRY", "HOOK", "ONUPDATE", "LOADADDON", "FRAMEWALK", 
               "DRAGPOINT", "STRETCHED", "ERASPOT", "WINDOWORIGIN", "CVARREG", "CHECKLABEL", "LUA51", "EDITSAVE", "KEYUP", "MOUSEORDER", "SELFBOX", "PADLIST",
               "POINTEXACT",
               "FADEDPIECE", "PCALLMANY", "PLATESHIELD", "PASSWRITE", "ADDONFORBID", "SECRETLAYER", "SECRETATLAS", "SECRETTEXT", "SECRETBAR", "SECRETALPHA", "LOCALE", "OWNRELOAD", "HELDCVAR", "NAVFRAME", "NAMEDTEMPLATE",
-              "CLIENTTEMPLATE", "COMBATMOUSE", "MASKPATH", "MASKWEAR", "EDITDRAG", "PAGEINK", "SNIPPETHIDE", "PVPINFOART", "CLUSTERSCALE", "DBRAW", "FLOORSIZE", "PANELWORD")
+              "CLIENTTEMPLATE", "COMBATMOUSE", "MASKPATH", "MASKWEAR", "EDITDRAG", "PAGEINK", "SNIPPETHIDE", "PVPINFOART", "CLUSTERSCALE", "DBRAW", "FLOORSIZE", "PANELWORD",
+              "MODULECALL")
 
 # The files allowed to hold each pattern, each with its reason; an entry ending in / is a folder.
 ALLOWED = {
@@ -92,6 +93,8 @@ ALLOWED = {
                  "Modules/ClassicUIForever_Minimap/MinimapCalendar.lua": "on the minimap", "Modules/ClassicUIForever_Minimap/MinimapEye.lua": "on the minimap",
                  "Modules/ClassicUIForever_Minimap/MinimapCollector.lua": "on the minimap", "Modules/ClassicUIForever_Minimap/TrackingBuff.lua": "on the minimap"},
     "FORBIDDEN": {"Core/Util.lua": "ns.IsForbidden"},
+    # The window entries run behind API.Open's ns.ModuleInForce and API.GetFrame's ns.ModuleKeyOff (tools/tests/api_test.lua).
+    "MODULECALL": {"Core/API.lua": "a module's windows answer only while it runs"},
     # Unit frame bars only: our own frames, buttons and client tabs never answer IsMouseOver with a secret.
     "SECRETMOUSE": {folder: "only unit frame bars can answer secret" for folder in (
         "Art/", "Bar/", "Character/", "Core/", "Map/", "Options/", "Quest/", "Skills/", "Social/", "Spells/",
@@ -296,6 +299,8 @@ FIX = {
               "in tools/check.py",
     "LOADORDER": "read it inside a function (at first use, or when shown), or define it in a file the .toc loads "
                  "earlier",
+    "MODULECALL": "test it first on the line or above it in the function (ns.X and ns.X(...), if not ns.X then return "
+                  "end), or keep the helper in the core when the core and other modules need it",
     "UNDEFNS": "define it, or call the helper that exists (grep '^function ns.' Core/); a field set some other way "
                "goes in NS_DYNAMIC in tools/check.py",
     "REGISTRY": "use our own signal (ns.SignalSheetLaid pattern) or our own event frame (ns.RegisterEvents)",
@@ -1915,6 +1920,47 @@ def undefns_hits(corpus_lex):
     return hits
 
 
+def module_group(path):
+    """'core', or the module addon's folder name for a file under Modules/."""
+    m = re.match(r"Modules/([^/]+)/", path)
+    return m.group(1) if m else "core"
+
+
+def modulecall_hits(corpus_lex, funcs):
+    """A call or index of an ns name only another module addon defines (Modules/<X>/), with no test of it first: nil
+    while that module is off, an error on the first use (ns.BagIsParked in Bar/BandWatch.lua, 2026-12-03)."""
+    owners = {}
+    for path, lx in corpus_lex.items():
+        for line in lx.blank:
+            names = {m.group(1) or m.group(2) for m in NS_DEF_ANY.finditer(line)}
+            m = NS_DEF_LIST.match(line)
+            if m:
+                names.update(NS_REF.findall(m.group(1)))
+            for name in names:
+                owners.setdefault(name, set()).add(module_group(path))
+    hits = {}
+    for path, lx in corpus_lex.items():
+        group = module_group(path)
+        if allowed("MODULECALL", path):
+            continue
+        for no, line in enumerate(lx.blank, 1):
+            for m in re.finditer(r"\bns\s*\.\s*(\w+)\s*([(.:\[])", line):
+                name = m.group(1)
+                where = owners.get(name)
+                if not where or group in where or "core" in where:
+                    continue
+                if NS_DEF_ANY.match(line[m.start():]):
+                    continue
+                start = max([s for s, e, _, _ in funcs[path] if s <= no <= e] or [1])
+                test = re.compile(r"ns\.%s\s*(\band\b|\bor\b|\bthen\b|\)|[~=]=\s*nil)" % re.escape(name))
+                before = lx.blank[max(start, no - 8) - 1:no - 1] + [line[:m.start()]]
+                if any(test.search(text) for text in before):
+                    continue
+                hits.setdefault(path, []).append(
+                    ("MODULECALL", no, "ns.%s is %s's: nil while that module is off" % (name, "/".join(sorted(where)))))
+    return hits
+
+
 def loadorder_hits(corpus_lex, funcs, toc_text):
     """ns fields read while a file loads (outside any function) that only a later file, or a later line, defines: nil
     then, and the rest of the file never runs (ns.options in Bar/BandShape.lua, 2026-10-20)."""
@@ -2208,6 +2254,8 @@ def analyse(corpus, toc_text=None):
     for p, items in undefns_hits(lexed).items():
         hits[p].extend(items)
     for p, items in loadorder_hits(lexed, funcs, toc_text).items():
+        hits[p].extend(items)
+    for p, items in modulecall_hits(lexed, funcs).items():
         hits[p].extend(items)
     return hits
 
