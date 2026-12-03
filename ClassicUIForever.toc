@@ -179,8 +179,6 @@ UI\ClassicFonts.lua
 Quest\QuestLogData.lua
 Quest\QuestPaper.lua
 Quest\QuestLogDetail.lua
-Quest\QuestMapPane.lua
-Quest\QuestMapList.lua
 Windows\WindowChrome.lua
 Windows\Tabs.lua
 Windows\LootRows.lua
@@ -210,14 +208,6 @@ Social\FinderTabs.lua
 Social\FinderRows.lua
 Social\GroupFinder.lua
 Units\LastNames.lua
-Map\MapFade.lua
-Map\WorldMapEraLarge.lua
-Map\WorldMapOptions.lua
-Map\WorldMapClassic.lua
-Map\WorldMapFightLay.lua
-Map\WorldMapCombined.lua
-Map\WorldMapMarkers.lua
-Map\WorldMapWrits.lua
 Windows\BagBand.lua
 Windows\BagGamepad.lua
 Windows\BagEmptySlots.lua

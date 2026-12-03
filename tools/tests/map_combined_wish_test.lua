@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the combined map's hold on the client's quest pane (Map/WorldMapClassic.lua
+-- Offline test under Lua 5.4 for the combined map's hold on the client's quest pane (Modules/ClassicUIForever_WorldMap/WorldMapClassic.lua
 -- ShutClientPane). The client shuts its map on the map key only while the pane's shown state agrees with the pane's
 -- saved wish (questLogOpen), and it keeps that wish per character: with the pane put away and the wish still at open,
 -- the key opened the map and never shut it. So the wish is cleared with the pane, on whichever character that is.
@@ -17,7 +17,7 @@ local function Check(ok, what)
     end
 end
 
-local handle = assert(io.open(ROOT .. "/Map/WorldMapClassic.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_WorldMap/WorldMapClassic.lua", "r"))
 local source = handle:read("a")
 handle:close()
 local first = assert(source:find("local function ShutClientPane", 1, true), "ShutClientPane is in the file")

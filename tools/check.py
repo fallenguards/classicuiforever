@@ -60,7 +60,7 @@ ALLOWED = {
     "COMBATMOUSE": {"Core/Scheduler.lua": "Sched.OnHover answers refused in a fight before it calls",
                     "UI/SecurePad.lua": "PassClicks answers false in a fight before it calls; a pad is made out of one",
                     "Social/GuildNoteBridge.lua": "the sensor is built from PlacePads only, which stops in a fight",
-                    "Map/WorldMapWrits.lua": "a writ marker's right click is passed on only out of a fight"},
+                    "Modules/ClassicUIForever_WorldMap/WorldMapWrits.lua": "a writ marker's right click is passed on only out of a fight"},
     "STRETCHED": {"Core/Scheduler.lua": "the move helpers, let go in edit mode and for every drag of ours (LetGo)",
                   "Modules/ClassicUIForever_Minimap/MinimapEye.lua": "the eye's catch, let go through edit mode's drag of the eye (CatchMoves)"},
     "SETTLE": {"Social/SocialWindow.lua": "S.SettleFrame lives there"},
@@ -835,6 +835,7 @@ def onupdate_lines(lx):
 
 # A module addon's files keep the folder rules of the folders they came from (the same code, moved).
 MODULE_ORIGIN = {
+    "ClassicUIForever_WorldMap": ("Map/", "Quest/"),
     "ClassicUIForever_Windows": ("Quest/",),
     "ClassicUIForever_Minimap": ("Map/",),
     "ClassicUIForever_Nameplates": ("Units/",),

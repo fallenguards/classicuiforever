@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for Craftsman's Writ markers on the world map (Map/WorldMapWrits.lua, #326: a writ's text
+-- Offline test under Lua 5.4 for Craftsman's Writ markers on the world map (Modules/ClassicUIForever_WorldMap/WorldMapWrits.lua, #326: a writ's text
 -- never says where its customer is, so with the map's Quest Objectives filter off a player had to turn the filter on
 -- to find one). The row, off by default, keeps the game's quest marker on each writ in the log while the filter is off.
 -- The real module runs against a fake map and quest log, the game's own quest-marker rules copied from Forever's
@@ -117,7 +117,7 @@ function ns.OnToggle(fn) toggled = fn end
 
 local logged = {}
 function ns.Persist(line) logged[#logged + 1] = line end
-assert(loadfile(ROOT .. "/Map/WorldMapWrits.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_WorldMap/WorldMapWrits.lua"))("ClassicUIForever", ns)
 
 local function Shown()
     local list = {}

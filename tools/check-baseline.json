@@ -7,7 +7,7 @@
     "CVARLOGIN": {
       "Character/CharacterSheet.lua": 1,
       "Core/Core.lua": 1,
-      "Map/MapFade.lua": 1,
+      "Modules/ClassicUIForever_WorldMap/MapFade.lua": 1,
       "Units/LastNames.lua": 2,
       "Modules/ClassicUIForever_Nameplates/NamePlateOptions.lua": 1
     },
@@ -66,7 +66,7 @@
       "Bar/Band.lua": 1,
       "Bar/BandBottom.lua": 1,
       "Bar/ClassicBar.lua": 1,
-      "Map/MapFade.lua": 1,
+      "Modules/ClassicUIForever_WorldMap/MapFade.lua": 1,
       "Modules/ClassicUIForever_Minimap/MinimapEye.lua": 1,
       "Skills/ProfessionsWindow.lua": 1,
       "Skills/TradeSkill.lua": 1,
@@ -111,7 +111,7 @@
       "Character/SkillDetail.lua": 5,
       "Character/StatPanes.lua": 2,
       "Modules/ClassicUIForever_Minimap/Minimap.lua": 1,
-      "Quest/QuestMapPane.lua": 1,
+      "Modules/ClassicUIForever_WorldMap/QuestMapPane.lua": 1,
       "Modules/ClassicUIForever_Windows/QuestTracker.lua": 2,
       "Skills/Talents.lua": 1,
       "Skills/TradeSkill.lua": 1,
@@ -160,7 +160,7 @@
       "Character/CharacterCore.lua": 1,
       "Options/Diagnostics.lua": 1,
       "Options/SettingsPanel.lua": 1,
-      "Quest/QuestMapPane.lua": 1,
+      "Modules/ClassicUIForever_WorldMap/QuestMapPane.lua": 1,
       "Skills/ProfessionsWindow.lua": 1,
       "Windows/Tabs.lua": 1
     },

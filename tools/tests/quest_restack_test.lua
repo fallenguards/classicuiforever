@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the map side tab's list at a picked font size (Quest/QuestMapPane.lua Grow, Restack):
+-- Offline test under Lua 5.4 for the map side tab's list at a picked font size (Modules/ClassicUIForever_WorldMap/QuestMapPane.lua Grow, Restack):
 -- the game measures a row it just made in its own font, before ours goes on, so a new row kept the old height and the
 -- rows under it overlapped its text until the list was built again (collapse and expand a section).
 -- Run from the addon root: lua tools/tests/quest_restack_test.lua (CI runs every tools/tests/*_test.lua).
@@ -16,12 +16,12 @@ local function Check(ok, what)
     end
 end
 
-local handle = assert(io.open(ROOT .. "/Quest/QuestMapPane.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_WorldMap/QuestMapPane.lua", "r"))
 local source = handle:read("a")
 handle:close()
 local first = source:find("-- A row the game just made", 1, true)
 local last = first and source:find("-- 1.x row highlight and check box", first, true)
-assert(first and last, "the list's restack is in Quest/QuestMapPane.lua")
+assert(first and last, "the list's restack is in Modules/ClassicUIForever_WorldMap/QuestMapPane.lua")
 
 -- A row anchored from the list's top as the game's vertical layout leaves it.
 local contents = { h = 200 }

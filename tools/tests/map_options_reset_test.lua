@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the map filter's reset X under our Map Options box (Map/WorldMapOptions.lua). The game's
+-- Offline test under Lua 5.4 for the map filter's reset X under our Map Options box (Modules/ClassicUIForever_WorldMap/WorldMapOptions.lua). The game's
 -- filter button (Camelot WorldMapTrackingOptionsButtonTemplate) carries a ResetButton at its top right, shown while a
 -- map filter is off its default. Laid over our Era-style box it stood on the box's corner (#332): Era's drop down has
 -- none. Under our box it stays unseen and takes no clicks, through the game's own shows; given back with the box.
@@ -67,7 +67,7 @@ function ns.SetAlphaIf(r, a) r:SetAlpha(a) end
 function ns.FadeTextures() end
 function ns.RegisterModule() end
 function ns.EventFrame() end
-assert(loadfile(ROOT .. "/Map/WorldMapOptions.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_WorldMap/WorldMapOptions.lua"))("ClassicUIForever", ns)
 local MO = ns.MapOptions
 
 -- The map and the game's filter button as Forever hangs it, its reset X shown (a filter off its default).

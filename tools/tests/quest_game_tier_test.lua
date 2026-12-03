@@ -107,8 +107,8 @@ got = nil
 Tracker({ id = 101 })
 Check(got and got[1] == 12 and got[2] == 101, "the tracker asks by the quest, with its level")
 
-local Pane = assert(load("local ns = ...\n" .. Cut("/Quest/QuestMapPane.lua", "local function TitleColor(button)",
-    "local function TitleColor(button)") .. "\nreturn TitleColor", "@Quest/QuestMapPane.lua", "t", listEnv))(listNs)
+local Pane = assert(load("local ns = ...\n" .. Cut("/Modules/ClassicUIForever_WorldMap/QuestMapPane.lua", "local function TitleColor(button)",
+    "local function TitleColor(button)") .. "\nreturn TitleColor", "@Modules/ClassicUIForever_WorldMap/QuestMapPane.lua", "t", listEnv))(listNs)
 got = nil
 Pane({ questID = 101 })
 Check(got and got[1] == 12 and got[2] == 101, "the game's map list, dressed, asks by the quest (its own id)")

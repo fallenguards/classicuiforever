@@ -9,6 +9,9 @@ local L = ns.L
 -- setting from the core (Core/Core.lua KeyEffects: quest levels, colors, auto track) stay out and stay usable.
 -- cvars: name -> the older builds' saved copy (a db key) and the value we wrote, or true when there is none.
 local MODULES = {
+    WorldMap = { addon = "ClassicUIForever_WorldMap", label = "GROUP_MAP",
+        keys = { hideMapQuestButton = true, mapCoords = true, mapCursorCoords = true, mapFade = true, mapMarkers = true, mapNavBar = true, mapNavClassic = true, mapNavNone = true, mapOptions = true, mapOptionsHidden = true, mapOptionsHover = true, mapPlayerCoords = true, mapQuestCombined = true, mapQuestCombinedPaper = true, mapUnlocked = true, mapWritMarkers = true, questMapPane = true, questMapPanePaper = true, worldMap = true },
+        cvars = {} },
     Windows = { addon = "ClassicUIForever_Windows", label = "MODULE_NAME_WINDOWS",
         keys = { gameObjectiveTracker = true, hideObjectiveTracker = true, hideTrackerHeader = true, questLog = true, questLogDual = true, questLogSearch = true, questTracker = true, questWatch = true },
         cvars = {} },

@@ -1,0 +1,22 @@
+## Interface: 16001, 120100, 120105, 120107
+## Title: ClassicUI Forever: World Map
+## Notes: The 1.x world map of ClassicUI Forever. Off: the game's own version comes back, with the game settings it overrode for its look.
+## Author: justawower
+## Version: 0.66.0
+## IconTexture: Interface\MainMenuBar\UI-MainMenuBar-EndCap-Dwarf
+## Category: UI
+## Group: ClassicUIForever
+## Dependencies: ClassicUIForever
+## DefaultState: enabled
+
+Attach.lua
+QuestMapPane.lua
+QuestMapList.lua
+MapFade.lua
+WorldMapEraLarge.lua
+WorldMapOptions.lua
+WorldMapClassic.lua
+WorldMapFightLay.lua
+WorldMapCombined.lua
+WorldMapMarkers.lua
+WorldMapWrits.lua

@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the classic map's sizes (Map/WorldMapEraLarge.lua): windowed, the sheets shrink to the
+-- Offline test under Lua 5.4 for the classic map's sizes (Modules/ClassicUIForever_WorldMap/WorldMapEraLarge.lua): windowed, the sheets shrink to the
 -- game's own map height and nothing with text on it (the header, the zoom note, the pane's hole) wears that scale;
 -- maximized the sheets are Era's own. The map frame never wears a style scale of its own (UI/WindowHandles.lua).
 -- The combined layout's scroll track is drawn at the frame's size, so the list's bar (16 wide, never scaled) fits it.
@@ -69,7 +69,7 @@ MapUtil = {}
 WorldMapFrame = NewStub()
 WorldMapFrame.BorderFrame = NewStub()
 
-assert(loadfile(ROOT .. "/Map/WorldMapEraLarge.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_WorldMap/WorldMapEraLarge.lua"))("ClassicUIForever", ns)
 local LM = ns.MapLarge
 
 ------------------------------------------------------------------ the checks
@@ -157,7 +157,7 @@ LM.Fit(1)
 LM.Show(WorldMapFrame, nil, 7, nil)
 
 -- The map frame never wears a style scale: the sheets shrink, the frame stays at the player's size.
-for _, file in ipairs({ "UI/WindowHandles.lua", "Map/WorldMapClassic.lua" }) do
+for _, file in ipairs({ "UI/WindowHandles.lua", "Modules/ClassicUIForever_WorldMap/WorldMapClassic.lua" }) do
     local f = assert(io.open(ROOT .. "/" .. file))
     local text = f:read("a")
     f:close()

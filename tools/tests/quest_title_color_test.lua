@@ -47,12 +47,12 @@ local function Source(path)
     handle:close()
     return text
 end
-for _, path in ipairs({ "Modules/ClassicUIForever_Windows/QuestLogWindow.lua", "Quest/QuestMapList.lua", "Quest/QuestMapPane.lua" }) do
+for _, path in ipairs({ "Modules/ClassicUIForever_Windows/QuestLogWindow.lua", "Modules/ClassicUIForever_WorldMap/QuestMapList.lua", "Modules/ClassicUIForever_WorldMap/QuestMapPane.lua" }) do
     local text = Source(path)
     Check(text:find("CVAR_UPDATE", 1, true) ~= nil and text:find('"showQuestDifficultyColor"', 1, true) ~= nil,
         path .. ": the list draws its titles again as the filter changes")
 end
-Check(Source("Quest/QuestMapPane.lua"):find("if level and ns.QuestTitlesColored() then", 1, true) ~= nil,
+Check(Source("Modules/ClassicUIForever_WorldMap/QuestMapPane.lua"):find("if level and ns.QuestTitlesColored() then", 1, true) ~= nil,
     "the game's own map list, dressed, follows the filter")
 Check(Source("Modules/ClassicUIForever_Windows/QuestTracker.lua"):find("if level and ns.QuestTitlesColored() then", 1, true) ~= nil,
     "the tracker asks the same answer")

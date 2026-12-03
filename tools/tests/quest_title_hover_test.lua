@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for a quest title under the mouse in the map side tab's list (Quest/QuestMapPane.lua
+-- Offline test under Lua 5.4 for a quest title under the mouse in the map side tab's list (Modules/ClassicUIForever_WorldMap/QuestMapPane.lua
 -- SkinTitle): the game's own hover paints the title in its modern difficulty's highlight, so a quest 1.x draws gray
 -- turned green under the mouse. Ours turns it white as Era's quest log does, and the mouse leaving gives back ours.
 -- Run from the addon root: lua tools/tests/quest_title_hover_test.lua (CI runs every tools/tests/*_test.lua).
@@ -16,12 +16,12 @@ local function Check(ok, what)
     end
 end
 
-local handle = assert(io.open(ROOT .. "/Quest/QuestMapPane.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_WorldMap/QuestMapPane.lua", "r"))
 local source = handle:read("a")
 handle:close()
 local first = source:find("-- 1.x difficulty color; gold when", 1, true)
 local last = first and source:find("local function SkinRows", first, true)
-assert(first and last, "the title dressing is in Quest/QuestMapPane.lua")
+assert(first and last, "the title dressing is in Modules/ClassicUIForever_WorldMap/QuestMapPane.lua")
 
 local GRAY, GOLD, WHITE = { 0.5, 0.5, 0.5 }, { 1, 0.82, 0 }, { 1, 1, 1 }
 -- The game's own colors for this quest: its modern rating calls it standard (green), its hover the bright green.

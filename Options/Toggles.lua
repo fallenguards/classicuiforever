@@ -449,7 +449,7 @@ ns.TOGGLES = {
     { "showAddonBag", L["OPT_showAddonBag"], L["OPT_showAddonBag_TIP"], parent = "minimapCollector", radio = "addonBagShow", drop = true },
     { "hoverAddonBag", L["OPT_hoverAddonBag"], L["OPT_hoverAddonBag_TIP"], parent = "minimapCollector", radio = "addonBagShow", drop = true },
 
-    { "worldMap", L["OPT_worldMap"], L["OPT_worldMap_TIP"], group = L["GROUP_MAP"] },
+    { "worldMap", L["OPT_worldMap"], L["OPT_worldMap_TIP"], group = L["GROUP_MAP"], module = "WorldMap" },
     { "mapNavClassic", L["OPT_mapNavClassic"], L["OPT_mapNavClassic_TIP"], parent = "worldMap", radio = "mapNavStyle",
         drop = true, dropTip = L["OPT_mapNavStyle_TIP"], search = "navigation bar header continent zone drop down zoom out era large" },
     { "mapNavBar", L["OPT_mapNavBar"], L["OPT_mapNavBar_TIP"], parent = "worldMap", radio = "mapNavStyle", drop = true,
