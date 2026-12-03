@@ -58,7 +58,8 @@ local function Toggle(key) for _, fn in ipairs(toggles) do fn(key) end end
 Toggle("padInteract")
 Check(live.SoftTargetInteract == "1", "the layer writes soft target interact")
 Check(ns.db.cvarWas and ns.db.cvarWas.SoftTargetInteract == "0", "the player's value is kept")
-Check(ns.db.cvarOwner and ns.db.cvarOwner.SoftTargetInteract == "Gamepad", "with the Gamepad module as its owner")
+local owned = ns.db.cvarOwner and ns.db.cvarOwner.SoftTargetInteract
+Check(owned and owned.owner == "Gamepad" and owned.ours == "1", "with the Gamepad module as its owner and ours")
 Check(ns.ModuleOwnsCVar("SoftTargetInteract"), "so the whole addon's generic hand-back leaves it to the module's path")
 
 -- The layer turned off while the game refuses the write: nothing is lost.
@@ -66,11 +67,21 @@ ns.db.padClassic = false
 refuse = true
 Toggle("padClassic")
 Check(live.SoftTargetInteract == "1" and ns.db.cvarWas.SoftTargetInteract == "0"
-    and ns.db.cvarOwner.SoftTargetInteract == "Gamepad", "a refused give-back keeps the player's value and its owner")
+    and ns.db.cvarOwner.SoftTargetInteract.owner == "Gamepad", "a refused give-back keeps the player's value and its owner")
 refuse = false
 Toggle("padClassic")
 Check(live.SoftTargetInteract == "0", "given back once the game takes it")
 Check(ns.db.cvarWas.SoftTargetInteract == nil and ns.db.cvarOwner.SoftTargetInteract == nil, "and let go only then")
+
+-- The layer on again, then the player (or another addon) sets it: turning the layer off leaves the newer value.
+ns.db.padClassic = true
+Toggle("padInteract")
+Check(live.SoftTargetInteract == "1", "the layer writes it again")
+live.SoftTargetInteract = "2"
+ns.db.padClassic = false
+Toggle("padClassic")
+Check(live.SoftTargetInteract == "2", "a newer value stands when the layer goes off")
+Check(ns.db.cvarWas.SoftTargetInteract == nil and ns.db.cvarOwner.SoftTargetInteract == nil, "and our copy is let go")
 
 if failed > 0 then
     print(string.format("gamepad module off: %d failed", failed))

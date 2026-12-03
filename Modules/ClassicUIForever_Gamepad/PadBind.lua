@@ -262,13 +262,14 @@ local function PadValues()
     return values
 end
 
--- Written: the player's value kept with the Gamepad module as its owner, so the core gives it back with the module off.
--- Off: each given back once it reads back; a refused one stays for the core's retry (Core/Modules.lua ns.GiveBackWas).
+-- Written: the player's value kept with the Gamepad module as its owner and ours, so the core gives it back with the
+-- module off. Off: each given back over ours once it reads back; refused, kept for the core's retry (ns.GiveBackWas).
 local function PadCVars(on)
     if on then
         for name, value in pairs(PadValues()) do
-            ns.SetCVar(name, tostring(value))
-            ns.NoteCVarOwner(name, "Gamepad")
+            local want = tostring(value)
+            ns.SetCVar(name, want)
+            if tostring(ns.GetCVar(name)) == want then ns.NoteCVarOwner(name, "Gamepad", want) end
         end
         return
     end

@@ -491,7 +491,7 @@ Check("the Gamepad module attaches", ForeverClassicUI_AttachModule("ClassicUIFor
 cvars.SoftTargetInteract = "1"
 saved.cvarWas = saved.cvarWas or {}
 saved.cvarWas.SoftTargetInteract = "0"
-ns.NoteCVarOwner("SoftTargetInteract", "Gamepad")
+ns.NoteCVarOwner("SoftTargetInteract", "Gamepad", "1")
 Check("an owned copy is the module's, not the whole addon's hand-back", ns.ModuleOwnsCVar("SoftTargetInteract"))
 Logout()
 Check("a running module's copy waits at logout", cvars.SoftTargetInteract == "1" and saved.cvarWas.SoftTargetInteract == "0")
@@ -499,12 +499,25 @@ refuseWrite = true
 ns.ModuleHandBack("Gamepad")
 refuseWrite = false
 Check("a refused hand-back keeps the player's value and its owner", cvars.SoftTargetInteract == "1"
-    and saved.cvarWas.SoftTargetInteract == "0" and saved.cvarOwner and saved.cvarOwner.SoftTargetInteract == "Gamepad")
+    and saved.cvarWas.SoftTargetInteract == "0" and saved.cvarOwner and saved.cvarOwner.SoftTargetInteract
+    and saved.cvarOwner.SoftTargetInteract.owner == "Gamepad")
 -- The next session: the Gamepad module off, its code never loaded; the core retries at logout.
 enabled[me].ClassicUIForever_Gamepad = 0
 Session(true)
 Logout()
 Check("the core gives it back with the module gone", cvars.SoftTargetInteract == "0"
+    and saved.cvarWas.SoftTargetInteract == nil and saved.cvarOwner.SoftTargetInteract == nil)
+-- A newer value set while the module ran (the player's or another addon's) stands: ours is let go, nothing written.
+enabled[me].ClassicUIForever_Gamepad = 2
+Session(true)
+Check("the Gamepad module attaches again", ForeverClassicUI_AttachModule("ClassicUIForever_Gamepad", {}) == true)
+cvars.SoftTargetInteract = "1"
+saved.cvarWas.SoftTargetInteract = "0"
+ns.NoteCVarOwner("SoftTargetInteract", "Gamepad", "1")
+cvars.SoftTargetInteract = "2"
+before = writes
+ns.ModuleHandBack("Gamepad")
+Check("a newer value survives the hand-back", cvars.SoftTargetInteract == "2" and writes == before
     and saved.cvarWas.SoftTargetInteract == nil and saved.cvarOwner.SoftTargetInteract == nil)
 
 ------------------------------------------------------------------ a missing module folder

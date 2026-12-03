@@ -235,18 +235,22 @@ local function RestoreWhere(match)
     end
 end
 
--- A module's own copy of a game setting's value before ours (cvarWas, kept by ns.SetCVar), its owner noted as it writes
--- (the Gamepad layer's engine settings): given back only once the write reads back, kept while refused, and retried by
--- the core at each logout while that module does not run (its code is gone the next session).
-function ns.NoteCVarOwner(name, id)
-    if ns.db then ns.DbTable("cvarOwner")[name] = id end
+-- A module's own copy of a game setting's value before ours (cvarWas, kept by ns.SetCVar), noted with its owner and the
+-- value we applied (the Gamepad layer's engine settings): given back only over ours and once it reads back, kept while
+-- unread or refused, retried by the core at each logout while that module does not run. A newer value stands.
+function ns.NoteCVarOwner(name, id, ours)
+    if ns.db then ns.DbTable("cvarOwner")[name] = { owner = id, ours = tostring(ours) } end
 end
 function ns.GiveBackWas(name)
     local db = ns.db
     if not db then return false end
+    local owned = db.cvarOwner and db.cvarOwner[name]
     local was = db.cvarWas and db.cvarWas[name]
     if was ~= nil then
-        if not Write(name, was) then return false end
+        local live = Live(name)
+        if live == nil then return false end
+        local newer = type(owned) == "table" and owned.ours ~= nil and live ~= owned.ours
+        if not newer and not Write(name, was) then return false end
         db.cvarWas[name] = nil
     end
     if db.cvarOwner then db.cvarOwner[name] = nil end
@@ -256,8 +260,8 @@ local function GiveBackOwned(match)
     local owners = ns.db and ns.db.cvarOwner
     if not owners then return end
     local names = {}
-    for name, owner in pairs(owners) do
-        if match(owner) then names[#names + 1] = name end
+    for name, entry in pairs(owners) do
+        if match(type(entry) == "table" and entry.owner or entry) then names[#names + 1] = name end
     end
     for _, name in ipairs(names) do ns.GiveBackWas(name) end
 end
