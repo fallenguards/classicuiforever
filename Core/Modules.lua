@@ -9,6 +9,9 @@ local L = ns.L
 -- setting from the core (Core/Core.lua KeyEffects: quest levels, colors, auto track) and the Bags page's bag bar (the band's).
 -- cvars: name -> the older builds' saved copy (a db key) and the value we wrote, or true when there is none.
 local MODULES = {
+    DamageMeter = { addon = "ClassicUIForever_DamageMeter", label = "GROUP_DAMAGE_METER",
+        keys = { damageMeter = true },
+        cvars = {} },
     Bags = { addon = "ClassicUIForever_Bags", label = "GROUP_BAGS",
         keys = { bags = true, hideBagCleanup = true, hideBagSearch = true, hideItemQuality = true, hideJunkCoin = true, hideLockedSlots = true, oneBag = true, oneBagBagSlots = true, oneBagKeyring = true, oneBagPlainSlots = true, oneBagSplitBag = true, oneBagSplitNone = true, oneBagSplitType = true, plainQuestItems = true, reagentBagCombined = true, reagentBagTint = true, reagentSlotsFirst = true, reagentSlotsLast = true },
         cvars = {} },

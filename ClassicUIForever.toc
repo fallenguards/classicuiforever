@@ -180,7 +180,6 @@ Windows\WindowChrome.lua
 Windows\Tabs.lua
 Windows\EraCoins.lua
 Units\LastNames.lua
-Windows\DamageMeter.lua
 UI\SkillLineTab.lua
 UI\RewardSlot.lua
 Options\Toggles.lua

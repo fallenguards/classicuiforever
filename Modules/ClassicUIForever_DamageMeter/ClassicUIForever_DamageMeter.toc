@@ -1,0 +1,13 @@
+## Interface: 16001, 120100, 120105, 120107
+## Title: ClassicUI Forever: Damage Meter Skins
+## Notes: The game's damage meter in the classic look of ClassicUI Forever. Off: the game's own look comes back.
+## Author: justawower
+## Version: 0.66.0
+## IconTexture: Interface\MainMenuBar\UI-MainMenuBar-EndCap-Dwarf
+## Category: UI
+## Group: ClassicUIForever
+## Dependencies: ClassicUIForever
+## DefaultState: enabled
+
+Attach.lua
+DamageMeter.lua

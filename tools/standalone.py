@@ -55,7 +55,7 @@ PACKAGES = [
          icon="Interface\\Icons\\INV_Misc_Book_08",
          notes="The 1.x character sheet, spellbook, talents, quest log, professions and social windows, and the game's "
                "own windows and menus in 1.x frames."),
-    dict(id="DamageMeterSkins", name="Damage Meter Skins", pages=[], roots=["damageMeter"], modules=[], project=1773557,
+    dict(id="DamageMeterSkins", name="Damage Meter Skins", pages=["GROUP_DAMAGE_METER"], roots=[], modules=[], project=1773557,
          version="1.0.4",
          icon="Interface\\Icons\\INV_Misc_PocketWatch_01", notes="The game's damage meter in the classic look."),
 ]

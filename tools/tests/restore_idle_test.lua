@@ -34,7 +34,7 @@ local GROUPS = {
     { "Units/BuffArrow.lua" }, { "Units/CastBars.lua" }, { "Units/SwingTimers.lua" }, { "Units/ResourceDisplay.lua" },
     { "Units/StatusFont.lua" }, { "Units/MirrorTimers.lua" }, { "Units/ComboPoints.lua" },
     { "Modules/ClassicUIForever_Nameplates/NamePlates.lua", "Modules/ClassicUIForever_Nameplates/NamePlateOptions.lua" }, { "Units/LastNames.lua" },
-    { "Modules/ClassicUIForever_Bags/Bags.lua" }, { "Modules/ClassicUIForever_Chat/Chat.lua" }, { "Windows/DamageMeter.lua" }, { "Modules/ClassicUIForever_Windows/LootRoll.lua" },
+    { "Modules/ClassicUIForever_Bags/Bags.lua" }, { "Modules/ClassicUIForever_Chat/Chat.lua" }, { "Modules/ClassicUIForever_DamageMeter/DamageMeter.lua" }, { "Modules/ClassicUIForever_Windows/LootRoll.lua" },
     { "Windows/WindowChrome.lua", "Modules/ClassicUIForever_Windows/Panels.lua" },
 }
 -- Left out: Bar/ClassicBar.lua and Modules/ClassicUIForever_Windows/Trainer.lua, frozen paths.

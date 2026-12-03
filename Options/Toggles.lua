@@ -601,8 +601,9 @@ ns.TOGGLES = {
     { "padMarkNone", L["OPT_padMarkNone"], L["OPT_padMark_TIP"], parent = "padClassic", radio = "padMark", drop = true },
 
     { "damageMeter", L["OPT_damageMeter"], L["OPT_damageMeter_TIP"], search = "dps meter recount details",
-        group = L["GROUP_OTHER"], sub = L["SUB_COMBAT"] },
-    { "lootToast", L["OPT_lootToast"], L["OPT_lootToast_TIP"], search = "loot toast popup you received alert won drop" },
+        group = L["GROUP_DAMAGE_METER"], module = "DamageMeter" },
+    { "lootToast", L["OPT_lootToast"], L["OPT_lootToast_TIP"], search = "loot toast popup you received alert won drop",
+        group = L["GROUP_OTHER"] },
     { "skillToast", L["OPT_skillToast"], L["OPT_skillToast_TIP"], search = "new recipe learned profession skill toast popup alert" },
     { "achievementToast", L["OPT_achievementToast"], L["OPT_achievementToast_TIP"],
         search = "achievement legacy challenge complete earned criteria progress toast popup alert" },
