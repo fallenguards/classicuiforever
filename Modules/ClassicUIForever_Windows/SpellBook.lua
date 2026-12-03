@@ -635,6 +635,38 @@ local function SkillTab_OnClick(self)
     book:Refresh()
 end
 
+-- The trainer list's tab. In a fight its page needs the casting layer down (the layer's buttons lie over the page's
+-- rows and would cast), which only a secure click can do: the pad over the tab does it and then runs this (LinkLayer).
+-- Pressed itself with the layer still up, it does nothing.
+local function TrainTab_OnClick(self)
+    -- Its own window (the option), unless its page is already in the book until the interface reloads.
+    if ns.TrainingOwnWindow and ns.TrainingOwnWindow() and not ns.TrainingAttached() then
+        self:SetChecked(false)
+        ns.ToggleTrainingWindow(book)
+        return
+    end
+    if (InCombatLockdown() and book:LayerUp()) or not (ns.TrainingList and ns.TrainingList(book)) then
+        self:SetChecked(state.training)
+        return
+    end
+    state.training = true
+    PlaySound(SOUNDKIT.IG_ABILITY_PAGE_TURN)
+    book:Refresh()
+end
+
+-- The pad over that tab is the layer's child: on the tab's spot from the book's corner, and standing only with the tab
+-- up and the list already in the book (a fight builds no list). Out of a fight: the pad is a protected frame.
+local function PlaceTrainPad(f, there)
+    local pad, tab = f.TrainPad, f.TrainTab
+    if not pad or InCombatLockdown() then return end
+    local left, top, bookLeft, bookTop = tab:GetLeft(), tab:GetTop(), f:GetLeft(), f:GetTop()
+    local on = there and left ~= nil and bookLeft ~= nil and ns.TrainingAttached ~= nil and ns.TrainingAttached()
+    if on then ns.SetPointOnce(pad, "TOPLEFT", f.Clicks, "TOPLEFT", left - bookLeft, top - bookTop) end
+    pad:SetShown(on and true or false)
+    -- The gamepad's A presses the pad only while it stands; else the tab itself (UI/PadNav.lua).
+    tab.padPress = on and pad or nil
+end
+
 local function SkillTab_OnEnter(self)
     if not self.tooltip then return end
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -1094,6 +1126,12 @@ local function CreateBook()
             pad:Hide()
             f.FootPads.coll = pad
         end
+        -- The trainer list's tab: the layer down first, then the tab's own work (PlaceTrainPad stands it up).
+        if f.TrainTab then
+            local w, h = f.TrainTab:GetSize()
+            f.TrainPad = LayerPad(f.TrainTab, w, h, "TOPLEFT", 0, 0, function() TrainTab_OnClick(f.TrainTab) end)
+            f.TrainPad:Hide()
+        end
     end
     f.LinkLayer = LinkLayer
 
@@ -1136,21 +1174,7 @@ local function CreateBook()
     f.TrainTab = CreateSkillTab(f, MAX_SKILL_TABS + 1, nil)
     ns.WearTrainingIcon(f.TrainTab, false)
     f.TrainTab.tooltip = L["SPELL_WHAT_CAN_I_TRAIN"]
-    f.TrainTab:SetScript("OnClick", function(self)
-        -- Its own window (the option), unless its page is already in the book until the interface reloads.
-        if ns.TrainingOwnWindow and ns.TrainingOwnWindow() and not ns.TrainingAttached() then
-            self:SetChecked(false)
-            ns.ToggleTrainingWindow(f)
-            return
-        end
-        if InCombatLockdown() or not (ns.TrainingList and ns.TrainingList(f)) then
-            self:SetChecked(state.training)
-            return
-        end
-        state.training = true
-        PlaySound(SOUNDKIT.IG_ABILITY_PAGE_TURN)
-        f:Refresh()
-    end)
+    f.TrainTab:SetScript("OnClick", TrainTab_OnClick)
 
     f.BookTabs, f.FootPads = {}, {}
     for i = 1, 4 do
@@ -1601,7 +1625,10 @@ local function CreateBook()
                 else
                     train:SetPoint("TOPLEFT", self, "TOPRIGHT", -32, -65)
                 end
+                -- Carried into the book ahead of a fight, where the tab can only turn to a page that is there.
+                if self:IsShown() and ns.CarryTrainingList then ns.CarryTrainingList(self, state.training) end
             end
+            PlaceTrainPad(self, there)
         end
         -- A line hidden for a moment (a form or stance change) is held and comes back once shown; never in a fight,
         -- where the casting frames alone say which line is up.
@@ -1960,6 +1987,8 @@ local function FollowLayer(_, _, down)
             Show()
         elseif book:IsShown() then
             Hide()
+            -- In a fight the book stays over a layer only a secure click drops: the trainer list's page yields to it.
+            if state.training and InCombatLockdown() and book:IsShown() and book:LayerUp() then book:Refresh() end
         end
     else
         Toggle()
