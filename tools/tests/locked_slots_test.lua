@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for Hide locked slots (LockedSlots and Lock in Windows/Bags.lua): without an authenticator
+-- Offline test under Lua 5.4 for Hide locked slots (LockedSlots and Lock in Modules/ClassicUIForever_Bags/Bags.lua): without an authenticator
 -- the game adds locked backpack slots, which the option fades and deafens; an account with one has none, so nothing
 -- changes for it, option on or off.
 -- Run from the addon root: lua tools/tests/locked_slots_test.lua (CI runs every tools/tests/*_test.lua).
@@ -16,7 +16,7 @@ local function Check(ok, what)
     end
 end
 
-local handle = assert(io.open(ROOT .. "/Windows/Bags.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Bags/Bags.lua", "r"))
 local source = handle:read("a")
 handle:close()
 

@@ -511,7 +511,10 @@ local function PickRadio(key)
 end
 
 local function KeyEffects(key)
-    if key == "oneBag" then ns.SetCVarOrHold("combinedBags", ns.db.oneBag == true and "1" or "0") end
+    -- One Bag is the Bags module's: with it off the game's Combined Bags stays the player's own.
+    if key == "oneBag" and not ns.ModuleKeyOff("oneBag") then
+        ns.SetCVarOrHold("combinedBags", ns.db.oneBag == true and "1" or "0")
+    end
     if key == "questLevels" then ns.SetCVarOrHold("showQuestLevel", ns.db.questLevels == true and "1" or "0") end
     if key == "questAutoTrack" then ns.SetCVarOrHold("autoQuestWatch", ns.db.questAutoTrack == true and "1" or "0") end
     if key == "questColors" and ns.OnForever() then
@@ -650,7 +653,7 @@ frame:SetScript("OnEvent", function(_, event, arg1)
         -- The profile's One Bag, before the game reads Combined Bags at VARIABLES_LOADED: its bag code read clean after
         -- this write (dev bagmode probe, 2026-11-21).
         local oneBag = ns.ProfileOneBagWant(ns.LoadProfile())
-        if oneBag then ns.SetCVar("combinedBags", oneBag) end
+        if oneBag and ns.ModuleDesired("Bags") ~= false then ns.SetCVar("combinedBags", oneBag) end
         -- The old default sat on the tracking spell; a dragged angle is never exactly 160.
         if ns.db.minimapCollectorAngle == 160 then ns.db.minimapCollectorAngle = nil end
         ns.MigrateMinimapShow(ns.db)

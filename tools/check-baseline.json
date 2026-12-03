@@ -16,7 +16,7 @@
       "Modules/ClassicUIForever_Windows/CharacterLists.lua": 4,
       "Modules/ClassicUIForever_Windows/SocialWindow.lua": 2,
       "UI/ScrollBars.lua": 2,
-      "Windows/Bags.lua": 1,
+      "Modules/ClassicUIForever_Bags/Bags.lua": 1,
       "Modules/ClassicUIForever_Windows/Bank.lua": 3
     },
     "ONUPDATE": {

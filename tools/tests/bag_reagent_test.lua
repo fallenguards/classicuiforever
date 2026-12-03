@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the reagent slots of ours in the one bag (Windows/BagReagent.lua): none without the
+-- Offline test under Lua 5.4 for the reagent slots of ours in the one bag (Modules/ClassicUIForever_Bags/BagReagent.lua): none without the
 -- option or a reagent bag; made out of combat only (a slot made in a fight has its right-click refused), the rest once
 -- it ends; the bag number on the parent, never a field on the slot (the game's click would read it as ours).
 -- Run from the addon root: lua tools/tests/bag_reagent_test.lua (CI runs every tools/tests/*_test.lua).
@@ -56,7 +56,7 @@ local ns = {
         if frame == CharacterReagentBag0Slot and tag then hooks[script] = fn end
     end,
 }
-assert(loadfile(ROOT .. "/Windows/BagReagent.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Bags/BagReagent.lua"))("ClassicUIForever", ns)
 
 local list, n = ns.OwnReagentSlots()
 Check(n == 0, "option off: no slots, got " .. n)

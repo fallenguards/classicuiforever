@@ -550,7 +550,8 @@ local function Extras(entry, child, colW, add)
     local key = entry[1]
     if key == "oneBag" then
         local columns = Step("oneBag", "oneBagColumns", L["OPTWIN_COLUMNS"], L["OPTWIN_HOW_MANY_SLOTS_ACROSS_THE"],
-            ns.ONE_BAG_COLUMNS_MIN or 4, ns.ONE_BAG_COLUMNS_MAX or 16, ns.SetOneBagColumns)
+            ns.ONE_BAG_COLUMNS_MIN or 4, ns.ONE_BAG_COLUMNS_MAX or 16,
+            function(value) if ns.SetOneBagColumns then ns.SetOneBagColumns(value) end end)
         columns.needs = "bags"
     elseif key == "hideKeyText" then
         Step("buttons", "keyTextSize", L["OPTWIN_KEY_TEXT_SIZE"], L["OPTWIN_HOW_BIG_THE_KEY_NAMES"],

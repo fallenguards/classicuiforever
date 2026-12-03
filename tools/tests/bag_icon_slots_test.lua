@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the one bag's empty slots (Windows/BagEmptySlots.lua ns.BagEmptyLook). Forever's combined bag shows
+-- Offline test under Lua 5.4 for the one bag's empty slots (Modules/ClassicUIForever_Bags/BagEmptySlots.lua ns.BagEmptyLook). Forever's combined bag shows
 -- each empty slot with its bag's icon, faded (EmptyBagIcon), so a hunter sees which slots are the quiver's (#334); we
 -- hid it on every update. Unchecked Plain empty slots, the icon shows as the game's; checked, every empty slot is the
 -- sheet's socket alone. Separate bags never show it (the game asks only its combined bag).
@@ -23,11 +23,11 @@ local function Source(path)
     handle:close()
     return text
 end
-local bags = Source("Windows/Bags.lua")
+local bags = Source("Modules/ClassicUIForever_Bags/Bags.lua")
 
 local db = {}
 local ns = { db = db }
-assert(loadfile(ROOT .. "/Windows/BagEmptySlots.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Bags/BagEmptySlots.lua"))("ClassicUIForever", ns)
 local EmptyLook = ns.BagEmptyLook
 Check(bags:find("local EmptyLook = ns.BagEmptyLook", 1, true) ~= nil
     and bags:find('hooksecurefunc(button, "SetItemButtonTexture", EmptyLook)', 1, true) ~= nil,

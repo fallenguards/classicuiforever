@@ -469,6 +469,19 @@ frame.page = "Nameplates"
 O.ModuleHeader(frame, true)
 Check(not frame.moduleState.text:find(":", 1, true), "a one-page module's header needs no name")
 
+------------------------------------------------------------------ One Bag needs the Bags module
+
+Session(true)
+cvars.combinedBags = "0"
+saved.oneBag = true
+ns.ToggleChanged("oneBag")
+Check("the Bags module not running: One Bag leaves the game's Combined Bags alone", cvars.combinedBags == "0")
+enabled[me].ClassicUIForever_Bags = 2
+Check("the Bags module attaches", ForeverClassicUI_AttachModule("ClassicUIForever_Bags", {}) == true)
+ns.ToggleChanged("oneBag")
+Check("running: One Bag writes it", cvars.combinedBags == "1")
+saved.oneBag, cvars.combinedBags = nil, nil
+
 ------------------------------------------------------------------ a missing module folder
 
 missing = true

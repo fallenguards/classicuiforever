@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for a bag slot's marks (Windows/Bags.lua ns.QuestItemLook): the quest border, the quality
+-- Offline test under Lua 5.4 for a bag slot's marks (Modules/ClassicUIForever_Bags/Bags.lua ns.QuestItemLook): the quest border, the quality
 -- border and a vendor's junk coin each fade by their own option and come back without it; a slot missing one is fine.
 -- Run from the addon root: lua tools/tests/slot_marks_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
@@ -14,10 +14,10 @@ local function Check(what, got, want)
     end
 end
 
-local source = assert(io.open(ROOT .. "/Windows/Bags.lua")):read("a")
+local source = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Bags/Bags.lua")):read("a")
 local first = source:find("local function Mark(region, off)", 1, true)
 local last = first and select(2, source:find("\nend\n", source:find("function ns.QuestItemLook", first, true), true))
-assert(first and last, "the slot marks are in Windows/Bags.lua")
+assert(first and last, "the slot marks are in Modules/ClassicUIForever_Bags/Bags.lua")
 local ns = { db = {} }
 ns.SetAlphaIf = function(region, alpha) region.alpha = alpha end
 assert(load(source:sub(first, last), "marks", "t", setmetatable({ ns = ns }, { __index = _G })))()

@@ -180,14 +180,6 @@ Windows\WindowChrome.lua
 Windows\Tabs.lua
 Windows\EraCoins.lua
 Units\LastNames.lua
-Windows\BagBand.lua
-Windows\BagGamepad.lua
-Windows\BagEmptySlots.lua
-Windows\Bags.lua
-Windows\BagHeader.lua
-Windows\BagReagent.lua
-Windows\BagSlotRow.lua
-Windows\BagSections.lua
 Windows\DamageMeter.lua
 UI\SkillLineTab.lua
 UI\RewardSlot.lua

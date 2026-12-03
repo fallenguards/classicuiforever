@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the one bag's sections (Windows/BagSections.lua): by bag type, the key ring is a
+-- Offline test under Lua 5.4 for the one bag's sections (Modules/ClassicUIForever_Bags/BagSections.lua): by bag type, the key ring is a
 -- section of its own though the game gives it a plain bag's type (#201, it shared the last bag's rows); by bag too.
 -- Run from the addon root: lua tools/tests/bag_sections_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
@@ -21,7 +21,7 @@ Enum = { BagIndex = { ReagentBag = 5, Keyring = -2 } }
 C_Container = { GetContainerNumFreeSlots = function() return 0, 0 end }
 
 local ns = { db = {}, bags = { BagSlotButtons = function() return {} end } }
-assert(loadfile(ROOT .. "/Windows/BagSections.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Bags/BagSections.lua"))("ClassicUIForever", ns)
 local B = ns.bags
 
 local function Slot(bag) return { GetBagID = function() return bag end } end

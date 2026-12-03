@@ -32,7 +32,7 @@ end
 
 -- Old ring over a near-black hole, as the 1.x sheet cut each slot.
 local function SlotArt(button)
-    ns.QuestItemLook(button)
+    if ns.QuestItemLook then ns.QuestItemLook(button) end   -- the Bags module's slot marks
     local normal = button:GetNormalTexture()
     if normal then
         local w = button:GetWidth()

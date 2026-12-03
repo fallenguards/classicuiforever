@@ -165,7 +165,7 @@ ns.TOGGLES = {
     { "hideKeyText", L["OPT_hideKeyText"], L["OPT_hideKeyText_TIP"], parent = "buttons" },
     { "castAnim", L["OPT_castAnim"], L["OPT_castAnim_TIP"] },
 
-    { "bags", L["OPT_bags"], L["OPT_bags_TIP"], group = L["GROUP_BAGS"] },
+    { "bags", L["OPT_bags"], L["OPT_bags_TIP"], group = L["GROUP_BAGS"], module = "Bags" },
     { "plainQuestItems", L["OPT_plainQuestItems"], L["OPT_plainQuestItems_TIP"], parent = "bags", search = "quest border glow" },
     { "hideItemQuality", L["OPT_hideItemQuality"], L["OPT_hideItemQuality_TIP"], parent = "bags",
         search = "quality border rarity color colour green blue purple item frame" },

@@ -835,6 +835,7 @@ def onupdate_lines(lx):
 
 # A module addon's files keep the folder rules of the folders they came from (the same code, moved).
 MODULE_ORIGIN = {
+    "ClassicUIForever_Bags": ("Windows/",),
     "ClassicUIForever_WorldMap": ("Map/", "Quest/"),
     "ClassicUIForever_Windows": ("Character/", "Collections/", "Legacy/", "Options/", "Quest/", "Skills/", "Social/", "Spells/", "UI/", "Windows/"),
     "ClassicUIForever_Minimap": ("Map/",),

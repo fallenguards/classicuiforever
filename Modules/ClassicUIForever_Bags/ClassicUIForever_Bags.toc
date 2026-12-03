@@ -1,0 +1,20 @@
+## Interface: 16001, 120100, 120105, 120107
+## Title: ClassicUI Forever: Bags
+## Notes: The 1.x bags of ClassicUI Forever. Off: the game's own version comes back, with the game settings it overrode for its look.
+## Author: justawower
+## Version: 0.66.0
+## IconTexture: Interface\MainMenuBar\UI-MainMenuBar-EndCap-Dwarf
+## Category: UI
+## Group: ClassicUIForever
+## Dependencies: ClassicUIForever
+## DefaultState: enabled
+
+Attach.lua
+BagBand.lua
+BagGamepad.lua
+BagEmptySlots.lua
+Bags.lua
+BagHeader.lua
+BagReagent.lua
+BagSlotRow.lua
+BagSections.lua
