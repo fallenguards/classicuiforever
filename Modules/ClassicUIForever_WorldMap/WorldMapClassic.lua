@@ -55,8 +55,8 @@ local FOREVER_W, FOREVER_H = 702, 534
 local FOREVER_LEFT, FOREVER_TOP, FOREVER_RIGHT, FOREVER_BOTTOM = 2, 67, 3, 2
 -- Its quest pane (its AttachQuestLog): width, then 3 in from the right, 25 down, 3 up.
 local FOREVER_PANE_W, FOREVER_PANE_RIGHT, FOREVER_PANE_TOP, FOREVER_PANE_BOTTOM = 333, 3, 25, 3
--- Its quest details: a fixed 502 tall under the pane's top (1 down), fitted to Era's shorter pane; the text in it
--- 5 in, 43 down, 430 tall.
+-- Its quest details: a fixed 502 tall under the pane's top (1 down, their one anchor: the top right of the list
+-- frame they are in), fitted to Era's shorter pane; the text in it 5 in, 43 down, 430 tall.
 local FOREVER_DETAILS_H, DETAILS_TOP = 502, 1
 local FOREVER_DETAILS_TEXT_X, FOREVER_DETAILS_TEXT_Y, FOREVER_DETAILS_TEXT_H = 5, -43, 430
 -- Era layout: the details text, its scroll bar, Back and the parchment up into the header band's room (+ up).
@@ -89,7 +89,11 @@ local LAY = [[
         pane:SetPoint("BOTTOMRIGHT", "$parent", self:GetAttribute("qr"), self:GetAttribute("qx2"), self:GetAttribute("qy2"))
     end
     local details = self:GetFrameRef("details")
-    if details then details:SetHeight(self:GetAttribute("dh")) end
+    if details then
+        details:ClearAllPoints()
+        details:SetPoint("TOPRIGHT", "$parent", "TOPRIGHT", 0, self:GetAttribute("dy"))
+        details:SetHeight(self:GetAttribute("dh"))
+    end
     local text = self:GetFrameRef("detailsText")
     if text then
         text:ClearAllPoints()
@@ -182,6 +186,7 @@ local function PaneWindowW() return PaneArtX() + ART_RIGHT_COL end
 
 -- The quest details fitted to a pane this tall (Era layout: lifted into the header band's room).
 local function Details(t, paneH)
+    t.dy = -DETAILS_TOP
     t.dh = paneH - DETAILS_TOP
     t.dtx, t.dty = FOREVER_DETAILS_TEXT_X, FOREVER_DETAILS_TEXT_Y + DETAILS_LIFT
     t.dth = FOREVER_DETAILS_TEXT_H - (FOREVER_DETAILS_H - t.dh) + DETAILS_LIFT
@@ -211,7 +216,7 @@ local function Target(style)
     local pane = PaneShown() and (map.questLogWidth or FOREVER_PANE_W) or 0
     local t = { l = FOREVER_LEFT, t = -FOREVER_TOP, rp = "BOTTOMRIGHT", r = -(FOREVER_RIGHT + pane), b = FOREVER_BOTTOM,
         qp = "TOPRIGHT", qx1 = -FOREVER_PANE_RIGHT, qy1 = -FOREVER_PANE_TOP,
-        qr = "BOTTOMRIGHT", qx2 = -FOREVER_PANE_RIGHT, qy2 = FOREVER_PANE_BOTTOM, dh = FOREVER_DETAILS_H,
+        qr = "BOTTOMRIGHT", qx2 = -FOREVER_PANE_RIGHT, qy2 = FOREVER_PANE_BOTTOM, dy = -DETAILS_TOP, dh = FOREVER_DETAILS_H,
         dtx = FOREVER_DETAILS_TEXT_X, dty = FOREVER_DETAILS_TEXT_Y, dth = FOREVER_DETAILS_TEXT_H }
     if not map:IsMaximized() then
         local w = map.minimizedWidth or FOREVER_W
@@ -238,48 +243,92 @@ local function PictureLaid(t)
         and PointIs(canvas, 2, "BOTTOMRIGHT", map, t.rp, t.r, t.b) and Near(canvas:GetScale(), t.k or 1)
 end
 
-local function Laid(t)
+-- The window, the pane and the picture: what the header style's art is drawn round. The look hangs on these alone.
+local function FrameLaid(t)
     local map = Map()
-    if t.w and not (Near(map:GetWidth(), t.w) and Near(map:GetHeight(), t.h)) then return false end
+    if t.w and not (Near(map:GetWidth(), t.w) and Near(map:GetHeight(), t.h)) then return false, "window size" end
     local pane = map.QuestLog
+    if pane and not (pane:GetNumPoints() == 2 and PointIs(pane, 1, t.qp, map, t.qp, t.qx1, t.qy1)
+        and PointIs(pane, 2, "BOTTOMRIGHT", map, t.qr, t.qx2, t.qy2)) then
+        return false, "quest pane"
+    end
+    if not PictureLaid(t) then return false, "picture" end
+    return true
+end
+
+-- The whole lay, the quest details in the pane with it; false with the part that is not as asked. The details stand
+-- on their one anchor: a second (another map addon stretches them to the list's foot) sets their height in place of
+-- ours, and the lay ran every frame with the look never on.
+local function Laid(t)
+    local held, part = FrameLaid(t)
+    if not held then return false, part end
+    local pane = Map().QuestLog
     local details = pane and pane.DetailsFrame
-    if details and not Near(details:GetHeight(), t.dh) then return false end
+    if details and not (details:GetNumPoints() == 1
+        and PointIs(details, 1, "TOPRIGHT", details:GetParent(), "TOPRIGHT", 0, t.dy)
+        and Near(details:GetHeight(), t.dh)) then
+        return false, "quest details"
+    end
     local text = details and details.ScrollFrame
     if text and not (Near(text:GetHeight(), t.dth) and text:GetNumPoints() == 1
         and PointIs(text, 1, "TOPLEFT", details, "TOPLEFT", t.dtx, t.dty)) then
-        return false
+        return false, "quest text"
     end
-    if pane and not (pane:GetNumPoints() == 2 and PointIs(pane, 1, t.qp, map, t.qp, t.qx1, t.qy1)
-        and PointIs(pane, 2, "BOTTOMRIGHT", map, t.qr, t.qx2, t.qy2)) then
-        return false
-    end
-    return PictureLaid(t)
+    return true
 end
 
-local PANE_KEYS = { "qp", "qx1", "qy1", "qr", "qx2", "qy2", "dh", "dtx", "dty", "dth" }
+local PANE_KEYS = { "qp", "qx1", "qy1", "qr", "qx2", "qy2", "dy", "dh", "dtx", "dty", "dth" }
 local layFailed   -- a refused snippet stops the layout for the session, reported once
 local laidAt      -- when a lay last moved the picture's box; its fit is checked a frame later
+-- A lay that leaves the layout not as asked is not run again every frame: after this many in a row it rests until
+-- the map is next shown or shut, a fight ends, a setting changes or another size is asked. Out of a fight the part
+-- that did not hold is reported once a session.
+local MISSES_HELD = 10
+local misses, missSaid = 0, false
+local askedW, askedH, askedL, askedR
+local function LayAgain() misses = 0 end
+
 local function Lay(t)
-    if layFailed or Laid(t) then return end
-    if InCombatLockdown() then
-        ns.LayMapInFight(t)
+    if layFailed then return end
+    if t.w ~= askedW or t.h ~= askedH or t.l ~= askedL or t.r ~= askedR then
+        askedW, askedH, askedL, askedR = t.w, t.h, t.l, t.r
+        misses = 0
+    end
+    if Laid(t) then
+        misses = 0
         return
     end
-    laidAt = GetTime()
-    local lay = Layout()
-    lay:SetAttribute("w", t.w)
-    lay:SetAttribute("h", t.h)
-    lay:SetAttribute("l", t.l)
-    lay:SetAttribute("t", t.t)
-    lay:SetAttribute("rp", t.rp)
-    lay:SetAttribute("r", t.r)
-    lay:SetAttribute("b", t.b)
-    lay:SetAttribute("k", t.k or 1)
-    for _, key in ipairs(PANE_KEYS) do lay:SetAttribute(key, t[key]) end
-    local ok, err = pcall(lay.Execute, lay, LAY)
-    if not ok then
-        layFailed = true
-        geterrorhandler()("world map layout: " .. tostring(err))
+    if misses >= MISSES_HELD then return end
+    if InCombatLockdown() then
+        ns.LayMapInFight(t)
+    else
+        laidAt = GetTime()
+        local lay = Layout()
+        lay:SetAttribute("w", t.w)
+        lay:SetAttribute("h", t.h)
+        lay:SetAttribute("l", t.l)
+        lay:SetAttribute("t", t.t)
+        lay:SetAttribute("rp", t.rp)
+        lay:SetAttribute("r", t.r)
+        lay:SetAttribute("b", t.b)
+        lay:SetAttribute("k", t.k or 1)
+        for _, key in ipairs(PANE_KEYS) do lay:SetAttribute(key, t[key]) end
+        local ok, err = pcall(lay.Execute, lay, LAY)
+        if not ok then
+            layFailed = true
+            geterrorhandler()("world map layout: " .. tostring(err))
+            return
+        end
+    end
+    local held, part = Laid(t)
+    if held then
+        misses = 0
+        return
+    end
+    misses = misses + 1
+    if misses == MISSES_HELD and not missSaid and not InCombatLockdown() then
+        missSaid = true
+        geterrorhandler()("world map layout does not hold: " .. tostring(part))
     end
 end
 
@@ -603,90 +652,6 @@ local function QuestButton(map)
     end
 end
 
--- Opened in a fight, the game sizes the frame its own way (702 x 534) and Era's size waits for the fight's end: what
--- of the frame's own lies outside Era's art (its border, portrait ring, buttons placed for its size) fades till then.
-local SLACK = 2
-local faded = {}     -- client piece -> its alpha before
-local fadedFor       -- the frame and art sizes the fade was worked out for
-local keep = setmetatable({}, { __mode = "k" })   -- whole trees that stay: ours, the picture, the pane, the X
-local rect = {}
-
-local function Bounds(region)
-    local l, t, r, b = region:GetLeft(), region:GetTop(), region:GetRight(), region:GetBottom()
-    if not l or ns.AnySecret(l, t, r, b) then return nil end
-    return l, t, r, b
-end
-
-local function Inside(region)
-    local l, t, r, b = Bounds(region)
-    return not l or (l >= rect[1] - SLACK and r <= rect[3] + SLACK and t <= rect[2] + SLACK and b >= rect[4] - SLACK)
-end
-
-local function Overlaps(region)
-    local l, t, r, b = Bounds(region)
-    return not l or (l < rect[3] and r > rect[1] and t > rect[4] and b < rect[2])
-end
-
-local function FadeOut(piece)
-    if faded[piece] == nil then faded[piece] = piece:GetAlpha() end
-    piece:SetAlpha(0)
-end
-
--- Faded is not gone: the frame's own body past the art, and its pieces there, still took the clicks meant for the world.
--- Each mouse area is cut to the art (a child's does not follow its parent's); not a resize, so no refit runs as ours.
-local clipped = {}   -- frame -> its hit insets before
-local function ClipMouse(frame)
-    if clipped[frame] or not frame:IsMouseEnabled() or frame:IsProtected() then return end
-    local l, t, r, b = Bounds(frame)
-    if not l then return end
-    clipped[frame] = { frame:GetHitRectInsets() }
-    frame:SetHitRectInsets(math.max(0, rect[1] - l), math.max(0, r - rect[3]), math.max(0, t - rect[2]),
-        math.max(0, rect[4] - b))
-end
-
-local FadeTree
-local function FadeRegion(region)
-    if region:IsShown() and not Inside(region) then FadeOut(region) end
-end
-local function FadeChild(child, depth)
-    if keep[child] or not child:IsShown() or Inside(child) then return end
-    ClipMouse(child)
-    if Overlaps(child) then FadeTree(child, depth) else FadeOut(child) end
-end
-FadeTree = function(frame, depth)
-    ns.EachRegion(frame, FadeRegion)
-    if depth < 4 then ns.EachChild(frame, FadeChild, depth + 1) end
-end
-
-local function FadeOutside(map, style)
-    local a = style == "classic" and ns.MapLarge.Frame() or Art()
-    local key = string.format("%.0fx%.0f/%.0f", map:GetWidth(), map:GetHeight(), a:GetWidth())
-    if fadedFor == key then return end
-    fadedFor = key
-    rect[1], rect[2], rect[3], rect[4] = Bounds(a)
-    if not rect[1] then return end
-    local border = map.BorderFrame
-    for _, piece in ipairs({ a, a.titleHost, map.ScrollContainer, map.QuestLog, border.CloseButton,
-        border.MaximizeMinimizeFrame, map.BlackoutFrame }) do
-        if piece then keep[piece] = true end
-    end
-    ns.MapLarge.Keep(keep)
-    ns.MapOptions.Keep(keep, map)
-    ns.MapCombined.Keep(keep)
-    ClipMouse(map)
-    FadeTree(map, 0)
-end
-
-local function Unfade()
-    fadedFor = nil
-    for piece, alpha in pairs(faded) do piece:SetAlpha(alpha) end
-    wipe(faded)
-    for frame, insets in pairs(clipped) do
-        if not frame:IsProtected() then frame:SetHitRectInsets(insets[1], insets[2], insets[3], insets[4]) end
-    end
-    wipe(clipped)
-end
-
 local function Pass()
     local map = Map()
     if not map then return end
@@ -699,20 +664,20 @@ local function Pass()
         Lay(t)
         -- Laid taller than the game's own size it was placed with: raised as the game would fit it.
         if laidAt == GetTime() and Map():IsShown() then ns.FitGameWindow("map") end
-        if Laid(t) then
+        if FrameLaid(t) then
             DressEra(style)
-            Unfade()
+            ns.MapUnfade()
             Fill(map:IsMaximized() and FullScale(t) or nil)
         elseif InCombatLockdown() and PictureLaid(t) then
             DressEra(style)
-            FadeOutside(map, style)
+            ns.MapFadeOutside(map, style == "classic" and ns.MapLarge.Frame() or Art())
         else
-            Unfade()
+            ns.MapUnfade()
             DressForever()
             Fill(nil)
         end
     elseif touched then
-        Unfade()
+        ns.MapUnfade()
         DressForever()
         Lay(Target(nil))
         Fill(nil)
@@ -763,6 +728,7 @@ local function Attach()
     if not map or not map.ScrollContainer or not map.TitleCanvasSpacerFrame then return false end
     ns.Sched.Attach(map, { name = "map.classic", every = 0, fn = Pass })
     ns.Sched.OnVisible(map, "map.classicShut", function(shown)
+        LayAgain()
         if not shown then ns.Sched.NextFrame("map.classicShut", LayShut) end
     end)
     ns.Sched.NextFrame("map.classicShut", LayShut)
@@ -770,7 +736,10 @@ local function Attach()
 end
 
 -- At login, and after a fight that held off a lay.
-ns.EventFrame({ "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED" }, function() LayShut() end)
+ns.EventFrame({ "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED" }, function()
+    LayAgain()
+    LayShut()
+end)
 
 ns.AttachWhenLoaded(Attach)
 
@@ -788,6 +757,7 @@ ns.OnToggle(function(key)
         QuestMapFrame_Close(true)
     end
     if PASS_KEYS[key] then
+        LayAgain()
         if Map() and Map():IsShown() then Pass() else LayShut() end
     end
     if STYLE_KEYS[key] and ns.db[key] == true and not sizeSaid then
