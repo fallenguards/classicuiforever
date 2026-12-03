@@ -49,7 +49,9 @@ for id, m in pairs(MODULES) do
 end
 
 -- A game setting a module owns: the whole addon's generic hand-back (cvarWas) leaves it to the module's own path.
-function ns.ModuleOwnsCVar(name) return ownerOfCVar[name] ~= nil end
+function ns.ModuleOwnsCVar(name)
+    return ownerOfCVar[name] ~= nil or (ns.db ~= nil and ns.db.cvarOwner ~= nil and ns.db.cvarOwner[name] ~= nil)
+end
 
 local running = {}   -- id -> true once its addon attached this session
 local released = {}  -- id -> true after its hand-back while it still runs: its writers stand down
@@ -233,21 +235,41 @@ local function RestoreWhere(match)
     end
 end
 
--- Off as if each of its rows were turned off (their own restores, older builds' saved values included, as before),
--- then whatever the ledger holds for it. Its writers stand down for the rest of the session.
--- A module's own hand-back beyond its rows' restores (the Gamepad layer's engine settings): run as it is handed back.
-local handBacks = {}
-function ns.OnModuleHandBack(id, fn)
-    handBacks[id] = handBacks[id] or {}
-    table.insert(handBacks[id], fn)
+-- A module's own copy of a game setting's value before ours (cvarWas, kept by ns.SetCVar), its owner noted as it writes
+-- (the Gamepad layer's engine settings): given back only once the write reads back, kept while refused, and retried by
+-- the core at each logout while that module does not run (its code is gone the next session).
+function ns.NoteCVarOwner(name, id)
+    if ns.db then ns.DbTable("cvarOwner")[name] = id end
+end
+function ns.GiveBackWas(name)
+    local db = ns.db
+    if not db then return false end
+    local was = db.cvarWas and db.cvarWas[name]
+    if was ~= nil then
+        if not Write(name, was) then return false end
+        db.cvarWas[name] = nil
+    end
+    if db.cvarOwner then db.cvarOwner[name] = nil end
+    return true
+end
+local function GiveBackOwned(match)
+    local owners = ns.db and ns.db.cvarOwner
+    if not owners then return end
+    local names = {}
+    for name, owner in pairs(owners) do
+        if match(owner) then names[#names + 1] = name end
+    end
+    for _, name in ipairs(names) do ns.GiveBackWas(name) end
 end
 
+-- Off as if each of its rows were turned off (their own restores, older builds' saved values included, as before),
+-- then whatever the ledger holds for it. Its writers stand down for the rest of the session.
 function ns.ModuleHandBack(id)
     released[id] = true
     for _, mod in ipairs(ns.modules) do
         if moduleOfKey[mod.key] == id and mod.restore then ns.SafeCall(mod.restore) end
     end
-    for _, fn in ipairs(handBacks[id] or {}) do ns.SafeCall(fn) end
+    GiveBackOwned(function(owner) return owner == id end)
     RestoreWhere(function(owner) return owner == id end)
 end
 
@@ -358,6 +380,7 @@ function ns.ModulesLogout()
         if running[id] and (suiteOff or ns.ModuleDesired(id) == false) then ns.ModuleHandBack(id) end
     end
     RestoreWhere(function(owner) return owner ~= nil and not running[owner] end)
+    GiveBackOwned(function(owner) return not running[owner] end)
     -- Older builds' copies for modules not running here: the same path their own rows use.
     for name, owner in pairs(ownerOfCVar) do
         if not running[owner] then ns.LegacyRestore(name) end

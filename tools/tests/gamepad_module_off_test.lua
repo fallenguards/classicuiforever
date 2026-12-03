@@ -1,7 +1,7 @@
--- Offline test under Lua 5.4: turning the Gamepad module addon off gives back the engine settings its layer wrote. The
--- whole module file (Modules/ClassicUIForever_Gamepad/PadBind.lua) loads against stand-ins and registers its hand-back
--- with the core (ns.OnModuleHandBack); run as Core/Modules.lua's ns.ModuleHandBack would, it writes each saved value
--- back and lets it go. Also that the core runs a module's registered hand-back with the rows' restores.
+-- Offline test under Lua 5.4: the Gamepad module addon's engine settings (Modules/ClassicUIForever_Gamepad/PadBind.lua,
+-- the whole file loaded against stand-ins, with the core's Core/Modules.lua and Core/Settings.lua). Each setting the
+-- layer writes keeps the player's value with the Gamepad module as its owner (ns.NoteCVarOwner), so the core gives it
+-- back with the module gone; the layer turned off gives each back only once it reads back, a refused one kept.
 -- Run from the addon root: lua tools/tests/gamepad_module_off_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
 -- luacheck: ignore 111 112 113 121 122 212 432
@@ -17,47 +17,60 @@ local function Check(ok, what)
     end
 end
 
--- Anything the file asks for at load: a callable table that answers itself, so its setup runs to the end.
+-- Anything the files ask for at load: a callable table that answers itself, so their setup runs to the end.
 local function Anything()
     return setmetatable({}, { __index = function(t, k) local v = Anything() rawset(t, k, v) return v end,
         __call = function() return nil end })
 end
-local handBacks, writes = {}, {}
+local live, refuse = { SoftTargetInteract = "0" }, false
+local toggles = {}
 local ns = setmetatable({
     L = setmetatable({}, { __index = function(_, k) return k end }),
-    db = { cvarWas = {} },
-    OnModuleHandBack = function(id, fn) handBacks[#handBacks + 1] = { id = id, fn = fn } end,
-    WriteCVar = function(name, value) writes[name] = value return true end,
-    SetCVar = function(name, value) writes[name] = value return true end,
+    db = { padClassic = true, padInteract = true },
+    modules = {},
+    OnToggle = function(fn) toggles[#toggles + 1] = fn end,
+    WhenCalm = function(_, fn) fn() end,
+    GetCVar = function(name) return live[name] end,
+    WriteCVar = function(name, value) if not refuse then live[name] = tostring(value) end return true end,
+    GamepadUI = function() return false end,
+    handingBack = false,
 }, { __index = function(t, k) local v = Anything() rawset(t, k, v) return v end })
-local env = setmetatable({}, { __index = function(_, k)
+local env = setmetatable({
+    InCombatLockdown = function() return false end,
+    C_CVar = {
+        GetCVar = function(name) return live[name] end,
+        SetCVar = function(name, value) if not refuse then live[name] = tostring(value) end end,
+    },
+}, { __index = function(_, k)
     local v = _G[k]
     if v ~= nil then return v end
     return Anything()
 end })
-local chunk = assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Gamepad/PadBind.lua", "t", env))
-local ok, err = pcall(chunk, "ClassicUIForever_Gamepad", ns)
+assert(loadfile(ROOT .. "/Core/Settings.lua", "t", env))("ClassicUIForever", ns)
+ns.GetCVar = function(name) return live[name] end
+assert(loadfile(ROOT .. "/Core/Modules.lua", "t", env))("ClassicUIForever", ns)
+local ok, err = pcall(assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Gamepad/PadBind.lua", "t", env)),
+    "ClassicUIForever_Gamepad", ns)
 Check(ok, "the Gamepad module's file loads (" .. tostring(err) .. ")")
+local function Toggle(key) for _, fn in ipairs(toggles) do fn(key) end end
 
-local mine
-for _, entry in ipairs(handBacks) do if entry.id == "Gamepad" then mine = entry.fn end end
-Check(mine ~= nil, "the layer registers its hand-back with the core for the Gamepad module")
-ns.db.cvarWas.SoftTargetInteract = "0"
-ns.db.cvarWas.someOtherSetting = "7"
-if mine then mine() end
-Check(writes.SoftTargetInteract == "0", "the hand-back writes the player's soft target interact setting back")
-Check(ns.db.cvarWas.SoftTargetInteract == nil, "and lets its saved copy go")
-Check(writes.someOtherSetting == nil and ns.db.cvarWas.someOtherSetting == "7", "another addon setting's copy is left alone")
+-- A pick on the Gamepad tab with the layer on: written, the player's value kept with its owner.
+Toggle("padInteract")
+Check(live.SoftTargetInteract == "1", "the layer writes soft target interact")
+Check(ns.db.cvarWas and ns.db.cvarWas.SoftTargetInteract == "0", "the player's value is kept")
+Check(ns.db.cvarOwner and ns.db.cvarOwner.SoftTargetInteract == "Gamepad", "with the Gamepad module as its owner")
+Check(ns.ModuleOwnsCVar("SoftTargetInteract"), "so the whole addon's generic hand-back leaves it to the module's path")
 
--- The core runs a module's registered hand-backs as it hands that module back (Core/Modules.lua).
-local core = setmetatable({ L = ns.L, modules = {}, SafeCall = function(fn, ...) return pcall(fn, ...) end },
-    { __index = function(t, k) local v = Anything() rawset(t, k, v) return v end })
-assert(loadfile(ROOT .. "/Core/Modules.lua", "t", env))("ClassicUIForever", core)
-local ran = 0
-core.OnModuleHandBack("Gamepad", function() ran = ran + 1 end)
-core.OnModuleHandBack("Chat", function() ran = ran + 10 end)
-core.ModuleHandBack("Gamepad")
-Check(ran == 1, "ns.ModuleHandBack runs that module's hand-backs and no other's (" .. ran .. ")")
+-- The layer turned off while the game refuses the write: nothing is lost.
+ns.db.padClassic = false
+refuse = true
+Toggle("padClassic")
+Check(live.SoftTargetInteract == "1" and ns.db.cvarWas.SoftTargetInteract == "0"
+    and ns.db.cvarOwner.SoftTargetInteract == "Gamepad", "a refused give-back keeps the player's value and its owner")
+refuse = false
+Toggle("padClassic")
+Check(live.SoftTargetInteract == "0", "given back once the game takes it")
+Check(ns.db.cvarWas.SoftTargetInteract == nil and ns.db.cvarOwner.SoftTargetInteract == nil, "and let go only then")
 
 if failed > 0 then
     print(string.format("gamepad module off: %d failed", failed))

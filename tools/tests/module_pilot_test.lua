@@ -482,6 +482,31 @@ ns.ToggleChanged("oneBag")
 Check("running: One Bag writes it", cvars.combinedBags == "1")
 saved.oneBag, cvars.combinedBags = nil, nil
 
+------------------------------------------------------------------ an owned copy refused, retried with its module gone
+
+-- The Gamepad layer wrote soft target interact (ours 1, the player's 0 kept in cvarWas, its owner noted).
+Session(true)
+enabled[me].ClassicUIForever_Gamepad = 2
+Check("the Gamepad module attaches", ForeverClassicUI_AttachModule("ClassicUIForever_Gamepad", {}) == true)
+cvars.SoftTargetInteract = "1"
+saved.cvarWas = saved.cvarWas or {}
+saved.cvarWas.SoftTargetInteract = "0"
+ns.NoteCVarOwner("SoftTargetInteract", "Gamepad")
+Check("an owned copy is the module's, not the whole addon's hand-back", ns.ModuleOwnsCVar("SoftTargetInteract"))
+Logout()
+Check("a running module's copy waits at logout", cvars.SoftTargetInteract == "1" and saved.cvarWas.SoftTargetInteract == "0")
+refuseWrite = true
+ns.ModuleHandBack("Gamepad")
+refuseWrite = false
+Check("a refused hand-back keeps the player's value and its owner", cvars.SoftTargetInteract == "1"
+    and saved.cvarWas.SoftTargetInteract == "0" and saved.cvarOwner and saved.cvarOwner.SoftTargetInteract == "Gamepad")
+-- The next session: the Gamepad module off, its code never loaded; the core retries at logout.
+enabled[me].ClassicUIForever_Gamepad = 0
+Session(true)
+Logout()
+Check("the core gives it back with the module gone", cvars.SoftTargetInteract == "0"
+    and saved.cvarWas.SoftTargetInteract == nil and saved.cvarOwner.SoftTargetInteract == nil)
+
 ------------------------------------------------------------------ a missing module folder
 
 missing = true

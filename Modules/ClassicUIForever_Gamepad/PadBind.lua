@@ -262,18 +262,17 @@ local function PadValues()
     return values
 end
 
+-- Written: the player's value kept with the Gamepad module as its owner, so the core gives it back with the module off.
+-- Off: each given back once it reads back; a refused one stays for the core's retry (Core/Modules.lua ns.GiveBackWas).
 local function PadCVars(on)
     if on then
-        for name, value in pairs(PadValues()) do ns.SetCVar(name, tostring(value)) end
+        for name, value in pairs(PadValues()) do
+            ns.SetCVar(name, tostring(value))
+            ns.NoteCVarOwner(name, "Gamepad")
+        end
         return
     end
-    for name in pairs(PAD_NAMES) do
-        local was = ns.db.cvarWas and ns.db.cvarWas[name]
-        if was ~= nil then
-            ns.WriteCVar(name, was)
-            ns.db.cvarWas[name] = nil
-        end
-    end
+    for name in pairs(PAD_NAMES) do ns.GiveBackWas(name) end
 end
 
 -- The keyboard key the game shows: its first bound key that is not the pad's, else the range dot hidden.
@@ -708,6 +707,3 @@ ns.OnToggle(function(key)
     ns.WhenCalm("padClassic.cvars", function() PadCVars(ns.db.padClassic == true) end)
     PadSync()
 end)
-
--- The Gamepad module turned off: the engine settings the layer wrote go back with it (Core/Modules.lua ns.ModuleHandBack).
-ns.OnModuleHandBack("Gamepad", function() PadCVars(false) end)
