@@ -257,7 +257,7 @@ end
 
 -- That tab, unless the player turned it off (Spellbook, Collections tab).
 function ns.BookCollectionsTab()
-    return ns.CollectionsMicroHidden() and ns.db.spellBookCollectionsTab ~= false
+    return ns.CollectionsMicroHidden() and not ns.ModuleKeyOff("spellBookCollectionsTab") and ns.db.spellBookCollectionsTab ~= false
 end
 
 -- Off the row: the game's Help (ours stands in); the ones picked under Hide micro buttons. Second value: left off by the

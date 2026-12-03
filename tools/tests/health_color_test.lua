@@ -24,7 +24,9 @@ local first = source:find("local CLASS_FRAMES = ", 1, true)
 local last = source:find("-- A player's class colour for the name box", 1, true)
 assert(first and last and last > first, "the health color code is in the file")
 
-local ns = { db = {}, ClassRGB = function() return 0.5, 0.25, 0.75 end }
+local framesOff = false   -- the Unit Frames module off (Core/Modules.lua ns.ModuleKeyOff)
+local ns = { db = {}, ClassRGB = function() return 0.5, 0.25, 0.75 end,
+    ModuleKeyOff = function(key) return framesOff and key == "classColorHealth" end }
 local players = { player = true, target = true, focus = true, targettarget = true }
 local env = setmetatable({
     ns = ns,
@@ -44,6 +46,9 @@ end
 Check(Look("player") == "green" and Look("target") == "green", "the option off: green")
 ns.db.classColorHealth = true
 Check(Look("player") == "class" and Look("target") == "class" and Look("focus") == "class", "the option on, nothing unchecked: all three wear it")
+framesOff = true
+Check(Look("player") == "green" and Look("target") == "green", "the Unit Frames module off: its saved option colors no bar")
+framesOff = false
 ns.db.classColorHealthPlayer = false
 Check(Look("player") == "green", "Player unchecked: the player frame is green (" .. Look("player") .. ")")
 Check(Look("target") == "class" and Look("focus") == "class", "and the target and focus keep the class color")

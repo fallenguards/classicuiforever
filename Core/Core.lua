@@ -522,7 +522,9 @@ local function KeyEffects(key)
     if key == "questColors" and ns.OnForever() then
         ns.SetCVarOrHold("showQuestDifficultyColor", ns.db.questColors == true and "1" or "0")
     end
-    if key == "plainNumbers" then ns.SetCVarOrHold("breakUpLargeNumbers", ns.db.plainNumbers == true and "0" or "1") end
+    if key == "plainNumbers" and not ns.ModuleKeyOff("plainNumbers") then
+        ns.SetCVarOrHold("breakUpLargeNumbers", ns.db.plainNumbers == true and "0" or "1")
+    end
     if key == "platesOneSize" and ns.WritePlatesOneSize then ns.WritePlatesOneSize() end
     local coordCVar = ns.COORD_CVARS and ns.COORD_CVARS[key]
     if coordCVar then ns.SetCVarOrHold(coordCVar, ns.db[key] == true and "1" or "0") end
@@ -659,11 +661,7 @@ frame:SetScript("OnEvent", function(_, event, arg1)
         -- The old default sat on the tracking spell; a dragged angle is never exactly 160.
         if ns.db.minimapCollectorAngle == 160 then ns.db.minimapCollectorAngle = nil end
         ns.MigrateMinimapShow(ns.db)
-        -- Hide professions button moved under Hide micro buttons: its parent turns on for it once.
-        if not ns.db.microHideMerged then
-            if ns.db.hideProfessionsButton then ns.db.hideMicroButtons = true end
-            ns.db.microHideMerged = true
-        end
+        ns.MergeMicroHide()
     elseif event == "PLAYER_LOGIN" then
         ns.ready = true
         ns.padSession = ns.GamepadUI() and true or false

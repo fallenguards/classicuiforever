@@ -77,4 +77,32 @@ for want, what, code in CASES:
         failed += 1
         print("FAIL %s: %s" % (what, "flagged" if got else "not flagged"))
 print("modulecall cases: %d of %d as they should be" % (len(CASES) - failed, len(CASES)))
-sys.exit(1 if failed else 0)
+
+# MODULEKEY: db.oneBag is the Bags module's setting; each case is a line of the Action Bars module or the core.
+MODULES = ('local MODULES = {\n    Bags = { addon = "ClassicUIForever_Bags", label = "GROUP_BAGS",\n'
+           '        keys = { bags = true, oneBag = true },\n        cvars = {} },\n}\n')
+KEY_CASES = [
+    (True, "a raw read", "Bar/Case.lua", "local on = ns.db.oneBag == true\n"),
+    (True, "a raw read through a local", "Bar/Case.lua", "local db = ns.db\nif db.oneBag then Step() end\n"),
+    (True, "compared with false", "Bar/Case.lua", "local off = ns.db.oneBag == false\n"),
+    (True, "another key's test on the line", "Bar/Case.lua", 'local on = not ns.ModuleKeyOff("bags") and ns.db.oneBag\n'),
+    (True, "the test two lines above", "Bar/Case.lua",
+     'if not ns.ModuleKeyOff("oneBag") then\n    Step()\n    Step(ns.db.oneBag)\nend\n'),
+    (False, "its test on the line", "Bar/Case.lua", 'local on = not ns.ModuleKeyOff("oneBag") and ns.db.oneBag == true\n'),
+    (False, "its test on the line above", "Bar/Case.lua",
+     'if key == "oneBag" and not ns.ModuleKeyOff("oneBag") then\n    Step(ns.db.oneBag == true)\nend\n'),
+    (False, "a write", "Bar/Case.lua", "ns.db.oneBag = true\n"),
+    (False, "a write of two", "Bar/Case.lua", "ns.db.other, ns.db.oneBag = 1, false\n"),
+    (False, "a setting no module owns", "Bar/Case.lua", "local on = ns.db.lootToast == true\n"),
+    (False, "the owner's own file", "Modules/ClassicUIForever_Bags/Case.lua", "local on = ns.db.oneBag == true\n"),
+    (True, "another module's file", "Modules/ClassicUIForever_ActionBars/Case.lua", "local on = ns.db.oneBag == true\n"),
+]
+key_failed = 0
+for want, what, path, code in KEY_CASES:
+    lexed = {p: check.lex(t) for p, t in {"Core/Modules.lua": MODULES, path: "local _, ns = ...\n" + code}.items()}
+    got = bool(check.modulekey_hits(lexed).get(path))
+    if got != want:
+        key_failed += 1
+        print("FAIL modulekey, %s: %s" % (what, "flagged" if got else "not flagged"))
+print("modulekey cases: %d of %d as they should be" % (len(KEY_CASES) - key_failed, len(KEY_CASES)))
+sys.exit(1 if failed or key_failed else 0)

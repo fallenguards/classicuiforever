@@ -28,7 +28,9 @@ end
 
 ------------------------------------------------------------------ which frames wear it
 
-local ns = { db = {}, ClassRGB = function() return 0.5, 0.25, 0.75 end }
+local framesOff = false   -- the Unit Frames module off (Core/Modules.lua ns.ModuleKeyOff)
+local ns = { db = {}, ClassRGB = function() return 0.5, 0.25, 0.75 end,
+    ModuleKeyOff = function(key) return framesOff and key == "classColorNames" end }
 local players = { player = true, target = true, focus = true }
 local env = setmetatable({
     ns = ns,
@@ -43,6 +45,9 @@ local function Wears(unit) return ns.NameBoxColor(unit) ~= nil end
 Check(not Wears("player") and not Wears("target"), "the option off: no frame wears it")
 ns.db.classColorNames = true
 Check(Wears("player") and Wears("target") and Wears("focus"), "the option on, nothing unchecked: all three wear it")
+framesOff = true
+Check(not Wears("player") and not Wears("target") and not Wears("focus"), "the Unit Frames module off: its saved option colors no box")
+framesOff = false
 -- Each side under it: the focus here is an enemy player.
 ns.db.classColorNamesEnemies = false
 Check(Wears("target") and not Wears("focus"), "Enemy players off: an enemy's box keeps the game's color")

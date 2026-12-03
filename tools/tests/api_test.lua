@@ -156,6 +156,11 @@ env.ForeverClassicUI_AttachSkin(function(k) kit = k end)
 ok = kit and pcall(kit.HoldFinderBrowse, function() end) and pcall(kit.FitFinder) and pcall(kit.FinderOrigin)
     and pcall(kit.OpenWhoList) and pcall(kit.LendFinderTabs, Frame(), {}, nil)
 Check(ok, "the companion kit's group finder calls do nothing with the social window's code gone")
+ns.db = { hideFinderWho = true }
+Check(kit.FinderWhoHidden() == true, "Hide Who side tab on, its module running: the kit says hidden")
+keyOff.hideFinderWho = true
+Check(kit.FinderWhoHidden() == false, "the Windows and Menus module off: its saved box hides nothing")
+keyOff.hideFinderWho = nil
 
 if failed > 0 then
     print(failed .. " failed")

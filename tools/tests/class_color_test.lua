@@ -35,7 +35,7 @@ local game = { C_ClassColor = { GetClassColor = function(class)
     return { r = R, g = G, b = B }
 end } }
 local class = "MAGE"
-local ns = { db = {} }
+local ns = { db = {}, ModuleKeyOff = function() return false end }
 local env = setmetatable({
     ns = ns,
     _G = game,

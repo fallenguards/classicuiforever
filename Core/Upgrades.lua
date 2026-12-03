@@ -393,3 +393,11 @@ function ns.MigrateMinimapShow(db)
         if db["hide" .. id] then db["hover" .. id] = false end
     end
 end
+
+-- Hide professions button moved under Hide micro buttons: its parent turns on for it once.
+function ns.MergeMicroHide()
+    local db = ns.db
+    if db.microHideMerged then return end
+    if db.hideProfessionsButton then db.hideMicroButtons = true end
+    db.microHideMerged = true
+end

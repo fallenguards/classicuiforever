@@ -125,7 +125,7 @@ SlashCmdList.FOREVERCLASSICUI = function(msg)
     elseif cmd == "off" then
         StaticPopup_Show("FCUI_TURN_OFF")
     elseif cmd == "adopt" then
-        if ns.ClassicLayoutActive() and ns.db.classicBar ~= false then
+        if ns.ClassicLayoutActive() and not ns.ModuleKeyOff("classicBar") and ns.db.classicBar ~= false then
             ns.QueueLayoutJob("adopt", true)
             ns.AskLayoutReload(L["OPTWIN_EVERY_BAR_GOES_BACK_ONTO"])
         else

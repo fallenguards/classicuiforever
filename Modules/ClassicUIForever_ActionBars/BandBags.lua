@@ -516,7 +516,8 @@ local function OnColumns(value)
     if ns.SetOneBagColumns then ns.SetOneBagColumns(value) end
 end
 
-local function OneBagOn() return ns.db.oneBag == true end
+-- One Bag is the Bags module's: off, and its check and slider gray, while that module does not run.
+local function OneBagOn() return not ns.ModuleKeyOff("oneBag") and ns.db.oneBag == true end
 
 -- Reset To Default Size (the client's dialog lacks it), beside Revert Changes: written as the interface reloads.
 local function ResetBagsSize() ns.AskSizeReset("bagsSize", "bags") end
@@ -579,7 +580,12 @@ function B.FollowBagsDialog(editing)
     extra:SetPoint("TOPLEFT", dialog, "BOTTOMLEFT", 0, 6)
     extra:SetPoint("TOPRIGHT", dialog, "BOTTOMRIGHT", 0, 6)
     extra.check:SetChecked(ns.db.bagWindowsFollow and true or false)
-    if extra.one then extra.one:SetChecked(ns.db.oneBag == true) end
+    if extra.one then
+        local live = not ns.ModuleKeyOff("oneBag")
+        extra.one:SetChecked(OneBagOn())
+        extra.one:SetEnabled(live)
+        extra.one.label:SetFontObject(live and "GameFontHighlightMedium" or "GameFontDisableMed3")
+    end
     if extra.above then extra.above:SetChecked(ns.db.bagsAboveRow == true) end
     if extra.art then extra.art:SetChecked(ns.db.hideBagsArt == true) end
     if extra.InitColumns then extra.InitColumns() end

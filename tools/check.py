@@ -39,7 +39,7 @@ RULES = ["CVAR", "CVARREAD", "CVARLOGIN", "CVARREG", "REGISTRY", "HOOK", "ONUPDA
          "LOADADDON", "EDITMODE", "EDITQUERY", "SETTLE",
          "PANELMGR", "SECRET", "WALK", "REGEVENTS", "EVENTFRAME", "POINTONCE", "SETIF", "THEME", "ONCEFLAG",
          "FRAMEFIELD", "GAMEMENU", "SHAREDART", "PLATES", "FORBIDDEN", "SYSBASE", "LAYOUTFIELD", "LISTWRITE", "CLIENTKEY",
-         "PADART", "SECRETMOUSE", "BARCLICK", "AURAREAD", "CLASSCOLOR", "UNITEVENTS", "DRAGPOINT", "STRETCHED", "ERASPOT", "WINDOWORIGIN", "CHECKLABEL", "LUA51", "EDITSAVE", "KEYUP", "MOUSEORDER", "SELFBOX", "PADLIST", "POINTEXACT", "FADEDPIECE", "PCALLMANY", "PLATESHIELD", "PASSWRITE", "ADDONFORBID", "SECRETLAYER", "SECRETATLAS", "SECRETTEXT", "SECRETBAR", "SECRETALPHA", "LOCALE", "OWNRELOAD", "HELDCVAR", "NAVFRAME", "NAMEDTEMPLATE", "CLIENTTEMPLATE", "COMBATMOUSE", "MASKPATH", "MASKWEAR", "EDITDRAG", "PAGEINK", "SNIPPETHIDE", "PVPINFOART", "CLUSTERSCALE", "DBRAW", "FLOORSIZE", "PANELWORD", "FRAMEWALK", "OTHERADDON", "FILESIZE", "FUNCSIZE", "COMMENT", "DUP", "DUPFN", "DEADNS", "UNDEFNS", "LOADORDER", "MODULECALL", "TOC"]
+         "PADART", "SECRETMOUSE", "BARCLICK", "AURAREAD", "CLASSCOLOR", "UNITEVENTS", "DRAGPOINT", "STRETCHED", "ERASPOT", "WINDOWORIGIN", "CHECKLABEL", "LUA51", "EDITSAVE", "KEYUP", "MOUSEORDER", "SELFBOX", "PADLIST", "POINTEXACT", "FADEDPIECE", "PCALLMANY", "PLATESHIELD", "PASSWRITE", "ADDONFORBID", "SECRETLAYER", "SECRETATLAS", "SECRETTEXT", "SECRETBAR", "SECRETALPHA", "LOCALE", "OWNRELOAD", "HELDCVAR", "NAVFRAME", "NAMEDTEMPLATE", "CLIENTTEMPLATE", "COMBATMOUSE", "MASKPATH", "MASKWEAR", "EDITDRAG", "PAGEINK", "SNIPPETHIDE", "PVPINFOART", "CLUSTERSCALE", "DBRAW", "FLOORSIZE", "PANELWORD", "FRAMEWALK", "OTHERADDON", "FILESIZE", "FUNCSIZE", "COMMENT", "DUP", "DUPFN", "DEADNS", "UNDEFNS", "LOADORDER", "MODULECALL", "MODULEKEY", "TOC"]
 # A hit of these on a line the change adds fails even within the baseline, so swapping one call for another fails.
 # SINCE, DEADNS, FRAMEFIELD, CVARLOGIN and THROTTLEFRAME stay count-only, so a kept line can still be rewritten.
 LINE_RULES = ("CVAR", "REGISTRY", "HOOK", "ONUPDATE", "LOADADDON", "FRAMEWALK", "EDITMODE", "PANELMGR", "SEARCHBOX", "ADDONCHAR",
@@ -51,7 +51,7 @@ LINE_RULES = ("CVAR", "REGISTRY", "HOOK", "ONUPDATE", "LOADADDON", "FRAMEWALK", 
               "POINTEXACT",
               "FADEDPIECE", "PCALLMANY", "PLATESHIELD", "PASSWRITE", "ADDONFORBID", "SECRETLAYER", "SECRETATLAS", "SECRETTEXT", "SECRETBAR", "SECRETALPHA", "LOCALE", "OWNRELOAD", "HELDCVAR", "NAVFRAME", "NAMEDTEMPLATE",
               "CLIENTTEMPLATE", "COMBATMOUSE", "MASKPATH", "MASKWEAR", "EDITDRAG", "PAGEINK", "SNIPPETHIDE", "PVPINFOART", "CLUSTERSCALE", "DBRAW", "FLOORSIZE", "PANELWORD",
-              "MODULECALL")
+              "MODULECALL", "MODULEKEY")
 
 # The files allowed to hold each pattern, each with its reason; an entry ending in / is a folder.
 ALLOWED = {
@@ -99,6 +99,14 @@ ALLOWED = {
     "FORBIDDEN": {"Core/Util.lua": "ns.IsForbidden"},
     # The window entries run behind API.Open's ns.ModuleInForce and API.GetFrame's ns.ModuleKeyOff (tools/tests/api_test.lua).
     "MODULECALL": {"Core/API.lua": "a module's windows answer only while it runs"},
+    "MODULEKEY": {"Core/Upgrades.lua": "saved settings' upgrades run whatever is loaded",
+                  "Core/Profiles.lua": "a profile stores and loads every setting; One Bag mirrors the game's own setting",
+                  "Options/Layout.lua": "the Classic layout and the whole addon's hand-back set every module's settings",
+                  "Options/EraScale.lua": "the Era size offer keeps the bar size's own record",
+                  "Options/Toggles.lua": "gray rules of rows that are gray already while their module is off",
+                  "UI/WindowsEditMode.lua": "the windows' edit session snapshots the map's lock to revert it",
+                  "UI/WindowHandles.lua": "the map's own dialog, up only for a dressed map",
+                  "UI/WindowList.lua": "a window's entry, dressed only while its module runs"},
     # Unit frame bars only: our own frames, buttons and client tabs never answer IsMouseOver with a secret.
     "SECRETMOUSE": {folder: "only unit frame bars can answer secret" for folder in (
         "Art/", "Bar/", "Character/", "Core/", "Map/", "Options/", "Quest/", "Skills/", "Social/", "Spells/",
@@ -305,6 +313,8 @@ FIX = {
                  "earlier",
     "MODULECALL": "test it first on the line or above it in the function (ns.X and ns.X(...), if not ns.X then return "
                   "end), or keep the helper in the core when the core and other modules need it",
+    "MODULEKEY": "read it as not ns.ModuleKeyOff(\"key\") and ns.db.key (the test on the line or the one above), so it is off "
+                 "with its module; code that serves one module's setting belongs in that module",
     "UNDEFNS": "define it, or call the helper that exists (grep '^function ns.' Core/); a field set some other way "
                "goes in NS_DYNAMIC in tools/check.py",
     "REGISTRY": "use our own signal (ns.SignalSheetLaid pattern) or our own event frame (ns.RegisterEvents)",
@@ -2059,6 +2069,51 @@ def modulecall_hits(corpus_lex, funcs):
     return hits
 
 
+def module_key_owners(lx):
+    """Setting key -> the module addon's folder that owns it, from the MODULES table of Core/Modules.lua."""
+    owners, addon = {}, None
+    for line in lx.keep:
+        m = re.match(r'\s+\w+ = \{ addon = "([^"]+)"', line)
+        if m:
+            addon = m.group(1)
+            continue
+        m = re.match(r"\s+keys = \{(.*)\}", line)
+        if m and addon:
+            for key in re.findall(r"(\w+) = true", m.group(1)):
+                owners[key] = addon
+    return owners
+
+
+MODULE_KEY_READ = re.compile(r"\bdb\s*\.\s*(\w+)\b(?!\s*(?:,\s*(?:ns\s*\.\s*)?db\s*\.\s*\w+\s*)*=(?!=))")
+
+
+def modulekey_hits(corpus_lex):
+    """A setting a module addon owns (its keys in Core/Modules.lua), read raw from the saved table by the core or another
+    module: the box stays checked in the save while its module is off, so the reader acts for a module that does not run
+    (the bag bar's One Bag check with Bags off, the tooltip hint with Unit Frames off, 2026-12-03). A write is not a read."""
+    core = corpus_lex.get("Core/Modules.lua")
+    if not core:
+        return {}
+    owners = module_key_owners(core)
+    hits = {}
+    for path, lx in corpus_lex.items():
+        if allowed("MODULEKEY", path):
+            continue
+        group = module_group(path)
+        for no, (line, kept) in enumerate(zip(lx.blank, lx.keep), 1):
+            # The test on the line, or on the line above it (an if whose body is the next line).
+            near = kept + "\n" + (lx.keep[no - 2] if no > 1 else "")
+            for m in MODULE_KEY_READ.finditer(line):
+                key = m.group(1)
+                owner = owners.get(key)
+                if not owner or owner == group or re.search(r'ModuleKeyOff\(\s*"%s"\s*\)' % re.escape(key), near):
+                    continue
+                hits.setdefault(path, []).append(
+                    ("MODULEKEY", no, "db.%s is %s's setting, read with no ns.ModuleKeyOff(\"%s\") test on the line or the one above: "
+                     "it acts while that module is off" % (key, owner, key)))
+    return hits
+
+
 def loadorder_hits(corpus_lex, funcs, toc_text):
     """ns fields read while a file loads (outside any function) that only a later file, or a later line, defines: nil
     then, and the rest of the file never runs (ns.options in Modules/ClassicUIForever_ActionBars/BandShape.lua, 2026-10-20)."""
@@ -2354,6 +2409,8 @@ def analyse(corpus, toc_text=None):
     for p, items in loadorder_hits(lexed, funcs, toc_text).items():
         hits[p].extend(items)
     for p, items in modulecall_hits(lexed, funcs).items():
+        hits[p].extend(items)
+    for p, items in modulekey_hits(lexed).items():
         hits[p].extend(items)
     return hits
 
