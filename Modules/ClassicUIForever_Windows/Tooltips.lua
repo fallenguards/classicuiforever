@@ -206,3 +206,17 @@ local function OwnerGone()
     if okVisible and visible == false then GameTooltip:Hide() end
 end
 if GameTooltip then ns.Sched.Attach(GameTooltip, { name = "tooltip.owner", every = 0, fn = OwnerGone }) end
+
+-- The game's party buff window is no tooltip of an owner: its party frame's hover shows it and the hover's end hides
+-- it. A frame hidden under the mouse sends no end (the group left in a fight), so it goes with the frame it hangs on.
+local function PartyBuffsGone()
+    local tip = _G.PartyMemberBuffTooltip
+    local ok, _, anchor = pcall(tip.GetPoint, tip, 1)
+    if not ok or ns.IsSecret(anchor) or type(anchor) ~= "table" or anchor == UIParent then return end
+    local okVisible, visible = pcall(anchor.IsVisible, anchor)
+    if okVisible and visible == false then tip:Hide() end
+end
+ns.EventFrame("PLAYER_LOGIN", function()
+    local tip = _G.PartyMemberBuffTooltip
+    if tip then ns.Sched.Attach(tip, { name = "tooltip.partyBuffs", every = 0, fn = PartyBuffsGone }) end
+end)
