@@ -65,12 +65,13 @@ ALLOWED = {
     "STRETCHED": {"Core/Scheduler.lua": "the move helpers, let go in edit mode and for every drag of ours (LetGo)",
                   "Modules/ClassicUIForever_Minimap/MinimapEye.lua": "the eye's catch, let go through edit mode's drag of the eye (CatchMoves)"},
     "SETTLE": {"Modules/ClassicUIForever_Windows/SocialWindow.lua": "S.SettleFrame lives there"},
-    "PLATESHIELD": {"Units/CastBars.lua": "the player's and unit frames' cast bars, whose shields measure"},
+    "PLATESHIELD": {"Modules/ClassicUIForever_UnitFrames/CastBars.lua": "the player's and unit frames' cast bars, whose shields measure"},
     "HOOK": {"Core/Hooks.lua": "the hook installers"},
     "ONUPDATE": {"Core/Scheduler.lua": "the one OnUpdate owner"},
     "SINCE": {"Core/Scheduler.lua": "the scheduler's own counters"},
     "TIMER": {"Core/Scheduler.lua": "NextFrame, Soon and AfterPerFrame wrap the client timers"},
     "EDITMODE": {"Bar/BandPins.lua": "the session-end pin writer",
+                 "Options/LayoutSpots.lua": "ns.ApplyClassicFrameSpots, a session-end job (ns.sessionEnding)",
                  "Options/LayoutCopy.lua": "the session-end hand back of old pins in the player's own layouts"},
     "EDITQUERY": {"Core/EditMode.lua": "the edit mode query helpers"},
     "SECRET": {"Core/Util.lua": "the secret-value helpers"},
@@ -115,12 +116,12 @@ ALLOWED_SITES = {
     "UNITEVENTS": {
         "Bar/BandBottom.lua:RESTAND_EVENTS": "UNIT_TARGETABLE_CHANGED is rare; it only re-stands the band container",
         "Modules/ClassicUIForever_Windows/QuestLogWindow.lua:LOG_EVENTS": "other units only mark the party counts, and only while the log shows",
-        "Units/HoverNumbers.lua:HOVER_EVENTS": "registered only while a hover number shows; HoverRefresh matches the unit",
+        "Modules/ClassicUIForever_UnitFrames/HoverNumbers.lua:HOVER_EVENTS": "registered only while a hover number shows; HoverRefresh matches the unit",
         "Units/LastNames.lua:TRIM_EVENTS": "only with Hide Last Names on; the trim is keyed per frame",
         "Units/LastNames.lua:NAME_EVENTS": "only with Hide Last Names on; a unit's event re-trims only its own texts",
         "Modules/ClassicUIForever_Nameplates/NamePlates.lua:PLATE_EVENTS": "plates show every unit; OnEvent looks the plate up by its unit",
         "Modules/ClassicUIForever_Nameplates/NamePlateAuras.lua:RING_EVENTS": "nameplate units cannot be listed; other units return first thing",
-        "Units/UnitFrames.lua:DRIVER_EVENTS": "OnEvent drops units the frames do not show (ShownUnit)",
+        "Modules/ClassicUIForever_UnitFrames/UnitFrames.lua:DRIVER_EVENTS": "OnEvent drops units the frames do not show (ShownUnit)",
     },
     "REGEVENTS": {
         "Core/Core.lua:frame": "the addon's first frame loads before Core/Util.lua",
@@ -130,9 +131,9 @@ ALLOWED_SITES = {
         "Bar/BandWatch.lua:placer": "plan 4.2: the band placer (the lane and its last word) keeps its frame and order",
         "Bar/Band.lua:hot.watch": "plan 4.2: hot.watch keeps its frame and event order",
         "Units/LastNames.lua:after": "plan 4.2: re-registered behind each new plate",
-        "Units/UnitFrames.lua:driver": "plan 4.2: the unit-frame driver keeps its frame",
-        "Units/UnitFrames.lua:powerKick": "plan 4.2: its own frame for the power steps",
-        "Units/UnitFrames.lua:auraKick": "plan 4.2: its own frame for the aura row",
+        "Modules/ClassicUIForever_UnitFrames/UnitFrames.lua:driver": "plan 4.2: the unit-frame driver keeps its frame",
+        "Modules/ClassicUIForever_UnitFrames/UnitFrames.lua:powerKick": "plan 4.2: its own frame for the power steps",
+        "Modules/ClassicUIForever_UnitFrames/UnitFrames.lua:auraKick": "plan 4.2: its own frame for the aura row",
         "Modules/ClassicUIForever_Windows/SpellBook.lua:follow": "plan 4.2: one of SpellBook's REGEN_ENABLED frames",
         "Modules/ClassicUIForever_Windows/SpellBook.lua:waiting": "plan 4.2: one of SpellBook's REGEN_ENABLED frames",
         "Modules/ClassicUIForever_Windows/GuildRoster.lua:regen": "plan 4.2: Guild's regen frame",
@@ -203,7 +204,7 @@ FIX = {
     "MASKPATH": "wrap it in its own parentheses, SetMaskTexture((ns.TexPath(key))), so only the first path goes",
     "MASKWEAR": "mask through ns.WearMask(tex, mask, on) (Art/ThemeLayers.lua), which masks the theme's layers of it too",
     "PVPINFOART": "look the art up as the client does: the honor level's reward badge and the side's ring atlas "
-                  "(HonorArt in Units/UnitFrameCore.lua)",
+                  "(HonorArt in Modules/ClassicUIForever_UnitFrames/UnitFrameCore.lua)",
     "DBRAW": "read and write settings by key (db.x, db[key]); a pass's reader notes each key read, and a whole-table "
              "walk sees none of them",
     "FLOORSIZE": "add a slack under one pixel before the floor (ROW_SLACK in S.RowCount, Modules/ClassicUIForever_Windows/SocialWindow.lua)",
@@ -840,6 +841,7 @@ def onupdate_lines(lx):
 
 # A module addon's files keep the folder rules of the folders they came from (the same code, moved).
 MODULE_ORIGIN = {
+    "ClassicUIForever_UnitFrames": ("Units/",),
     "ClassicUIForever_DamageMeter": ("Windows/",),
     "ClassicUIForever_Bags": ("Windows/",),
     "ClassicUIForever_WorldMap": ("Map/", "Quest/"),
@@ -1973,17 +1975,20 @@ def modulecall_hits(corpus_lex, funcs):
             """Names a condition proves present: and-joined, none negated, no `or`."""
             if re.search(r"\bor\b", text):
                 return set()
-            return {t.group(2) for t in present.finditer(text) if not t.group(1)}
+            return {t.group(2) for t in present.finditer(text)
+                    if not t.group(1) and not re.match(r"\s*==", text[t.end():])}
 
         stack = [{"kind": "file", "tests": set()}]
         for no, line in enumerate(lx.blank, 1):
-            # A one-line `if <cond> then return`: each `not ns.X` (or `not (a and ns.X)`) joined by `or` holds after it.
+            # A one-line `if <cond> then return`: each `not ns.X`, `ns.X == nil` or `not (a and ns.X)` joined by `or` holds
+            # after it.
             early = re.search(r"\bif\s+(.+?)\s+then\s+return\b", line)
             if early:
                 for part in split_or(early.group(1)):
-                    m = re.match(r"^not\s+ns\s*\.\s*(\w+)$", part)
+                    m = re.match(r"^not\s+ns\s*\.\s*(\w+)$|^ns\s*\.\s*(\w+)\s*==\s*nil$|^\(\s*ns\s*\.\s*(\w+)\s*==\s*nil\s*\)$", part)
                     if m:
-                        stack[-1]["tests"].add(m.group(1))
+                        stack[-1]["tests"].add(m.group(1) or m.group(2) or m.group(3))
+                        continue
                     m = re.match(r"^not\s*\((.*)\)$", part)
                     if m:
                         stack[-1]["tests"].update(tested(m.group(1)))

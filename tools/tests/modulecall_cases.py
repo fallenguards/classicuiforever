@@ -49,6 +49,12 @@ CASES = [
     (False, "another name of the same module tested", "local function F(frame)\n    if ns.BAG_SIZES then\n"
      "        Step(1, ns.BagIsParked)\n        ns.BagIsParked(frame)\n    end\nend\n"),
     (False, "a module's flag read in a condition", "local function F(frame)\n    return frame and not ns.bagFlag\nend\n"),
+    (True, "== nil inside the branch", "local function F(frame)\n    if ns.BagIsParked == nil then ns.BagIsParked(frame) end\nend\n"),
+    (True, "== nil in parentheses inside the branch",
+     "local function F(frame)\n    if (ns.BagIsParked == nil) then ns.BagIsParked(frame) end\nend\n"),
+    (False, "~= nil inside the branch", "local function F(frame)\n    if ns.BagIsParked ~= nil then ns.BagIsParked(frame) end\nend\n"),
+    (False, "an early return on == nil", "local function F(frame)\n    if ns.BagIsParked == nil then return end\n"
+     "    ns.BagIsParked(frame)\nend\n"),
     (False, "a value kept behind its test",
      "local function F(frame)\n    if ns.BagIsParked then\n        local fn = ns.BagIsParked\n        fn(frame)\n    end\nend\n"),
 ]
