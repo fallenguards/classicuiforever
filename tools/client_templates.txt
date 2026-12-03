@@ -11,6 +11,7 @@ PanelTopTabButtonTemplate
 SecureActionButtonTemplate
 SecureFrameTemplate
 SecureHandlerBaseTemplate
+SecureHandlerEnterLeaveTemplate
 SecureHandlerShowHideTemplate
 SecureHandlerStateTemplate
 TooltipBackdropTemplate

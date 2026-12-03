@@ -59,8 +59,15 @@ end
 
 -- The Communities window's tab that presses the same game tab (Social/CommunitiesTabs.lua): in a fight it opens where
 -- the social window stands, its tab under this pad, and the pad serves it. swap(): the social window up in its place.
+local hostsHooked = {}
 function S.FightTwin(client, tab, host, swap)
     twins[client] = { tab = tab, host = host, swap = swap }
+    -- Its window up or gone in a fight: the pads' covers follow (Gate).
+    if host and not hostsHooked[host] and host.HookScript then
+        hostsHooked[host] = true
+        host:HookScript("OnShow", function() if S.PadPressed then S.PadPressed() end end)
+        host:HookScript("OnHide", function() if S.PadPressed then S.PadPressed() end end)
+    end
     for _, entry in ipairs(tabs) do
         if entry.client == client then entry.twin, entry.host, entry.swap = tab, host, swap end
     end
@@ -136,6 +143,7 @@ local function Gate()
                 tostring(ns.PadFights(entry.tab)), dx and ("%.1f, %.1f"):format(dx, dy) or "no reading"))
         end
         entry.live = live
+        if ns.PadCover then ns.PadCover(entry.tab, not (live or TwinUnder(entry))) end
         if not live then
             if entry.client:IsEnabled() then
                 entry.client:Disable()

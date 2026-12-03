@@ -85,6 +85,11 @@ function Frame:SetScript(key, fn) self.scripts[key] = fn end
 function Frame:GetScript(key) return self.scripts[key] end
 function Frame:HookScript(key, fn) self.hooks[key] = fn end
 function Frame:SetFrameRef(label, frame) self.attributes["frameref-" .. label] = frame end
+function Frame:GetFrameRef(label) return self.attributes["frameref-" .. label] end
+function Frame:EnableMouse(on) self.mouse = on end
+function Frame:SetMouseClickEnabled(on) self.clicks = on end
+function Frame:SetShown(on) self.shown = on and true or false end
+function Frame:GetFrameStrata() return self.strata end
 function Frame:SetPropagateMouseClicks(on) self.passes = on end
 function Frame:Enable() self.enabled = true end
 function Frame:Disable() self.enabled = false end
@@ -100,6 +105,7 @@ function Frame:Click()
 end
 
 local UIParent = NewFrame("UIParent")
+local made = {}   -- every frame the files make, in order, with its template
 local handlers = {}
 local function Fire(event)
     for _, fn in ipairs(handlers[event] or {}) do fn({ UnregisterAllEvents = function() end }, event) end
@@ -121,6 +127,7 @@ local function BaseNs()
             frame:SetPoint(...)
         end,
         SetAttributeIf = function(frame, key, value) frame:SetAttribute(key, value) end,
+        SetShownIf = function(frame, on) if frame.shown ~= on then frame.shown = on end end,
         Report = function() end, SafeCall = function(fn) fn() end, WhenCalm = function(_, fn) fn() end,
         AnySecret = function() return false end,
         GameRow = function() return 16, -116 end, WindowRowShift = function() return 0, 0 end,
@@ -128,7 +135,12 @@ local function BaseNs()
 end
 local function Env(ns, extra)
     local env = setmetatable({ ns = ns, UIParent = UIParent, InCombatLockdown = function() return fight end,
-        CreateFrame = function(_, name, parent) return NewFrame(name, parent) end,
+        CreateFrame = function(_, name, parent, template)
+            local frame = NewFrame(name, parent)
+            frame.template = template
+            made[#made + 1] = frame
+            return frame
+        end,
         GetTime = function() return now end, GameTooltip = { Hide = function() end, GetOwner = function() end } },
         { __index = _G })
     for k, v in pairs(extra or {}) do rawset(env, k, v) end
@@ -165,12 +177,43 @@ local function End()
     fight = false
     Fire("PLAYER_REGEN_ENABLED")
 end
+-- A fight pad is up only under the mouse (2026-12-03, the author: chat tabs under the social window's shut tabs took
+-- no click in a fight). Its sensor (secure, hears the mouse and takes no click) shows and hides it; its cover (plain,
+-- ours to show in a fight, takes no click either) keeps the sensor deaf while the pad's press is not wanted.
+local sensor, cover
+for _, frame in ipairs(made) do
+    if frame.template == "SecureHandlerEnterLeaveTemplate" and frame.attributes["frameref-pad"] == pad then sensor = frame end
+end
+for i, frame in ipairs(made) do
+    if frame == sensor then cover = made[i + 1] end
+end
+Check(sensor ~= nil and cover ~= nil and cover.template == nil, "a fight pad has a secure sensor and a plain cover; an everyday pad none")
+Check(sensor.mouse == true and sensor.clicks == false and cover.mouse == true and cover.clicks == false,
+    "both hear the mouse and take no click: a click goes on to the pad, or to what lies under")
+Check(not sensor.shown and not cover.shown, "out of a fight neither is up")
+local function Hover(script)
+    assert(load("local self, PlayerInCombat = ...\n" .. sensor.attributes[script], script))(sensor, function() return fight end)
+end
 Start()
 Check(not plain.shown, "a fight starts: the everyday pad is pulled, as before")
-Check(pad.shown and pad.attributes.macrotext == fightText and ns.PadFights(raidTab),
-    "the fight pad stays over its tab, with its press for the fight")
+Check(not pad.shown and pad.attributes.macrotext == fightText and ns.PadFights(raidTab),
+    "the fight pad is placed with its press for the fight and stays down until the mouse comes")
+Check(sensor.shown and sensor.points[1][4] == 200 and sensor.points[1][5] == 300 and sensor.width == pad.width
+    and sensor.level == pad.level + 1 and cover.level == pad.level + 2, "its sensor stands over its spot, a level over it; the cover over that")
+Check(not cover.shown, "its window open as the fight starts: no cover, the sensor hears the mouse")
+Hover("_onenter")
+Check(pad.shown, "the mouse comes onto the spot: the sensor's secure code brings the pad up")
+Hover("_onleave")
+Check(not pad.shown, "the mouse goes: the pad is down again")
+ns.PadCover(raidTab, true)
+Check(cover.shown, "its owner covers the sensor (the window shut in the fight)")
+ns.PadCover(raidTab, false)
+Check(not cover.shown, "and uncovers it (the window opened again)")
 End()
-Check(pad.shown and not ns.PadFights(raidTab), "the fight over: an everyday pad again")
+Check(pad.shown and not ns.PadFights(raidTab) and not sensor.shown and not cover.shown,
+    "the fight over: an everyday pad again, the sensor and the cover put away")
+Hover("_onleave")
+Check(pad.shown, "out of a fight the sensor's code does nothing")
 
 -- Its window shut as the fight starts: over the tab's place all the same, for the window opened in the fight.
 window.shown = false
@@ -178,17 +221,18 @@ up = false
 End()
 Check(not pad.shown, "its window shut out of a fight: no pad")
 Start()
-Check(pad.shown and pad.x == 200 and pad.y == 300 and ns.PadFights(raidTab),
-    "its window shut as a fight starts: the pad stands on the tab's place for when it opens")
+Check(not pad.shown and pad.x == 200 and pad.y == 300 and ns.PadFights(raidTab),
+    "its window shut as a fight starts: the pad is placed on the tab's spot for when it opens, and down")
+Check(sensor.shown and cover.shown, "and the sensor is covered: nothing of the shut window takes a click there")
 End()
 window.shown, up = true, true
 fightText = nil
 Start()
-Check(not pad.shown, "no press for a fight (its owner says so): pulled like the rest")
+Check(not pad.shown and not sensor.shown and not cover.shown, "no press for a fight (its owner says so): pulled like the rest, sensor and cover too")
 End()
 fightText = "/click FriendsFrameTab4"
 Start()
-Check(pad.shown and ns.PadFights(raidTab), "fight after fight its pad stands: nothing switches fight pads off for a session")
+Check(ns.PadFights(raidTab) and sensor.shown, "fight after fight its pad stands ready: nothing switches fight pads off for a session")
 End()
 
 -- Made in a fight, a pad waits for its end and keeps its press hooks (the one before the press was dropped).
@@ -205,6 +249,7 @@ Check(late ~= nil and type(late.scripts.PreClick) == "function", "made as the fi
 handlers, later = {}, {}
 local newSocial, picked, broken = true, 1, 0
 local padOf, fights = {}, {}
+local covered = {}   -- tab -> its pad's cover up, as the tabs' owner last said (ns.PadCover)
 local function LoadFightTabs()
     local fns = BaseNs()
     fns.social = {}
@@ -213,6 +258,7 @@ local function LoadFightTabs()
     fns.PadFights = function(tab) return fights[tab] == true and fight end
     fns.FightPadsBroken = function() broken = broken + 1 end
     fns.FightPadsTrusted = function() return broken == 0 end
+    fns.PadCover = function(tab, on) covered[tab] = on end
     local wraps, refs = {}, {}
     local env = Env(fns, { FriendsFrame = window, FriendsFrameTab1 = fns.clientFriends,
         RaidParentFrameTab1 = NewFrame("RaidParentFrameTab1"),
@@ -255,11 +301,14 @@ window.shown = false
 FightStart()
 Check(not clientRaid.enabled and not clientFriends.enabled and not S.FightLive(raidTab),
     "the window shut in a fight: both pads' presses are off (a leftover pad presses nothing)")
+Check(covered[raidTab] == true and covered[friendsTab] == true,
+    "and both pads' sensors are covered: the shut window takes no click on its tabs' spots (the chat's tabs under them do)")
 Check(fns.FightPinned(window) == true, "and the window is out of the row's lay for the fight: it stays under its pads")
 
 window.shown = true
 window.hooks.OnShow()
 Check(clientRaid.enabled and S.FightLive(raidTab), "the window opened in the fight, its tabs under the pads: the Raid press is on")
+Check(covered[raidTab] == false and covered[friendsTab] == false, "and the covers are down: the mouse on a tab brings its pad up")
 Check(not clientFriends.enabled and S.FightLive(friendsTab), "the game's picked tab stays disabled, as the game has it")
 
 -- Opened elsewhere (the row's place of the moment): stood back under the pads.
@@ -278,6 +327,7 @@ window.points = { { "TOPLEFT", UIParent, "TOPLEFT", 56, -116 } }
 window.hooks.OnShow()
 Check(window.points[1][4] == 56 and not S.FightLive(raidTab) and not clientRaid.enabled,
     "a protected window standing elsewhere is left there and its pads' presses are off")
+Check(covered[raidTab] == true, "and covered: a pad off its tab takes no click either")
 window.protected = false
 friendsTab.left, raidTab.left = 21, 200
 window.points = { { "TOPLEFT", UIParent, "TOPLEFT", 16, -116 } }
@@ -285,7 +335,7 @@ window.points = { { "TOPLEFT", UIParent, "TOPLEFT", 16, -116 } }
 -- The fight over.
 window.shown = false
 window.hooks.OnHide()
-Check(not clientRaid.enabled, "shut again in the fight: off again")
+Check(not clientRaid.enabled and covered[raidTab] == true, "shut again in the fight: off again, and covered again")
 fight = false
 Fire("PLAYER_REGEN_ENABLED")
 Check(clientRaid.enabled and not clientFriends.enabled and not S.FightLive(raidTab) and not fns.FightPinned(window),
@@ -335,6 +385,8 @@ FightStart()
 window.shown, host.shown = false, true
 window.hooks.OnHide()
 Check(not clientRaid.enabled, "the Communities window up in the fight, the social window shut: the game's Raid tab off")
+Check(covered[raidTab] == false, "its Raid tab under the social window's Raid pad: that pad's cover is down, the pad serves it")
+Check(type(host.hooks.OnShow) == "function" and type(host.hooks.OnHide) == "function", "the Communities window showing or going is told to the covers")
 PadPress(raidTab, clientRaid)
 Check(swaps == 1 and window.shown and not host.shown, "a press of the Raid pad over the Communities window's Raid tab: the social window up in its place")
 Check(raidPage and clientRaid.enabled, "and the game's Raid tab, on by then, turns to the raid page")
@@ -343,6 +395,8 @@ raidPage = false
 window.shown, host.shown = false, true
 window.hooks.OnHide()
 commRaid.left = 330
+host.hooks.OnShow()
+Check(covered[raidTab] == true, "its Raid tab elsewhere: the pad is covered")
 PadPress(raidTab, clientRaid)
 Check(swaps == 1 and not raidPage and not window.shown, "its Raid tab elsewhere (another row): the pad over something else of it presses nothing")
 commRaid.left = 200

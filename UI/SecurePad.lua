@@ -111,6 +111,61 @@ local function PassClicks(mapPad)
     return true
 end
 
+-- A fight pad left up over a shut window took every click meant for what lay under it, and our code can hide none in
+-- a fight. So it is up only under the mouse: a secure sensor (motion, no click) shows and hides it, and a plain cover
+-- of ours over the sensor (motion, no click) keeps the sensor deaf while the pad's press is not wanted.
+local HOVER_SHOW = [[ if PlayerInCombat() then self:GetFrameRef("pad"):Show(true) end ]]
+local HOVER_HIDE = [[ if PlayerInCombat() then self:GetFrameRef("pad"):Hide(true) end ]]
+local hovers = {}   -- button -> { sensor, cover } of its fight pad
+local function FightHover(mapPad, button)
+    local sensor = CreateFrame("Frame", nil, UIParent, "SecureHandlerEnterLeaveTemplate")
+    sensor:SetFrameRef("pad", mapPad)
+    sensor:SetAttribute("_onenter", HOVER_SHOW)
+    sensor:SetAttribute("_onleave", HOVER_HIDE)
+    local cover = CreateFrame("Frame", nil, UIParent)
+    for _, part in ipairs({ sensor, cover }) do
+        part:EnableMouse(true)
+        part:SetMouseClickEnabled(false)
+        part:Hide()
+    end
+    -- The tab under shows the mouse on it, as under the pad's own hover.
+    sensor:HookScript("OnEnter", function() if button:IsVisible() then button:LockHighlight() end end)
+    sensor:HookScript("OnLeave", function() button:UnlockHighlight() end)
+    local hover = { sensor = sensor, cover = cover }
+    hovers[button] = hover
+    return hover
+end
+
+-- Both over the pad's rectangle, the sensor a level over the pad and the cover one over the sensor; the pad down till
+-- the mouse comes. covered: the cover up from the start. As a fight starts, before the lock.
+local function StandHover(hover, mapPad, covered)
+    local sensor, cover = hover.sensor, hover.cover
+    for i, part in ipairs({ sensor, cover }) do
+        part:SetFrameStrata(mapPad:GetFrameStrata())
+        part:SetFrameLevel(mapPad:GetFrameLevel() + i)
+        ns.SetPointOnce(part, "BOTTOMLEFT", UIParent, "BOTTOMLEFT", mapPad.x, mapPad.y)
+        part:SetSize(mapPad.w, mapPad:GetHeight())
+        part:SetHitRectInsets(mapPad:GetHitRectInsets())
+    end
+    sensor:SetAttribute("_entered", nil)
+    sensor:Show()
+    cover:SetShown(covered)
+    mapPad:Hide()
+end
+
+local function LayHover(hover)
+    if not hover then return end
+    hover.cover:Hide()
+    if not InCombatLockdown() and hover.sensor:IsShown() then hover.sensor:Hide() end
+end
+
+-- The cover of the button's fight pad up or down, by the pad's owner, in a fight too: up while the pad's press is
+-- not wanted (its window shut, or stood elsewhere).
+function ns.PadCover(button, on)
+    local hover = hovers[button]
+    if hover then ns.SetShownIf(hover.cover, on and true or false) end
+end
+
 -- Why a fight pad does not stand as a fight starts (said in the dev log), nil when it does.
 local function NoStand(button, passes, text, placed)
     local why = (not passes and "its click cannot be passed on") or (not text and "no macro for a fight")
@@ -173,14 +228,20 @@ MapPad = function(button, strata, after, target, when, editMode, before, fight)
     end
     local function Stand(left, bottom) StandOver(mapPad, button, left, bottom) end
     local passes = fight ~= nil and PassClicks(mapPad)
-    -- As a fight starts (not yet locked as this dispatches): over its button where that stands, its window open or not.
+    local hover = fight ~= nil and FightHover(mapPad, button) or nil
+    -- As a fight starts (not yet locked as this dispatches): over its button where that stands, its window open or not,
+    -- and down till the mouse comes onto the spot (FightHover).
     local function FightStand()
         fightPads[button] = nil
         local text = passes and fight()
         local left, bottom = button:GetLeft(), button:GetBottom()
-        if NoStand(button, passes, text, left and bottom) then return HidePad() end
+        if NoStand(button, passes, text, left and bottom) then
+            LayHover(hover)
+            return HidePad()
+        end
         ns.SetAttributeIf(mapPad, "macrotext", text)
         Stand(left, bottom)
+        StandHover(hover, mapPad, not button:IsVisible())
         fightPads[button] = true
     end
     -- The button's own click is never reached under the pad; it stays for clients without the zone button.
@@ -190,6 +251,7 @@ MapPad = function(button, strata, after, target, when, editMode, before, fight)
     function Place()
         if InCombatLockdown() then return end
         fightPads[button] = nil
+        LayHover(hover)
         local left, bottom = button:GetLeft(), button:GetBottom()
         -- Tested before the macro text: a pad not wanted builds none. A micro button hidden in its seat (Keep the
         -- menu's width) is faded, not hidden: its pad goes too, or it would still open the window.
@@ -248,7 +310,8 @@ end
 function ns.PadOf(button) return mapPads[button] end
 -- The button's pad is up over it; and it is one standing through this fight.
 function ns.PadUp(button) return mapPads[button] ~= nil and mapPads[button]:IsShown() end
-function ns.PadFights(button) return fightPads[button] == true and InCombatLockdown() and ns.PadUp(button) end
+-- (Up or down: a fight pad is up only under the mouse.)
+function ns.PadFights(button) return fightPads[button] == true and InCombatLockdown() end
 
 -- What another pad presses to do the button's work (a minimap icon for a micro button): its pad while that is
 -- wanted, shown or not, else the button itself. A closer's pad runs nothing while nothing is in the way.
