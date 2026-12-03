@@ -1,0 +1,26 @@
+## Interface: 16001, 120100, 120105, 120107
+## Title: ClassicUI Forever: Minimap
+## Notes: The 1.x minimap of ClassicUI Forever. Off: the game's own version comes back, with the game settings it overrode for its look.
+## Author: justawower
+## Version: 0.66.0
+## IconTexture: Interface\MainMenuBar\UI-MainMenuBar-EndCap-Dwarf
+## Category: UI
+## Group: ClassicUIForever
+## Dependencies: ClassicUIForever
+## DefaultState: enabled
+
+Attach.lua
+Minimap.lua
+MinimapShow.lua
+MinimapEditSettings.lua
+MinimapTracking.lua
+MinimapDiel.lua
+MinimapCalendar.lua
+TrackingBuff.lua
+MinimapEye.lua
+MinimapButton.lua
+MinimapMicro.lua
+MinimapCollector.lua
+MinimapButtonPicks.lua
+MinimapSquare.lua
+MinimapToggle.lua

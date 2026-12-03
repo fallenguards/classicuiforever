@@ -63,7 +63,9 @@ local function SetPlace(entry, x, y)
 end
 
 -- A game window wears our place, size, lock and grip while its restyle is on (dressed); off, the game's and other addons'.
+-- The minimap's pieces are the Minimap module's frames: none while it is not loaded.
 local function Worn(entry)
+    if entry.section == L["UI_MINIMAP"] and not ns.MM then return false end
     if not entry.dressed then return true end
     return entry.dressed() and true or false
 end
@@ -335,7 +337,7 @@ local function HandleRect(entry)
         if x and y then return x * k, y * k, w, h end
     end
     -- A ring button turned off has no frame yet: its box where it would stand on the ring.
-    if entry.piece then
+    if entry.piece and ns.RingButtonSpot then
         local cx, cy = ns.RingButtonSpot(entry.key)
         if cx then return cx - w / 2, cy + h / 2, w, h end
     end

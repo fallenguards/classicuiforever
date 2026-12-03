@@ -62,7 +62,7 @@ ALLOWED = {
                     "Social/GuildNoteBridge.lua": "the sensor is built from PlacePads only, which stops in a fight",
                     "Map/WorldMapWrits.lua": "a writ marker's right click is passed on only out of a fight"},
     "STRETCHED": {"Core/Scheduler.lua": "the move helpers, let go in edit mode and for every drag of ours (LetGo)",
-                  "Map/MinimapEye.lua": "the eye's catch, let go through edit mode's drag of the eye (CatchMoves)"},
+                  "Modules/ClassicUIForever_Minimap/MinimapEye.lua": "the eye's catch, let go through edit mode's drag of the eye (CatchMoves)"},
     "SETTLE": {"Social/SocialWindow.lua": "S.SettleFrame lives there"},
     "PLATESHIELD": {"Units/CastBars.lua": "the player's and unit frames' cast bars, whose shields measure"},
     "HOOK": {"Core/Hooks.lua": "the hook installers"},
@@ -88,9 +88,9 @@ ALLOWED = {
     # Frames that never stand inside a window the gamepad navigates.
     "NAVFRAME": {"Core/": "ns.NewFrame itself, and the core's own frames", "Art/": "no windows",
                  "Bar/": "the band stands on UIParent", "Units/": "unit frames and plates are no windows",
-                 "Map/Minimap.lua": "the minimap cluster is no window", "Map/MinimapButton.lua": "on the minimap",
-                 "Map/MinimapCalendar.lua": "on the minimap", "Map/MinimapEye.lua": "on the minimap",
-                 "Map/MinimapCollector.lua": "on the minimap", "Map/TrackingBuff.lua": "on the minimap"},
+                 "Modules/ClassicUIForever_Minimap/Minimap.lua": "the minimap cluster is no window", "Modules/ClassicUIForever_Minimap/MinimapButton.lua": "on the minimap",
+                 "Modules/ClassicUIForever_Minimap/MinimapCalendar.lua": "on the minimap", "Modules/ClassicUIForever_Minimap/MinimapEye.lua": "on the minimap",
+                 "Modules/ClassicUIForever_Minimap/MinimapCollector.lua": "on the minimap", "Modules/ClassicUIForever_Minimap/TrackingBuff.lua": "on the minimap"},
     "FORBIDDEN": {"Core/Util.lua": "ns.IsForbidden"},
     # Unit frame bars only: our own frames, buttons and client tabs never answer IsMouseOver with a secret.
     "SECRETMOUSE": {folder: "only unit frame bars can answer secret" for folder in (
@@ -206,8 +206,8 @@ FIX = {
     "FLOORSIZE": "add a slack under one pixel before the floor (ROW_SLACK in S.RowCount, Social/SocialWindow.lua)",
     "PANELWORD": "read a window's side with ns.GamePanelArea(frame) (UI/GameSpot.lua)",
     "CLUSTERSCALE": "scale the map container and our pieces' frame (MM.scaled) instead, the cluster's box grown to "
-                    "match at scale 1 (Layout in Map/Minimap.lua)",
-    "EDITDRAG": "read the edit mode system's selection box, system.Selection:IsDragging() (Dragged in Map/MinimapEye.lua)",
+                    "match at scale 1 (Layout in Modules/ClassicUIForever_Minimap/Minimap.lua)",
+    "EDITDRAG": "read the edit mode system's selection box, system.Selection:IsDragging() (Dragged in Modules/ClassicUIForever_Minimap/MinimapEye.lua)",
     "SNIPPETHIDE": "pass true to leave statehidden alone (button:Show(true), button:Hide(true)); on a frame of ours where "
                    "statehidden is meant, say so with a statehidden comment on the line",
     "PAGEINK": "color it through ns.PageInk(r, g, b) at paint time and repaint on ns.ThemeKey toggles (MISSING_INK in "
@@ -230,7 +230,7 @@ FIX = {
     "DRAGPOINT": "read the frame's place (GetLeft/GetTop/GetBottom) before StopMovingOrSizing, which can leave a frame "
                  "others hang on with no anchor; ns.MakeDraggable (UI/Dialogs.lua) already does",
     "STRETCHED": "watch the frame's moves with ns.Sched.OnMove (its helpers are let go for drags); a stretched frame of "
-                 "your own must ClearAllPoints as the drag starts and anchor again as it stops (CatchMoves, Map/MinimapEye.lua)",
+                 "your own must ClearAllPoints as the drag starts and anchor again as it stops (CatchMoves, Modules/ClassicUIForever_Minimap/MinimapEye.lua)",
     "CVAR": "our settings through ns.SetCVar and only on a player action; the player's own value or a hand-back "
             "through ns.WriteCVar (Core/Settings.lua); never at login; " + DOC + " Taint rules",
     "CVARREAD": "use ns.GetCVar / ns.GetCVarBool (Core/Util.lua)",
@@ -835,6 +835,7 @@ def onupdate_lines(lx):
 
 # A module addon's files keep the folder rules of the folders they came from (the same code, moved).
 MODULE_ORIGIN = {
+    "ClassicUIForever_Minimap": ("Map/",),
     "ClassicUIForever_Nameplates": ("Units/",),
     "ClassicUIForever_Chat": ("Windows/",),
 }

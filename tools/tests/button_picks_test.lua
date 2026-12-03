@@ -1,5 +1,5 @@
--- Offline tests for the addon buttons' picks under Lua 5.4: each button's own pick over Addon buttons' (Map/MinimapShow.lua)
--- and the options button's old pick kept as its override (Map/MinimapButtonPicks.lua, dbVersion 20, #194).
+-- Offline tests for the addon buttons' picks under Lua 5.4: each button's own pick over Addon buttons' (Modules/ClassicUIForever_Minimap/MinimapShow.lua)
+-- and the options button's old pick kept as its override (Modules/ClassicUIForever_Minimap/MinimapButtonPicks.lua, dbVersion 20, #194).
 -- Run from the addon root: lua tools/tests/button_picks_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
 -- luacheck: ignore 111 112 113 212
@@ -19,8 +19,8 @@ end
 
 local ns = { MM = {}, L = setmetatable({}, { __index = function(_, key) return key end }) }
 function ns.OnToggle() end
-assert(loadfile(ROOT .. "/Map/MinimapShow.lua"))("ClassicUIForever", ns)
-assert(loadfile(ROOT .. "/Map/MinimapButtonPicks.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Minimap/MinimapShow.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Minimap/MinimapButtonPicks.lua"))("ClassicUIForever", ns)
 assert(loadfile(ROOT .. "/Core/Upgrades.lua"))("ClassicUIForever", ns)
 local MM = ns.MM
 local OUR = MM.OUR_BUTTON

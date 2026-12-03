@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the comma of the minimap's coordinates (Map/Minimap.lua CommaShift). The line was
+-- Offline test under Lua 5.4 for the comma of the minimap's coordinates (Modules/ClassicUIForever_Minimap/Minimap.lua CommaShift). The line was
 -- measured ten times a second on a scratch string, standing still included. Now it is measured only when the line or
 -- its font changes; the shift is the same as before and the anchors are still held on every beat.
 -- Run from the addon root: lua tools/tests/coords_comma_test.lua (CI runs every tools/tests/*_test.lua).
@@ -16,7 +16,7 @@ local function Check(ok, what)
     end
 end
 
-local handle = assert(io.open(ROOT .. "/Map/Minimap.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Minimap/Minimap.lua", "r"))
 local source = handle:read("a")
 handle:close()
 

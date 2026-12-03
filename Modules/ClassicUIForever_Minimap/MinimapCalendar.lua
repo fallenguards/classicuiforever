@@ -35,13 +35,11 @@ function MM.CalendarUnderDiel()
     return MinimapCluster and MinimapCluster.DielFrame and Spot() == "ring" and ns.db.calendarAngle == nil and true or false
 end
 
--- Edit mode's reset and size steps: laid at the picked spot again.
-function ns.LayPiece(key, anyway)
+-- The minimap's own pieces for ns.LayPiece (UI/WindowList.lua): laid at the picked spot again.
+function MM.LayPiece(key)
     if (key == KEY or (MM.PIECE_KEYS and MM.PIECE_KEYS[key])) and MM.Relayout then MM.Relayout() end
     if ns.PlaceRingButton then ns.PlaceRingButton(key) end
     if key == "minimapEye" and MM.PlaceEye then MM.PlaceEye() end
-    if ns.LayGryphon then ns.LayGryphon(key, anyway) end
-    if ns.LayQuestWatch then ns.LayQuestWatch(key) end
     if ns.LayTrackingIcon then ns.LayTrackingIcon(key) end
 end
 

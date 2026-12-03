@@ -163,7 +163,12 @@ local WINDOWS = {
         frame = function() return _G.MicroMenu or UIParent end,
         parts = {},
         patterns = { "<micro button name>" },
-        part = function(_, part) return ns.MicroButtonNow(part) end,
+        part = function(_, part)
+            if ns.MicroButtonNow then return ns.MicroButtonNow(part) end
+            -- The Minimap module off: the game's own button, where it shows.
+            local button = type(part) == "string" and _G[part]
+            return button and button.IsShown and button:IsShown() and button or nil
+        end,
     },
     worldMap = {
         -- No open: the game's own key and button. The frame: the Era border drawn now, its right edge the art's outer
@@ -231,7 +236,7 @@ end
 -- cannot see it (not a child of the map): our ring, its tint and Hide button borders, as the map's buttons get.
 -- Safe to call again each time the button repaints.
 function API.ThemeMinimapButton(button)
-    if button then ns.ThemeAddonRing(button) end
+    if button and ns.ThemeAddonRing then ns.ThemeAddonRing(button) end
 end
 
 -- Room in the Era quest watch for another addon's block, above the quests (side "top") or under them ("bottom"), one

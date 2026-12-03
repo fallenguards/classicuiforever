@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for other addons' ring buttons on our minimap (Map/Minimap.lua RefreshAddonButton): our
+-- Offline test under Lua 5.4 for other addons' ring buttons on our minimap (Modules/ClassicUIForever_Minimap/Minimap.lua RefreshAddonButton): our
 -- pass refreshes each through LibDBIcon to follow our ring, and a button its addon hid by LibDBIcon's Hide (its own
 -- setting, the saved hide flag untouched) stays hidden; one shown stays shown (#191, TipTac's came back).
 -- Run from the addon root: lua tools/tests/addon_button_test.lua (CI runs every tools/tests/*_test.lua).
@@ -16,12 +16,12 @@ local function Check(ok, what)
     end
 end
 
-local handle = assert(io.open(ROOT .. "/Map/Minimap.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Minimap/Minimap.lua", "r"))
 local source = handle:read("a")
 handle:close()
 local first = source:find("local function RefreshAddonButton", 1, true)
 local last = first and source:find("local function Layout()", first, true)
-assert(first and last, "RefreshAddonButton is in Map/Minimap.lua")
+assert(first and last, "RefreshAddonButton is in Modules/ClassicUIForever_Minimap/Minimap.lua")
 local Refresh = assert(load(source:sub(first, last - 1) .. "\nreturn RefreshAddonButton", "refresh", "t", _G))()
 
 -- A button and LibDBIcon's Refresh as the library has it: shown unless the saved hide flag is set.

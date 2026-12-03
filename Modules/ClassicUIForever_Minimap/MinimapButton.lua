@@ -5,31 +5,17 @@ local L = ns.L
 -- (gryphon) here, the addon button collector in MinimapCollector.lua.
 
 local SIZE = 32
-local FULL = { 0, 1, 0, 1 }
-
--- Ring centre is at (20, 19) on its 64px sheet; the face's edge hides under the ring.
-local RING_SIZE = 54
-local CX, CY = RING_SIZE * 20 / 64, -RING_SIZE * 19 / 64
-local FACE = 24
-
 -- 8-value coords: centre (u, v), half span, turned counter-clockwise by degrees.
 local function Turned(u, v, half, degrees)
     local c, s = math.cos(math.rad(degrees)) * half, math.sin(math.rad(degrees)) * half
     return { u - c + s, v - s - c, u - c - s, v - s + c, u + c + s, v + s - c, u + c - s, v + s + c }
 end
 
--- The art's gryphon sits low and leans forward: centre on its body, zoom in, stand it upright.
-local GRYPHON = { layer = "ARTWORK", coords = Turned(0.578, 0.586, 0.436, 22), w = FACE, h = FACE,
-    point = "CENTER", relPoint = "TOPLEFT", x = CX, y = CY }
--- An icon file's face, cropped past its own border.
-local ICON_FACE = { layer = "ARTWORK", coords = { 0.08, 0.92, 0.08, 0.92 }, w = FACE, h = FACE,
-    point = "CENTER", relPoint = "TOPLEFT", x = CX, y = CY }
-ns.RING_ICON_FACE = ICON_FACE
--- Black disc under it: the zoomed art's own disc no longer reaches the ring everywhere.
-local BACK = { layer = "BACKGROUND", w = FACE, h = FACE, point = "CENTER", relPoint = "TOPLEFT", x = CX, y = CY,
-    vertex = { 0, 0, 0 } }
-local RING = { layer = "OVERLAY", w = RING_SIZE, h = RING_SIZE, point = "TOPLEFT" }
-local HL_RING = { coords = FULL, fill = true, add = true, states = { "Highlight" } }
+local ICON_FACE, HL_RING = ns.RING_ICON_FACE, ns.RING_HIGHLIGHT   -- UI/RingArt.lua
+-- The art's gryphon sits low and leans forward: an icon's face, centred on its body, zoomed in, stood upright.
+local GRYPHON = {}
+for k, v in pairs(ICON_FACE) do GRYPHON[k] = v end
+GRYPHON.coords = Turned(0.578, 0.586, 0.436, 22)
 
 local rings = {}
 
@@ -195,19 +181,6 @@ local function HookMap()
     ns.HookMethod(Minimap, "SetSize", PositionAll)
 end
 
--- A ring button's look on a 32 square frame: the black disc, the face, the ring. offMap: a ring off the minimap keeps
--- its border whatever Hide button borders says. Returns the face.
-function ns.RingLook(frame, face, name, offMap)
-    ns.DressNew(frame, "portraitMask", BACK)
-    -- Round mask first: RoundIcon sets its own crop, which the dress then replaces.
-    local icon = frame:CreateTexture(name)
-    ns.RoundIcon(icon)
-    face(icon)
-    local ring = ns.DressNew(frame, "trackingBorder", RING)
-    if not offMap then ns.MinimapButtonBorder(ring, "hideBorderIcons") end
-    return icon
-end
-ns.RING_HIGHLIGHT = HL_RING
 
 -- Era's minimap button press (MiniMapButtonTemplate): the face 1 right and 1 down while held, back on release.
 local faceOf = setmetatable({}, { __mode = "k" })   -- a pressable button -> its face

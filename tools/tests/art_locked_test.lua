@@ -50,7 +50,7 @@ Check(dress:find("if key ~= nil and ns.ArtLocked(tex) then return false end", 1,
     "a dressing leaves a locked texture whole, crop and size included")
 
 -- The locked compass is the game's own big ring over our border (#208, in a dungeon): not dressed, faded.
-local minimap = Read("Map/Minimap.lua")
+local minimap = Read("Modules/ClassicUIForever_Minimap/Minimap.lua")
 Check(minimap:find("if not compassLocked then ns.Dress(MinimapCompassTexture", 1, true)
     and minimap:find("ns.SetAlphaIf(MinimapCompassTexture, compassLocked and 0 or 1)", 1, true),
     "the locked compass ring is faded, not dressed")

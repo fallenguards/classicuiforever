@@ -581,7 +581,7 @@ local function Extras(entry, child, colW, add)
     elseif key == "hoverAddonBag" then
         -- Under Collect addon buttons, after its Show row: the buttons left on the ring.
         local row = SetListRow(child, "minimapCollectorKeep", L["OPT_minimapCollectorKeep"], L["OPT_minimapCollectorKeep_TIP"],
-            ns.AddonBagButtons)
+            function() return ns.AddonBagButtons and ns.AddonBagButtons() or {} end)
         row.text:SetWidth(colW - 14 - DROP_W - INDENT)
         row.keyLow = row.keyLow .. " exset exclude keep ring bag some"
         add(row, "minimapCollector")

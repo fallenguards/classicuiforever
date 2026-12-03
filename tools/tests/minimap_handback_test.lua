@@ -1,4 +1,4 @@
--- Offline tests for Map/Minimap.lua under Lua 5.4: the module's hand-back runs on every pass while it is off, and
+-- Offline tests for Modules/ClassicUIForever_Minimap/Minimap.lua under Lua 5.4: the module's hand-back runs on every pass while it is off, and
 -- puts the game's pieces back only when it took them this session; held by something else, they stay where they are.
 -- Run from the addon root: lua tools/tests/minimap_handback_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
@@ -33,19 +33,19 @@ local ns = setmetatable({
     SetAlphaIf = function(frame, alpha) frame:SetAlpha(alpha) end,
     Unfade = function(frame) frame.writes = frame.writes + 1 end,
 }, { __index = function() return Any end })
-assert(loadfile(ROOT .. "/Map/Minimap.lua"))("ClassicUIForever", ns)
-assert(loadfile(ROOT .. "/Map/MinimapSquare.lua"))("ClassicUIForever", ns)
-assert(loadfile(ROOT .. "/Map/MinimapToggle.lua"))("ClassicUIForever", ns)
-assert(loadfile(ROOT .. "/Map/MinimapTracking.lua"))("ClassicUIForever", ns)
-assert(loadfile(ROOT .. "/Map/MinimapDiel.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Minimap/Minimap.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Minimap/MinimapSquare.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Minimap/MinimapToggle.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Minimap/MinimapTracking.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Minimap/MinimapDiel.lua"))("ClassicUIForever", ns)
 assert(module and module.apply and module.restore, "the minimap module registers apply and restore")
 
--- Its calendar half is Map/MinimapCalendar.lua's: the button back on the map, seen.
+-- Its calendar half is Modules/ClassicUIForever_Minimap/MinimapCalendar.lua's: the button back on the map, seen.
 function ns.MM.HideCalendar()
     GameTimeFrame:SetParent(Minimap)
     GameTimeFrame:SetAlpha(1)
 end
--- The eye's half is Map/MinimapEye.lua's.
+-- The eye's half is Modules/ClassicUIForever_Minimap/MinimapEye.lua's.
 function ns.MM.UnplaceEye() end
 
 -- Held elsewhere: the day/night, the coordinates and the calendar sit under a hidden frame that is not ours.

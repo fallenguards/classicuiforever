@@ -1,5 +1,5 @@
 -- Offline test under Lua 5.4 for the move helpers of a button another addon's frame holds (Core/Scheduler.lua
--- Sched.LetGo, Map/MinimapButton.lua). A button gatherer's tray took our minimap ring button, and our two helpers
+-- Sched.LetGo, Modules/ClassicUIForever_Minimap/MinimapButton.lua). A button gatherer's tray took our minimap ring button, and our two helpers
 -- (UIParent to the button) left the tray no anchor on its own drag, so it never moved. Held helpers stay loose, also
 -- when made later and when edit mode closes, and pin again once the button is back home.
 -- Run from the addon root: lua tools/tests/held_helpers_test.lua (CI runs every tools/tests/*_test.lua).
@@ -96,7 +96,7 @@ Sched.LetGo(button, false)
 Check(Pinned(ours) and Pinned({ helpers[#helpers - 1], helpers[#helpers] }), "back home, its helpers pin again")
 
 -- The ring button tells the scheduler on each reparent: held anywhere but its home and our addon bag.
-local src = assert(io.open(ROOT .. "/Map/MinimapButton.lua")):read("a")
+local src = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Minimap/MinimapButton.lua")):read("a")
 Check(src:find('HookMethod%(b, "SetParent"') ~= nil and src:find("Sched%.LetGo%(self, parent ~= Home%(ring%)") ~= nil,
     "ring buttons let their helpers go when another frame takes them")
 

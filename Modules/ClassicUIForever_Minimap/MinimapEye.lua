@@ -9,8 +9,6 @@ local MM = ns.MM
 local B = ns.band
 
 local SIZE = 32   -- a ring button's (Map/MinimapButton.lua)
--- Era's LFG-Eye sheet: 29 frames of 64 on 512 x 256, 0.1 s each (its LFGEye.lua).
-local FRAMES, PER_ROW, FRAME_U, FRAME_V, FRAME_TIME = 29, 8, 64 / 512, 64 / 256, 0.1
 -- Outside edit mode only these move or resize the eye (probe P2); the spec change can switch the active layout.
 local EYE_EVENTS = { "EDIT_MODE_LAYOUTS_UPDATED", "UI_SCALE_CHANGED", "DISPLAY_SIZE_CHANGED", "PLAYER_ENTERING_WORLD",
     "PLAYER_SPECIALIZATION_CHANGED", "PLAYER_REGEN_ENABLED" }
@@ -27,18 +25,11 @@ local frame = 0
 local snapped = false   -- the eye's points ours (on the rim) until edit mode's go back
 local rimX, rimY        -- its offsets there
 
--- Era's LFG-Eye sheet frame n (0 to 28) on tex, cropped as c crops its first frame. The group finder's portrait too.
-function ns.EraEyeFrame(tex, n, c)
-    local u, v = (n % PER_ROW) * FRAME_U, math.floor(n / PER_ROW) * FRAME_V
-    tex:SetTexCoord(c[1] + u, c[2] + u, c[3] + v, c[4] + v)
-end
-ns.ERA_EYE_FRAMES, ns.ERA_EYE_TIME = FRAMES, FRAME_TIME
-
 -- Era's eye turning while queued; still on its first frame where the game holds its eye still, and in edit mode.
 local function Turn()
     local eye = QueueStatusButton
     local still = ns.EditMode.state or (eye and eye.Eye and eye.Eye.IsStaticMode and eye.Eye:IsStaticMode())
-    frame = still and 0 or (frame + 1) % FRAMES
+    frame = still and 0 or (frame + 1) % ns.ERA_EYE_FRAMES
     ns.EraEyeFrame(face, frame, ns.ERA_EYE.coords)
 end
 
@@ -150,7 +141,7 @@ PlaceEye = function()
         -- Era's eye press; its hide watched on our face's frame, not the game's eye.
         ns.RingPressable(eye, face, over)
         ns.DressStates(eye, nil, nil, nil, "zoomHighlight", ns.RING_HIGHLIGHT)
-        ns.Sched.Attach(over, { name = "minimap.eyeTurn", every = FRAME_TIME, fn = Turn })
+        ns.Sched.Attach(over, { name = "minimap.eyeTurn", every = ns.ERA_EYE_TIME, fn = Turn })
         EyeDrag(eye)
         if not ns.OnForever() then
             sizer = ns.NewFrame("Frame", "ForeverClassicUIEyeSize", Minimap)

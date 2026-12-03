@@ -67,7 +67,7 @@
       "Bar/BandBottom.lua": 1,
       "Bar/ClassicBar.lua": 1,
       "Map/MapFade.lua": 1,
-      "Map/MinimapEye.lua": 1,
+      "Modules/ClassicUIForever_Minimap/MinimapEye.lua": 1,
       "Skills/ProfessionsWindow.lua": 1,
       "Skills/TradeSkill.lua": 1,
       "Units/HoverNumbers.lua": 1,
@@ -81,7 +81,7 @@
     "SETIF": {
       "Bar/BandStatus.lua": 1,
       "Character/CharacterSheet.lua": 1,
-      "Map/MinimapEye.lua": 1,
+      "Modules/ClassicUIForever_Minimap/MinimapEye.lua": 1,
       "UI/ClientMenus.lua": 1,
       "Units/CastBars.lua": 1
     },
@@ -110,7 +110,7 @@
       "Character/ReputationDetail.lua": 1,
       "Character/SkillDetail.lua": 5,
       "Character/StatPanes.lua": 2,
-      "Map/Minimap.lua": 1,
+      "Modules/ClassicUIForever_Minimap/Minimap.lua": 1,
       "Quest/QuestMapPane.lua": 1,
       "Quest/QuestTracker.lua": 2,
       "Skills/Talents.lua": 1,
@@ -167,7 +167,7 @@
     "MASKWEAR": {
       "Bar/Buttons.lua": 4,
       "Character/CharacterCore.lua": 2,
-      "Map/MinimapTracking.lua": 2,
+      "Modules/ClassicUIForever_Minimap/MinimapTracking.lua": 2,
       "UI/Portraits.lua": 1,
       "Units/DruidMana.lua": 2
     },
@@ -182,7 +182,7 @@
     "FUNCSIZE": {
       "Character/CharacterLists.lua": 1,
       "Character/SkillDetail.lua": 1,
-      "Map/Minimap.lua": 1,
+      "Modules/ClassicUIForever_Minimap/Minimap.lua": 1,
       "Skills/TradeSkill.lua": 1,
       "Social/GuildRoster.lua": 1,
       "Spells/SpellBook.lua": 1

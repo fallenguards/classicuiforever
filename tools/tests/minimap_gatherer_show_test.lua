@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for our minimap frames' shown state (Map/MinimapShow.lua ns.MinimapShowAs): it goes
+-- Offline test under Lua 5.4 for our minimap frames' shown state (Modules/ClassicUIForever_Minimap/MinimapShow.lua ns.MinimapShowAs): it goes
 -- through the frame's own Show and Hide, so a button gatherer that swaps those on a ring button it keeps on the map
 -- (hidden while its bag is shut) is never gone round by a SetShown.
 -- Run from the addon root: lua tools/tests/minimap_gatherer_show_test.lua (CI runs every tools/tests/*_test.lua).
@@ -17,7 +17,7 @@ local function Check(ok, what)
 end
 
 local ns = { MM = {}, db = {}, FadeTo = function() end }
-assert(loadfile(ROOT .. "/Map/MinimapShow.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Minimap/MinimapShow.lua"))("ClassicUIForever", ns)
 
 local function Frame(shown)
     local frame = { shown = shown }
@@ -52,7 +52,7 @@ Check(box.shown == true, "on hover it is shown, faded by the hover watch")
 ns.MinimapShowAs(box, nil)
 Check(box.shown == true, "shown stays shown")
 
-local source = assert(io.open(ROOT .. "/Map/MinimapShow.lua", "r")):read("a")
+local source = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Minimap/MinimapShow.lua", "r")):read("a")
 Check(not source:find("SetShownIf(frame", 1, true), "our minimap frames never take SetShown")
 
 if failed > 0 then

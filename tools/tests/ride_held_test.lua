@@ -1,5 +1,5 @@
--- Offline test under Lua 5.4 for a ring button riding a game frame another addon took (Map/MinimapButton.lua Position,
--- Map/MinimapMicro.lua rideParent). A button gatherer's tray took the queue eye; our group finder icon rode it with two
+-- Offline test under Lua 5.4 for a ring button riding a game frame another addon took (Modules/ClassicUIForever_Minimap/MinimapButton.lua Position,
+-- Modules/ClassicUIForever_Minimap/MinimapMicro.lua rideParent). A button gatherer's tray took the queue eye; our group finder icon rode it with two
 -- move helpers from UIParent, and the tray had no anchor on its own drag (/fcuidev framedrag). The rider's helpers
 -- let go while the host sits off its game parent, from the first look and on each reparent, and pin again when it
 -- is back.
@@ -48,7 +48,8 @@ local ns = {
     HookMethod = function(frame, method, fn) hooks[#hooks + 1] = { frame, method, fn } end,
     RingPoint = noop, RegisterModule = noop, DressNew = noop, RoundIcon = noop, MinimapButtonBorder = noop, Dress = noop,
 }
-assert(loadfile(ROOT .. "/Map/MinimapButton.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/UI/RingArt.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Minimap/MinimapButton.lua"))("ClassicUIForever", ns)
 
 local function Last() return letGo[#letGo] end
 
@@ -92,7 +93,7 @@ show3()
 Check(Last() and Last()[2] == false, "no rideParent: never held")
 
 -- The group finder icon names the eye's game parent.
-local src = assert(io.open(ROOT .. "/Map/MinimapMicro.lua")):read("a")
+local src = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Minimap/MinimapMicro.lua")):read("a")
 Check(src:find("ride = function%(%) return QueueStatusButton end, rideParent = UIParent") ~= nil
     and src:find("rideParent = spec.rideParent") ~= nil, "the group finder icon rides the eye with its game parent named")
 

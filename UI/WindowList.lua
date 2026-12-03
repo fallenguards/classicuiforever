@@ -8,6 +8,14 @@ local L = ns.L
 -- minimap spot while its switch is on; fixedIf: no drag; choice; switch; client; follows (while followIf), followSize; gameEdit; row.
 local SNAP = L["MAP_EYE_SNAP"]
 
+-- Edit mode's reset and size steps: a piece laid at its picked spot again, by whichever layer lays it (the minimap's,
+-- the gryphons', the quest watch's); a layer whose module is off is not there.
+function ns.LayPiece(key, anyway)
+    if ns.MM and ns.MM.LayPiece then ns.MM.LayPiece(key) end
+    if ns.LayGryphon then ns.LayGryphon(key, anyway) end
+    if ns.LayQuestWatch then ns.LayQuestWatch(key) end
+end
+
 -- A choice's rows: its radio group's toggles, the label past "Calendar: " as the item's own words.
 function ns.WindowChoiceRows(group)
     local rows = {}

@@ -354,7 +354,7 @@ ns.TOGGLES = {
     { "hoverChatEditFrame", L["OPT_hoverChatEditFrame"], L["OPT_chatEditFrame_TIP"], radio = "chatEditFrameShow", drop = true },
     { "hideChatEditFrame", L["OPT_hideChatEditFrame"], L["OPT_chatEditFrame_TIP"], radio = "chatEditFrameShow", drop = true },
 
-    { "minimap", L["OPT_minimap"], L["OPT_minimap_TIP"], group = L["GROUP_MINIMAP"] },
+    { "minimap", L["OPT_minimap"], L["OPT_minimap_TIP"], group = L["GROUP_MINIMAP"], module = "Minimap" },
     { "showMinimapZone", L["OPT_showMinimapZone"], SHOW_TIP, parent = "minimap", radio = "minimapZoneShow", drop = true },
     { "hoverMinimapZone", L["OPT_hoverMinimapZone"], SHOW_TIP, parent = "minimap", radio = "minimapZoneShow", drop = true },
     { "hideMinimapZone", L["OPT_hideMinimapZone"], SHOW_TIP, parent = "minimap", radio = "minimapZoneShow", drop = true },
@@ -403,7 +403,7 @@ ns.TOGGLES = {
     { "hoverMinimapCoords", L["OPT_hoverMinimapCoords"], SHOW_TIP, parent = "minimap", radio = "minimapCoordsShow", drop = true },
     { "hideMinimapCoords", L["OPT_hideMinimapCoords"], SHOW_TIP, parent = "minimap", radio = "minimapCoordsShow", drop = true },
     { "showMinimapAddonButtons", L["OPT_showMinimapAddonButtons"], L["OPT_minimapAddonButtons_TIP"], parent = "minimap",
-        radio = "minimapAddonButtonsShow", drop = true, grayWhen = "minimapCollector", dropPanel = ns.MinimapButtonPicksPanel,
+        radio = "minimapAddonButtonsShow", drop = true, grayWhen = "minimapCollector", dropPanel = function(...) return ns.MinimapButtonPicksPanel(...) end,
         search = "addon buttons icons hide hover override each one per addon options button" },
     { "hoverMinimapAddonButtons", L["OPT_hoverMinimapAddonButtons"], L["OPT_minimapAddonButtons_TIP"], parent = "minimap",
         radio = "minimapAddonButtonsShow", drop = true },

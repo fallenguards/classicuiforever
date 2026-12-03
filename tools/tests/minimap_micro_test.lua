@@ -1,4 +1,4 @@
--- Offline tests for Map/MinimapMicro.lua under Lua 5.4: micro buttons as minimap icons, each on its own checkbox with
+-- Offline tests for Modules/ClassicUIForever_Minimap/MinimapMicro.lua under Lua 5.4: micro buttons as minimap icons, each on its own checkbox with
 -- the micro button hidden or not; Legacy on by default; an install from before keeps its screen.
 -- Run from the addon root: lua tools/tests/minimap_micro_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
@@ -50,7 +50,7 @@ local ns = {
     OnForever = function() return false end,
     Dress = noop, OnToggle = noop, EventFrame = noop, WhenCalm = noop, OnGameSpellsRoom = noop,
 }
-assert(loadfile(ROOT .. "/Map/MinimapMicro.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Minimap/MinimapMicro.lua"))("ClassicUIForever", ns)
 assert(loadfile(ROOT .. "/Core/Upgrades.lua"))("ClassicUIForever", ns)
 
 local function Pass()

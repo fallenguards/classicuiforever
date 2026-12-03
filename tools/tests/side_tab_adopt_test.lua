@@ -587,7 +587,7 @@ heldByMover = false
 -- 2026-11-24). Hovering the pad lays the first page's tab over it; its press turns the page in the client's name.
 local icon = CreateFrame("Button", "ForeverClassicUIGroupFinderButton", UIParent)
 local pad = CreateFrame("Button", "ClassicUIForeverMapPad19", UIParent)
--- Found by its owner's lookup (Map/MinimapMicro.lua ns.GroupFinderIcon), as the game finds it, never by a name.
+-- Found by its owner's lookup (Modules/ClassicUIForever_Minimap/MinimapMicro.lua ns.GroupFinderIcon), as the game finds it, never by a name.
 ns.GroupFinderIcon = function() return icon end
 ns.PadOf = function(button) return button == icon and pad or nil end
 finder:Hide()

@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the queue eye's watch (Map/MinimapEye.lua OffRim, EyeTick): the game lays its eye again
+-- Offline test under Lua 5.4 for the queue eye's watch (Modules/ClassicUIForever_Minimap/MinimapEye.lua OffRim, EyeTick): the game lays its eye again
 -- at its own spot with no event (a minimap scale change, the micro menu's layout, a queue), and the watch only placed
 -- it when edit mode's saved spot changed, so the eye and the group finder icon riding it stood at the game's spot. And
 -- its catch (CatchMoves, a child stretched to the screen's corner) lets go through edit mode's drag of the eye: hung on,
@@ -18,12 +18,12 @@ local function Check(ok, what)
     end
 end
 
-local handle = assert(io.open(ROOT .. "/Map/MinimapEye.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Minimap/MinimapEye.lua", "r"))
 local source = handle:read("a")
 handle:close()
 local first = source:find("local function OffRim", 1, true)
 local last = first and source:find("-- Entry wakes the poll", first, true)
-assert(first and last, "the eye's watch is in Map/MinimapEye.lua")
+assert(first and last, "the eye's watch is in Modules/ClassicUIForever_Minimap/MinimapEye.lua")
 
 local Minimap, MicroMenu = { name = "Minimap", scale = 1 }, { name = "MicroMenu" }
 function Minimap:GetEffectiveScale() return self.scale end
@@ -137,7 +137,7 @@ Check(Tick() == 0, "with Snap to minimap off the eye stays where the game lays i
 -- a reset is Era's spot.
 local first2 = source:find("local function SnapAngle", 1, true)
 local last2 = first2 and source:find("-- An install from before", first2, true)
-assert(first2 and last2, "the eye's angle is in Map/MinimapEye.lua")
+assert(first2 and last2, "the eye's angle is in Modules/ClassicUIForever_Minimap/MinimapEye.lua")
 local moved = false
 local db = { lfgButtonAngle = 187.3 }
 local angleEnv = setmetatable({
@@ -161,7 +161,7 @@ local first3 = source:find("local catch, catchOn", 1, true)
 local last3 = first3 and source:find("-- The game lays the eye again", first3, true)
 local first4 = source:find("local function CatchMoves", 1, true)
 local last4 = first4 and source:find("-- Created at the first Layout", first4, true)
-assert(first3 and last3 and first4 and last4, "the eye's catch is in Map/MinimapEye.lua")
+assert(first3 and last3 and first4 and last4, "the eye's catch is in Modules/ClassicUIForever_Minimap/MinimapEye.lua")
 local catch = { points = 0 }
 function catch:SetPoint() self.points = self.points + 1 end
 function catch:ClearAllPoints() self.points = 0 end

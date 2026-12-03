@@ -1,4 +1,4 @@
--- Offline tests for Map/MinimapButton.lua under Lua 5.4: our minimap ring buttons' default spots stand clear of each other
+-- Offline tests for Modules/ClassicUIForever_Minimap/MinimapButton.lua under Lua 5.4: our minimap ring buttons' default spots stand clear of each other
 -- and of the pieces round the map, and a button with no place of its own takes the nearest clear spot.
 -- Run from the addon root: lua tools/tests/ring_spots_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
@@ -52,7 +52,8 @@ local ns = {
         if key == "minimapCollector" then bagApply = spec.apply end
     end,
 }
-assert(loadfile(ROOT .. "/Map/MinimapButton.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/UI/RingArt.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Minimap/MinimapButton.lua"))("ClassicUIForever", ns)
 -- The addon bag's own ring button, as its file registers it.
 local RingButton = ns.RingButton
 ns.RingButton = function(spec)
@@ -60,7 +61,7 @@ ns.RingButton = function(spec)
     bag = { spec = spec, show = show, hide = hide }
     return show, hide
 end
-assert(loadfile(ROOT .. "/Map/MinimapCollector.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Minimap/MinimapCollector.lua"))("ClassicUIForever", ns)
 assert(loadfile(ROOT .. "/Core/Upgrades.lua"))("ClassicUIForever", ns)
 ns.RingButton = RingButton
 ns.modules, ns.TOGGLES = {}, {}

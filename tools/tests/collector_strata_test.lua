@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the addon-button bag (Map/MinimapCollector.lua): a LibDBIcon button pins its strata
+-- Offline test under Lua 5.4 for the addon-button bag (Modules/ClassicUIForever_Minimap/MinimapCollector.lua): a LibDBIcon button pins its strata
 -- and level (MEDIUM 8, fixed), which ignored ours and left it under the bag's dark backing, drawn dim (#168). In the
 -- bag it stands on the bag's strata over the backing; handed back, it has its own strata, level and pins again. A named
 -- button made late is taken on the next frame's sweep.
@@ -74,7 +74,7 @@ local ns = {
     Sched = { Attach = noop, Job = function(spec) sweep = spec return { Wake = noop, Sleep = noop } end },
 }
 function GetTime() return 0 end
-assert(loadfile(ROOT .. "/Map/MinimapCollector.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Minimap/MinimapCollector.lua"))("ClassicUIForever", ns)
 
 apply()
 Check(sack:GetFrameStrata() == "HIGH", "in the bag: on the bag's strata, over its backing (was " .. sack:GetFrameStrata() .. ")")

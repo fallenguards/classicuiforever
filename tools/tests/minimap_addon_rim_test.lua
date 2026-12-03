@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for other addons' own ring buttons on our smaller map (Map/Minimap.lua OntoOurRim). LFG
+-- Offline test under Lua 5.4 for other addons' own ring buttons on our smaller map (Modules/ClassicUIForever_Minimap/Minimap.lua OntoOurRim). LFG
 -- Forever places its button at the map's half width + 5 from its middle, read at its load: placed for the game's map
 -- (198 wide) before our pass made it 140, it stood 29 outside our rim (/fcuidev rimwatch, 2026-11-23). Our pass now
 -- puts such a button on our rim at its angle; one on the rim, inside the map, LibDBIcon's or hung elsewhere is left.
@@ -37,8 +37,8 @@ local ns = {
 -- The game's Lua 5.1 has math.atan2; 5.4's math.atan takes both arguments.
 local gameMath = setmetatable({ atan2 = math.atan }, { __index = math })
 local env = setmetatable({ Minimap = Minimap, MM = MM, ns = ns, math = gameMath }, { __index = _G })
-assert(load(Cut("/Map/Minimap.lua", "function ns.RingPoint(", "-- The 1.x calendar button"), "ring point", "t", env))()
-local Onto = assert(load(Cut("/Map/Minimap.lua", "local RIM_OUT = ", "local function Layout()") .. "\nreturn OntoOurRim",
+assert(load(Cut("/Modules/ClassicUIForever_Minimap/Minimap.lua", "function ns.RingPoint(", "-- The 1.x calendar button"), "ring point", "t", env))()
+local Onto = assert(load(Cut("/Modules/ClassicUIForever_Minimap/Minimap.lua", "local RIM_OUT = ", "local function Layout()") .. "\nreturn OntoOurRim",
     "onto our rim", "t", env))()
 
 local function Button(name, point, rel, relPoint, x, y)

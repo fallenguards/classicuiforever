@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the minimap ring buttons' press (Map/MinimapButton.lua ns.RingPress): Era's
+-- Offline test under Lua 5.4 for the minimap ring buttons' press (Modules/ClassicUIForever_Minimap/MinimapButton.lua ns.RingPress): Era's
 -- MiniMapButtonTemplate moves the face 1 right and 1 down while held and back on release; ours had no press at all.
 -- The code is cut out of the file and run.
 -- Run from the addon root: lua tools/tests/ring_press_test.lua (CI runs every tools/tests/*_test.lua).
@@ -46,7 +46,7 @@ local ns = {
     end,
 }
 local env = setmetatable({ ns = ns }, { __index = _G })
-assert(load(Cut("/Map/MinimapButton.lua", "-- Era's minimap button press", "local function Build(ring)"), "ring press",
+assert(load(Cut("/Modules/ClassicUIForever_Minimap/MinimapButton.lua", "-- Era's minimap button press", "local function Build(ring)"), "ring press",
     "t", env))()
 
 local function At(x, y) return face.point[4] == x and face.point[5] == y and face.point[2] == holder end
