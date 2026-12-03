@@ -170,6 +170,74 @@ Check(source:find('f.TrainPad = LayerPad(f.TrainTab, w, h, "TOPLEFT", 0, 0, func
 Check(source:find("PlaceTrainPad(self, there, shown)", 1, true) ~= nil, "the pad is placed as the tabs are laid")
 Check(source:find("ns.SafeCall(book.Refresh, book)", 1, true) ~= nil, "and the book is built and laid at login, out of a fight")
 
+-- The list really built in a fight: BookTraining.lua whole, the other addon's command standing in (it makes a plain
+-- window with a search box, a scroll bar and rows, and shows it), then the tab's real click over the real
+-- ns.TrainingList. Nothing in the path is refused in a fight: the window and the book are plain frames.
+do
+    local calls = { slash = 0, parent = nil, scripts = {}, bookHooks = 0 }
+    local function Plain()
+        return setmetatable({}, { __index = function() return function() end end })
+    end
+    local function Window()
+        local w = Plain()
+        -- The older window: the list is the window itself, no pages of its own.
+        w.shown, w.spellsPage, w.professionsPage = true, false, false
+        function w:GetName() return "WhatsTrainingFloatingFrame" end
+        function w:SetParent(parent) calls.parent = parent end
+        function w:SetScript(what, fn) calls.scripts[what] = fn end
+        function w:HookScript(what, fn) calls.scripts[what] = fn end
+        function w:IsShown() return self.shown end
+        function w:Show() self.shown = true end
+        function w:Hide() self.shown = false end
+        function w:SetShown(on) self.shown = on end
+        w.rows = {}
+        for i = 1, 24 do
+            local row = Plain()
+            function row:SetAlpha(a) self.alpha = a end
+            function row:EnableMouse(on) self.mouse = on end
+            w.rows[i] = row
+        end
+        w.scrollBar, w.searchBox = Plain(), Plain()
+        return w
+    end
+    local globals = { SlashCmdList = {} }
+    globals.SlashCmdList.WHATSTRAINING = function()
+        calls.slash = calls.slash + 1
+        globals.WhatsTrainingFloatingFrame = Window()
+    end
+    local inFight = true
+    local ns2 = setmetatable({ db = {} }, { __index = function() return function() end end })
+    local realBook = Plain()
+    function realBook:HookScript() calls.bookHooks = calls.bookHooks + 1 end
+    function realBook:GetFrameStrata() return "MEDIUM" end
+    function realBook:GetFrameLevel() return 10 end
+    function realBook:IsShown() return true end
+    function realBook:LayerUp() return false end   -- the pad's secure click has taken the layer down
+    local turned = 0
+    function realBook:Refresh() turned = turned + 1 end
+    local world = setmetatable({ _G = globals, SlashCmdList = globals.SlashCmdList, InCombatLockdown = function() return inFight end,
+        ipairs = ipairs, pcall = pcall, type = type, setmetatable = setmetatable }, { __index = _G })
+    local chunk = assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/BookTraining.lua", "t", world))
+    chunk("ClassicUIForever_Windows", ns2)
+    -- The tab's real click, over that real list function.
+    local state2 = { training = false }
+    local env2 = setmetatable({ ns = ns2, state = state2, book = realBook, InCombatLockdown = function() return inFight end,
+        PlaySound = function() end, SOUNDKIT = { IG_ABILITY_PAGE_TURN = 1 } }, { __index = _G })
+    local Click = assert(load(Cut("local function TrainTab_OnClick(self)") .. "return TrainTab_OnClick", "@SpellBook.lua", "t", env2))()
+    Check(ns2.TrainingAttached() == false, "a fresh session: no list in the book yet")
+    Click({ SetChecked = function() end })
+    local window = globals.WhatsTrainingFloatingFrame
+    Check(calls.slash == 1 and window ~= nil, "pressed in a fight, the other addon's command builds its window (" .. calls.slash .. ")")
+    Check(calls.parent == realBook and ns2.TrainingAttached() == true, "the window is carried into the book there")
+    Check(rawget(window.rows[22], "alpha") == 0 and rawget(window.rows[22], "mouse") == false and rawget(window.rows[21], "alpha") == nil,
+        "its rows past the page's count are put out of sight")
+    Check(type(calls.scripts.OnShow) == "function" and type(calls.scripts.OnHide) == "function" and calls.bookHooks >= 1,
+        "its show and hide follow the book from then on")
+    Check(state2.training == true and turned == 1, "and the page turns to the list")
+    Click({ SetChecked = function() end })
+    Check(calls.slash == 1, "a second press builds nothing again")
+end
+
 if failed > 0 then
     print(string.format("book train tab in a fight: %d failed", failed))
     os.exit(1)
