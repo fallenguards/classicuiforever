@@ -840,6 +840,7 @@ def onupdate_lines(lx):
 
 # A module addon's files keep the folder rules of the folders they came from (the same code, moved).
 MODULE_ORIGIN = {
+    "ClassicUIForever_DamageMeter": ("Windows/",),
     "ClassicUIForever_Bags": ("Windows/",),
     "ClassicUIForever_WorldMap": ("Map/", "Quest/"),
     "ClassicUIForever_Windows": ("Character/", "Collections/", "Legacy/", "Options/", "Quest/", "Skills/", "Social/", "Spells/", "UI/", "Windows/"),
@@ -1926,9 +1927,27 @@ def module_group(path):
     return m.group(1) if m else "core"
 
 
+def split_or(text):
+    """A condition's parts joined by `or` outside parentheses."""
+    parts, depth, last = [], 0, 0
+    for m in re.finditer(r"[()]|\bor\b", text):
+        if m.group(0) == "(":
+            depth += 1
+        elif m.group(0) == ")":
+            depth -= 1
+        elif depth == 0:
+            parts.append(text[last:m.start()])
+            last = m.end()
+    parts.append(text[last:])
+    return [p.strip() for p in parts]
+
+
 def modulecall_hits(corpus_lex, funcs):
-    """A call or index of an ns name only another module addon defines (Modules/<X>/), with no test of it first: nil
-    while that module is off, an error on the first use (ns.BagIsParked in Bar/BandWatch.lua, 2026-12-03)."""
+    """An ns name only another module addon defines (Modules/<X>/), used where it can be nil: called or indexed with no
+    test in force, or its value kept (local fn = ns.X, a call's argument) where nothing tests it (ns.BagIsParked in
+    Bar/BandWatch.lua, 2026-12-03). A test of any name that module defines proves it loaded. A test is in force inside
+    `if ... ns.X ... then` up to its elseif, else or end; after a one-line `if not ns.X [or ...] then return` to the end
+    of the block that holds it; after `ns.X and` on the same line. A test joined by `or` proves nothing."""
     owners = {}
     for path, lx in corpus_lex.items():
         for line in lx.blank:
@@ -1938,26 +1957,83 @@ def modulecall_hits(corpus_lex, funcs):
                 names.update(NS_REF.findall(m.group(1)))
             for name in names:
                 owners.setdefault(name, set()).add(module_group(path))
+    token = re.compile(r"\b(function|if|elseif|else|then|do|repeat|until|end)\b|\bns\s*\.\s*(\w+)")
+    present = re.compile(r"(\bnot\s*\(?\s*)?\bns\s*\.\s*(\w+)\b(?!\s*[(.:\[])")
     hits = {}
     for path, lx in corpus_lex.items():
         group = module_group(path)
         if allowed("MODULECALL", path):
             continue
+
+        def foreign(name):
+            where = owners.get(name)
+            return bool(where) and group not in where and "core" not in where
+
+        def tested(text):
+            """Names a condition proves present: and-joined, none negated, no `or`."""
+            if re.search(r"\bor\b", text):
+                return set()
+            return {t.group(2) for t in present.finditer(text) if not t.group(1)}
+
+        stack = [{"kind": "file", "tests": set()}]
         for no, line in enumerate(lx.blank, 1):
-            for m in re.finditer(r"\bns\s*\.\s*(\w+)\s*([(.:\[])", line):
-                name = m.group(1)
-                where = owners.get(name)
-                if not where or group in where or "core" in where:
-                    continue
-                if NS_DEF_ANY.match(line[m.start():]):
-                    continue
-                start = max([s for s, e, _, _ in funcs[path] if s <= no <= e] or [1])
-                test = re.compile(r"ns\.%s\s*(\band\b|\bor\b|\bthen\b|\)|[~=]=\s*nil)" % re.escape(name))
-                before = lx.blank[max(start, no - 8) - 1:no - 1] + [line[:m.start()]]
-                if any(test.search(text) for text in before):
-                    continue
-                hits.setdefault(path, []).append(
-                    ("MODULECALL", no, "ns.%s is %s's: nil while that module is off" % (name, "/".join(sorted(where)))))
+            # A one-line `if <cond> then return`: each `not ns.X` (or `not (a and ns.X)`) joined by `or` holds after it.
+            early = re.search(r"\bif\s+(.+?)\s+then\s+return\b", line)
+            if early:
+                for part in split_or(early.group(1)):
+                    m = re.match(r"^not\s+ns\s*\.\s*(\w+)$", part)
+                    if m:
+                        stack[-1]["tests"].add(m.group(1))
+                    m = re.match(r"^not\s*\((.*)\)$", part)
+                    if m:
+                        stack[-1]["tests"].update(tested(m.group(1)))
+            cond, opener = None, None
+            for m in token.finditer(line):
+                word, name = m.group(1), m.group(2)
+                if word in ("function", "do", "repeat"):
+                    stack.append({"kind": word, "tests": set()})
+                elif word in ("if", "elseif"):
+                    cond, opener = m.end(), word
+                    if word == "elseif" and stack[-1]["kind"] == "if":
+                        stack[-1]["tests"] = set()
+                elif word == "then" and cond is not None:
+                    tests = tested(line[cond:m.start()])
+                    if opener == "if":
+                        stack.append({"kind": "if", "tests": tests})
+                    elif stack[-1]["kind"] == "if":
+                        stack[-1]["tests"] = tests
+                    cond = None
+                elif word == "else":
+                    if stack[-1]["kind"] == "if":
+                        stack[-1]["tests"] = set()
+                elif word in ("end", "until"):
+                    if len(stack) > 1:
+                        stack.pop()
+                elif name and foreign(name):
+                    after, before = line[m.end():], line[:m.start()]
+                    mine = owners[name]
+                    held = any(owners.get(t) == mine for frame in stack for t in frame["tests"])
+                    if re.match(r"\s*[(.:\[]", after):
+                        same = [t for t in re.finditer(r"(?<!\bnot )\bns\s*\.\s*(\w+)\s+and\b|\bns\s*\.\s*(\w+)\s*~=\s*nil\s+and\b", before)
+                                if owners.get(t.group(1) or t.group(2)) == mine]
+                        if held or (same and not re.search(r"\bor\b", before[same[-1].end():])):
+                            continue
+                        what = "called or indexed with no test of it in force"
+                    elif held or re.match(r"\s*(?:(?:and|or|then)\b|==|~=)|\s*\)\s*(?:then|and|or)\b", after) \
+                            or not re.search(r"(?:[^=~<>]=|,|\(|\{|\breturn)\s*$", before):
+                        continue
+                    else:
+                        what = "kept as a value nothing tests"
+                    hits.setdefault(path, []).append(
+                        ("MODULECALL", no, "ns.%s is %s's, %s: nil while that module is off"
+                         % (name, "/".join(sorted(mine)), what)))
+            # An `if` whose `then` is not on this line: its block opens with no test (a condition over lines proves
+            # nothing here); an elseif's keeps none.
+            if cond is not None:
+                if opener == "if":
+                    stack.append({"kind": "if", "tests": set()})
+                elif stack[-1]["kind"] == "if":
+                    stack[-1]["tests"] = set()
     return hits
 
 

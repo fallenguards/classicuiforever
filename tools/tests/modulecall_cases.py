@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""The checker's MODULECALL rule on small cases (run by tools/tests/modulecall_rule_test.lua; not a test of its own).
+Each case is a core file using ns.BagIsParked, which only the Bags module defines: flagged or not, as it should be."""
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import check  # noqa: E402
+
+OWNER = {"Modules/ClassicUIForever_Bags/Bags.lua": "local _, ns = ...\nfunction ns.BagIsParked(frame) return frame end\n"
+         "ns.BAG_SIZES = {}\nns.bagFlag = true\n"}
+CASES = [
+    # Unsafe: each must be flagged.
+    (True, "an alias kept and called", "local function F(frame)\n    local fn = ns.BagIsParked\n    fn(frame)\nend\n"),
+    (True, "a guard block closed before the call",
+     "local function F(frame)\n    if ns.BagIsParked then\n        print(1)\n    end\n    ns.BagIsParked(frame)\nend\n"),
+    (True, "the wrong polarity: return while it is there",
+     "local function F(frame)\n    if ns.BagIsParked then return end\n    ns.BagIsParked(frame)\nend\n"),
+    (True, "a far guard of the wrong kind in the same function",
+     "local function F(frame)\n    if ns.BagIsParked then\n        print(1)\n    end\n" + "    print(2)\n" * 12
+     + "    ns.BagIsParked(frame)\nend\n"),
+    (True, "a bare call", "local function F(frame)\n    return ns.BagIsParked(frame)\nend\n"),
+    (True, "or proves nothing", "local function F(frame, x)\n    if x or ns.BagIsParked then ns.BagIsParked(frame) end\nend\n"),
+    (True, "the else branch", "local function F(frame)\n    if ns.BagIsParked then\n        print(1)\n    else\n"
+     "        ns.BagIsParked(frame)\n    end\nend\n"),
+    (True, "a value passed on", "local function F(frame)\n    Step(1, 2, ns.BagIsParked)\nend\n"),
+    (True, "a guard in another function", "local function G()\n    if not ns.BagIsParked then return end\nend\n"
+     "local function F(frame)\n    ns.BagIsParked(frame)\nend\n"),
+    # Safe: none may be flagged.
+    (False, "and on the line", "local function F(frame)\n    return ns.BagIsParked and ns.BagIsParked(frame)\nend\n"),
+    (False, "inside its if", "local function F(frame)\n    if ns.BagIsParked then\n        ns.BagIsParked(frame)\n    end\nend\n"),
+    (False, "inside its if with another test",
+     "local function F(frame, x)\n    if x and ns.BagIsParked then ns.BagIsParked(frame) end\nend\n"),
+    (False, "an early return, far above",
+     "local function F(frame)\n    if not ns.BagIsParked then return end\n" + "    print(2)\n" * 12
+     + "    ns.BagIsParked(frame)\nend\n"),
+    (False, "an early return of a joined test",
+     "local function F(frame, x)\n    if not (x and ns.BagIsParked) then return end\n    ns.BagIsParked(frame)\nend\n"),
+    (False, "a presence test alone", "local function F()\n    return ns.BagIsParked ~= nil\nend\n"),
+    (False, "a test in a condition", "local function F(frame)\n    if not (frame and ns.BagIsParked) then return 1 end\nend\n"),
+    (True, "an elseif keeps the if's block, the call after its end",
+     "local function F(frame, x)\n    if x then\n        print(1)\n    elseif ns.BagIsParked then\n        print(2)\n    end\n"
+     "    ns.BagIsParked(frame)\nend\n"),
+    (True, "an alias passed on through return", "local function F()\n    return ns.BagIsParked\nend\n"),
+    (False, "an early return joined by or", "local function F(frame, x)\n    if not ns.BagIsParked or x then return end\n"
+     "    ns.BagIsParked(frame)\nend\n"),
+    (False, "inside an elseif that tests it", "local function F(frame, x)\n    if x then\n        print(1)\n"
+     "    elseif ns.BagIsParked then\n        ns.BagIsParked(frame)\n    end\nend\n"),
+    (False, "another name of the same module tested", "local function F(frame)\n    if ns.BAG_SIZES then\n"
+     "        Step(1, ns.BagIsParked)\n        ns.BagIsParked(frame)\n    end\nend\n"),
+    (False, "a module's flag read in a condition", "local function F(frame)\n    return frame and not ns.bagFlag\nend\n"),
+    (False, "a value kept behind its test",
+     "local function F(frame)\n    if ns.BagIsParked then\n        local fn = ns.BagIsParked\n        fn(frame)\n    end\nend\n"),
+]
+
+failed = 0
+for want, what, code in CASES:
+    corpus = dict(OWNER)
+    corpus["Bar/Case.lua"] = "local _, ns = ...\n" + code
+    lexed = {p: check.lex(t) for p, t in corpus.items()}
+    funcs = {p: check.functions(lx) for p, lx in lexed.items()}
+    got = bool(check.modulecall_hits(lexed, funcs).get("Bar/Case.lua"))
+    if got != want:
+        failed += 1
+        print("FAIL %s: %s" % (what, "flagged" if got else "not flagged"))
+print("modulecall cases: %d of %d as they should be" % (len(CASES) - failed, len(CASES)))
+sys.exit(1 if failed else 0)
