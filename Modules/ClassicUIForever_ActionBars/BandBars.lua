@@ -156,6 +156,27 @@ local function Row(index, parent)
     return row
 end
 
+-- A row laid on its own bar hangs on the point the bar itself hangs by, the bar's corner worked out from the size we
+-- give it. A frame grows and shrinks about that point, and the client sizes a bar its own way whenever it re-lays it
+-- (the interface hidden and shown in a fight): hung on the corner, the row moved with it till the fight's end.
+local function Share(point)
+    local x = point:find("LEFT", 1, true) and 0 or point:find("RIGHT", 1, true) and 1 or 0.5
+    local y = point:find("BOTTOM", 1, true) and 0 or point:find("TOP", 1, true) and 1 or 0.5
+    return x, y
+end
+local function HangOnBar(row, bar, corner, wide, tall)
+    local by = bar:GetNumPoints() == 1 and bar:GetPoint(1) or nil
+    local k = bar:GetEffectiveScale() / row:GetEffectiveScale()
+    if type(by) ~= "string" or ns.IsSecret(by) or ns.IsSecret(k) then
+        ns.SetPointOnce(row, corner, bar, corner, 0, 0)
+        return
+    end
+    local cornerX, cornerY = Share(corner)
+    local byX, byY = Share(by)
+    ns.SetPointOnce(row, corner, bar, by, (cornerX - byX) * wide * k, (cornerY - byY) * tall * k)
+end
+B.HangOnBar = HangOnBar
+
 -- One bar's buttons in a 1.x row or column: containers on a scaled row frame, so buttons come out 36 px (30 on pet/stance),
 -- 6 apart and the bar's Icon Padding more.
 local function LayoutButtons(bar, rowIndex, point, relTo, relPoint, x, y, vertical, pitch, target, origin, rows)
@@ -181,7 +202,9 @@ local function LayoutButtons(bar, rowIndex, point, relTo, relPoint, x, y, vertic
     local onBand = relTo == nil or relTo == art
     local row = Row(rowIndex, onBand and art or UIParent)
     row:SetScale(onBand and (origin / band) or origin)
-    ns.SetPointOnce(row, point, relTo, relPoint, x, y)
+    -- On its own bar (one the player placed, which we size): hung once that size is known, below.
+    local ownBar = relTo == bar and not held
+    if not ownBar then ns.SetPointOnce(row, point, relTo, relPoint, x, y) end
     local hung = rowOf[bar]
     if not hung then
         hung = {}
@@ -227,6 +250,10 @@ local function LayoutButtons(bar, rowIndex, point, relTo, relPoint, x, y, vertic
             Remember(bar)
             bar:SetSize(wide, tall)
         end
+        if ownBar then
+            HangOnBar(row, bar, point, wide, tall)
+            ownBar = false
+        end
         -- Edit mode's box stays on the bar: the client clamps the bar by the gap between them, and one hung
         -- elsewhere shoved the frame off its anchor. Action Bar 1's also covers the page arrows, which belong to it.
         local selection = bar.Selection
@@ -244,6 +271,8 @@ local function LayoutButtons(bar, rowIndex, point, relTo, relPoint, x, y, vertic
             end
         end
     end
+    -- No button to size by: on the bar's corner.
+    if ownBar then ns.SetPointOnce(row, point, relTo, relPoint, x, y) end
 end
 B.LayoutButtons = LayoutButtons
 
