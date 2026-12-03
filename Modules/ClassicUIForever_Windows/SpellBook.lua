@@ -637,7 +637,7 @@ end
 
 -- The trainer list's tab. In a fight its page needs the casting layer down (the layer's buttons lie over the page's
 -- rows and would cast), which only a secure click can do: the pad over the tab does it and then runs this (LinkLayer).
--- Pressed itself with the layer still up, it does nothing.
+-- Pressed itself with the layer still up, it does nothing. The list is built at the first press, in a fight too.
 local function TrainTab_OnClick(self)
     -- Its own window (the option), unless its page is already in the book until the interface reloads.
     if ns.TrainingOwnWindow and ns.TrainingOwnWindow() and not ns.TrainingAttached() then
@@ -654,14 +654,25 @@ local function TrainTab_OnClick(self)
     book:Refresh()
 end
 
--- The pad over that tab is the layer's child: on the tab's spot from the book's corner, and standing only with the tab
--- up and the list already in the book (a fight builds no list). Out of a fight: the pad is a protected frame.
-local function PlaceTrainPad(f, there)
+-- The side tabs' first spot from the book's top right, and the gap between two (UI/SkillLineTab.lua's).
+local TRAIN_TAB_X, TRAIN_TAB_Y, TRAIN_TAB_GAP = -32, -65, 17
+-- The pad over that tab is the layer's child: on the tab's spot from the book's corner, standing with the tab up
+-- unless the tab shows the list's own window (the option), which needs no layer down. Placed out of a fight (the pad
+-- is a protected frame), the book shown or not: a book first opened in a fight has it ready.
+local function PlaceTrainPad(f, there, above)
     local pad, tab = f.TrainPad, f.TrainTab
     if not pad or InCombatLockdown() then return end
     local left, top, bookLeft, bookTop = tab:GetLeft(), tab:GetTop(), f:GetLeft(), f:GetTop()
-    local on = there and left ~= nil and bookLeft ~= nil and ns.TrainingAttached ~= nil and ns.TrainingAttached()
-    if on then ns.SetPointOnce(pad, "TOPLEFT", f.Clicks, "TOPLEFT", left - bookLeft, top - bookTop) end
+    local x, y
+    if left and top and bookLeft and bookTop then
+        x, y = left - bookLeft, top - bookTop
+    else
+        -- A book not yet drawn has no place to read: the tab's own spot, under the skill tabs above it.
+        x, y = f:GetWidth() + TRAIN_TAB_X, TRAIN_TAB_Y - (above or 0) * (tab:GetHeight() + TRAIN_TAB_GAP)
+    end
+    local ownWindow = ns.TrainingOwnWindow ~= nil and ns.TrainingOwnWindow() and not ns.TrainingAttached()
+    local on = there and not ownWindow
+    if on then ns.SetPointOnce(pad, "TOPLEFT", f.Clicks, "TOPLEFT", x, y) end
     pad:SetShown(on and true or false)
     -- The gamepad's A presses the pad only while it stands; else the tab itself (UI/PadNav.lua).
     tab.padPress = on and pad or nil
@@ -1621,14 +1632,12 @@ local function CreateBook()
                 ns.WearTrainingIcon(train, false)
                 train:ClearAllPoints()
                 if shown > 0 then
-                    train:SetPoint("TOPLEFT", self.SkillTabs[shown], "BOTTOMLEFT", 0, -17)
+                    train:SetPoint("TOPLEFT", self.SkillTabs[shown], "BOTTOMLEFT", 0, -TRAIN_TAB_GAP)
                 else
-                    train:SetPoint("TOPLEFT", self, "TOPRIGHT", -32, -65)
+                    train:SetPoint("TOPLEFT", self, "TOPRIGHT", TRAIN_TAB_X, TRAIN_TAB_Y)
                 end
-                -- Carried into the book ahead of a fight, where the tab can only turn to a page that is there.
-                if self:IsShown() and ns.CarryTrainingList then ns.CarryTrainingList(self, state.training) end
             end
-            PlaceTrainPad(self, there)
+            PlaceTrainPad(self, there, shown)
         end
         -- A line hidden for a moment (a form or stance change) is held and comes back once shown; never in a fight,
         -- where the casting frames alone say which line is up.

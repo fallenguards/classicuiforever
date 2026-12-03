@@ -183,21 +183,6 @@ function ns.TrainingList(book)
     return frame
 end
 
--- Once a session, out of a fight: the list carried into the book before its tab is ever pressed, since a fight builds
--- none; put away unless its page is up. A window that came up and gave no list is not left standing.
-local carryTried = false
-function ns.CarryTrainingList(book, pageUp)
-    if carryTried or list or InCombatLockdown() or ns.TrainingOwnWindow() then return end
-    carryTried = true
-    local was = _G.WhatsTrainingFloatingFrame
-    local carried = ns.TrainingList(book)
-    if carried then
-        if not pageUp then carried:Hide() end
-    elseif not was and _G.WhatsTrainingFloatingFrame then
-        _G.WhatsTrainingFloatingFrame:Hide()
-    end
-end
-
 -- The page's pieces: the list up and the spells' slots, arrows, page number, search and options down, or back.
 function ns.ShowTrainingPage(book, on)
     on = on == true and list ~= nil
