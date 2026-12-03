@@ -70,10 +70,10 @@
       "Modules/ClassicUIForever_Minimap/MinimapEye.lua": 1,
       "Modules/ClassicUIForever_Windows/ProfessionsWindow.lua": 1,
       "Modules/ClassicUIForever_Windows/TradeSkill.lua": 1,
-      "Units/HoverNumbers.lua": 1,
-      "Units/MirrorTimers.lua": 1,
+      "Modules/ClassicUIForever_UnitFrames/HoverNumbers.lua": 1,
+      "Modules/ClassicUIForever_UnitFrames/MirrorTimers.lua": 1,
       "Modules/ClassicUIForever_Nameplates/NamePlates.lua": 1,
-      "Units/UnitFrames.lua": 1
+      "Modules/ClassicUIForever_UnitFrames/UnitFrames.lua": 1
     },
     "POINTONCE": {
       "Modules/ClassicUIForever_Windows/SpellBook.lua": 2
@@ -83,7 +83,7 @@
       "Modules/ClassicUIForever_Windows/CharacterSheet.lua": 1,
       "Modules/ClassicUIForever_Minimap/MinimapEye.lua": 1,
       "Modules/ClassicUIForever_Windows/ClientMenus.lua": 1,
-      "Units/CastBars.lua": 1
+      "Modules/ClassicUIForever_UnitFrames/CastBars.lua": 1
     },
     "ONCEFLAG": {
       "Bar/Buttons.lua": 1,
@@ -169,7 +169,7 @@
       "Modules/ClassicUIForever_Windows/CharacterCore.lua": 2,
       "Modules/ClassicUIForever_Minimap/MinimapTracking.lua": 2,
       "UI/Portraits.lua": 1,
-      "Units/DruidMana.lua": 2
+      "Modules/ClassicUIForever_UnitFrames/DruidMana.lua": 2
     },
     "SNIPPETHIDE": {
       "Modules/ClassicUIForever_Windows/Talents.lua": 1,

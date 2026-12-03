@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the player frame's name box under a thick health bar (Units/PlayerFrame.lua
+-- Offline test under Lua 5.4 for the player frame's name box under a thick health bar (Modules/ClassicUIForever_UnitFrames/PlayerFrame.lua
 -- KeepClassBand). With Thick health bars in the "over the name" style the bar stands on the name box, so the box stays
 -- unseen; the pass that keeps its color wrote the color at full alpha and brought it back (a texture's alpha is its
 -- vertex alpha). The target and focus frames hide theirs outright. The function is cut out of the file and run.
@@ -17,7 +17,7 @@ local function Check(ok, what)
     end
 end
 
-local handle = assert(io.open(ROOT .. "/Units/PlayerFrame.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_UnitFrames/PlayerFrame.lua", "r"))
 local source = handle:read("a")
 handle:close()
 local first = source:find("local function KeepClassBand()", 1, true)

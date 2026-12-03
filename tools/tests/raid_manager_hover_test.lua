@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for Raid panel on hover (Units/RaidManager.lua HoverTick): the game's group panel at the
+-- Offline test under Lua 5.4 for Raid panel on hover (Modules/ClassicUIForever_UnitFrames/RaidManager.lua HoverTick): the game's group panel at the
 -- left edge fades out while the mouse is away and back in over it; a secret mouse answer (a fight) counts as away; turned
 -- off, the panel comes back in full and the watch sleeps.
 -- Run from the addon root: lua tools/tests/raid_manager_hover_test.lua (CI runs every tools/tests/*_test.lua).
@@ -16,7 +16,7 @@ local function Check(ok, what)
     end
 end
 
-local handle = assert(io.open(ROOT .. "/Units/RaidManager.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_UnitFrames/RaidManager.lua", "r"))
 local source = handle:read("a")
 handle:close()
 local from = source:find("local function HoverTick()", 1, true)

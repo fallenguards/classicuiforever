@@ -517,6 +517,7 @@ local function ChatY()
     local top = ns.band and ns.band.PetRowTop and ns.band.PetRowTop()
     return top and math.floor(top + CHAT_GAP + 0.5) or CHAT_Y
 end
+ns.LAYOUT_SPOTS = { era = ERA_FRAME_SPOTS, meterX = METER_X, meterY = METER_Y, chatX = CHAT_X, ChatY = ChatY }
 
 -- Writes the classic setup into layout data: unit frame spots, icon counts, band pins.
 -- A fresh layout also lifts chat and pins every bar; an existing one pins only bars
@@ -541,14 +542,15 @@ local function DressLayoutData(layout, counts, pins, fresh)
                 system.isInDefaultPosition = false
             end
         end
-        if fresh and system.system == Enum.EditModeSystem.DamageMeter and type(system.anchorInfo) == "table" then
+        if fresh and system.system == Enum.EditModeSystem.DamageMeter and type(system.anchorInfo) == "table" and not ns.ModuleKeyOff("damageMeter") then
             local info = system.anchorInfo
             info.point, info.relativeTo, info.relativePoint = "TOPLEFT", "UIParent", "TOPLEFT"
             info.offsetX, info.offsetY = METER_X, METER_Y
             system.isInDefaultPosition = false
         end
-        -- Player, target and focus at Era's Classic preset spots (ERA_FRAME_SPOTS).
-        if system.system == Enum.EditModeSystem.UnitFrame and type(system.anchorInfo) == "table" and Enum.EditModeUnitFrameSystemIndices then
+        -- Player, target and focus at Era's Classic preset spots (ERA_FRAME_SPOTS), while the Unit Frames module runs.
+        if system.system == Enum.EditModeSystem.UnitFrame and type(system.anchorInfo) == "table" and Enum.EditModeUnitFrameSystemIndices
+            and not ns.ModuleKeyOff("unitFrames") then
             local spots = {
                 [Enum.EditModeUnitFrameSystemIndices.Player] = ERA_FRAME_SPOTS.PlayerFrame,
                 [Enum.EditModeUnitFrameSystemIndices.Target] = ERA_FRAME_SPOTS.TargetFrame,
@@ -738,42 +740,6 @@ function ns.SelectClassicLayoutIfPending()
     end
     ns.db.layoutSelectPending, ns.db.layoutSelectTries = false, 0
     StaticPopup_Show("FCUI_LAYOUT_PICK")
-end
-
--- Unit frames at Era's spots, meter and chat ours, written as a drag; reset job only, so a frame moved on purpose stays.
-local function FrameSpots()
-    local era = ERA_FRAME_SPOTS
-    return { { "PlayerFrame", "TOPLEFT", unpack(era.PlayerFrame) }, { "TargetFrame", "TOPLEFT", unpack(era.TargetFrame) },
-        { "FocusFrame", "TOPLEFT", unpack(era.FocusFrame) }, { "DamageMeter", "TOPLEFT", METER_X, METER_Y },
-        not ns.ModuleKeyOff("classicChat") and { "ChatFrame1", "BOTTOMLEFT", CHAT_X, ChatY() } or nil }
-end
-function ns.ApplyClassicFrameSpots()
-    if not ns.sessionEnding then return false end
-    if InCombatLockdown() or not ns.ClassicLayoutActive() then return false end
-    local mgr = EditModeManagerFrame
-    if not mgr or not mgr.UpdateSystemAnchorInfo or not mgr.SaveLayouts then return false end
-    local changed = false
-    for _, spot in ipairs(FrameSpots()) do
-        local frame, corner = _G[spot[1]], spot[2]
-        if frame and frame.system then
-            -- Spots are screen units; offsets are in frame scale (the focus frame is smaller).
-            local scale = frame:GetScale()
-            if not scale or scale <= 0 then scale = 1 end
-            local wantX, wantY = spot[3] / scale, spot[4] / scale
-            local point, rel, relPoint, x, y = frame:GetPoint(1)
-            local there = point == corner and rel == UIParent and relPoint == corner
-                and math.abs((x or 0) - wantX) < 0.5 and math.abs((y or 0) - wantY) < 0.5
-            if not there then
-                ns.SetPointOnce(frame, corner, UIParent, corner, wantX, wantY)
-                if mgr:UpdateSystemAnchorInfo(frame) then changed = true end
-            end
-        end
-    end
-    if changed then
-        mgr:SaveLayouts()
-        ns.Print(L["CHAT_16"])
-    end
-    return true
 end
 
 -- Any active layout but a client preset may be written.

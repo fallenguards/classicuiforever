@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for Class colored name box (UI/Colors.lua ns.NameBoxColor, Units/TargetFrame.lua).
+-- Offline test under Lua 5.4 for Class colored name box (UI/Colors.lua ns.NameBoxColor, Modules/ClassicUIForever_UnitFrames/TargetFrame.lua).
 -- The player, target and focus frames are each picked under the option. On the target and focus the game colours the
 -- name box only as the unit changes, so ours taken off (the option, or that frame unchecked) puts the game's colour
 -- back at once: it stayed class colored until the next target or reload. The code is cut out of the files and run.
@@ -75,8 +75,8 @@ local env2 = setmetatable({
     setmetatable = setmetatable,
 }, { __index = _G })
 -- The two locals above the frame pass, and its name box lines as one function.
-local body = Cut("/Units/TargetFrame.lua", "local classBoxed = ", "local function ApplyClassification")
-local lines = Cut("/Units/TargetFrame.lua", "    local box = main and main.ReputationColor", "    -- CastBars reads this")
+local body = Cut("/Modules/ClassicUIForever_UnitFrames/TargetFrame.lua", "local classBoxed = ", "local function ApplyClassification")
+local lines = Cut("/Modules/ClassicUIForever_UnitFrames/TargetFrame.lua", "    local box = main and main.ReputationColor", "    -- CastBars reads this")
 local Pass = assert(load(body .. "\nreturn function(frame, entry, main, minus, style)\n" .. lines .. "\nend", "target name box", "t", env2))()
 local main = { ReputationColor = box }
 local entry = { unit = "target" }

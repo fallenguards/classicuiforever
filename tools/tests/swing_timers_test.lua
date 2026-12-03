@@ -1,4 +1,4 @@
--- Offline test for the swing timers' flash (Units/SwingTimers.lua) under Lua 5.4. The flash once read the game's bar
+-- Offline test for the swing timers' flash (Modules/ClassicUIForever_UnitFrames/SwingTimers.lua) under Lua 5.4. The flash once read the game's bar
 -- each frame; after a weapon change in a fight that value is secret for the rest of the session, and math on it failed
 -- every frame (351 errors a session). Now each swing is timed by our own clock from the game's swing event: a swing
 -- running out flashes, a new swing past half the last one's time flashes, and the bar's value is never read.
@@ -68,7 +68,7 @@ ns.Sched = { Attach = function(_, spec)
     return job
 end }
 
-assert(loadfile(ROOT .. "/Units/SwingTimers.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_UnitFrames/SwingTimers.lua"))("ClassicUIForever", ns)
 apply()
 
 ------------------------------------------------------------------ the checks

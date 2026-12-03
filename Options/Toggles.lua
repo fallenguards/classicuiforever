@@ -228,7 +228,7 @@ ns.TOGGLES = {
     { "bagsTight", L["OPT_bagsTight"], L["OPT_bagsTight_TIP"], parent = "hideBagsArt", search = "bags gap tight together spacing" },
     { "bagsAboveRow", L["OPT_bagsAboveRow"], L["OPT_bagsAboveRow_TIP"], needs = "classicBar" },
 
-    { "unitFrames", L["OPT_unitFrames"], L["OPT_unitFrames_TIP"], group = L["GROUP_UNIT_FRAMES"] },
+    { "unitFrames", L["OPT_unitFrames"], L["OPT_unitFrames_TIP"], group = L["GROUP_UNIT_FRAMES"], module = "UnitFrames" },
     { "unitFramePlayer", L["OPT_unitFramePlayer"], L["OPT_unitFramePlayer_TIP"], parent = "unitFrames", checks = "unitFrameList", drop = true, dropLabel = L["OPT_DROP_FRAMES"], dropTip = L["OPT_unitFrames_TIP"] },
     { "unitFrameTarget", L["OPT_unitFrameTarget"], L["OPT_unitFrameTarget_TIP"], parent = "unitFrames", checks = "unitFrameList", drop = true },
     { "unitFrameFocus", L["OPT_unitFrameFocus"], L["OPT_unitFrameFocus_TIP"], parent = "unitFrames", checks = "unitFrameList", drop = true },

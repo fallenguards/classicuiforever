@@ -1,6 +1,6 @@
 -- Offline test under Lua 5.4: a fight's end runs only the unit frames' own module, never every module's pass. The whole
 -- pass (ns.QueueApply) there cost a 60 to 90 ms frame at nearly every fight's end in a battleground (the dev addon's
--- spikes log and the game's addon profiler, 2026-12-02). The real Core/Core.lua runs one module (ns.ApplyModule), and the real Units/UnitFrames.lua
+-- spikes log and the game's addon profiler, 2026-12-02). The real Core/Core.lua runs one module (ns.ApplyModule), and the real Modules/ClassicUIForever_UnitFrames/UnitFrames.lua
 -- driver, fed PLAYER_REGEN_ENABLED after a skin a fight refused (UF.Busy), asks for that and nothing more.
 -- Run from the addon root: lua tools/tests/fight_end_pass_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
@@ -83,11 +83,11 @@ local modules = {}
 ns.RegisterModule = function(key, mod) modules[key] = mod end
 ns.SafeCall = function(fn, ...) return pcall(fn, ...) end
 
-assert(loadfile(ROOT .. "/Units/UnitFrameCore.lua", "t", env))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_UnitFrames/UnitFrameCore.lua", "t", env))("ClassicUIForever", ns)
 local UF = ns.UF
 -- The skins and keepers of the other unit files: present, doing nothing.
 setmetatable(UF, { __index = function() return function() return Loose end end })
-assert(loadfile(ROOT .. "/Units/UnitFrames.lua", "t", env))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_UnitFrames/UnitFrames.lua", "t", env))("ClassicUIForever", ns)
 Check(modules.unitFrames ~= nil, "the unit frames module registers")
 -- The driver: the first frame the module's apply makes.
 local before = #scripts

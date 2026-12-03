@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the combo points (Units/ComboPoints.lua). Forever's ComboFrame became five modern orbs
+-- Offline test under Lua 5.4 for the combo points (Modules/ClassicUIForever_UnitFrames/ComboPoints.lua). Forever's ComboFrame became five modern orbs
 -- in beta build 70291, re-laid by the client on every update; our layout of its old arc showed four of them in the
 -- modern look. Now our own five 1.x orbs show on every client and the client's orbs are faded, then handed back.
 -- Run from the addon root: lua tools/tests/combo_points_test.lua (CI runs every tools/tests/*_test.lua).
@@ -71,7 +71,7 @@ function ns.RegisterEvents(f, list) for _, e in ipairs(list) do registered[e] = 
 local built
 local realCreate = CreateFrame
 CreateFrame = function(...) local f = realCreate(...) built = built or f return f end
-assert(loadfile(ROOT .. "/Units/ComboPoints.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_UnitFrames/ComboPoints.lua"))("ClassicUIForever", ns)
 Check(module and module.apply and module.restore, "the module registers apply and restore")
 
 local shownOrbs, lit = 0, 0

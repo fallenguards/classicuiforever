@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for where our target and focus cast bars hang (Units/CastBars.lua Position): on the aura
+-- Offline test under Lua 5.4 for where our target and focus cast bars hang (Modules/ClassicUIForever_UnitFrames/CastBars.lua Position): on the aura
 -- rows only where the game hung the bar there itself. The rows are a private frame; the game marks the bar before it
 -- anchors it there, and an anchor of ours alone was refused at every pass ("Anchoring disallowed", 18x at login).
 -- The code is cut out of the file and run.
@@ -17,7 +17,7 @@ local function Check(ok, what)
     end
 end
 
-local handle = assert(io.open(ROOT .. "/Units/CastBars.lua", "r"))
+local handle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_UnitFrames/CastBars.lua", "r"))
 local source = handle:read("a")
 handle:close()
 local first = source:find("local function Position(bar)", 1, true)

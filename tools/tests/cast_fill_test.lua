@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the cast bar fill colors (Units/CastBars.lua Fill).
+-- Offline test under Lua 5.4 for the cast bar fill colors (Modules/ClassicUIForever_UnitFrames/CastBars.lua Fill).
 -- Fill swaps the client's fill atlas for our plain bar; the client's next pass re-dresses the bar and must keep the
 -- color its atlas asked for: a channel read gold on that second pass (#167). The code is cut out of the file and run.
 -- Run from the addon root: lua tools/tests/cast_fill_test.lua (CI runs every tools/tests/*_test.lua).
@@ -34,7 +34,7 @@ local env = setmetatable({
     IsSecret = function(value) return value == SECRET end,
     CreateColor = CreateColor,
 }, { __index = _G })
-local body = Cut("/Units/CastBars.lua", "local FILL_TEXTURE = ", "-- 1.x spell bar spot")
+local body = Cut("/Modules/ClassicUIForever_UnitFrames/CastBars.lua", "local FILL_TEXTURE = ", "-- 1.x spell bar spot")
 local Fill = assert(load(body .. "\nactive = true\nreturn Fill", "cast fill", "t", env))()
 
 -- A cast bar: the client sets an atlas, our plain bar is a file and reads no atlas back.

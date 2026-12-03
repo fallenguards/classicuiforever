@@ -624,7 +624,7 @@ local function Extras(entry, child, colW, add)
             { "meterPanPreview", L["OPT_meterPanPreview"], L["OPT_meterPanPreview_TIP"], ns.SetMeterBackground })
         pan.keyLow = pan.keyLow .. " drag align background art whole preview"
         add(pan, "damageMeter")
-    elseif key == "thickHealthMana" and ns.ENEMY_HEALTH_COLORS then
+    elseif key == "thickHealthMana" and ns.ENEMY_HEALTH_COLORS and ns.SetEnemyHealthColor then
         Drop("thickHealth", "thickEnemyColor", L["OPTWIN_ENEMY_HEALTH"], L["OPTWIN_THE_COLOUR_OF_AN_ENEMY"],
             ns.ENEMY_HEALTH_COLORS, ns.SetEnemyHealthColor, "colour color hostile red neutral yellow reaction aggro", 2)
     elseif key == "unitFrames" and ns.SetUnitNameSize then

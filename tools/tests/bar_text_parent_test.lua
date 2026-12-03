@@ -1,4 +1,4 @@
--- Offline test under Lua 5.4 for the unit frames' bar texts (Units/UnitFrameCore.lua UF.BarTexts): Forever re-anchors
+-- Offline test under Lua 5.4 for the unit frames' bar texts (Modules/ClassicUIForever_UnitFrames/UnitFrameCore.lua UF.BarTexts): Forever re-anchors
 -- the target and focus right number to its parent's RIGHT -3 on every update (Camelot UpdateHealthBarVisuals, 70790),
 -- so the parent our texts get must end where that lands on our own right offset, not at the frame's edge.
 -- Run from the addon root: lua tools/tests/bar_text_parent_test.lua (CI runs every tools/tests/*_test.lua).
@@ -35,7 +35,7 @@ ns.OwnFrame = function(parent, key)
     parent.children[key] = parent.children[key] or Frame(key)
     return parent.children[key]
 end
-assert(loadfile(ROOT .. "/Units/UnitFrameCore.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_UnitFrames/UnitFrameCore.lua"))("ClassicUIForever", ns)
 local UF = ns.UF
 UF.HoverBoth = NOOP
 

@@ -1,4 +1,4 @@
--- Offline test for the druid form mana bar's numbers (Units/DruidMana.lua) under Lua 5.4: they follow the game's own
+-- Offline test for the druid form mana bar's numbers (Modules/ClassicUIForever_UnitFrames/DruidMana.lua) under Lua 5.4: they follow the game's own
 -- rule for bar text (TextStatusBar): shown while its Status Text switch is on, in the picked format; with the switch
 -- off, on hover only. The bar read the format alone, so its numbers stayed up with status text turned off.
 -- Run from the addon root: lua tools/tests/druid_mana_test.lua (CI runs every tools/tests/*_test.lua).
@@ -52,7 +52,7 @@ ns.EventFrame = function(_, fn)
 end
 ns.SetShownIf = function(region, shown) region.shown = shown end
 
-assert(loadfile(ROOT .. "/Units/DruidMana.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_UnitFrames/DruidMana.lua"))("ClassicUIForever", ns)
 ns.DruidManaSync()
 
 ------------------------------------------------------------------ the checks
@@ -89,7 +89,7 @@ ns.db.hoverBothNumbers = false
 Check(Look("0", "NONE", true) == "center 400 / 1000", "status text off, on hover, both numbers off: " .. Texts())
 Check(Look("0", "PERCENT", true) == "center 40%", "status text off, on hover, percent picked: " .. Texts())
 
--- Retail's moonkin on Astral Power: the same bar (the game's own is faded, Units/PlayerFrame.lua) (#212).
+-- Retail's moonkin on Astral Power: the same bar (the game's own is faded, Modules/ClassicUIForever_UnitFrames/PlayerFrame.lua) (#212).
 power = 8
 events()
 Check(bar.shown, "moonkin's Astral Power: the bar")

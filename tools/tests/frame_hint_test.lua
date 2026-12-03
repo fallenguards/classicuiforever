@@ -136,7 +136,7 @@ local section = source:match("local hintWatched.-\nend\n\nlocal function WatchHi
 Check(section ~= "", "TrimHint found")
 Check(not section:find("hooksecurefunc", 1, true) and not section:find("HookScript", 1, true)
     and not section:find("SetUnit", 1, true), "TrimHint hooks nothing and never rebuilds the tooltip")
-Check(Read("Units/HoverNumbers.lua"):find("UNIT_POPUP_RIGHT_CLICK and not ns.db.hideFrameHint", 1, true) ~= nil,
+Check(Read("Modules/ClassicUIForever_UnitFrames/HoverNumbers.lua"):find("UNIT_POPUP_RIGHT_CLICK and not ns.db.hideFrameHint", 1, true) ~= nil,
     "bar tooltips add no hint while it is on")
 
 if failed > 0 then
