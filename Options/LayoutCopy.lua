@@ -93,9 +93,10 @@ end
 function ns.BandLayoutStep()
     if not ns.sessionEnding then return end
     ns.SafeCall(ns.HandBackPlayerPins)
-    -- The band off, or the Action Bars module turned off this session (its code still here): its pins go back.
+    -- The band off, or the Action Bars module off (turned off here, or in the game's list with its code gone): its pins
+    -- go back once (Options/BandHandBack.lua, the core's).
     if ns.db.classicBar == false or ns.ModuleKeyOff("classicBar") then
-        if not ns.db.bandHandedBack and ns.UnpinBandBars then ns.SafeCall(ns.UnpinBandBars) end
+        if not ns.db.bandHandedBack then ns.SafeCall(ns.UnpinBandBars) end
         return
     end
     -- Leaving for the classic layout: it gets its pins as it is built (Options/Layout.lua ClassicNow).

@@ -1,0 +1,84 @@
+-- Offline test under Lua 5.4: the band's pins go back with the Action Bars module turned off in the game's AddOns list,
+-- its code not loaded. The core's reload press step (Options/LayoutCopy.lua ns.BandLayoutStep) runs the core's hand-back
+-- (Options/BandHandBack.lua ns.UnpinBandBars): on the layout of ours every bar it placed goes back to the game's default;
+-- on a player's own layout only bars at a pin of ours, a bar the player moved left where it is. Once per turn-off.
+-- Run from the addon root: lua tools/tests/band_handback_test.lua (CI runs every tools/tests/*_test.lua).
+-- luacheck: std lua54
+-- luacheck: ignore 111 112 113 121 122 212
+
+local ROOT = (arg and arg[0] or ""):gsub("[\\/]tools[\\/]tests[\\/][^\\/]*$", "")
+if ROOT == (arg and arg[0]) or ROOT == "" then ROOT = "." end
+
+local failed = 0
+local function Check(ok, what)
+    if not ok then
+        failed = failed + 1
+        print("FAIL " .. what)
+    end
+end
+
+Enum = { EditModeLayoutType = { Preset = 0, Account = 1, Character = 2 } }
+local PIN = { point = "BOTTOMLEFT", relativeTo = "UIParent", relativePoint = "BOTTOM", offsetX = -256, offsetY = 0 }
+local MOVED = { point = "CENTER", relativeTo = "UIParent", relativePoint = "CENTER", offsetX = 140, offsetY = -60 }
+local resets = {}
+local function Bar(name, index, anchor)
+    local bar = { system = 0, systemIndex = index, systemInfo = { anchorInfo = anchor }, default = false }
+    function bar:IsInDefaultPosition() return self.default end
+    function bar:ResetToDefaultPosition()
+        self.default = true
+        resets[#resets + 1] = name
+        return true
+    end
+    _G[name] = bar
+    return bar
+end
+local saves = 0
+EditModeManagerFrame = { SaveLayouts = function() saves = saves + 1 end, UpdateActionBarPositions = function() end }
+function InCombatLockdown() return false end
+
+local active
+local ns = {
+    sessionEnding = true, LAYOUT_NAME = "ClassicUI Forever", band = {},
+    EditMode = { Live = function() return false end },
+    ActiveLayoutInfo = function() return { layoutName = active, layoutType = 1 } end,
+    ClassicLayoutActive = function() return active == "ClassicUI Forever" end,
+    LayoutWritable = function() return true end,
+    GetMainBar = function() return nil end,
+    SafeCall = function(fn, ...) return pcall(fn, ...) end,
+    -- The Action Bars module off in the game's list: not running, none of its code here.
+    ModuleKeyOff = function(key) return key == "classicBar" end,
+}
+function ns.DbTable(key)
+    ns.db[key] = ns.db[key] or {}
+    return ns.db[key]
+end
+assert(loadfile(ROOT .. "/Options/LayoutCopy.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Options/BandHandBack.lua"))("ClassicUIForever", ns)
+Check(ns.PinBandBars == nil and type(ns.UnpinBandBars) == "function", "the hand-back is the core's, the pinning is not here")
+
+-- The layout of ours: every bar the band placed goes back.
+active = "ClassicUI Forever"
+ns.db = { barPins = { ["ClassicUI Forever"] = { MainActionBar = PIN } } }
+local main, right = Bar("MainActionBar", 1, PIN), Bar("MultiBarRight", 4, MOVED)
+ns.BandLayoutStep()
+Check(main.default and right.default, "our layout: the band's bars back to the game's default")
+Check(ns.db.bandHandedBack == true and ns.db.barPins["ClassicUI Forever"] == nil and saves == 1, "handed back once, saved")
+resets = {}
+main.default = false
+ns.BandLayoutStep()
+Check(#resets == 0, "a later press leaves the bars to the player")
+
+-- A player's own layout up: only a bar at a pin of ours goes back; one the player moved stays.
+active = "Mine"
+saves, resets = 0, {}
+ns.db = { barPins = { Mine = { MainActionBar = PIN } } }
+main, right = Bar("MainActionBar", 1, PIN), Bar("MultiBarRight", 4, MOVED)
+ns.BandLayoutStep()
+Check(main.default and not right.default, "a player's layout: our pin back, the player's move kept")
+Check(ns.db.bandHandedBack == true, "and marked handed back")
+
+if failed > 0 then
+    print(string.format("band hand-back: %d failed", failed))
+    os.exit(1)
+end
+print("band hand-back: ok")

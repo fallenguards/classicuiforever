@@ -64,4 +64,3 @@ local function Sync()
 end
 
 ns.RegisterModule("hideMicroButtons", { apply = Sync, restore = Sync, barPiece = true })
-

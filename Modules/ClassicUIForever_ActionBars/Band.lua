@@ -91,43 +91,6 @@ end
 -- The real post by the key ring on the client's fourth sheet (drawn, unlike the bundled one): u and width, for group ends off the band.
 B.POST_U, B.POST_W = 82, 8
 
--- Edit mode systems; a field's number is the name's place in its list. owned: nailed in place by 1.x; back: handed back with the band off;
--- pin: moved by the client's two passes, placed by the band; restore: bars whose buttons the client lays out again on restore;
--- cast: what the cast bar stands on, after the art; mark: read in edit mode; extra: bars 6-8 (not 1.x), faded, mouse-off unless released.
-local BAND_SYSTEMS = {
-    { "MainActionBar",                       owned = 1,  pin = 1,  back = 1,  restore = 1 },
-    { "MainMenuBar",                                     pin = 2,  back = 2 },
-    { "MultiBarBottomLeft",                  owned = 2,  pin = 3,  back = 3,  restore = 2, cast = 1, mark = 1 },
-    { "MultiBarBottomRight",                 owned = 3,  pin = 4,  back = 4,  restore = 3, cast = 2, mark = 2 },
-    { "MultiBarRight",                       owned = 4,  pin = 5,  back = 5,  restore = 4,           mark = 3 },
-    { "MultiBarLeft",                        owned = 5,  pin = 6,  back = 6,  restore = 5,           mark = 4 },
-    { "StanceBar",                           owned = 6,  pin = 7,  back = 7,  restore = 6, cast = 3, mark = 5 },
-    { "PetActionBar",                        owned = 7,  pin = 8,  back = 8,  restore = 7, cast = 4, mark = 6 },
-    { "PossessActionBar",                    owned = 8,  pin = 9,  back = 9,  restore = 8, cast = 5 },
-    { "MicroMenuContainer",                  owned = 9,            back = 13 },
-    { "BagsBar",                             owned = 10,           back = 12 },
-    { "MainStatusTrackingBarContainer",      owned = 11, pin = 10, back = 10,              cast = 6 },
-    { "SecondaryStatusTrackingBarContainer", owned = 12, pin = 11, back = 11,              cast = 7 },
-    { "MultiBar5",                                                                                    mark = 7, extra = 1 },
-    { "MultiBar6",                                                                                    mark = 8, extra = 2 },
-    { "MultiBar7",                                                                                    mark = 9, extra = 3 },
-}
-local function Derive(field)
-    local list = {}
-    for _, entry in ipairs(BAND_SYSTEMS) do
-        local at = entry[field]
-        if at then list[at] = entry[1] end
-    end
-    return list
-end
-B.OWNED_SYSTEMS = Derive("owned")
-B.PIN_NAMES = Derive("pin")
-B.HAND_BACK = Derive("back")
-B.RESTORE_BARS = Derive("restore")
-B.CAST_STAND = Derive("cast")
-B.EDIT_MARK = Derive("mark")
-B.EXTRA_BARS = Derive("extra")
-
 -- Micro buttons in the 1.x order, whichever of them the client has.
 B.MICRO_BUTTONS = { "CharacterMicroButton", "ProfessionMicroButton", "SpellbookMicroButton", "TalentMicroButton",
     "PlayerSpellsMicroButton", "AchievementMicroButton", "QuestLogMicroButton", "LegacyMicroButton", "GuildMicroButton",
@@ -146,8 +109,6 @@ B.PIECES = {
     -- Not a run of the band's width: the latency and key ring section only.
     { key = "barKeyringClassic", band = { 0.1640625, 0.5 } },
 }
-B.CAP_KEYS = { "LeftEndCap", "RightEndCap" }
-
 -- A run of band sheet: bronze with the theme at the soft share, like the band.
 B.BAND_RUN = { tint = ns.BRONZE_SOFT, point = "BOTTOMLEFT", show = true }
 -- The post cut from the fourth sheet: mirrored it reads as a left end.

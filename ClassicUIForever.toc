@@ -139,6 +139,7 @@ Options\Toggles.lua
 Options\Layout.lua
 Options\LayoutSpots.lua
 Options\LayoutCopy.lua
+Options\BandHandBack.lua
 Options\EraScale.lua
 Options\Diagnostics.lua
 Options\Options.lua

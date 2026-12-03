@@ -5,7 +5,7 @@ local B = ns.band
 -- ones the layout holds a spot for, so band bars are written in at band spots; told from a player drag by shape and
 -- per-layout record. Layout writes only as the session ends (ns.sessionEnding): mid-game one taints every piece.
 
-local PIN_NAMES, HAND_BACK, CAP_KEYS = B.PIN_NAMES, B.HAND_BACK, B.CAP_KEYS
+local PIN_NAMES = B.PIN_NAMES
 local InDefaultPosition = ns.InDefaultPosition
 
 -- Memoized per lane pass (B.inLane): nothing in a pass switches layouts; outside the lane every call asks.
@@ -23,23 +23,9 @@ function B.ForgetLayout()
     memo.name, memo.known = nil, false
 end
 
-local function PinnedByUs(frame, info)
-    local pins = ns.db and ns.db.barPins
-    local layout = pins and pins[ActiveLayoutName() or ""]
-    local name = frame.GetName and frame:GetName()
-    local pin = layout and name and layout[name]
-    if not info then return false end
-    local relativeTo = info.relativeTo
-    if type(relativeTo) == "table" then relativeTo = relativeTo.GetName and relativeTo:GetName() end
-    -- By shape too (records made before a layout reset may be gone): no edit mode drop, snap or nudge holds BOTTOMLEFT to
-    -- screen BOTTOM, or a right column's TOPRIGHT to the screen's BOTTOMRIGHT.
-    if relativeTo == "UIParent" and info.point == "BOTTOMLEFT" and info.relativePoint == "BOTTOM" then return true end
-    if relativeTo == "UIParent" and info.point == "TOPRIGHT" and info.relativePoint == "BOTTOMRIGHT" then return true end
-    if not pin then return false end
-    return info.point == pin.point and info.relativePoint == pin.relativePoint and relativeTo == "UIParent"
-        and math.abs((info.offsetX or 0) - (pin.offsetX or 0)) < 0.5
-        and math.abs((info.offsetY or 0) - (pin.offsetY or 0)) < 0.5
-end
+-- The core's (Options/BandHandBack.lua), read with this layout's memoized name; the hand-back lives there too.
+local function PinnedByUs(frame, info) return B.PinnedByUs(frame, info, ActiveLayoutName()) end
+local ResetIfMoved, ResetEndCaps = B.ResetIfMoved, B.ResetEndCaps
 
 local function PresetAnchor(mgr, system, index)
     return mgr and mgr:GetDefaultSystemAnchorInfo(system, index)
@@ -118,31 +104,6 @@ local function AnchorToScreen(frame)
     if not x then return false end
     ns.SetPointOnce(frame, "BOTTOMLEFT", UIParent, "BOTTOM", x, y)
     return true
-end
-
--- Reset to default when edit mode holds it elsewhere and allow (if given) agrees; returns whether it moved.
-local function ResetIfMoved(frame, allow, arg)
-    if not (frame and frame.system and type(frame.IsInDefaultPosition) == "function"
-        and type(frame.ResetToDefaultPosition) == "function") then
-        return false
-    end
-    local ok, isDefault = pcall(frame.IsInDefaultPosition, frame)
-    if not ok or isDefault then return false end
-    if allow and not allow(frame, arg) then return false end
-    return pcall(frame.ResetToDefaultPosition, frame) and true or false
-end
-
--- On Forever the client's gryphons are edit mode pieces snapped to the main bar; the client turns the snap into a fixed
--- spot whenever the bar moves or hides, and a save keeps it (hidden under the band). Reset to default (the snap) before any save.
-local function ResetEndCaps()
-    local bar = ns.GetMainBar()
-    local caps = bar and bar.EndCaps
-    if not caps then return false end
-    local changed = false
-    for _, key in ipairs(CAP_KEYS) do
-        if ResetIfMoved(caps[key]) then changed = true end
-    end
-    return changed
 end
 
 -- A tracking bar holder on the band is drawn at band length, so its Width is written back to 100%.
@@ -320,36 +281,6 @@ function ns.BandPinAnchors()
         end
     end
     return out
-end
-
-local function OursOrPinned(frame, ours)
-    return ours or PinnedByUs(frame, frame.systemInfo and frame.systemInfo.anchorInfo)
-end
-
--- Turning the band off hands the bar region back whole: on the addon's layout every piece it placed goes to default
--- (spots built around the stone bar); on a player's layout only our pins. Once per turn-off, so later moves are the player's.
-function ns.UnpinBandBars()
-    if not ns.sessionEnding then return false end
-    if InCombatLockdown() then return false end
-    if not (ns.LayoutWritable and ns.LayoutWritable()) then return false end
-    local mgr = EditModeManagerFrame
-    if not mgr or not mgr.SaveLayouts then return false end
-    local layoutName = ActiveLayoutName()
-    local ours = ns.ClassicLayoutActive and ns.ClassicLayoutActive()
-    local changed = false
-    for _, name in ipairs(HAND_BACK) do
-        if ResetIfMoved(_G[name], OursOrPinned, ours) then changed = true end
-    end
-    if ResetEndCaps() then changed = true end
-    if layoutName and ns.db.barPins then ns.db.barPins[layoutName] = nil end
-    ns.db.barDragged = false
-    ns.db.bandHandedBack = true
-    if changed then
-        -- Bars held as default again are the client's to stack.
-        if mgr.UpdateActionBarPositions then pcall(mgr.UpdateActionBarPositions, mgr) end
-        pcall(mgr.SaveLayouts, mgr)
-    end
-    return changed
 end
 
 -- Settings lost while the layout kept its pins make every pinned bar read as player-placed, so the band leaves them;
