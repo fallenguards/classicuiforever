@@ -12,8 +12,7 @@ local STATUS_INSET = 2
 -- body's top edge line; 1 lower, its fill hid that line (#303). The rep art's last row lies under the XP rail.
 local LOWER_Y = 0
 local UPPER_Y = 0
--- A second bar over XP is 8 tall with its art 2 over it, as Era's (FrameXML/MainMenuBar.xml MainMenuBarWatchBarTemplate
--- and MainMenuTrackingBar_Configure, 1.13.2). At 7 tall the art stood a row low, its foot line under the XP rail.
+-- A second bar over XP: Era's 8 tall, its art 2 over it (MainMenuBarWatchBarTemplate).
 local REP_H = 8
 -- Reputation bar art when two bars show (rows of UI-ReputationWatchBar).
 local REP_ROWS = { { 0, 0.171875 }, { 0.1875, 0.359375 }, { 0.375, 0.546875 }, { 0.5625, 0.734375 } }

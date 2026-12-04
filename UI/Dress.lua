@@ -132,9 +132,8 @@ local function NewTex(parent, spec)
     return parent:CreateTexture(nil, spec.layer or "ARTWORK", nil, spec.sublevel or 0)
 end
 
--- A piece hung on another texture is laid on the screen as that one is. The game draws some of its art off the pixel
--- grid (the target frame's, by its XML) and a new texture goes on the grid: where the two met they parted by a row of
--- pixels at some places on the screen (the target art's foot: the author's snip, 2026-12-03).
+-- A piece hung on another texture takes its pixel snapping: some game art is drawn off the pixel grid, and a piece
+-- on the grid beside it parts from it by a row of pixels at some screen positions.
 local function SnapAs(tex, rel)
     if not (rel and rel ~= tex and rel.IsSnappingToPixelGrid and tex.SetSnapToPixelGrid) then return end
     local snap, bias = rel:IsSnappingToPixelGrid(), rel:GetTexelSnappingBias()
