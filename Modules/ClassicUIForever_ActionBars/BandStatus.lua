@@ -9,9 +9,12 @@ local STRIP_H = 10
 -- How far the XP strip is held in from each band end.
 local STATUS_INSET = 2
 -- Band top to the XP bar's top and the rep bar's foot. Era's spot: the XP rail fills the band's top 10, just above the
--- body's top edge line; 1 lower, its fill hid that line (#303). The rep art's 2-row overhang lies under the XP rail.
+-- body's top edge line; 1 lower, its fill hid that line (#303). The rep art's last row lies under the XP rail.
 local LOWER_Y = 0
 local UPPER_Y = 0
+-- A second bar over XP is 8 tall with its art 2 over it, as Era's (FrameXML/MainMenuBar.xml MainMenuBarWatchBarTemplate
+-- and MainMenuTrackingBar_Configure, 1.13.2). At 7 tall the art stood a row low, its foot line under the XP rail.
+local REP_H = 8
 -- Reputation bar art when two bars show (rows of UI-ReputationWatchBar).
 local REP_ROWS = { { 0, 0.171875 }, { 0.1875, 0.359375 }, { 0.375, 0.546875 }, { 0.5625, 0.734375 } }
 local Remember, BandNow, Record, Differs, StatusPair = B.Remember, B.BandNow, B.Record, B.Differs, B.StatusPair
@@ -50,7 +53,7 @@ local function DrawBandStrips(status, w, isTop)
         if to - from > 0.01 then
             local u1 = (to - from) / 256
             if isTop then
-                -- 11 rows with the channel in 2-8: start at 2 over the 7-tall fill so it lies in the channel.
+                -- 11 rows, 2 over the fill: its 8 rows lie under the art's rows 2 to 9, the open channel is rows 4 to 8.
                 RUN[1], RUN[2], RUN[3], RUN[4] = 0, u1, REP_ROWS[i][1], REP_ROWS[i][2]
                 Dress(tex, "repBar", REP_TOP, status, from * stretch, 2, (to - from) * stretch, 11, RUN)
             else
@@ -245,7 +248,7 @@ local function PlaceHolder(container, isTop, own)
         Anchor(container, isTop and "BOTTOM" or "TOP", "TOP", dx, isTop and UPPER_Y or LOWER_Y, BandNow())
     end
     -- Off the band it carries its own 2-row lower rail.
-    local h = isTop and 7 or own and OWN_H or STRIP_H
+    local h = isTop and REP_H or own and OWN_H or STRIP_H
     -- Inside the band frame (ends showed past a hidden gryphon); moved off, the old bar's width times its Size.
     local w = (own and B.ART_W or ArtWidth()) - STATUS_INSET * 2
     if own then w = w * HolderPct(container) end
