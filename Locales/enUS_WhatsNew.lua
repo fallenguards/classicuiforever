@@ -2,6 +2,14 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN103_1_TITLE"] = "Modules"
+L["WN103_1_TEXT"] = "ClassicUI Forever is now ten modules, each with its own entry in the game's AddOns list: Action Bars, Bags, Cast Bars and Unit Frames, Chat, Damage Meter Skins, Gamepad, Minimap, Nameplates, Windows and Menus, and World Map. Turn one off at the top of its options page or in the AddOns list and none of its code loads, the game's own version comes back, and the game settings it changed go back."
+L["WN103_2_TITLE"] = "Options"
+L["WN103_2_TEXT"] = "The Windows and Menus pages (Quests, \"Character, spells, talents\", Professions, and Social) stand together under Windows, set apart from the other modules' pages."
+L["WN103_3_TITLE"] = "In a fight"
+L["WN103_3_TEXT"] = "Action bars placed in Edit Mode stay put when the interface is hidden and shown in a fight. Chat tabs can be clicked in a fight again, and leaving a group in a fight no longer leaves the party buff window up."
+L["WN103_4_TITLE"] = "Smaller fixes"
+L["WN103_4_TEXT"] = "The line across the foot of the target and focus frames is gone, the reputation bar over the experience bar stands one pixel higher as in Era, and the classic world map keeps its frame with OpenMap."
 L["WN102_1_TITLE"] = "Craftsman's Writs"
 L["WN102_1_TEXT"] = "To keep each Craftsman's Writ's quest marker on the world map while quest objectives are hidden there, turn on \"Craftsman's Writ markers\" under Map in the options. It is off by default."
 L["WN102_2_TITLE"] = "In a fight"

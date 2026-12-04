@@ -2,7 +2,7 @@
 ## Title: ClassicUI Forever: Damage Meter Skins
 ## Notes: The game's damage meter in the classic look of ClassicUI Forever. Off: the game's own look comes back.
 ## Author: justawower
-## Version: 0.66.0
+## Version: 0.67.0
 ## IconTexture: Interface\MainMenuBar\UI-MainMenuBar-EndCap-Dwarf
 ## Category: UI
 ## Group: ClassicUIForever

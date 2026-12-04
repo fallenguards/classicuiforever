@@ -3,6 +3,14 @@ if ns.LOCALE ~= "frFR" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/frFR.lua.
+L["WN103_1_TITLE"] = "Modules"
+L["WN103_1_TEXT"] = "ClassicUI Forever se compose désormais de dix modules, chacun avec sa propre entrée dans la liste des addons du jeu : Action Bars, Bags, Cast Bars and Unit Frames, Chat, Damage Meter Skins, Gamepad, Minimap, Nameplates, Windows and Menus et World Map. Désactivez-en un en haut de sa page d'options ou dans la liste des addons : rien de son code ne se charge, la version du jeu revient, et les réglages du jeu qu'il avait modifiés sont rendus."
+L["WN103_2_TITLE"] = "Options"
+L["WN103_2_TEXT"] = "Les pages de Fenêtres et menus (Quêtes, \"Personnage, sorts, talents\", Métiers et Social) sont regroupées sous Fenêtres, à part des pages des autres modules."
+L["WN103_3_TITLE"] = "En combat"
+L["WN103_3_TEXT"] = "Les barres d'action placées en mode Édition restent en place quand l'interface est masquée puis réaffichée en combat. Les onglets de discussion sont de nouveau cliquables en combat, et quitter un groupe en combat ne laisse plus la fenêtre des améliorations du groupe à l'écran."
+L["WN103_4_TITLE"] = "Petites corrections"
+L["WN103_4_TEXT"] = "La ligne en travers du bas des cadres de la cible et du focus a disparu, la barre de réputation au-dessus de la barre d'expérience est un pixel plus haut comme dans Era, et la carte du monde classique garde son cadre avec OpenMap."
 L["WN102_1_TITLE"] = "Commandes d'artisan"
 L["WN102_1_TEXT"] = "Pour garder le marqueur de quête de chaque commande d'artisan sur la carte du monde même quand les objectifs de quête y sont masqués, activez \"Marqueurs des commandes d'artisan\" sous Carte dans les options. C'est désactivé par défaut."
 L["WN102_2_TITLE"] = "En combat"

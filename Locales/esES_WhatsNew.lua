@@ -3,6 +3,14 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN103_1_TITLE"] = "Módulos"
+L["WN103_1_TEXT"] = "ClassicUI Forever ahora son diez módulos, cada uno con su propia entrada en la lista de addons del juego: Action Bars, Bags, Cast Bars and Unit Frames, Chat, Damage Meter Skins, Gamepad, Minimap, Nameplates, Windows and Menus y World Map. Desactiva uno en la parte superior de su página de opciones o en la lista de addons y nada de su código se carga, vuelve la versión propia del juego y los ajustes del juego que cambió se devuelven."
+L["WN103_2_TITLE"] = "Opciones"
+L["WN103_2_TEXT"] = "Las páginas de Ventanas y menús (Misiones, \"Personaje, hechizos, talentos\", Profesiones y Social) están juntas bajo Ventanas, separadas de las páginas de los demás módulos."
+L["WN103_3_TITLE"] = "En combate"
+L["WN103_3_TEXT"] = "Las barras de acción colocadas en el modo de edición se quedan en su sitio cuando la interfaz se oculta y se muestra en combate. Las pestañas del chat se pueden pulsar de nuevo en combate, y salir de un grupo en combate ya no deja en pantalla la ventana de beneficios del grupo."
+L["WN103_4_TITLE"] = "Arreglos menores"
+L["WN103_4_TEXT"] = "La línea que cruzaba el pie de los marcos de objetivo y de foco ha desaparecido, la barra de reputación sobre la barra de experiencia está un píxel más arriba como en Era, y el mapa del mundo clásico conserva su marco con OpenMap."
 L["WN102_1_TITLE"] = "Encargos de artesano"
 L["WN102_1_TEXT"] = "Para que cada encargo de artesano conserve su marcador de misión en el mapa del mundo aunque los objetivos de misión estén ocultos en él, activa \"Marcadores de encargos de artesano\" en Mapa, en las opciones. Está desactivado por defecto."
 L["WN102_2_TITLE"] = "En combate"

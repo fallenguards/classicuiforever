@@ -3,6 +3,14 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN103_1_TITLE"] = "Module"
+L["WN103_1_TEXT"] = "ClassicUI Forever besteht jetzt aus zehn Modulen, jedes mit eigenem Eintrag in der Addon-Liste des Spiels: Action Bars, Bags, Cast Bars and Unit Frames, Chat, Damage Meter Skins, Gamepad, Minimap, Nameplates, Windows and Menus und World Map. Schalte eines oben auf seiner Optionsseite oder in der Addon-Liste aus, dann wird nichts von seinem Code geladen, die eigene Version des Spiels kommt zurück, und die Spieleinstellungen, die es geändert hat, werden zurückgegeben."
+L["WN103_2_TITLE"] = "Optionen"
+L["WN103_2_TEXT"] = "Die Seiten von Fenster und Menüs (Quests, \"Charakter, Zauber, Talente\", Berufe und Kontakte) stehen zusammen unter Fenster, getrennt von den Seiten der anderen Module."
+L["WN103_3_TITLE"] = "Im Kampf"
+L["WN103_3_TEXT"] = "Im Bearbeitungsmodus platzierte Aktionsleisten bleiben an ihrer Stelle, wenn die Benutzeroberfläche im Kampf aus- und wieder eingeblendet wird. Chat-Reiter lassen sich im Kampf wieder anklicken, und nach dem Verlassen einer Gruppe im Kampf bleibt das Buff-Fenster der Gruppe nicht mehr stehen."
+L["WN103_4_TITLE"] = "Kleinere Korrekturen"
+L["WN103_4_TEXT"] = "Die Linie quer durch den Fuß des Ziel- und des Fokusrahmens ist weg, die Rufleiste über der Erfahrungsleiste steht wie in Era einen Pixel höher, und die klassische Weltkarte behält mit OpenMap ihren Rahmen."
 L["WN102_1_TITLE"] = "Handwerksaufträge"
 L["WN102_1_TEXT"] = "Damit jeder Handwerksauftrag seine Questmarkierung auf der Weltkarte behält, auch wenn Questziele dort ausgeblendet sind, schalte \"Markierungen für Handwerksaufträge\" unter Karte in den Optionen ein. Standardmäßig ist es aus."
 L["WN102_2_TITLE"] = "Im Kampf"

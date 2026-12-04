@@ -2,6 +2,22 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.67.0] - 2026-12-04
+
+### Added
+- ClassicUI Forever is now ten modules, each with its own entry in the game's AddOns list and a switch at the top of its options page: Action Bars, Bags, Cast Bars and Unit Frames, Chat, Damage Meter Skins, Gamepad, Minimap, Nameplates, Windows and Menus, and World Map. A module turned off loads none of its code, and the game settings it changed go back.
+
+### Changed
+- In the options, the Windows and Menus pages (Quests, "Character, spells, talents", Professions, and Social) stand together under Windows, set apart from the other modules' pages.
+- The reputation bar over the experience bar stands one pixel higher, as in Era.
+
+### Fixed
+- Action bars placed in Edit Mode no longer shift when the interface is hidden and shown in a fight.
+- Chat tabs can be clicked in a fight again.
+- The party buff window no longer stays up after leaving a group in a fight.
+- The line across the foot of the target and focus frames is gone.
+- The classic world map keeps its frame with OpenMap.
+
 ## [0.66.0] - 2026-12-02
 
 ### Added

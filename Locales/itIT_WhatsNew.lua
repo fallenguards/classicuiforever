@@ -3,6 +3,14 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN103_1_TITLE"] = "Moduli"
+L["WN103_1_TEXT"] = "ClassicUI Forever ora è composto da dieci moduli, ognuno con la propria voce nell'elenco degli addon del gioco: Action Bars, Bags, Cast Bars and Unit Frames, Chat, Damage Meter Skins, Gamepad, Minimap, Nameplates, Windows and Menus e World Map. Disattivane uno in cima alla sua pagina delle opzioni o nell'elenco degli addon e nessuna parte del suo codice viene caricata, torna la versione del gioco e le impostazioni del gioco che aveva cambiato vengono restituite."
+L["WN103_2_TITLE"] = "Opzioni"
+L["WN103_2_TEXT"] = "Le pagine di Finestre e menu (Missioni, \"Personaggio, incantesimi, talenti\", Professioni e Sociale) stanno insieme sotto Finestre, separate dalle pagine degli altri moduli."
+L["WN103_3_TITLE"] = "In combattimento"
+L["WN103_3_TEXT"] = "Le barre delle azioni posizionate in modalità Modifica restano al loro posto quando l'interfaccia viene nascosta e mostrata in combattimento. Le schede della chat si possono cliccare di nuovo in combattimento, e lasciare un gruppo in combattimento non lascia più a schermo la finestra dei benefici del gruppo."
+L["WN103_4_TITLE"] = "Piccole correzioni"
+L["WN103_4_TEXT"] = "La linea che attraversava il piede dei riquadri del bersaglio e del focus è sparita, la barra della reputazione sopra la barra dell'esperienza è un pixel più in alto come in Era, e la mappa del mondo classica mantiene la sua cornice con OpenMap."
 L["WN102_1_TITLE"] = "Incarichi da artigiano"
 L["WN102_1_TEXT"] = "Per mantenere l'indicatore di missione di ogni incarico da artigiano sulla mappa del mondo anche con gli obiettivi delle missioni nascosti, attiva \"Indicatori degli incarichi da artigiano\" in Mappa nelle opzioni. È disattivato in modo predefinito."
 L["WN102_2_TITLE"] = "In combattimento"
