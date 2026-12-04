@@ -132,9 +132,22 @@ local function NewTex(parent, spec)
     return parent:CreateTexture(nil, spec.layer or "ARTWORK", nil, spec.sublevel or 0)
 end
 
+-- A piece hung on another texture is laid on the screen as that one is. The game draws some of its art off the pixel
+-- grid (the target frame's, by its XML) and a new texture goes on the grid: where the two met they parted by a row of
+-- pixels at some places on the screen (the target art's foot: the author's snip, 2026-12-03).
+local function SnapAs(tex, rel)
+    if not (rel and rel ~= tex and rel.IsSnappingToPixelGrid and tex.SetSnapToPixelGrid) then return end
+    local snap, bias = rel:IsSnappingToPixelGrid(), rel:GetTexelSnappingBias()
+    if IsSecret(snap) or IsSecret(bias) then return end
+    if tex:IsSnappingToPixelGrid() ~= snap then tex:SetSnapToPixelGrid(snap) end
+    if tex:GetTexelSnappingBias() ~= bias then tex:SetTexelSnappingBias(bias) end
+end
+
 function ns.DressNew(parent, key, spec, rel, x, y, w, h, coords)
     spec = spec or EMPTY
-    return DressTex(NewTex(parent, spec), key, spec, rel or parent, x, y, w, h, coords, true)
+    local tex = NewTex(parent, spec)
+    SnapAs(tex, rel)
+    return DressTex(tex, key, spec, rel or parent, x, y, w, h, coords, true)
 end
 
 -- Each piece is a spec with its own key: spec.field dresses owner[field] (client pieces), else a new one.
