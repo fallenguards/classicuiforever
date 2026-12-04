@@ -65,9 +65,7 @@ function O.PiecePlan(built, pkg)
             if not row.sub then n = n + Lines(built, row) end
         end
         if own[page] or n >= SECTION_MIN then
-            -- All windows in a piece lists only its own windows.
-            local title = page == L["GROUP_ALL_WINDOWS"] and L["UI_WINDOWS"] or page
-            sections[#sections + 1] = { title = title, rows = tops[page] }
+            sections[#sections + 1] = { title = page, rows = tops[page] }
         else
             -- A joining page's sub-headings head nothing.
             for _, row in ipairs(tops[page]) do

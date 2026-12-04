@@ -13,7 +13,7 @@ local WIDTH, COLUMNS = 800, 2
 local SIDE_X, SIDE_W = 20, 166
 local PANE_X, PANE_TOP = 196, 34
 local PANE_W = WIDTH - PANE_X - 20
-local NAV_ROW, NAV_TOP, SEARCH_Y = 18, 64, 38
+local NAV_ROW, NAV_TOP, SEARCH_Y, NAV_INSET = 18, 64, 38, 12
 -- The sidebar's least foot: the full list runs past it; a package's few pages would leave a strip of a window.
 local MIN_BOTTOM = 440
 -- The game's settings' home page: its search row over the list, and the page it stands for.
@@ -134,13 +134,13 @@ local function Line(host, frame, x, y, w)
     return line
 end
 
--- A page's name in the list: gold, white with the quest log's highlight while picked.
-local function NavButton(box, frame, label, y, onClick)
+-- A page's name in the list: gold, white with the quest log's highlight while picked. inset: a nested page's (NAV_INSET).
+local function NavButton(box, frame, label, y, onClick, inset)
     local button = ns.NewFrame("Button", nil, box)
     button:SetSize(SIDE_W - 12, NAV_ROW)
     button:SetPoint("TOPLEFT", frame, "TOPLEFT", SIDE_X + 6, -y)
     local text = button:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    text:SetPoint("LEFT", button, "LEFT", 8, 0)
+    text:SetPoint("LEFT", button, "LEFT", 8 + (inset or 0), 0)
     text:SetText(label)
     button:SetFontString(text)
     button:SetHighlightTexture(HIGHLIGHT, "ADD")
@@ -152,33 +152,55 @@ local function NavButton(box, frame, label, y, onClick)
     return button
 end
 
--- The toggles' pages: their groups' titles in list order.
+-- The toggles' pages in list order: the Windows page (the table's first), its module's other pages under it
+-- (nested[page]), then the other modules' pages as the table has them.
 local function Pages()
-    local pages = {}
+    local module, pages, nested, rest = nil, {}, {}, {}
     for _, entry in ipairs(ns.TOGGLES) do
-        if entry.group then pages[#pages + 1] = entry.group end
+        local page = entry.group
+        if page == O.MASTER_PAGE then module = entry.module end
+        if page and (page == O.MASTER_PAGE or (module ~= nil and entry.module == module)) then
+            pages[#pages + 1], nested[page] = page, page ~= O.MASTER_PAGE or nil
+        elseif page then
+            rest[#rest + 1] = page
+        end
     end
-    return pages
+    for _, page in ipairs(rest) do pages[#pages + 1] = page end
+    return pages, nested
 end
 
 -- The page list as wide as its longest name in the game's language (Italian runs long); the window grows as much.
-local function FitNames(frame, pages)
+local function FitNames(frame, pages, nested)
     local probe = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    local names = { unpack(pages) }
-    for _, spec in ipairs(PANES) do names[#names + 1] = L[spec[1]] end
     local widest = 0
-    for _, name in ipairs(names) do
+    local function Fit(name, inset)
         probe:SetText(name)
-        widest = math.max(widest, probe:GetStringWidth())
+        widest = math.max(widest, probe:GetStringWidth() + inset)
     end
+    for _, name in ipairs(pages) do Fit(name, nested[name] and NAV_INSET or 0) end
+    for _, spec in ipairs(PANES) do Fit(L[spec[1]], 0) end
     probe:Hide()
     local extra = math.max(0, math.ceil(widest - (SIDE_W - 26)))
     SIDE_W, PANE_X, WIDTH = SIDE_W + extra, PANE_X + extra, WIDTH + extra
     LIST_X = PANE_X + 12
 end
 
+-- The pages' names down the list from y: the Windows page, its module's pages nested under it, a line, then the other
+-- modules' pages. Returns the y under the last.
+local function LayPages(box, frame, pages, nested, y)
+    for i, page in ipairs(pages) do
+        frame.nav[page] = NavButton(box, frame, page, y, function() frame:ShowPage(page) end, nested[page] and NAV_INSET)
+        y = y + NAV_ROW
+        if (page == O.MASTER_PAGE or nested[page]) and not (pages[i + 1] and nested[pages[i + 1]]) then
+            Line(box, frame, SIDE_X + 10, y + 4, SIDE_W - 20)
+            y = y + 9
+        end
+    end
+    return y
+end
+
 -- The left side: search, then the pages' box with its All pages buttons at the foot. Returns its height.
-local function Sidebar(frame, pages)
+local function Sidebar(frame, pages, nested)
     local search = ns.SearchBox(frame, SIDE_W - 14, L["OPTWIN_SEARCH_TOGGLES"])
     search:SetPoint("TOPLEFT", frame, "TOPLEFT", SIDE_X + 8, -SEARCH_Y)
     frame.search = search
@@ -190,14 +212,7 @@ local function Sidebar(frame, pages)
     frame.navBox = box
     frame.nav = {}
     local y = NAV_TOP + 9
-    for _, page in ipairs(pages) do
-        frame.nav[page] = NavButton(box, frame, page, y, function() frame:ShowPage(page) end)
-        y = y + NAV_ROW
-        if page == O.MASTER_PAGE then
-            Line(box, frame, SIDE_X + 10, y + 4, SIDE_W - 20)
-            y = y + 9
-        end
-    end
+    y = LayPages(box, frame, pages, nested, y)
     Line(box, frame, SIDE_X + 10, y + 4, SIDE_W - 20)
     y = y + 9
     for _, spec in ipairs(PANES) do
@@ -570,9 +585,9 @@ end
 local function Build()
     local frame = O.OptionsFrame(TITLE)
 
-    local pages = Pages()
-    FitNames(frame, pages)
-    local bottom = Sidebar(frame, pages)
+    local pages, nested = Pages()
+    FitNames(frame, pages, nested)
+    local bottom = Sidebar(frame, pages, nested)
     frame:SetSize(WIDTH, bottom + 20)
     frame.standBottom = bottom
     PageArea(frame, bottom)

@@ -6,7 +6,7 @@ local O = {}
 ns.options = O
 -- A standalone package goes by its own name (Core/Package.lua).
 O.TITLE = ns.PACKAGE and ns.PACKAGE.title or "ClassicUI Forever"
--- The master list, set apart at the top of the page list, and its note over its rows.
+-- The Windows module's list of its windows: first in the page list, the module's other pages under it; its note.
 O.MASTER_PAGE = L["GROUP_ALL_WINDOWS"]
 O.PAGE_NOTES = { [L["GROUP_ALL_WINDOWS"]] = L["OPTWIN_ALL_WINDOWS_NOTE"] }
 
@@ -26,14 +26,15 @@ local function RetailGameBags() return not ns.OnForever() and ns.ModuleSetting("
 local function NoFold() return ns.ModuleSetting("bagsBackpackOnly") ~= true end
 -- Broad mode's own rows (a package's broad flag, Art/GameArt.lua).
 local function NotBroad() return not (ns.PACKAGE and ns.PACKAGE.broad) end
--- Every window, one list sorted by name; a window whose box is on a page of its own shows here too, as the same setting.
-local ALL_WINDOWS = { "characterSheet", "spellBook", "talents", "professionsBook", "tradeSkill", "questLog", "worldMap",
-    "bags", "collectionsWindow", "legacyWindow", "panelAchievements", "panelJournal", "panelCalendar", "panelMacros",
+-- The Windows module's windows, one list sorted by name; one whose box is on another of the module's pages shows here
+-- too, as the same setting. Another module's window (bags, the map, the damage meter) is on that module's page only.
+local ALL_WINDOWS = { "characterSheet", "spellBook", "talents", "professionsBook", "tradeSkill", "questLog",
+    "collectionsWindow", "legacyWindow", "panelAchievements", "panelJournal", "panelCalendar", "panelMacros",
     "panelClickBinding", "panelCooldowns", "panelDressUp", "panelSocketing",
     "whoList", "guildRoster", "groupFinder", "panelSocial", "panelCommunities", "panelGuildControl",
     "panelChannels", "panelInspect", "panelTrade", "panelAuction", "panelBank", "panelBooks", "panelTaxi", "panelGossip",
     "panelGuildBank", "panelCharter", "panelMail", "panelQuest", "panelStable", "panelTabard", "panelMerchant", "trainer",
-    "lootWindow", "lootRoll", "panelLootHistory", "gameMenu", "settingsPanel", "panelAddons", "panelHelp", "panelClock", "damageMeter" }
+    "lootWindow", "lootRoll", "panelLootHistory", "gameMenu", "settingsPanel", "panelAddons", "panelHelp", "panelClock" }
 -- Pages by kind, not name (same in every language): Look; on screen; finding the way; game windows; Other last.
 ns.TOGGLES = {
     -- The page's list rides its first row; each window is its own switch.
