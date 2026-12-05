@@ -2,6 +2,16 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.67.1] - 2026-12-05
+
+### Changed
+- Less stutter in the first seconds after logging in.
+
+### Fixed
+- Action bars placed side by side in Edit Mode stay put when the interface is hidden and shown in a fight.
+- The group finder eye stays on the minimap when the interface is hidden and shown in a fight.
+- A long comment typed in the Looking For Group window wraps inside its box.
+
 ## [0.67.0] - 2026-12-04
 
 ### Added

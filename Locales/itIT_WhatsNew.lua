@@ -3,6 +3,10 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN104_1_TITLE"] = "In combattimento"
+L["WN104_1_TEXT"] = "Le barre delle azioni posizionate una accanto all'altra in modalità Modifica restano al loro posto quando l'interfaccia viene nascosta e mostrata in combattimento, e l'occhio della ricerca gruppi resta sulla minimappa."
+L["WN104_2_TITLE"] = "Piccole correzioni"
+L["WN104_2_TEXT"] = "Un commento lungo scritto nella ricerca gruppi va a capo dentro il suo riquadro, e ci sono meno scatti nei primi secondi dopo l'accesso."
 L["WN103_1_TITLE"] = "Moduli"
 L["WN103_1_TEXT"] = "ClassicUI Forever ora è composto da dieci moduli, ognuno con la propria voce nell'elenco degli addon del gioco: Action Bars, Bags, Cast Bars and Unit Frames, Chat, Damage Meter Skins, Gamepad, Minimap, Nameplates, Windows and Menus e World Map. Disattivane uno in cima alla sua pagina delle opzioni o nell'elenco degli addon e nessuna parte del suo codice viene caricata, torna la versione del gioco e le impostazioni del gioco che aveva cambiato vengono restituite."
 L["WN103_2_TITLE"] = "Opzioni"

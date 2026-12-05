@@ -2,6 +2,10 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN104_1_TITLE"] = "In a fight"
+L["WN104_1_TEXT"] = "Action bars placed side by side in Edit Mode stay put when the interface is hidden and shown in a fight, and the group finder eye stays on the minimap."
+L["WN104_2_TITLE"] = "Smaller fixes"
+L["WN104_2_TEXT"] = "A long comment typed in the Looking For Group window wraps inside its box, and there is less stutter in the first seconds after logging in."
 L["WN103_1_TITLE"] = "Modules"
 L["WN103_1_TEXT"] = "ClassicUI Forever is now ten modules, each with its own entry in the game's AddOns list: Action Bars, Bags, Cast Bars and Unit Frames, Chat, Damage Meter Skins, Gamepad, Minimap, Nameplates, Windows and Menus, and World Map. Turn one off at the top of its options page or in the AddOns list and none of its code loads, the game's own version comes back, and the game settings it changed go back."
 L["WN103_2_TITLE"] = "Options"

@@ -3,6 +3,10 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN104_1_TITLE"] = "Im Kampf"
+L["WN104_1_TEXT"] = "Im Bearbeitungsmodus nebeneinander platzierte Aktionsleisten bleiben an ihrer Stelle, wenn die Benutzeroberfläche im Kampf aus- und wieder eingeblendet wird, und das Auge der Gruppensuche bleibt an der Minikarte."
+L["WN104_2_TITLE"] = "Kleinere Korrekturen"
+L["WN104_2_TEXT"] = "Ein langer Kommentar in der Gruppensuche bricht innerhalb seines Feldes um, und in den ersten Sekunden nach dem Einloggen ruckelt es weniger."
 L["WN103_1_TITLE"] = "Module"
 L["WN103_1_TEXT"] = "ClassicUI Forever besteht jetzt aus zehn Modulen, jedes mit eigenem Eintrag in der Addon-Liste des Spiels: Action Bars, Bags, Cast Bars and Unit Frames, Chat, Damage Meter Skins, Gamepad, Minimap, Nameplates, Windows and Menus und World Map. Schalte eines oben auf seiner Optionsseite oder in der Addon-Liste aus, dann wird nichts von seinem Code geladen, die eigene Version des Spiels kommt zurück, und die Spieleinstellungen, die es geändert hat, werden zurückgegeben."
 L["WN103_2_TITLE"] = "Optionen"
