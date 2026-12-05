@@ -37,8 +37,8 @@ local function Origin()
     return origin
 end
 local LIST_X, LIST_Y, LIST_W, LIST_H = 22, 128, 324, 282
--- Era's comment box under a category's activities. The client sizes the box's typing room once, as it loads, from the
--- frame's width then (394 here): 18 narrower, the scroll bar's room, and its hint text as wide as the frame.
+-- Era's comment box under a category's activities. The client sizes its typing room once, at load,
+-- from the frame's width then (394 here): 18 narrower (the scroll bar's room), its hint as wide.
 local ACTIVITY_COMMENT_WIDTH, COMMENT_BAR_ROOM = 285, 18
 -- Group Browser list and dropdowns (frame units from the page's top left; the old column hangs 12.5 past the bar's right).
 local GROUP_LIST_SCROLL_BAR_RIGHT = 333.5
@@ -250,8 +250,8 @@ local function WidthIf(region, width)
     if region and not ns.Near(region:GetWidth(), width) then region:SetWidth(width) end
 end
 
--- The frame alone cut to Era's width left the typing room at the loaded width: a line ran on out of sight past the
--- box's edge before it wrapped. All three are cut, as the client's loader sizes them.
+-- The frame alone cut to Era's width left the typing room at its loaded width: a typed line ran on
+-- out of sight past the box's edge before it wrapped. All three are cut, as the loader sizes them.
 local function FitComment(comment)
     if not comment then return end
     WidthIf(comment, ACTIVITY_COMMENT_WIDTH)
