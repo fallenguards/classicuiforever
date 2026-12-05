@@ -1,11 +1,13 @@
--- Offline test under Lua 5.4: the band laid again runs the action bar's own modules, never every module's pass.
--- After each login the bar's catch-up (0.5, 1.5 and 3 s after entering the world: the client hands its holders
--- their bars late) and a status bar risen each asked for every module's pass: three 55 ms frames in the first
--- 3.5 s, all 75 modules each time (the dev addon's passes log, 2026-12-05). The real Core/Core.lua queues and runs
--- the bars' pass (ns.QueueBars, ns.ApplyBars); the real ClassicBar.lua catch-up asks for that and nothing more.
--- The quest watch stands left of the band's side columns: the bars' pass lays it again too (a module marked
--- afterBars), as every module's pass did, or it kept its place from before a late bar until a quest changed.
--- Run from the addon root: lua tools/tests/bar_pass_test.lua (CI runs every tools/tests/*_test.lua).
+-- Offline test under Lua 5.4: the band laid again runs the action bar's own modules, never every
+-- module's pass. After each login the bar's catch-up (0.5, 1.5 and 3 s after entering the world:
+-- the client hands its holders their bars late) and a status bar risen each asked for every
+-- module's pass: three 55 ms frames in the first 3.5 s, all 75 modules each time (the dev addon's
+-- passes log, 2026-12-05). The real Core/Core.lua queues and runs the bars' pass (ns.QueueBars,
+-- ns.ApplyBars); the real ClassicBar.lua catch-up asks for that and nothing more. The quest watch
+-- stands left of the band's side columns: the bars' pass lays it again too (a module marked
+-- afterBars), as every module's pass did, or it kept its place from before a late bar until a
+-- quest changed.
+-- Run from the addon root: lua tools/tests/bar_pass_test.lua (CI runs every *_test.lua).
 -- luacheck: std lua54
 -- luacheck: ignore 111 112 113 121 122 212
 
@@ -60,7 +62,8 @@ core.db, core.ready = { minimap = true, classicBar = true, buttons = true, unitF
 -- The bars' pieces first run at world entry.
 core.worldEntered = true
 
--- In the order the game runs them: two of the bar's own, between and after others; one that also runs in a fight.
+-- In the order the game runs them: two of the bar's own, between and after others; one that also
+-- runs in a fight.
 local ran = {}
 local function Module(key, flags)
     local mod = { apply = function() ran[#ran + 1] = key end, restore = function() ran[#ran + 1] = key .. "-off" end }
@@ -165,7 +168,8 @@ Check(Ran() == ALL, "every module's pass is as it was")
 
 ------------------------------------------------------------------ what the band's shape places follows it
 
--- The side columns come 90 wide with a late bar: the bars' pass lays the quest watch again, left of them.
+-- The side columns come 90 wide with a late bar: the bars' pass lays the quest watch again, left
+-- of them.
 side = 0
 core.ApplyAll()
 Ran()
@@ -179,8 +183,8 @@ Check(watchAnchor and watchAnchor[4] == -95, "a late bar's side columns: the bar
 
 ------------------------------------------------------------------ in a fight
 
--- The bar's modules move protected frames: none runs in the fight, nor does a fight-safe module of another kind; the
--- fight's end runs the bars' pass, not every module's.
+-- The bar's modules move protected frames: none runs in the fight, nor does a fight-safe module of
+-- another kind; the fight's end runs the bars' pass, not every module's.
 fight = true
 core.QueueBars()
 Frame()
@@ -189,7 +193,8 @@ FightEnds()
 Check(Ran() == BARS, "the fight's end: the bar's own modules alone")
 FightEnds()
 Check(Ran() == "", "and once")
--- Every module's pass asked in a fight, as before: its fight-safe modules at once, all of them at the fight's end.
+-- Every module's pass asked in a fight, as before: its fight-safe modules at once, all of them at
+-- the fight's end.
 fight = true
 core.QueueApply()
 core.QueueBars()

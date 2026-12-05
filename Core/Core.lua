@@ -131,8 +131,8 @@ function ns.GetMainBar()
     return MainActionBar or MainMenuBar
 end
 
--- At most one deferred pass per frame; the callback is created once. A full one asked for too wins; the bars' own
--- and the changed-only one both run when both were asked.
+-- At most one deferred pass per frame; the callback is created once. A full one asked for too
+-- wins; the bars' own and the changed-only one both run when both were asked.
 local queued, queuedFull, queuedBars, queuedChanged = false, false, false, false
 local NO_KEYS = {}
 local function RunQueuedApply()
@@ -151,8 +151,8 @@ end
 function ns.QueueApply() Queue("full") end
 -- A setting written outside the options (a slider at rest, a dialog): the modules that read it, next frame.
 function ns.QueueChanged() Queue("changed") end
--- The band laid again (bars the client hands over late, a status bar risen): the action bar's own modules alone. Every
--- module's pass there cost three 55 ms frames in the first 3.5 s after each login (the dev addon's passes log).
+-- The band laid again (bars the client hands over late, a status bar risen): the action bar's own
+-- modules alone. Every module's pass there cost three 55 ms frames in the 3.5 s after each login.
 function ns.QueueBars() Queue("bars") end
 
 local toggleParent, toggleOrder, toggleNeeds
@@ -322,7 +322,7 @@ end
 -- nothing protected (inFight = true) runs now as well, so its toggle answers in a fight.
 local applyAfterCombat, barsAfterCombat = false, false
 local ran = {}
--- bars: the action bar's own modules (barPiece) and the ones placed by the band's shape (afterBars), no other.
+-- bars: the action bar's own modules (barPiece) and those the band's shape places (afterBars).
 local function Pass(named, bars)
     if not ns.db or not ns.ready then return end
     wipe(ran)
