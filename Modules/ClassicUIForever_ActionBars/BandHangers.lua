@@ -19,13 +19,20 @@ local function BandPlacedBars()
     end
 end
 
+-- A bar the player placed, its frame at our size: a snap's target too. The client sizes it its own way whenever it re-lays
+-- it in a fight (the interface hidden and shown), and its edges, with a bar dropped beside it, moved till the fight's end.
+local function Placed(target)
+    local hung = B.rowOf[target]
+    return hung ~= nil and hung.wide ~= nil and B.SystemMoved(target)
+end
+
 -- The layout's snap for a piece whose target is such a bar; one-point anchors only (two set a size too).
-local function SnapOnBand(piece)
+local function SnapOnBar(piece)
     if bars[piece] or not piece.systemInfo or ns.InDefaultPosition(piece) then return nil end
     local info = piece.systemInfo.anchorInfo
     if not info or piece.systemInfo.anchorInfo2 or type(info.relativeTo) ~= "string" then return nil end
     local target = _G[info.relativeTo]
-    if target and bars[target] then return info, target end
+    if target and (bars[target] or Placed(target)) then return info, target end
 end
 
 -- As the client applies it: offsets saved at scale 1.
@@ -47,24 +54,35 @@ local function Drawn(target)
     return measure
 end
 
--- End of a band pass, bars on the band: each such piece onto the screen at the spot its snap gives there.
+-- One piece onto the screen at the spot its snap gives. Its target first, where that is snapped somewhere itself (bar 5
+-- on bar 4 on bar 3): the piece is measured on a target already at its own spot. A placed bar is measured on its frame,
+-- which is its buttons; a band bar on its drawn box. The piece's row and art are hung again by its new point.
+local seen = {}
+local function Unhook(piece)
+    if seen[piece] then return end
+    seen[piece] = true
+    local info, target = SnapOnBar(piece)
+    if not info then
+        unhooked[piece] = nil
+        return
+    end
+    Unhook(target)
+    Hook(piece, info, bars[target] and Drawn(target) or target)
+    local left, bottom = ns.Safe(piece:GetLeft()), ns.Safe(piece:GetBottom())
+    if left and bottom then
+        ns.SetPointOnce(piece, "BOTTOMLEFT", UIParent, "BOTTOMLEFT", left, bottom)
+        unhooked[piece] = true
+        B.HangAgain(piece)
+    end
+end
+
+-- End of a band pass, outside edit mode: each such piece onto the screen.
 function B.UnhookPieces()
     if InCombatLockdown() or EditModeLive() then return end
     local mgr = EditModeManagerFrame
     BandPlacedBars()
-    for _, piece in ipairs(mgr and mgr.registeredSystemFrames or NONE) do
-        local info, target = SnapOnBand(piece)
-        if info then
-            Hook(piece, info, Drawn(target))
-            local left, bottom = ns.Safe(piece:GetLeft()), ns.Safe(piece:GetBottom())
-            if left and bottom then
-                ns.SetPointOnce(piece, "BOTTOMLEFT", UIParent, "BOTTOMLEFT", left, bottom)
-                unhooked[piece] = true
-            end
-        else
-            unhooked[piece] = nil
-        end
-    end
+    wipe(seen)
+    for _, piece in ipairs(mgr and mgr.registeredSystemFrames or NONE) do Unhook(piece) end
 end
 
 -- Edit mode open and the band off: back on their snaps, so drags and snaps work as the game's.

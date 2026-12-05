@@ -193,6 +193,15 @@ function B.HangArtOnBar(art, bar, x, y)
     art:SetPoint("BOTTOMLEFT", bar, by, x - byX * hung.wide * k, y - byY * hung.tall * k)
 end
 
+-- A bar the pass's end moved onto the screen (B.UnhookPieces) hangs by another point than the one its row, and the
+-- band's art on a placed bar 1, were hung by in that pass: both hung again by the new one.
+function B.HangAgain(bar)
+    local hung = rowOf[bar]
+    if not hung then return end
+    if hung.own then HangOnBar(hung.row, bar, hung.own, hung.wide, hung.tall) end
+    if bar == ns.GetMainBar() and ns.barMoved and B.art then B.HangArtOnBar(B.art, bar, -CurrentPlan().bar1X, -ROW_Y) end
+end
+
 -- One bar's buttons in a 1.x row or column: containers on a scaled row frame, so buttons come out 36 px (30 on pet/stance),
 -- 6 apart and the bar's Icon Padding more.
 local function LayoutButtons(bar, rowIndex, point, relTo, relPoint, x, y, vertical, pitch, target, origin, rows)
@@ -226,7 +235,7 @@ local function LayoutButtons(bar, rowIndex, point, relTo, relPoint, x, y, vertic
         hung = {}
         rowOf[bar] = hung
     end
-    hung.row, hung.onBar, hung.vertical = row, relTo == bar, vertical and true or false
+    hung.row, hung.onBar, hung.vertical, hung.own = row, relTo == bar, vertical and true or false, nil
     -- The rectangle covers the slots the bar is set to (or the buttons it has). Folded rows stack upward
     -- when horizontal, rightward when vertical.
     local slots = BarSetting(bar, "NumIcons")
@@ -268,9 +277,10 @@ local function LayoutButtons(bar, rowIndex, point, relTo, relPoint, x, y, vertic
         end
         -- The size we give a bar we size, kept for what else hangs on it (B.HangArtOnBar).
         if not held then hung.wide, hung.tall = wide, tall end
+        -- The corner is kept: a bar moved onto the screen as the pass ends is hung again (B.HangAgain).
         if ownBar then
             HangOnBar(row, bar, point, wide, tall)
-            ownBar = false
+            hung.own, ownBar = point, false
         end
         -- Edit mode's box stays on the bar: the client clamps the bar by the gap between them, and one hung
         -- elsewhere shoved the frame off its anchor. Action Bar 1's also covers the page arrows, which belong to it.

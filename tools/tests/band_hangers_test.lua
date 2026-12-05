@@ -42,7 +42,8 @@ _G.MultiBarBottomLeft, _G.MainStatusTrackingBarContainer = bar2, xp
 
 local anchors, made = {}, 0
 local ns = {
-    band = { OWNED_SYSTEMS = { "MultiBarBottomLeft", "MainStatusTrackingBarContainer" }, art = art,
+    band = { OWNED_SYSTEMS = { "MultiBarBottomLeft", "MainStatusTrackingBarContainer" }, art = art, rowOf = {},
+        HangAgain = function() end,
         SystemMoved = function() return false end,
         ColumnBox = function(bar) if bar == bar2 and drawn then return drawn[1], drawn[2], drawn[3], drawn[4] end end },
     EditMode = { Live = function() return false end },
