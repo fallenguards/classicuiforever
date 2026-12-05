@@ -76,9 +76,10 @@ local function Unhook(piece)
     end
 end
 
--- End of a band pass, outside edit mode: each such piece onto the screen.
+-- End of a band pass, outside edit mode: each such piece onto the screen. With the bars taken by another addon the pass
+-- laid nothing and moves nothing: the band's stand-down puts every snap back (B.RehookPieces).
 function B.UnhookPieces()
-    if InCombatLockdown() or EditModeLive() then return end
+    if InCombatLockdown() or EditModeLive() or ns.BarsTaken() then return end
     local mgr = EditModeManagerFrame
     BandPlacedBars()
     wipe(seen)

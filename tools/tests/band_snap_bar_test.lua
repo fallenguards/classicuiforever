@@ -56,8 +56,10 @@ end
 function InCombatLockdown() return false end
 function wipe(t) for k in pairs(t) do t[k] = nil end return t end
 
-local rowOf, moved, editing, mainBar = {}, {}, false, nil
+local rowOf, moved, editing, mainBar, taken, writes = {}, {}, false, nil, false, 0
 local ns = {
+    db = {},
+    BarsTaken = function() return taken end,
     band = { OWNED_SYSTEMS = { "MultiBarBottomLeft" }, rowOf = rowOf,
         SystemMoved = function(frame) return moved[frame] == true end,
         ColumnBox = function(bar)
@@ -71,7 +73,10 @@ local ns = {
     IsSecret = function() return false end,
     NewFrame = function() return Frame("measure", 0, 0) end,
     SetSizeIf = function(frame, w, h) frame.w, frame.h = w, h end,
-    SetPointOnce = function(region, ...) region.p = { ... } end,
+    SetPointOnce = function(region, ...)
+        writes = writes + 1
+        region.p = { ... }
+    end,
     GetMainBar = function() return mainBar end,
     barMoved = false,
 }
@@ -246,6 +251,48 @@ do
     Lay(beside, "TOPLEFT", 36, 498)
     B.UnhookPieces()
     Check(beside.p[2] == held, "a bar beside one the game holds keeps its snap")
+end
+
+-- Another addon takes the bars after a pass of ours: the sizes we gave are still kept and the bars still read as placed,
+-- but the band lays nothing more and stands down at its next pass. The real pass (ClassicBar.lua Apply and Layout) then
+-- writes no anchor: a snap already off stays where it is, one not yet off stays on its bar, and the stand-down
+-- (Restore's B.RehookPieces) puts every snap back, on a placed bar and on a band bar alike.
+do
+    local classic = assert(io.open(ROOT .. "/Modules/ClassicUIForever_ActionBars/ClassicBar.lua", "r"))
+    local text = classic:read("a"):gsub("\r\n", "\n")
+    classic:close()
+    local function CutClassic(head)
+        local first = assert(text:find(head, 1, true), head .. " is in ClassicBar.lua")
+        local last = assert(text:find("\nend\n", first, true))
+        return text:sub(first, last + 4)
+    end
+    local Apply = assert(load("local ns, B, SetLane, Snapshot = ...\n" .. CutClassic("local function Layout()") .. CutClassic("local function Apply()")
+        .. "return Apply", "@Modules/ClassicUIForever_ActionBars/ClassicBar.lua", "t", setmetatable({}, { __index = _G })))(ns, B,
+        function() end, function() end)
+    local band = _G.MultiBarBottomLeft
+    local right = Bar("MultiBarRight", "RIGHT", UIParent, "RIGHT", -40, 0)
+    local left = Bar("MultiBarLeft", "RIGHT", right, "LEFT", -6, 0)
+    local over = Bar("MultiBar7", "BOTTOM", band, "TOP", 0, 6)
+    local cast = Bar("PlayerCastingBarFrame", "BOTTOM", right, "TOP", 0, 8)
+    EditModeManagerFrame = { registeredSystemFrames = { left, over, right, band } }
+    Lay(right, "TOPLEFT", 36, 498)
+    Lay(left, "TOPLEFT", 36, 498)
+    Lay(over, "BOTTOMLEFT", 498, 36)
+    B.UnhookPieces()
+    Check(left.p[2] == UIParent and over.p[2] == UIParent, "before the takeover: both snapped bars hang on the screen")
+    -- The cast bar is snapped to bar 4 only now, so its snap is still on.
+    EditModeManagerFrame.registeredSystemFrames = { cast, left, over, right, band }
+    mainBar, taken, writes = right, true, 0
+    local leftAt, rowAt = left.p, rowOf[left].row.p
+    Apply()
+    Check(writes == 0, "the bars taken: the pass writes no anchor (" .. writes .. " written)")
+    Check(left.p == leftAt and rowOf[left].row.p == rowAt, "a snap already off, and its row, stay as they were")
+    Check(cast.p[2] == right, "a snap not yet off stays on its bar")
+    B.RehookPieces()
+    Check(left.p[2] == right and left.p[3] == "LEFT", "the stand-down puts a snap on a placed bar back")
+    Check(over.p[2] == band and over.p[3] == "TOP", "and a snap on a band bar")
+    Check(text:find("    B.ShowHiddenBoxes()\n    B.RehookPieces()", 1, true) ~= nil, "the band's stand-down (Restore) puts the snaps back")
+    mainBar, taken = nil, false
 end
 
 -- The layout keeps the corner a row was hung by, and moves the pieces after every bar is laid.

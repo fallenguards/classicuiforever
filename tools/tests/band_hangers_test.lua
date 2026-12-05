@@ -47,6 +47,7 @@ local ns = {
         SystemMoved = function() return false end,
         ColumnBox = function(bar) if bar == bar2 and drawn then return drawn[1], drawn[2], drawn[3], drawn[4] end end },
     EditMode = { Live = function() return false end },
+    BarsTaken = function() return false end,
     InDefaultPosition = function() return false end,
     Safe = function(v) return v end,
     NewFrame = function(_, name, parent) made = made + 1 return Frame(name or "measure", 0, 0, 0, 0, parent) end,
