@@ -151,6 +151,37 @@ for _, snap in ipairs({ { "RIGHT", "LEFT" }, { "TOPRIGHT", "TOPLEFT" }, { "BOTTO
     end
 end
 
+-- The reported layout, read off the player's picture: bars 4 and 5 as columns at the game's button size (45) with Icon
+-- Padding 8, bar 5 snapped to bar 4's left (edit mode's snap leaves 4 between two bars). Ours is 45 x 691, the client's
+-- 45 x 628: the widths agree, so nothing went sideways, but a corner of bar 4 that it does not hang by moved 31.5 or 63
+-- up or down, and bar 5 snapped to that corner went with it. Kept on its snap, as before, bar 5's row moves; off it, not.
+for _, by in ipairs({ "RIGHT", "TOPRIGHT", "BOTTOMRIGHT" }) do
+    for _, snap in ipairs({ { "TOPRIGHT", "TOPLEFT" }, { "BOTTOMRIGHT", "BOTTOMLEFT" }, { "RIGHT", "LEFT" } }) do
+        local right = Bar("MultiBarRight", by, UIParent, by, -14, 0)
+        local left = Bar("MultiBarLeft", snap[1], right, snap[2], -4, 0)
+        EditModeManagerFrame = { registeredSystemFrames = { left, right } }
+        Lay(right, "TOPLEFT", 45, 691)
+        Lay(left, "TOPLEFT", 45, 691)
+        -- As before: the row on bar 5's own point, bar 5 on bar 4's.
+        local _, beforeY = Corner(left)
+        right.h, left.h = 628, 628
+        local _, afterY = Corner(left)
+        local went = afterY - beforeY
+        right.h, left.h = 691, 691
+        B.UnhookPieces()
+        local leftX, leftY = left:Spot("TOPLEFT")
+        local rightX, rightY = right:Spot("TOPLEFT")
+        Check(Near(rightX - leftX, 49), "the reported pair stands 4 apart")
+        right.h, left.h = 628, 628
+        local what = string.format("the reported layout, bar 4 hung by %s, bar 5's %s on its %s (kept on its snap it went %.1f %s)", by, snap[1],
+            snap[2], math.abs(went), went < 0 and "down" or "up")
+        Stays(right, rightX, rightY, what .. ": bar 4's buttons stay")
+        Stays(left, leftX, leftY, what .. ": bar 5's buttons stay")
+        if by == "RIGHT" and snap[1] == "TOPRIGHT" then Check(Near(went, -31.5), "that case went 31.5 down on its snap, got " .. went) end
+        if by == "BOTTOMRIGHT" and snap[1] == "TOPRIGHT" then Check(Near(went, -63), "that case went 63 down on its snap, got " .. went) end
+    end
+end
+
 -- Three deep, the pieces listed before their targets, and our size for the first changed between two passes (Icon
 -- Size): each is measured on a target already at its own new spot.
 do
