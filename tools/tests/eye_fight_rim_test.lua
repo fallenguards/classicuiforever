@@ -1,10 +1,12 @@
--- Offline test under Lua 5.4 for the queue eye in a fight: Modules/ClassicUIForever_Minimap/MinimapEye.lua is loaded
--- whole over stub frames. The game lays its eye at its own spot (off our rim) whenever it lays its pieces again; out of
--- a fight our catch on the eye puts it back before the draw. In a fight nothing of ours wrote the eye, so with the
--- interface hidden and shown there (the game lays its pieces as it comes back) the eye, and the group finder icon that
--- rides it while not queued, stood at the game's spot till the fight's end. Now the last pass's spot and scale are
--- written again in the fight, with no read of the map; an eye the game locks in a fight is left to the fight's end.
--- Run from the addon root: lua tools/tests/eye_fight_rim_test.lua (CI runs every tools/tests/*_test.lua).
+-- Offline test under Lua 5.4 for the queue eye in a fight:
+-- Modules/ClassicUIForever_Minimap/MinimapEye.lua is loaded whole over stub frames. The game lays
+-- its eye at its own spot (off our rim) whenever it lays its pieces again; out of a fight our
+-- catch on the eye puts it back before the draw. In a fight nothing of ours wrote the eye, so with
+-- the interface hidden and shown there (the game lays its pieces as it comes back) the eye, and
+-- the group finder icon that rides it while not queued, stood at the game's spot till the fight's
+-- end. Now the last pass's spot and scale are written again in the fight, with no read of the map;
+-- an eye the game locks in a fight is left to the fight's end.
+-- Run from the addon root: lua tools/tests/eye_fight_rim_test.lua (CI runs every *_test.lua).
 -- luacheck: std lua54
 -- luacheck: ignore 111 112 113 121 122 212 213
 
@@ -22,8 +24,9 @@ end
 local function Noop() end
 local inFight, unreadable = false, false
 local depth, deepest = 0, 0
--- The game's own writes are never refused; ours are, in a fight, on a frame the game locks and on anything hung on it
--- (its children, here). A refused write is an error on the player's screen: here it stops the test.
+-- The game's own writes are never refused; ours are, in a fight, on a frame the game locks and on
+-- anything hung on it (its children, here). A refused write is an error on the player's screen:
+-- here it stops the test.
 local gameWrites, refused = false, 0
 local function Write(frame, what)
     if not inFight or gameWrites then return end
@@ -37,9 +40,10 @@ local function Write(frame, what)
     end
 end
 
--- A frame with real points, scale and children. As in the client, a child hung between this frame and the screen's
--- corner resizes when this frame's place changes, and its OnSizeChanged runs before the draw (here: at once, the worst
--- case for a catch that writes). A frame with no point has no place: nothing resizes until it has one again.
+-- A frame with real points, scale and children. As in the client, a child hung between this frame
+-- and the screen's corner resizes when this frame's place changes, and its OnSizeChanged runs
+-- before the draw (here: at once, the worst case for a catch that writes). A frame with no point
+-- has no place: nothing resizes until it has one again.
 local function Frame(name, parent)
     local f = { name = name, parent = parent, points = {}, scale = 1, scripts = {}, shown = true, level = 1, kids = {},
         pointWrites = 0, clears = 0, scaleWrites = 0 }
@@ -129,7 +133,8 @@ local ns = {
     Safe = function(v, d) if v == nil then return d end return v end,
     InDefaultPosition = function(frame) return frame.placed ~= true end,
     RingLook = function() return {} end,
-    -- Core/Setters.lua's, without the secret reads: one point, at this spot; nil when it cannot be read.
+    -- Core/Setters.lua's, without the secret reads: one point, at this spot; nil when it cannot be
+    -- read.
     IsAt = function(region, point, rel, relPoint, x, y, tol)
         if unreadable or region:GetNumPoints() ~= 1 then return nil end
         local p, r, rp, px, py = region:GetPoint(1)
@@ -169,7 +174,8 @@ handle:close()
 assert(load(source, "MinimapEye", "t", env))(nil, ns)
 assert(MM.PlaceEye and MM.WatchEye, "the eye's pass and watch are the module's")
 
--- The game lays its eye: its own spot by its own minimap's edge, as its default anchor code writes it.
+-- The game lays its eye: its own spot by its own minimap's edge, as its default anchor code writes
+-- it.
 local GAME_X, GAME_Y = -68, -68
 local function GameLays()
     gameWrites = true
@@ -221,8 +227,9 @@ unreadable = false
 Check(At(rimX, rimY), "in a fight, its place unreadable: on the rim")
 Check(eye.pointWrites - points <= 4 and deepest <= 4, "unreadable: a few writes, no loop (" .. (eye.pointWrites - points) .. " writes, deepest " .. deepest .. ")")
 
--- The game locks the eye in a fight: nothing of ours is written, on the eye or on what hangs on it (our look over it,
--- the catch): a refused write is an error on the player's screen. The fight's end puts it back as before.
+-- The game locks the eye in a fight: nothing of ours is written, on the eye or on what hangs on it
+-- (our look over it, the catch): a refused write is an error on the player's screen. The fight's
+-- end puts it back as before.
 eye.locked = true
 points, clears, scales = eye.pointWrites, eye.clears, eye.scaleWrites
 GameLays()

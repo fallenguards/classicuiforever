@@ -130,7 +130,8 @@ local function EyeDrag(eye)
     eye:HookScript("OnDragStop", function() dragJob:Sleep() end)
 end
 
--- Whether the game locks the eye just now: in a fight a locked frame, and anything hung on it, takes no write of ours.
+-- Whether the game locks the eye just now: in a fight a locked frame, and anything hung on it,
+-- takes no write of ours.
 local function Locked(eye)
     local ok, locked = pcall(eye.IsProtected, eye)
     return not ok or locked == true
@@ -169,7 +170,7 @@ PlaceEye = function()
         eye.Selection:SetFrameStrata("HIGH")
     end
     if Dragged(eye) then return end
-    -- A fight: no full pass (it reads the map and decides); the last one's spot is kept (BackOnRim).
+    -- A fight: no full pass (it reads the map and decides); the last one's spot is kept.
     if fight then return BackOnRim(eye) end
     if eye:GetParent() ~= UIParent then eye:SetParent(UIParent) end
     Decide(eye)
@@ -311,9 +312,9 @@ local function OffRim(eye)
     return snapped and ns.IsAt(eye, "CENTER", Minimap, "CENTER", rimX, rimY, 0.01) ~= true
 end
 
--- In a fight the game lays the eye at its own spot as the interface comes back (hidden, then shown), and the group
--- finder icon riding it went along till the fight's end. The last pass's scale and spot are written again, with no
--- read of the map (PlaceEye's only: it leaves an eye the game locks).
+-- In a fight the game lays the eye at its own spot as the interface comes back (hidden, shown),
+-- and the group finder icon riding it went along till the fight's end. The last pass's scale and
+-- spot are written again, with no read of the map (PlaceEye's only: it leaves a locked eye).
 local writing = false
 BackOnRim = function(eye)
     if writing or not snapped or rimX == nil then return end
