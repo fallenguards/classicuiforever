@@ -66,7 +66,7 @@ function B.WakeBars() end
 local function Layout() B.rowsLaid = B.RowsLift() end
 local env = setmetatable({
     B = B,
-    ns = { QueueApply = function() applies = applies + 1 Layout() end, IsSecret = function() return false end },
+    ns = { QueueBars = function() applies = applies + 1 Layout() end, IsSecret = function() return false end },
     MainStatusTrackingBarContainer = main,
     SecondaryStatusTrackingBarContainer = second,
     StatusHidden = function(holder) return holder.hidden end,

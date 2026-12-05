@@ -554,7 +554,7 @@ function B.BarsTick()
         -- The rows over the band rise and fall with the bars (B.RowsLift, against the last laid); a stack re-lays them too.
         if two ~= watch.two or B.RowsLift() ~= B.rowsLaid then
             watch.two = two
-            ns.QueueApply()
+            ns.QueueBars()
         end
         return
     end

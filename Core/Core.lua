@@ -131,23 +131,29 @@ function ns.GetMainBar()
     return MainActionBar or MainMenuBar
 end
 
--- At most one deferred pass per frame; the callback is created once. A full one asked for too wins.
-local queued, queuedFull = false, false
+-- At most one deferred pass per frame; the callback is created once. A full one asked for too wins; the bars' own
+-- and the changed-only one both run when both were asked.
+local queued, queuedFull, queuedBars, queuedChanged = false, false, false, false
 local NO_KEYS = {}
 local function RunQueuedApply()
-    local full = queuedFull
-    queued, queuedFull = false, false
-    if full then ns.ApplyAll() else ns.ApplyChanged(NO_KEYS) end
+    local full, bars, changed = queuedFull, queuedBars, queuedChanged
+    queued, queuedFull, queuedBars, queuedChanged = false, false, false, false
+    if full then return ns.ApplyAll() end
+    if bars then ns.ApplyBars() end
+    if changed then ns.ApplyChanged(NO_KEYS) end
 end
-local function Queue(full)
-    if full then queuedFull = true end
+local function Queue(kind)
+    if kind == "full" then queuedFull = true elseif kind == "bars" then queuedBars = true else queuedChanged = true end
     if queued then return end
     queued = true
     C_Timer.After(0, RunQueuedApply)
 end
-function ns.QueueApply() Queue(true) end
+function ns.QueueApply() Queue("full") end
 -- A setting written outside the options (a slider at rest, a dialog): the modules that read it, next frame.
-function ns.QueueChanged() Queue(false) end
+function ns.QueueChanged() Queue("changed") end
+-- The band laid again (bars the client hands over late, a status bar risen): the action bar's own modules alone. Every
+-- module's pass there cost three 55 ms frames in the first 3.5 s after each login (the dev addon's passes log).
+function ns.QueueBars() Queue("bars") end
 
 local toggleParent, toggleOrder, toggleNeeds
 
@@ -314,15 +320,16 @@ end
 
 -- Modules move and re-level protected frames: a pass asked for in combat runs when it ends. A module that touches
 -- nothing protected (inFight = true) runs now as well, so its toggle answers in a fight.
-local applyAfterCombat = false
+local applyAfterCombat, barsAfterCombat = false, false
 local ran = {}
-local function Pass(named)
+-- bars: the action bar's own modules alone (barPiece).
+local function Pass(named, bars)
     if not ns.db or not ns.ready then return end
     wipe(ran)
     local fight = InCombatLockdown()
-    if fight then applyAfterCombat = true else ns.WriteHeldCVars() end
+    if not fight then ns.WriteHeldCVars() elseif bars then barsAfterCombat = true else applyAfterCombat = true end
     for _, mod in ipairs(ns.modules) do
-        if (mod.inFight or not fight) and (not named or Stale(mod, named)) then
+        if (mod.inFight or not fight) and (not bars or mod.barPiece) and (not named or Stale(mod, named)) then
             RunModule(mod)
             ran[#ran + 1] = mod
         end
@@ -333,6 +340,7 @@ local function Pass(named)
 end
 
 function ns.ApplyAll() Pass(nil) end
+function ns.ApplyBars() Pass(nil, true) end
 -- The dev addon's scope suite: what the last pass ran, and one module run alone.
 function ns.PassRan() return ran end
 ns.RunModule = RunModule
@@ -602,8 +610,11 @@ frame:RegisterEvent("PLAYER_REGEN_ENABLED")
 frame:SetScript("OnEvent", function(_, event, arg1)
     if event == "PLAYER_REGEN_ENABLED" then
         if applyAfterCombat then
-            applyAfterCombat = false
+            applyAfterCombat, barsAfterCombat = false, false
             ns.ApplyAll()
+        elseif barsAfterCombat then
+            barsAfterCombat = false
+            ns.ApplyBars()
         end
         -- A toggle changed in combat, weighed now that its pass has run.
         if reload.askAfterCombat then

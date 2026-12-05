@@ -468,8 +468,9 @@ local function Restore()
     ns.needsReload = true
 end
 
+-- The bars' own modules: nothing else of ours follows a holder's late bar.
 local function QueueIfActive()
-    if B.active then ns.QueueApply() end
+    if B.active then ns.QueueBars() end
 end
 
 local function Init()
