@@ -37,8 +37,9 @@ local function Origin()
     return origin
 end
 local LIST_X, LIST_Y, LIST_W, LIST_H = 22, 128, 324, 282
--- Era's comment box under a category's activities.
-local ACTIVITY_COMMENT_WIDTH = 285
+-- Era's comment box under a category's activities. The client sizes the box's typing room once, as it loads, from the
+-- frame's width then (394 here): 18 narrower, the scroll bar's room, and its hint text as wide as the frame.
+local ACTIVITY_COMMENT_WIDTH, COMMENT_BAR_ROOM = 285, 18
 -- Group Browser list and dropdowns (frame units from the page's top left; the old column hangs 12.5 past the bar's right).
 local GROUP_LIST_SCROLL_BAR_RIGHT = 333.5
 local GROUP_LIST_SCROLL_BAR_TOP = 135
@@ -245,6 +246,21 @@ local function SmallActivityFonts()
     end
 end
 
+local function WidthIf(region, width)
+    if region and not ns.Near(region:GetWidth(), width) then region:SetWidth(width) end
+end
+
+-- The frame alone cut to Era's width left the typing room at the loaded width: a line ran on out of sight past the
+-- box's edge before it wrapped. All three are cut, as the client's loader sizes them.
+local function FitComment(comment)
+    if not comment then return end
+    WidthIf(comment, ACTIVITY_COMMENT_WIDTH)
+    local box = comment.EditBox
+    if not box then return end
+    WidthIf(box, ACTIVITY_COMMENT_WIDTH - COMMENT_BAR_ROOM)
+    WidthIf(box.Instructions, ACTIVITY_COMMENT_WIDTH)
+end
+
 -- The playstyle choice at the list's left; Show All Level Ranges at its right (the box hangs 28 past the frame); the
 -- choice takes the room between, its holder art 8 past each side.
 local STYLE_X, STYLE_Y, STYLE_GAP, RANGES_RIGHT = 10, -10, 14, -30
@@ -329,8 +345,7 @@ local function DressListing(page, first)
     if activity then
         ns.SetTwoPointsIf(activity, "TOPLEFT", Origin(), "TOPLEFT", LIST_X, -LIST_Y,
             "BOTTOMRIGHT", Origin(), "TOPLEFT", LIST_X + LIST_W, -(LIST_Y + LIST_H))
-        local comment = activity.Comment
-        if comment and not ns.Near(comment:GetWidth(), ACTIVITY_COMMENT_WIDTH) then comment:SetWidth(ACTIVITY_COMMENT_WIDTH) end
+        ns.SafeCall(FitComment, activity.Comment)
         PlaceStyleRow(activity, first)
         if first then
             ns.SkinScrollBarsUnder(activity, 2)
