@@ -130,9 +130,17 @@ local function EyeDrag(eye)
     eye:HookScript("OnDragStop", function() dragJob:Sleep() end)
 end
 
+-- Whether the game locks the eye just now: in a fight a locked frame, and anything hung on it, takes no write of ours.
+local function Locked(eye)
+    local ok, locked = pcall(eye.IsProtected, eye)
+    return not ok or locked == true
+end
+
 PlaceEye = function()
     local eye = QueueStatusButton
     if not eye or not Minimap then return end
+    local fight = InCombatLockdown()
+    if fight and Locked(eye) then return end
     -- A ring button's look over the game's eye, which fades; its glow stays (a group found). Border and eye are the
     -- button's children, so edit mode's size scales both.
     if not over then
@@ -162,7 +170,7 @@ PlaceEye = function()
     end
     if Dragged(eye) then return end
     -- A fight: no full pass (it reads the map and decides); the last one's spot is kept (BackOnRim).
-    if InCombatLockdown() then return BackOnRim(eye) end
+    if fight then return BackOnRim(eye) end
     if eye:GetParent() ~= UIParent then eye:SetParent(UIParent) end
     Decide(eye)
     -- Snap off: Forever's edit mode place once the eye is placed there, else Era's spot; retail's own spot.
@@ -305,12 +313,10 @@ end
 
 -- In a fight the game lays the eye at its own spot as the interface comes back (hidden, then shown), and the group
 -- finder icon riding it went along till the fight's end. The last pass's scale and spot are written again, with no
--- read of the map; an eye the game locks in a fight is left.
+-- read of the map (PlaceEye's only: it leaves an eye the game locks).
 local writing = false
 BackOnRim = function(eye)
     if writing or not snapped or rimX == nil then return end
-    local ok, locked = pcall(eye.IsProtected, eye)
-    if not ok or locked then return end
     writing = true
     if rimScale then ns.SetScaleIf(eye, rimScale, 0.001) end
     if OffRim(eye) then ns.SetPointOnce(eye, "CENTER", Minimap, "CENTER", rimX, rimY) end

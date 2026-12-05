@@ -22,6 +22,20 @@ end
 local function Noop() end
 local inFight, unreadable = false, false
 local depth, deepest = 0, 0
+-- The game's own writes are never refused; ours are, in a fight, on a frame the game locks and on anything hung on it
+-- (its children, here). A refused write is an error on the player's screen: here it stops the test.
+local gameWrites, refused = false, 0
+local function Write(frame, what)
+    if not inFight or gameWrites then return end
+    local at = frame
+    while at do
+        if at.locked then
+            refused = refused + 1
+            error("refused in a fight: " .. what .. " on " .. tostring(frame.name or "a frame hung on the eye"), 3)
+        end
+        at = at.parent
+    end
+end
 
 -- A frame with real points, scale and children. As in the client, a child hung between this frame and the screen's
 -- corner resizes when this frame's place changes, and its OnSizeChanged runs before the draw (here: at once, the worst
@@ -31,9 +45,9 @@ local function Frame(name, parent)
         pointWrites = 0, clears = 0, scaleWrites = 0 }
     function f:GetName() return self.name end
     function f:GetParent() return self.parent end
-    function f:SetParent(to) self.parent = to end
+    function f:SetParent(to) Write(self, "SetParent") self.parent = to end
     function f:GetScale() return self.scale end
-    function f:SetScale(scale) self.scale, self.scaleWrites = scale, self.scaleWrites + 1 end
+    function f:SetScale(scale) Write(self, "SetScale") self.scale, self.scaleWrites = scale, self.scaleWrites + 1 end
     function f:GetEffectiveScale() return self.scale * (self.parent and self.parent:GetEffectiveScale() or 1) end
     function f:GetNumPoints() return #self.points end
     function f:GetPoint(i)
@@ -52,29 +66,36 @@ local function Frame(name, parent)
                 depth = depth + 1
                 deepest = math.max(deepest, depth)
                 assert(depth < 30, "the catch runs away")
+                -- A script of ours, run from inside the game's write: its own writes are ours.
+                local game = gameWrites
+                gameWrites = false
                 fn(kid)
+                gameWrites = game
                 depth = depth - 1
             end
         end
     end
     function f:ClearAllPoints()
+        Write(self, "ClearAllPoints")
         self.points, self.clears = {}, self.clears + 1
     end
     function f:SetPoint(...)
+        Write(self, "SetPoint")
         self.points[#self.points + 1] = { ... }
         self.pointWrites = self.pointWrites + 1
         self:Moved()
     end
     function f:SetScript(script, fn) self.scripts[script] = fn end
     function f:IsShown() return self.shown end
-    function f:Show() self.shown = true end
-    function f:Hide() self.shown = false end
+    function f:Show() Write(self, "Show") self.shown = true end
+    function f:Hide() Write(self, "Hide") self.shown = false end
     function f:GetFrameLevel() return self.level end
-    function f:SetFrameLevel(level) self.level = level end
+    function f:SetFrameLevel(level) Write(self, "SetFrameLevel") self.level = level end
     function f:IsProtected() return self.locked == true, false end
     if parent then parent.kids[#parent.kids + 1] = f end
     return setmetatable(f, { __index = function(_, k)
-        if type(k) == "string" and (k:find("^Set") or k:find("^Register") or k:find("^Hook") or k:find("^Enable")) then return Noop end
+        if type(k) == "string" and (k:find("^Set") or k:find("^Enable")) then return function(self) Write(self, k) end end
+        if type(k) == "string" and (k:find("^Register") or k:find("^Hook")) then return Noop end
     end })
 end
 
@@ -118,6 +139,8 @@ local ns = {
         region:ClearAllPoints()
         region:SetPoint(...)
     end,
+    SetSizeIf = function(region, w, h) region:SetSize(w, h) end,
+    SetAlphaIf = function(region, alpha) region:SetAlpha(alpha) end,
     SetScaleIf = function(region, scale, tol)
         if math.abs(region:GetScale() - scale) <= (tol or 1e-6) then return false end
         region:SetScale(scale)
@@ -149,8 +172,10 @@ assert(MM.PlaceEye and MM.WatchEye, "the eye's pass and watch are the module's")
 -- The game lays its eye: its own spot by its own minimap's edge, as its default anchor code writes it.
 local GAME_X, GAME_Y = -68, -68
 local function GameLays()
+    gameWrites = true
     eye:ClearAllPoints()
     eye:SetPoint("CENTER", Minimap, "CENTER", GAME_X, GAME_Y)
+    gameWrites = false
 end
 local function At(x, y)
     local p, rel, rp, px, py = eye:GetPoint(1)
@@ -196,8 +221,8 @@ unreadable = false
 Check(At(rimX, rimY), "in a fight, its place unreadable: on the rim")
 Check(eye.pointWrites - points <= 4 and deepest <= 4, "unreadable: a few writes, no loop (" .. (eye.pointWrites - points) .. " writes, deepest " .. deepest .. ")")
 
--- The game locks the eye in a fight: nothing of ours is written (a refused write is an error on the player's screen),
--- and the fight's end puts it back as before.
+-- The game locks the eye in a fight: nothing of ours is written, on the eye or on what hangs on it (our look over it,
+-- the catch): a refused write is an error on the player's screen. The fight's end puts it back as before.
 eye.locked = true
 points, clears, scales = eye.pointWrites, eye.clears, eye.scaleWrites
 GameLays()
@@ -205,6 +230,7 @@ Check(At(GAME_X, GAME_Y), "locked in a fight: left where the game laid it")
 Check(eye.pointWrites == points + 1 and eye.clears == clears + 1 and eye.scaleWrites == scales, "locked: the game's own write is the only one")
 MM.PlaceEye()
 Check(At(GAME_X, GAME_Y) and eye.pointWrites == points + 1, "locked: the watch's pass leaves it too")
+Check(refused == 0, "locked: no write of ours was refused (" .. refused .. ")")
 inFight, eye.locked = false, false
 MM.PlaceEye()
 Check(At(rimX, rimY), "the fight over: the full pass puts it back on the rim")
