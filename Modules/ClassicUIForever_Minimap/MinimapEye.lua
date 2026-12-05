@@ -24,6 +24,7 @@ local over, face  -- our look over the game's eye, and its Era eye
 local frame = 0
 local snapped = false   -- the eye's points ours (on the rim) until edit mode's go back
 local rimX, rimY        -- its offsets there
+local rimScale          -- and its scale there (the offsets count in it)
 
 -- Era's eye turning while queued; still on its first frame where the game holds its eye still, and in edit mode.
 local function Turn()
@@ -113,7 +114,7 @@ local function Unsnap(eye)
         (info.offsetY or 0) / scale)
 end
 
-local PlaceEye
+local PlaceEye, BackOnRim
 
 -- Retail's edit mode has no box for the eye: it moves round the rim as our minimap buttons do (Shift-drag, #180), its
 -- angle kept as Era's spot's was.
@@ -159,7 +160,9 @@ PlaceEye = function()
     if eye.Selection and eye.Selection.SetFrameStrata and eye.Selection:GetFrameStrata() ~= "HIGH" then
         eye.Selection:SetFrameStrata("HIGH")
     end
-    if Dragged(eye) or InCombatLockdown() then return end
+    if Dragged(eye) then return end
+    -- A fight: no full pass (it reads the map and decides); the last one's spot is kept (BackOnRim).
+    if InCombatLockdown() then return BackOnRim(eye) end
     if eye:GetParent() ~= UIParent then eye:SetParent(UIParent) end
     Decide(eye)
     -- Snap off: Forever's edit mode place once the eye is placed there, else Era's spot; retail's own spot.
@@ -169,7 +172,8 @@ PlaceEye = function()
         local angle = SnapAngle(eye)
         if angle then
             -- The minimap's size, as its ring buttons have it, times the eye's own (#208).
-            ns.SetScaleIf(eye, OwnScale(eye) * Minimap:GetEffectiveScale() / UIParent:GetEffectiveScale(), 0.001)
+            rimScale = OwnScale(eye) * Minimap:GetEffectiveScale() / UIParent:GetEffectiveScale()
+            ns.SetScaleIf(eye, rimScale, 0.001)
             local k = eye:GetEffectiveScale() / Minimap:GetEffectiveScale()
             ns.RingPoint(eye, angle, Minimap:GetWidth() / 2 + RIM_OUT, k)
             snapped = true
@@ -299,6 +303,20 @@ local function OffRim(eye)
     return snapped and ns.IsAt(eye, "CENTER", Minimap, "CENTER", rimX, rimY, 0.01) ~= true
 end
 
+-- In a fight the game lays the eye at its own spot as the interface comes back (hidden, then shown), and the group
+-- finder icon riding it went along till the fight's end. The last pass's scale and spot are written again, with no
+-- read of the map; an eye the game locks in a fight is left.
+local writing = false
+BackOnRim = function(eye)
+    if writing or not snapped or rimX == nil then return end
+    local ok, locked = pcall(eye.IsProtected, eye)
+    if not ok or locked then return end
+    writing = true
+    if rimScale then ns.SetScaleIf(eye, rimScale, 0.001) end
+    if OffRim(eye) then ns.SetPointOnce(eye, "CENTER", Minimap, "CENTER", rimX, rimY) end
+    writing = false
+end
+
 -- Edit mode holds the eye selected from the press that starts its drag until another system or the exit.
 local function Held(eye)
     return ns.EditMode.state and eye.isSelected == true
@@ -356,7 +374,7 @@ local function CatchMoves(eye)
     catch = CreateFrame("Frame", nil, eye)
     PinCatch(eye, true)
     catch:SetScript("OnSizeChanged", function()
-        if MM.active and OffRim(eye) and not Dragged(eye) and not InCombatLockdown() then PlaceEye() end
+        if MM.active and OffRim(eye) and not Dragged(eye) then PlaceEye() end
     end)
     -- Forever's eye has an edit mode box; retail's has none.
     if eye.Selection then ns.HookScriptOnce(eye.Selection, "OnMouseDown", function() PinCatch(eye, false) end, "eyeCatch") end
