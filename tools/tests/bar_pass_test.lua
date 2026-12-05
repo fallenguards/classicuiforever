@@ -3,6 +3,8 @@
 -- their bars late) and a status bar risen each asked for every module's pass: three 55 ms frames in the first
 -- 3.5 s, all 75 modules each time (the dev addon's passes log, 2026-12-05). The real Core/Core.lua queues and runs
 -- the bars' pass (ns.QueueBars, ns.ApplyBars); the real ClassicBar.lua catch-up asks for that and nothing more.
+-- The quest watch stands left of the band's side columns: the bars' pass lays it again too (a module marked
+-- afterBars), as every module's pass did, or it kept its place from before a late bar until a quest changed.
 -- Run from the addon root: lua tools/tests/bar_pass_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
 -- luacheck: ignore 111 112 113 121 122 212
@@ -51,8 +53,10 @@ function core.PackageRuns() return true end
 function core.WriteHeldCVars() end
 function core.GetCVar() return nil end
 core.RELOAD_KEYS = {}
-core.TOGGLES = { { "minimap" }, { "classicBar" }, { "buttons" }, { "unitFrames" }, { "chat" }, { "showBags" } }
-core.db, core.ready = { minimap = true, classicBar = true, buttons = true, unitFrames = true, chat = true, showBags = true }, true
+core.TOGGLES = { { "minimap" }, { "classicBar" }, { "buttons" }, { "unitFrames" }, { "chat" }, { "showBags" },
+    { "questWatch" } }
+core.db, core.ready = { minimap = true, classicBar = true, buttons = true, unitFrames = true, chat = true, showBags = true,
+    questWatch = true }, true
 -- The bars' pieces first run at world entry.
 core.worldEntered = true
 
@@ -70,6 +74,31 @@ Module("buttons", { barPiece = true })
 Module("chat", { inFight = true })
 Module("showBags", { barPiece = true })
 
+-- The quest watch: its real place (Lay) and its real registration, cut from QuestWatch.lua.
+local watchHandle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/QuestWatch.lua", "r"))
+local watchSource = watchHandle:read("a")
+watchHandle:close()
+local consts = watchSource:match("\n(local SIDE_GAP, TOP_Y, STACK_GAP = [^\n]+)\n")
+local layFirst = watchSource:find("local function Lay()", 1, true)
+local layLast = layFirst and watchSource:find("local function Color", layFirst, true)
+local register = watchSource:match("\n(ns%.RegisterModule%(KEY, [^\n]+)\n")
+assert(consts and layFirst and layLast and register, "the quest watch's place and registration are in QuestWatch.lua")
+local side, watchAnchor = 0, nil
+local watchNs = {
+    band = { SideColumnsWidth = function() return side end },
+    WindowPlaced = function() return false end,
+    IsSecret = function() return false end,
+    SetPointOnce = function(_, ...) watchAnchor = { ... } end,
+}
+local watchEnv = setmetatable({ ns = watchNs, UIParent = {} }, { __index = _G })
+local Lay = assert(load("local KEY = 'questWatch'\nlocal home = ...\n" .. consts .. "\n" .. watchSource:sub(layFirst, layLast - 1)
+    .. "\nreturn Lay", "questWatchLay", "t", watchEnv))({ GetScale = function() return 1 end })
+local watchFlags
+assert(load("local KEY, Apply, Restore = 'questWatch', true, true\n" .. register, "questWatchRegister", "t",
+    { ns = { RegisterModule = function(_, mod) watchFlags = mod end } }))()
+core.RegisterModule("questWatch", { apply = function() ran[#ran + 1] = "questWatch" Lay() end,
+    restore = function() ran[#ran + 1] = "questWatch-off" end, afterBars = watchFlags.afterBars })
+
 -- The next frame: every timer due, once.
 local function Frame()
     local due = timers
@@ -81,7 +110,7 @@ local function Ran()
     ran = {}
     return list
 end
-local ALL, BARS = "minimap,classicBar,unitFrames,buttons,chat,showBags", "classicBar,buttons,showBags"
+local ALL, BARS = "minimap,classicBar,unitFrames,buttons,chat,showBags,questWatch", "classicBar,buttons,showBags,questWatch"
 -- The core's own event frame.
 local coreFrame
 for _, f in ipairs(frames) do
@@ -133,6 +162,20 @@ Check(Ran() == "", "a changed-only pass with nothing changed still runs nothing"
 core.QueueApply()
 Frame()
 Check(Ran() == ALL, "every module's pass is as it was")
+
+------------------------------------------------------------------ what the band's shape places follows it
+
+-- The side columns come 90 wide with a late bar: the bars' pass lays the quest watch again, left of them.
+side = 0
+core.ApplyAll()
+Ran()
+Check(watchAnchor and watchAnchor[1] == "TOPRIGHT" and watchAnchor[4] == -5, "the quest watch stands 5 in from the screen's edge with no side column")
+side = 90
+core.QueueBars()
+Frame()
+Ran()
+Check(watchAnchor and watchAnchor[4] == -95, "a late bar's side columns: the bars' pass moves the quest watch left of them (at "
+    .. tostring(watchAnchor and watchAnchor[4]) .. ")")
 
 ------------------------------------------------------------------ in a fight
 

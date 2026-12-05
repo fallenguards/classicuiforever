@@ -322,14 +322,15 @@ end
 -- nothing protected (inFight = true) runs now as well, so its toggle answers in a fight.
 local applyAfterCombat, barsAfterCombat = false, false
 local ran = {}
--- bars: the action bar's own modules alone (barPiece).
+-- bars: the action bar's own modules (barPiece) and the ones placed by the band's shape (afterBars), no other.
 local function Pass(named, bars)
     if not ns.db or not ns.ready then return end
     wipe(ran)
     local fight = InCombatLockdown()
     if not fight then ns.WriteHeldCVars() elseif bars then barsAfterCombat = true else applyAfterCombat = true end
     for _, mod in ipairs(ns.modules) do
-        if (mod.inFight or not fight) and (not bars or mod.barPiece) and (not named or Stale(mod, named)) then
+        if (mod.inFight or not fight) and (not bars or mod.barPiece or mod.afterBars)
+            and (not named or Stale(mod, named)) then
             RunModule(mod)
             ran[#ran + 1] = mod
         end

@@ -205,7 +205,8 @@ local function Restore()
     ns.SyncGameTracker()
 end
 
-ns.RegisterModule(KEY, { apply = Apply, restore = Restore })
+-- afterBars: it stands left of the band's side columns, so the bars' own pass lays it again too.
+ns.RegisterModule(KEY, { apply = Apply, restore = Restore, afterBars = true })
 
 -- Any pick of the tracker's choice is seen at once in a fight; the game's tracker follows when it ends.
 ns.OnToggle(function(key)
