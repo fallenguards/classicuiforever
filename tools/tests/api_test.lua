@@ -39,10 +39,12 @@ local trade = Frame({ create = "createBtn", createAll = "allBtn", count = "count
 local trainer = Frame({ train = "trainBtn" })
 local bookPage = Frame()
 local fight = false
+local forever = true
 
 local keyOff = {}   -- a module addon's keys while it is off (Core/Modules.lua ns.ModuleKeyOff)
 local ns = {
     ModuleInForce = function(name) return inForce[name] == true end,
+    OnForever = function() return forever end,
     ModuleKeyOff = function(name) return keyOff[name] == true end,
     SpellBookShowSpell = function(id) Log("showSpell", id) return id == 133 end,
     ShowSpellBookBank = function(pet) Log("bank", tostring(pet)) end,
@@ -134,6 +136,17 @@ inForce.talents = false
 Check(API.SecureOpener("talents") == nil, "no opener while not in force")
 inForce.talents = true
 Check(API.SecureOpener("trainer") == nil and API.SecureOpener("nope") == nil, "no opener for windows without one")
+
+-- Retail keeps the game's talents, Legacy and professions book (ours only dress them): never on there, so a caller
+-- opens the game's own (an EasyFind key for Talents did nothing, 2026-12-06).
+forever = false
+calls = {}
+Check(not API.IsOn("talents") and not API.IsOn("legacyWindow") and not API.IsOn("professionsBook"),
+    "Forever-only windows are not on on retail")
+Check(API.Open("talents", 2) == false and not Called("talents 2"), "retail: talents' Open opens nothing of ours")
+Check(API.SecureOpener("talents") == nil, "retail: no talents opener")
+Check(API.IsOn("spellBook") and API.IsOn("questLog"), "retail: windows ours on both clients stay on")
+forever = true
 
 -- Windows lists every window with its parts and patterns.
 local list = API.Windows()

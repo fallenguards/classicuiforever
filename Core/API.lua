@@ -23,7 +23,7 @@ local function Entry(arg)
 end
 
 -- Windows Open and GetFrame support: open(arg) -> shown now; frame() -> the window, nil until built; parts: name -> field;
--- part(frame, part) for numbered parts (patterns lists them for Windows).
+-- part(frame, part) for numbered parts (patterns lists them for Windows); forever: ours stands in on Forever only.
 local WINDOWS = {
     guildRoster = {
         open = function() return ns.OpenGuildRoster() end,
@@ -62,6 +62,7 @@ local WINDOWS = {
         end,
     },
     talents = {
+        forever = true,
         -- arg: a tree tab number, or "talent:<spellID>" for the tab that holds that talent.
         open = function(tab)
             local id = Numbered(tab, "talent")
@@ -80,6 +81,7 @@ local WINDOWS = {
         end,
     },
     legacyWindow = {
+        forever = true,
         -- arg: a page (rewards, challenges, tree) or its tab number.
         open = function(page) return ns.ShowLegacy(page) end,
         frame = function() return _G.ClassicUIForeverLegacy end,
@@ -146,6 +148,7 @@ local WINDOWS = {
         end,
     },
     professionsBook = {
+        forever = true,
         open = function() return ns.OpenProfessionsBook() end,
         frame = function() return ns.prof and ns.prof.Page and ns.prof.Page() end,
         parts = {},
@@ -189,9 +192,13 @@ local WINDOWS = {
     },
 }
 
--- Whether the toggle name's replacement is in force now (a change still owed a reload counts as not made yet).
+-- Whether the toggle name's replacement is in force now (a change still owed a reload counts as not made yet). A
+-- window of ours only on Forever never is on retail: there the game's own stays, dressed at most.
 function API.IsOn(name)
-    return type(name) == "string" and ns.ModuleInForce(name)
+    if type(name) ~= "string" then return false end
+    local window = WINDOWS[name]
+    if window and window.forever and not ns.OnForever() then return false end
+    return ns.ModuleInForce(name)
 end
 
 -- Opens this addon's version as its own key does. False when it is not in force, not supported, or can't open now
