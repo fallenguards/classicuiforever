@@ -179,6 +179,12 @@ Check(kit.FinderWhoHidden() == true, "Hide Who side tab on, its module running: 
 keyOff.hideFinderWho = true
 Check(kit.FinderWhoHidden() == false, "the Windows and Menus module off: its saved box hides nothing")
 keyOff.hideFinderWho = nil
+Check(kit.FinderFree() == nil, "no window options: no answer on the finder's lock")
+ns.windowEdit = { ByKey = { groupFinder = { free = false } }, IsFree = function(entry) return entry.free end }
+Check(kit.FinderFree() == false, "the finder's spot locked: not free")
+ns.windowEdit.ByKey.groupFinder.free = true
+Check(kit.FinderFree() == true, "unlocked: free")
+ns.windowEdit = nil
 
 if failed > 0 then
     print(failed .. " failed")

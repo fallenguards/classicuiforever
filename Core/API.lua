@@ -321,6 +321,12 @@ local function Kit()
         FinderTabs = function() return S("FinderTabEntries")() end,
         FinderWhoOwn = function() return S("FinderWhoOwn")() end,
         FinderWhoHidden = function() return ns.ModuleSetting("hideFinderWho") == true end,
+        -- The finder's spot unlocked in our window options (a window sharing it drags only then); nil: no answer.
+        FinderFree = function()
+            local W = ns.windowEdit
+            local entry = W and W.ByKey and W.ByKey.groupFinder
+            if entry then return W.IsFree(entry) == true end
+        end,
         WarmGroupFinder = function() if ns.WarmGroupFinder then ns.WarmGroupFinder() end end,
         -- The finder's Browse page in a companion's wider window: fn() -> its art's width and height while it holds
         -- the page (nil: ours). We size the window to it and keep the close button and side tabs; the page's art, eye
