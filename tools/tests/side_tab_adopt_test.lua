@@ -313,7 +313,8 @@ local function LFGForeverTab()
     return t
 end
 local lfg = LFGForeverTab()
-local before = { w = lfg:GetWidth(), h = lfg:GetHeight(), point = { lfg:GetPoint(1) }, iconW = lfg.Icon:GetWidth() }
+local before = { w = lfg:GetWidth(), h = lfg:GetHeight(), point = { lfg:GetPoint(1) }, iconW = lfg.Icon:GetWidth(),
+    level = lfg:GetFrameLevel() }
 
 ------------------------------------------------------------------ on the finder, our who list on, Who side tab hidden
 
@@ -342,6 +343,8 @@ Check(Near(lfg:GetWidth(), 32) and Near(lfg:GetHeight(), 32),
 Check(lfg.Background:GetAlpha() == 0 and lfg.HighlightTexture:GetAlpha() == 0 and lfg.SelectedTexture:GetAlpha() == 0,
     "the large tab's art off")
 Check(#lfg.Icon._masks == 0, "the large tab's cut-out off the icon")
+Check(lfg:GetFrameLevel() == finder:GetFrameLevel() + 5 and lfg:GetFrameLevel() > before.level,
+    "LFG Forever's tab over the finder's pages (2026-12-06: its middle, over the window, clicked the Browse page)")
 -- Our piece on it, or a stand-in that reads as hidden when the tab was never taken.
 local function Own(key)
     return lfg.fcui and lfg.fcui[key] or { IsShown = function() return false end, GetWidth = function() return 0 end }
@@ -400,6 +403,7 @@ local bp, brel, brp, _, by = lfg:GetPoint(1)
 Check(brel == finder.WhoListingTab and bp == "TOPLEFT" and brp == "BOTTOMLEFT" and Near(by, -2),
     "the game's own Who page: LFG Forever's tab back under the game's Who tab")
 Check(Near(lfg:GetWidth(), before.w) and Near(lfg:GetHeight(), before.h), "back at the game's size")
+Check(lfg:GetFrameLevel() == before.level, "back at its own level")
 Check(lfg.Background:GetAlpha() == 1 and lfg.HighlightTexture:GetAlpha() == 1 and #lfg.Icon._masks == 1,
     "its own art and cut-out back")
 Check(Near(lfg.Icon:GetWidth(), before.iconW) and select(4, lfg.Icon:GetPoint(1)) == -4, "its icon at its own size and spot")

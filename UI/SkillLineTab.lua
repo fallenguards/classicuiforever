@@ -57,6 +57,9 @@ end
 -- state stay its own; everything goes back when ours stand down.
 local LARGE_LOOK = { "Background", "SelectedTexture", "TabGlow", "HighlightTexture" }
 local OUR_LOOK = { "sideTabPlate", "sideTabGlow", "sideTabChecked" }
+-- Over the window's pages: one at the window's own child level took a click on its middle, which hangs over the window
+-- (LFG Forever's on the finder's Browse page, 2026-12-06).
+local OVER_PAGES = 5
 local adopted = setmetatable({}, { __mode = "k" })
 local held = setmetatable({}, { __mode = "k" })
 
@@ -109,7 +112,7 @@ end
 
 local function Adopt(tab)
     local icon = tab.Icon
-    local was = { w = tab:GetWidth(), h = tab:GetHeight(), points = ns.PointsOf(tab), alpha = {},
+    local was = { w = tab:GetWidth(), h = tab:GetHeight(), points = ns.PointsOf(tab), alpha = {}, level = tab:GetFrameLevel(),
         iconW = icon:GetWidth(), iconH = icon:GetHeight(), iconPoints = ns.PointsOf(icon) }
     for _, key in ipairs(LARGE_LOOK) do
         local piece = tab[key]
@@ -158,6 +161,7 @@ local function GiveBack(tab)
     ns.PutPoints(icon, was.iconPoints)
     tab:SetSize(was.w, was.h)
     ns.PutPoints(tab, was.points)
+    if was.level then tab:SetFrameLevel(was.level) end
 end
 
 -- Another addon's tabs adopted on a window, for that window's own code (Social/FinderTabs.lua: what one opens).
@@ -198,6 +202,7 @@ function ns.AdoptSideTabs(window, under, own, first)
                     ns.SetPointIf(tab, "TOPLEFT", first[1], "TOPRIGHT", first[2], first[3])
                 end
                 ns.SetSizeIf(tab, SIZE, SIZE)
+                ns.SetLevelIf(tab, window:GetFrameLevel() + OVER_PAGES)
                 FitIcon(tab)
                 Mirror(tab)
                 prev = tab
