@@ -208,10 +208,13 @@ ns.ENEMY_HEALTH_COLORS = {
 }
 local ENEMY_RGB = {}
 for _, color in ipairs(ns.ENEMY_HEALTH_COLORS) do ENEMY_RGB[color.key] = color.rgb end
--- By reaction: neutral yellow, hostile red, a neutral one with the player on its threat list red too.
-local HOSTILE_RGB, NEUTRAL_RGB, NEUTRAL = { 1, 0, 0 }, { 1, 1, 0 }, 4
+-- By reaction: neutral yellow, hostile red, a neutral one with the player on its threat list red.
+-- A mob another player tagged is gray, the game's gray for its name box (#355: red under gray).
+local HOSTILE_RGB, NEUTRAL_RGB, TAGGED_RGB, NEUTRAL = { 1, 0, 0 }, { 1, 1, 0 }, { 0.5, 0.5, 0.5 }, 4
 
 local function ReactionColor(unit)
+    local controlled, denied = UnitPlayerControlled(unit), UnitIsTapDenied(unit)
+    if not IsSecret(controlled) and not IsSecret(denied) and not controlled and denied then return TAGGED_RGB end
     local reaction = UnitReaction(unit, "player")
     if IsSecret(reaction) or not reaction or reaction > NEUTRAL then return nil end
     if reaction < NEUTRAL then return HOSTILE_RGB end
