@@ -305,6 +305,11 @@ local function Kit()
             if column then ns.ScrollTrackArt(bar) end
         end,
         SkinCloseButton = function(button) ns.SkinCloseButton(button, true) end,
+        -- Another addon's dialog in our old dialog box (the theme's metal) and header plate, its own title on the plate.
+        DialogBox = function(frame, title)
+            ns.Backdrop(frame, ns.BACKDROP.DIALOG)
+            if title then ns.DialogHeader(frame, nil, { restyle = true, fontObject = "GameFontNormal" }, nil, title) end
+        end,
         SkinTopTab = function(tab, padding, widest, level) ns.SkinTopTab(tab, padding, widest, level) end,
         ClassicScrollBar = function(parent, anchorTo, onValue) return ns.ClassicScrollBar(parent, anchorTo, onValue) end,
         -- Side tabs: another addon's game side tabs as ours (AdoptSideTabs(window, under, own, first)).

@@ -179,6 +179,12 @@ Check(kit.FinderWhoHidden() == true, "Hide Who side tab on, its module running: 
 keyOff.hideFinderWho = true
 Check(kit.FinderWhoHidden() == false, "the Windows and Menus module off: its saved box hides nothing")
 keyOff.hideFinderWho = nil
+local boxed, plated
+ns.Backdrop = function(frame, info) boxed = frame == "dialog" and info == ns.BACKDROP.DIALOG end
+ns.DialogHeader = function(host, _, how, _, title) plated = host == "dialog" and how.restyle and title == "caption" end
+ns.BACKDROP = ns.BACKDROP or { DIALOG = {} }
+kit.DialogBox("dialog", "caption")
+Check(boxed and plated, "a companion's dialog: our dialog box, its title on our header plate")
 Check(kit.FinderFree() == nil, "no window options: no answer on the finder's lock")
 ns.windowEdit = { ByKey = { groupFinder = { free = false } }, IsFree = function(entry) return entry.free end }
 Check(kit.FinderFree() == false, "the finder's spot locked: not free")
