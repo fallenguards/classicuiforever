@@ -45,6 +45,7 @@ WhoList.lua
 FinderTabs.lua
 FinderRows.lua
 GroupFinder.lua
+FinderActivityMenu.lua
 CharacterModel.lua
 CharacterCore.lua
 CharacterSlots.lua

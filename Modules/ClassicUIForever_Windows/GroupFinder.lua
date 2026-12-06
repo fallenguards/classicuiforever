@@ -667,4 +667,7 @@ local function Restore()
     ns.needsReload = true
 end
 
+-- Whether our finder dresses the window (FinderActivityMenu.lua).
+function ns.GroupFinderActive() return active end
+
 ns.RegisterModule("groupFinder", { apply = Apply, restore = Restore })

@@ -219,6 +219,24 @@ local function OnMenuShow(_, frame)
     Wake()
 end
 
+-- Another module's work on a menu as it shows, in every look (the finder's pinned row): fn(frame) by key, our one more
+-- listener while any is set.
+local shownFns, shownSignal = {}, {}
+local function OnMenuShown(_, frame)
+    if not IsMenuFrame(frame) then return end
+    for _, fn in pairs(shownFns) do ns.SafeCall(fn, frame) end
+end
+function ns.OnMenuShown(key, fn)
+    local had = next(shownFns) ~= nil
+    shownFns[key] = fn
+    local has = next(shownFns) ~= nil
+    if has and not had then
+        EventRegistry:RegisterCallback("MenuProxy.OnShow", OnMenuShown, shownSignal)
+    elseif had and not has then
+        EventRegistry:UnregisterCallback("MenuProxy.OnShow", shownSignal)
+    end
+end
+
 -------------------------------------------------- social window buttons
 
 local CLIENT_SQUARE = "Interface\\Buttons\\UI-SquareButton-"

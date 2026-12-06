@@ -95,7 +95,9 @@ local source = handle:read("a")
 handle:close()
 assert(load(source, "GroupFinder", "t", env))(nil, ns)
 assert(module and module.apply, "the module registered")
+Check(ns.GroupFinderActive() == false, "our finder off: said so to its activity menu")
 module.apply()
+Check(ns.GroupFinderActive() == true, "our finder on: said so to its activity menu")
 
 local function Fit() ns.FitGroupFinder() end
 local function Sheets(page)
