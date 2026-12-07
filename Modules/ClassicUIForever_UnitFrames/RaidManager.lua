@@ -369,7 +369,7 @@ local function Dress(manager)
     if d.filterOptions then Filters(d.filterOptions) end
     if d.raidMarkers then Markers(d.raidMarkers) end
     if d.RestrictPingsLabel then d.RestrictPingsLabel:SetFontObject("GameFontNormalSmall") end
-    if d.RestrictPingsDropdown then ns.EraDropdownArt(d.RestrictPingsDropdown, -1, -1, -24) end
+    if d.RestrictPingsDropdown then ns.EraDropdownArt(d.RestrictPingsDropdown) end
     for _, name in ipairs(LEAVE_BUTTONS) do
         local button = _G[name]
         if button then

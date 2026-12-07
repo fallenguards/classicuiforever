@@ -28,6 +28,16 @@ local function Coords(tex, box)
 end
 
 -- One box of the sheet as nine stretched pieces over host's area.
+-- Nine pieces in reading order, the corners placed: edges and middle stretched between them (UI/Controls.lua too).
+local SPANS = { [2] = { 1, 3, "TOPRIGHT", "BOTTOMLEFT" }, [8] = { 7, 9, "TOPRIGHT", "BOTTOMLEFT" },
+    [4] = { 1, 7, "BOTTOMLEFT", "TOPRIGHT" }, [6] = { 3, 9, "BOTTOMLEFT", "TOPRIGHT" }, [5] = { 1, 9, "BOTTOMRIGHT", "TOPLEFT" } }
+function ns.SpanSlices(p)
+    for i, s in pairs(SPANS) do
+        p[i]:SetPoint("TOPLEFT", p[s[1]], s[3])
+        p[i]:SetPoint("BOTTOMRIGHT", p[s[2]], s[4])
+    end
+end
+
 local function Slice9(host, box, margin)
     local xs = { box[1], box[1] + margin, box[3] - margin, box[3] }
     local ys = { box[2], box[2] + margin, box[4] - margin, box[4] }
@@ -45,13 +55,7 @@ local function Slice9(host, box, margin)
     p[3]:SetPoint("TOPRIGHT")
     p[7]:SetPoint("BOTTOMLEFT")
     p[9]:SetPoint("BOTTOMRIGHT")
-    local spans = { [2] = { 1, 3, "TOPRIGHT", "BOTTOMLEFT" }, [8] = { 7, 9, "TOPRIGHT", "BOTTOMLEFT" },
-        [4] = { 1, 7, "BOTTOMLEFT", "TOPRIGHT" }, [6] = { 3, 9, "BOTTOMLEFT", "TOPRIGHT" },
-        [5] = { 1, 9, "BOTTOMRIGHT", "TOPLEFT" } }
-    for i, s in pairs(spans) do
-        p[i]:SetPoint("TOPLEFT", p[s[1]], s[3])
-        p[i]:SetPoint("BOTTOMRIGHT", p[s[2]], s[4])
-    end
+    ns.SpanSlices(p)
 end
 
 -- The style's art and fill, under the menu's rows.

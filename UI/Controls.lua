@@ -209,28 +209,54 @@ end
 
 -- Era's classic dropdown on its sheet: the text holder round the button, the gold arrow at its right, the label
 -- right-aligned against the arrow. The client's own pieces hidden.
-local ERA_HOLDER = { 0.38672, 0.81641, 0.00391, 0.16406 }
+local ERA_HOLDER_PX, ERA_HOLDER_EDGE, ERA_SHEET = { 99, 1, 209, 42 }, 14, 256
+-- Its shadow round the button: left, top, right, bottom.
+local ERA_HOLDER_OUT = { -9, 8, 8, -9 }
 local ERA_ARROW = { 0.80078, 0.89063, 0.17188, 0.25781 }
+-- One spot on every drop down (skill era-dropdown): the arrow 2 from the button's right edge, centered on its height;
+-- the label right-aligned, 2 clear of the arrow. Callers give no numbers.
+local ERA_ARROW_W, ERA_ARROW_H, ERA_ARROW_RIGHT, ERA_LABEL_RIGHT = 23, 22, -2, -27
 local eraDressed = setmetatable({}, { __mode = "k" })
-function ns.EraDropdownArt(dropdown, arrowX, arrowY, labelRight)
-    local holder = ns.OwnTexture(dropdown, "eraHolder", "BACKGROUND", 1)
+
+-- In nine pieces, corners at their own size: one stretched piece drew each box's border at a different inset.
+local function EraHolder(dropdown)
+    local b, m = ERA_HOLDER_PX, ERA_HOLDER_EDGE
+    local xs = { b[1], b[1] + m, b[3] - m, b[3] }
+    local ys = { b[2], b[2] + m, b[4] - m, b[4] }
+    local p = {}
+    for row = 1, 3 do
+        for col = 1, 3 do
+            local piece = ns.OwnTexture(dropdown, "eraHolder" .. (#p + 1), "BACKGROUND", 1)
+            ns.SetTex(piece, "dropdownClassic")
+            piece:SetTexCoord(xs[col] / ERA_SHEET, xs[col + 1] / ERA_SHEET, ys[row] / ERA_SHEET, ys[row + 1] / ERA_SHEET)
+            p[#p + 1] = piece
+        end
+    end
+    local o = ERA_HOLDER_OUT
+    for _, i in ipairs({ 1, 3, 7, 9 }) do p[i]:SetSize(m, m) end
+    p[1]:SetPoint("TOPLEFT", dropdown, "TOPLEFT", o[1], o[2])
+    p[3]:SetPoint("TOPRIGHT", dropdown, "TOPRIGHT", o[3], o[2])
+    p[7]:SetPoint("BOTTOMLEFT", dropdown, "BOTTOMLEFT", o[1], o[4])
+    p[9]:SetPoint("BOTTOMRIGHT", dropdown, "BOTTOMRIGHT", o[3], o[4])
+    ns.SpanSlices(p)
+end
+
+function ns.EraDropdownArt(dropdown)
     local arrow = ns.OwnTexture(dropdown, "eraArrow", "OVERLAY", 1)
     if not eraDressed[dropdown] then
         eraDressed[dropdown] = true
         if dropdown.Background then dropdown.Background:Hide() end
         if dropdown.Arrow then dropdown.Arrow:Hide() end
-        ns.SetTex(holder, "dropdownClassic")
-        holder:SetTexCoord(unpack(ERA_HOLDER))
+        EraHolder(dropdown)
         ns.SetTex(arrow, "dropdownClassic")
         arrow:SetTexCoord(unpack(ERA_ARROW))
-        arrow:SetSize(23, 22)
+        arrow:SetSize(ERA_ARROW_W, ERA_ARROW_H)
     end
-    ns.SetTwoPointsIf(holder, "TOPLEFT", dropdown, "TOPLEFT", -9, 8, "BOTTOMRIGHT", dropdown, "BOTTOMRIGHT", 8, -9)
-    ns.SetPointIf(arrow, "TOPRIGHT", dropdown, "TOPRIGHT", arrowX, arrowY)
+    ns.SetPointIf(arrow, "RIGHT", dropdown, "RIGHT", ERA_ARROW_RIGHT, 0)
     local text = dropdown.Text
     if text then
         text:SetJustifyH("RIGHT")
-        ns.SetTwoPointsIf(text, "LEFT", dropdown, "LEFT", 9, 0, "RIGHT", dropdown, "RIGHT", labelRight, 0)
+        ns.SetTwoPointsIf(text, "LEFT", dropdown, "LEFT", 9, 0, "RIGHT", dropdown, "RIGHT", ERA_LABEL_RIGHT, 0)
     end
     return arrow
 end

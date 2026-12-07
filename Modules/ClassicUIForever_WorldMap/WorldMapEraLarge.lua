@@ -285,7 +285,7 @@ end
 local function Dropdown(parent, menu)
     local dd = ns.NewFrame("DropdownButton", nil, parent, "WowStyle1DropdownTemplate")
     dd:SetSize(DROP_W, DROP_H)
-    ns.EraDropdownArt(dd, -1, -1, -24)
+    ns.EraDropdownArt(dd)
     if dd.Text then dd.Text:SetFontObject("GameFontHighlightSmall") end
     if dd.SetDefaultText then dd:SetDefaultText("") end
     dd:SetupMenu(menu)

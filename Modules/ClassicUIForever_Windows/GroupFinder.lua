@@ -48,13 +48,6 @@ local GROUP_LIST_ROWS_RIGHT = 311
 -- The empty list's "No groups found" text: down from the list's top, and its width (Era: 40, 240).
 local GROUP_LIST_EMPTY_TEXT_Y = 40
 local GROUP_LIST_EMPTY_TEXT_WIDTH = 240
--- Era's arrow sits inside the holder's right end, its border showing past it, on the holder's middle.
-local CATEGORY_DROPDOWN_ARROW_X = -4
-local CATEGORY_DROPDOWN_ARROW_Y = 0
-local CATEGORY_DROPDOWN_LABEL_RIGHT = -27
-local ACTIVITY_DROPDOWN_ARROW_X = -4
-local ACTIVITY_DROPDOWN_ARROW_Y = 0
-local ACTIVITY_DROPDOWN_LABEL_RIGHT = -27
 local FOOT_Y, FOOT_H, FOOT_LEFT, FOOT_RIGHT = 411, 22, { 19, 111 }, { 235, 109 }
 -- Create Listing is one sheet; the browser swaps the top for its own, rows 0 to 121.
 local LISTING_SHEETS = { { key = "eraLfgFrame", tc = { 0, 1, 0, 1 }, x = 0, y = 0, w = 512, h = 512 } }
@@ -181,11 +174,11 @@ local function FootPair(left, right, first)
     At(right, FOOT_RIGHT[1], FOOT_Y, FOOT_RIGHT[2], FOOT_H)
 end
 
-local function EraDropdown(dropdown, x, y, width, arrowX, arrowY, labelRight)
+local function EraDropdown(dropdown, x, y, width)
     if not dropdown then return end
     if dropdown.Text and ns.Once(dropdown, "eraSmallText") then dropdown.Text:SetFontObject("GameFontHighlightSmall") end
     At(dropdown, x, y, width, 24)
-    ns.EraDropdownArt(dropdown, arrowX, arrowY, labelRight)
+    ns.EraDropdownArt(dropdown)
 end
 
 local function PlaceList(page)
@@ -210,10 +203,8 @@ end
 local function DressBrowse(page, first)
     EraChrome(page, BROWSE_SHEETS, first)
     BrowseSheetsShown(page, true)
-    EraDropdown(page.CategoryDropdown, 26, 94, 118, CATEGORY_DROPDOWN_ARROW_X, CATEGORY_DROPDOWN_ARROW_Y,
-        CATEGORY_DROPDOWN_LABEL_RIGHT)
-    EraDropdown(page.ActivityDropdown, 149, 94, 167, ACTIVITY_DROPDOWN_ARROW_X, ACTIVITY_DROPDOWN_ARROW_Y,
-        ACTIVITY_DROPDOWN_LABEL_RIGHT)
+    EraDropdown(page.CategoryDropdown, 26, 94, 118)
+    EraDropdown(page.ActivityDropdown, 149, 94, 167)
     At(page.RefreshButton, 315, 90, 32, 32)
     PlaceList(page)
     local empty = page.NoResultsFound
@@ -268,9 +259,9 @@ local function PlaceStyleRow(activity, first)
     local style, ranges = activity.PlayStyleDropdown, activity.LevelRangesCheckbox
     if ranges then PointIf(ranges, "TOPRIGHT", activity, "TOPRIGHT", RANGES_RIGHT, STYLE_Y) end
     local voice = activity.VoiceChatDropdown
-    if voice then ns.EraDropdownArt(voice, ACTIVITY_DROPDOWN_ARROW_X, ACTIVITY_DROPDOWN_ARROW_Y, ACTIVITY_DROPDOWN_LABEL_RIGHT) end
+    if voice then ns.EraDropdownArt(voice) end
     if not style then return end
-    ns.EraDropdownArt(style, ACTIVITY_DROPDOWN_ARROW_X, ACTIVITY_DROPDOWN_ARROW_Y, ACTIVITY_DROPDOWN_LABEL_RIGHT)
+    ns.EraDropdownArt(style)
     if first and style.Text then style.Text:SetFontObject("GameFontHighlightSmall") end
     PointIf(style, "TOPLEFT", activity, "TOPLEFT", STYLE_X, STYLE_Y)
     local text = ranges and ranges.Text

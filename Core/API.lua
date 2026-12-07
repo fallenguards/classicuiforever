@@ -295,9 +295,8 @@ local function Kit()
         DrainInput = function(box) ns.DrainInput(box) end,
         Silver = function(texture) ns.DrainBronze(texture, ns.INPUT_GREY) end,
         SkinDropdown = function(dropdown) ns.SkinDropdown(dropdown) end,
-        EraDropdownArt = function(dropdown, arrowX, arrowY, labelRight)
-            return ns.EraDropdownArt(dropdown, arrowX, arrowY, labelRight)
-        end,
+        -- Its spot is ours alone: numbers a companion passes are not read.
+        EraDropdownArt = function(dropdown) return ns.EraDropdownArt(dropdown) end,
         SkinScrollBarsUnder = function(frame, depth) ns.SkinScrollBarsUnder(frame, depth) end,
         -- One thin client bar in the old knob and arrows; column: our track column behind it too.
         SkinScrollBar = function(bar, column)

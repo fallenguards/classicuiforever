@@ -18,8 +18,6 @@ local FOLDED = 1
 -- The list box: its own left and top, the foot where its hint stood (its own foot 36).
 local BOX_LEFT, BOX_TOP, BOX_RIGHT, BOX_FOOT, OWN_BOX_FOOT = 14, -51, -30, 14, 36
 local DRESS_EVERY = 0.1
--- Era's arrow centered on the 18 high Filter button (23 x 22 from its top right).
-local ARROW_X, ARROW_Y, LABEL_RIGHT = -1, 2, -24
 
 local styled = false
 local undo = {}                                      -- what the look took, handed back in reverse when it goes
@@ -250,7 +248,7 @@ local function Style(page, view)
         Relist(box)
     end
     ns.SkinMinimalScrollBar(_G.WhatsTrainingCraftingScrollBar)
-    ns.EraDropdownArt(view.filterDropdown, ARROW_X, ARROW_Y, LABEL_RIGHT)
+    ns.EraDropdownArt(view.filterDropdown)
     -- Its every fill folds groups back as saved: opened again in the same breath.
     ns.HookMethod(view, "Filter", ExpandAll)
     DressList(view)
