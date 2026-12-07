@@ -152,9 +152,18 @@ local function TalentsMacro()
     return "/click " .. TALENT_TAB_PROXY
 end
 
+-- The game's own spellbook button, by the game's rule for it and never by the frame: retail has the frame too since
+-- 12.1.7, kept off, and our button went with it. Without the rule (older clients), the frame alone tells.
+local function GameBookButton()
+    local util = _G.GameRulesUtil
+    local off = util and util.SpellBookMicroButtonDisabled
+    if type(off) == "function" then return not off() end
+    return _G.SpellbookMicroButton ~= nil
+end
+
 local function SpellbookMicroButton()
     if ns.SpellbookMicroButton then return ns.SpellbookMicroButton end
-    if _G.SpellbookMicroButton or not _G.PlayerSpellsMicroButton then return nil end
+    if GameBookButton() or not _G.PlayerSpellsMicroButton then return nil end
     local button = CreateFrame("Button", "ForeverClassicUISpellbookMicroButton", B.art or UIParent)
     button:SetSize(MICRO_W, MICRO_H)
     button:SetNormalTexture((ns.TexPath("microSpellbookUp")))
