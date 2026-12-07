@@ -3,6 +3,14 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN105_1_TITLE"] = "Pestaña de transfiguración"
+L["WN105_1_TEXT"] = "El libro de hechizos tiene una pestaña lateral con tus conjuntos de transfiguración. Haz clic en uno para llevarlo o arrástralo a una barra de acción. \"Pestaña de transfiguración\" en las opciones la oculta."
+L["WN105_2_TITLE"] = "En combate"
+L["WN105_2_TEXT"] = "La pestaña Banda de la ventana de Comunidades abre la página de banda en combate, y sus pestañas se iluminan bajo el ratón."
+L["WN105_3_TITLE"] = "Barras de acción"
+L["WN105_3_TEXT"] = "Las barras de acción clásicas dejan sitio a la barra de vehículo del juego, el botón de la mochila muestra su icono, y el botón del libro de hechizos vuelve al micromenú."
+L["WN105_4_TITLE"] = "Buscador de grupos"
+L["WN105_4_TEXT"] = "Cuando LFG - How It Should Be desactiva el Buscador de grupos de ClassicUI Forever, se avisa en el chat, y sigue activado mientras ClassicUI Forever: LFG - How It Should Be Classic Skin esté instalado."
 L["WN104_1_TITLE"] = "En combate"
 L["WN104_1_TEXT"] = "Las barras de acción colocadas una junto a otra en el modo de edición se quedan en su sitio cuando la interfaz se oculta y se muestra en combate, y el ojo del buscador de grupos se queda en el minimapa."
 L["WN104_2_TITLE"] = "Arreglos menores"

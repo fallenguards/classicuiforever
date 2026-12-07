@@ -3,6 +3,14 @@ if ns.LOCALE ~= "frFR" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/frFR.lua.
+L["WN105_1_TITLE"] = "Onglet Transmogrification"
+L["WN105_1_TEXT"] = "Le grimoire a un onglet latéral qui liste vos tenues de transmogrification. Cliquez sur une tenue pour la porter, ou faites-la glisser sur une barre d'action. \"Onglet Transmogrification\" dans les options le masque."
+L["WN105_2_TITLE"] = "En combat"
+L["WN105_2_TEXT"] = "L'onglet Raid de la fenêtre des Communautés ouvre la page de raid en combat, et ses onglets s'illuminent sous la souris."
+L["WN105_3_TITLE"] = "Barres d'action"
+L["WN105_3_TEXT"] = "Les barres d'action classiques laissent la place à la barre de véhicule du jeu, le bouton du sac à dos affiche son icône, et le bouton du grimoire est de retour dans le micro-menu."
+L["WN105_4_TITLE"] = "Recherche de groupe"
+L["WN105_4_TEXT"] = "Quand LFG - How It Should Be désactive la Recherche de groupe de ClassicUI Forever, le chat le signale, et elle reste active tant que ClassicUI Forever: LFG - How It Should Be Classic Skin est installé."
 L["WN104_1_TITLE"] = "En combat"
 L["WN104_1_TEXT"] = "Les barres d'action placées côte à côte en mode Édition restent en place quand l'interface est masquée puis réaffichée en combat, et l'œil de la recherche de groupe reste sur la minicarte."
 L["WN104_2_TITLE"] = "Petites corrections"

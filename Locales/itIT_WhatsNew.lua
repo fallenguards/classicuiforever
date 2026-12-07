@@ -3,6 +3,14 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN105_1_TITLE"] = "Scheda Trasmogrificazione"
+L["WN105_1_TEXT"] = "Il libro degli incantesimi ha una scheda laterale con i tuoi completi di trasmogrificazione. Fai clic su uno per indossarlo o trascinalo su una barra delle azioni. \"Scheda Trasmogrificazione\" nelle opzioni la nasconde."
+L["WN105_2_TITLE"] = "In combattimento"
+L["WN105_2_TEXT"] = "La scheda Incursione della finestra Comunità apre la pagina dell'incursione in combattimento, e le sue schede si illuminano sotto il mouse."
+L["WN105_3_TITLE"] = "Barre delle azioni"
+L["WN105_3_TEXT"] = "Le barre delle azioni classiche lasciano il posto alla barra del veicolo del gioco, il pulsante dello zaino mostra la sua icona, e il pulsante del libro degli incantesimi è di nuovo nel micromenu."
+L["WN105_4_TITLE"] = "Ricerca gruppi"
+L["WN105_4_TEXT"] = "Quando LFG - How It Should Be disattiva la Ricerca gruppi di ClassicUI Forever, viene segnalato in chat, e resta attiva finché ClassicUI Forever: LFG - How It Should Be Classic Skin è installato."
 L["WN104_1_TITLE"] = "In combattimento"
 L["WN104_1_TEXT"] = "Le barre delle azioni posizionate una accanto all'altra in modalità Modifica restano al loro posto quando l'interfaccia viene nascosta e mostrata in combattimento, e l'occhio della ricerca gruppi resta sulla minimappa."
 L["WN104_2_TITLE"] = "Piccole correzioni"

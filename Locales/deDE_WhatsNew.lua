@@ -3,6 +3,14 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN105_1_TITLE"] = "Transmogrifizieren-Reiter"
+L["WN105_1_TEXT"] = "Das Zauberbuch hat einen seitlichen Reiter, der deine Transmog-Outfits auflistet. Klick eines an, um es zu tragen, oder zieh es auf eine Aktionsleiste. \"Transmogrifizieren-Reiter\" in den Optionen blendet ihn aus."
+L["WN105_2_TITLE"] = "Im Kampf"
+L["WN105_2_TEXT"] = "Der Schlachtzug-Reiter im Fenster der Communitys öffnet im Kampf die Schlachtzugseite, und die Reiter dort leuchten unter der Maus auf."
+L["WN105_3_TITLE"] = "Aktionsleisten"
+L["WN105_3_TEXT"] = "Die klassischen Aktionsleisten machen der Fahrzeugleiste des Spiels Platz, die Rucksacktaste zeigt ihr Symbol, und die Zauberbuchtaste ist wieder im Mikromenü."
+L["WN105_4_TITLE"] = "Gruppensuche"
+L["WN105_4_TEXT"] = "Wenn LFG - How It Should Be die Gruppensuche von ClassicUI Forever ausschaltet, wird das im Chat gemeldet, und sie bleibt an, solange ClassicUI Forever: LFG - How It Should Be Classic Skin installiert ist."
 L["WN104_1_TITLE"] = "Im Kampf"
 L["WN104_1_TEXT"] = "Im Bearbeitungsmodus nebeneinander platzierte Aktionsleisten bleiben an ihrer Stelle, wenn die Benutzeroberfläche im Kampf aus- und wieder eingeblendet wird, und das Auge der Gruppensuche bleibt an der Minikarte."
 L["WN104_2_TITLE"] = "Kleinere Korrekturen"

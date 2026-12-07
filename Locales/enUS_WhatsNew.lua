@@ -2,6 +2,14 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN105_1_TITLE"] = "Transmogrify tab"
+L["WN105_1_TEXT"] = "The spellbook has a \"Transmogrify\" tab that lists your outfits. Click one to wear it, or drag it to an action bar. \"Transmogrify tab\" in the options hides it."
+L["WN105_2_TITLE"] = "In a fight"
+L["WN105_2_TEXT"] = "The Communities window's Raid tab opens the raid page in a fight, and its tabs light up under the mouse."
+L["WN105_3_TITLE"] = "Action bars"
+L["WN105_3_TEXT"] = "The classic action bars step aside for the game's vehicle bar, the backpack button shows its icon, and the spellbook button is back on the micro menu."
+L["WN105_4_TITLE"] = "Group finder"
+L["WN105_4_TEXT"] = "When LFG - How It Should Be turns off ClassicUI Forever's Group finder, you are told in chat, and it stays on while ClassicUI Forever: LFG - How It Should Be Classic Skin is installed."
 L["WN104_1_TITLE"] = "In a fight"
 L["WN104_1_TEXT"] = "Action bars placed side by side in Edit Mode stay put when the interface is hidden and shown in a fight, and the group finder eye stays on the minimap."
 L["WN104_2_TITLE"] = "Smaller fixes"

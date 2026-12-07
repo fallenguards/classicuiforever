@@ -2,6 +2,20 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.68.0] - 2026-12-07
+
+### Added
+- The spellbook has a "Transmogrify" tab that lists your outfits, to wear with a click or drag to an action bar. "Transmogrify tab" in the options hides it.
+
+### Changed
+- When LFG - How It Should Be turns off ClassicUI Forever's Group finder, you are told in chat, and it stays on while ClassicUI Forever: LFG - How It Should Be Classic Skin is installed.
+
+### Fixed
+- In a fight, the Communities window's Raid tab opens the raid page, and its tabs light up under the mouse.
+- On Retail, the classic action bars step aside for the game's vehicle bar.
+- On Retail, the backpack button shows its icon.
+- On Retail, the spellbook button is back on the micro menu.
+
 ## [0.67.1] - 2026-12-05
 
 ### Changed
