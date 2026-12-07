@@ -264,6 +264,9 @@ ns.DB_DEFAULTS = {
     statusBarBacking = true,
     xpTipRested = false,
     spellBookCollectionsTab = true,
+    spellBookOutfitsTab = true,
+    -- Characters whose transmog a transmogrifier's line showed switched off (Core/TransmogOff.lua): a table once one is.
+    transmogOffChars = false,
     focusBuffsOnTop = false, petBuffsOnTop = false,
     panelAchievements = true,
     panelJournal = true,

@@ -40,7 +40,7 @@ rawset(env, "_G", env)
 local PostClick = assert(load("local ItemInfo, IsSecret, state, ns, MacroText = ...\n" .. source:sub(first, last + 4)
     .. "\nreturn Button_PostClick", "@Modules/ClassicUIForever_Windows/SpellBook.lua", "t", env))(
     function(slot) return { spellID = 1000 + slot, name = "Serpent Sting" } end,
-    function() return false end, { bank = 0 }, { HideSpellBook = function() hidden = hidden + 1 end }, function() return nil end)
+    function() return false end, { bank = 0 }, { HideSpellBook = function() hidden = hidden + 1 end, OutfitSlot = function() return false end }, function() return nil end)
 
 -- EasyFind's newer versions: the note click is the player's pick, read from the keys held and the button it is handed;
 -- handed none it asks the client, which answers nothing here (never seen inside a PostClick on the client).

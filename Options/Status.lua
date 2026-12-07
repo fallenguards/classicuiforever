@@ -11,6 +11,7 @@ local INTERNAL = {
     dbVersion = true, previousLayout = true, layoutSelectPending = true, layoutSelectTries = true,
     welcomed = true, layoutPrompted = true, textureSource = true, barDragged = true,
     bandHandedBack = true, barSizeOffer = true, classicLookOffer = true, eraScaleOffer = true, barsLookNote = true, microHideMerged = true,
+    transmogOffChars = true,
 }
 
 local HEADER = { width = 300 }

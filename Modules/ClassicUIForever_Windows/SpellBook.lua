@@ -100,6 +100,8 @@ end
 
 -- Player item info; an entry listed without it is built from its spell, else it would draw blank.
 local function ItemInfo(slot, bank)
+    -- An entry of the Transmogrify tab is no book item (Spells/BookOutfits.lua).
+    if ns.OutfitSlot(slot) then return ns.OutfitInfo(slot) end
     local info = C_SpellBook.GetSpellBookItemInfo(slot, bank)
     if info or bank ~= BANK_PLAYER then return info end
     local ok, kind, id = pcall(C_SpellBook.GetSpellBookItemType, slot, bank)
@@ -255,6 +257,10 @@ local function CollectAllSlots()
         for i = 1, count do slots[#slots + 1] = i end
         return
     end
+    if state.line == ns.OUTFIT_LINE then
+        ns.OutfitSlots(slots)
+        return
+    end
     local info = C_SpellBook.GetSpellBookSkillLineInfo(state.line)
     if not info then return end
     local first = (info.itemIndexOffset or 0) + 1
@@ -313,6 +319,8 @@ local function ArmSpell(btn, slot, bank)
     btn.spellOnly = info and info.fromSpell and info.actionID or nil
     -- For a shift-click into a macro (the click lands on this button, not the slot under it).
     btn.macroName, btn.macroRank = info and info.name or nil, info and info.subName or nil
+    -- A transmog outfit takes the game's own secure action in a spell's place.
+    if ns.ArmOutfit(btn, info) then return end
     local id = info and not info.isPassive and info.itemType ~= ITEM_FLYOUT and CastID(info, bank) or nil
     if id and not IsSecret(id) then
         btn:SetAttribute("type1", "spell")
@@ -338,6 +346,7 @@ end
 local function UpdateCooldown(btn)
     local cd = btn.cooldown
     if not btn.slot then cd:Clear(); return end
+    if ns.OutfitCooldown(cd, btn.slot) then return end
     -- In combat the numbers are secret; the duration object goes to the swirl
     -- unread. The numeric path below is for clients without it.
     if C_SpellBook.GetSpellBookItemCooldownDuration and cd.SetCooldownFromDurationObject then
@@ -363,7 +372,8 @@ end
 local function UpdateUsable(btn)
     local icon = btn.Icon
     -- A grouped flyout is never usable to the game; its spells cast from its row, so it stays lit.
-    if not btn.slot or btn.isPassive or btn.isFlyout or not C_SpellBook.IsSpellBookItemUsable or not InCombatLockdown() then
+    if not btn.slot or btn.isPassive or btn.isFlyout or ns.OutfitSlot(btn.slot) or not C_SpellBook.IsSpellBookItemUsable
+        or not InCombatLockdown() then
         icon:SetVertexColor(1, 1, 1)
         return
     end
@@ -455,7 +465,7 @@ local function UpdateButton(btn)
 end
 
 Button_OnEnter = function(self)
-    if not self.slot then return end
+    if not self.slot or ns.OutfitTooltip(self, self.slot) then return end
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
     if self.spellOnly then
         GameTooltip:SetSpellByID(self.spellOnly)
@@ -467,7 +477,7 @@ end
 
 local function Button_OnDragStart(self)
     -- Pickup is protected in combat: there the secure drag takes it. The button's own bank covers pages armed ahead.
-    if not self.slot or self.isPassive or InCombatLockdown() then return end
+    if not self.slot or self.isPassive or InCombatLockdown() or ns.OutfitDrag(self.slot) then return end
     if self.spellOnly and C_Spell.PickupSpell then
         C_Spell.PickupSpell(self.spellOnly)
     else
@@ -498,7 +508,8 @@ end
 -- Fires on press and release; links on release. The note click, which
 -- casts nothing here (left click only), opens the spell's EasyFind note.
 local function Button_PostClick(self, button, down)
-    if down or not self.slot then return end
+    -- An outfit is no spell to note or link.
+    if down or not self.slot or ns.OutfitSlot(self.slot) then return end
     local easyFind = _G.EasyFind
     if NoteClick(easyFind, button) then
         local info = ItemInfo(self.slot, self.bank or state.bank)
@@ -1434,7 +1445,7 @@ local function CreateBook()
         end
         pages.dirty = false
         f.tradeSig = TradeSignature()
-        local lines = ns.BookLines({}, MAX_SKILL_TABS)
+        local lines = ns.BookTabLines({}, MAX_SKILL_TABS)
         local hasPet = PetSpellCount() > 0
         local room = DYNAMIC - 1 - (hasPet and 1 or 0)
         wipe(lineContainer)
@@ -1562,7 +1573,7 @@ local function CreateBook()
         if ns.MicroButtonFollows then ns.MicroButtonFollows(_G.PlayerSpellsMicroButton, function() return not ns.SpellbookMicroButton and Up() end, f) end
     end
     -- Event names differ between clients; a missing one is skipped.
-    for _, event in ipairs({ "SPELLS_CHANGED", "LEARNED_SPELL_IN_TAB", "LEARNED_SPELL_IN_SKILL_LINE", "SPELL_UPDATE_COOLDOWN", "PLAYER_REGEN_ENABLED", "PET_BAR_UPDATE", "PLAYER_ENTERING_WORLD", "SKILL_LINES_CHANGED" }) do
+    for _, event in ipairs({ "SPELLS_CHANGED", "LEARNED_SPELL_IN_TAB", "LEARNED_SPELL_IN_SKILL_LINE", "SPELL_UPDATE_COOLDOWN", "PLAYER_REGEN_ENABLED", "PET_BAR_UPDATE", "PLAYER_ENTERING_WORLD", "SKILL_LINES_CHANGED", "TRANSMOG_OUTFITS_CHANGED" }) do
         pcall(f.RegisterEvent, f, event)
     end
     pcall(f.RegisterUnitEvent, f, "UNIT_PET", "player")
@@ -1607,8 +1618,8 @@ local function CreateBook()
         local selectedVisible, heldBack = false, false
         local firstLine
         if state.bank == BANK_PLAYER then
-            for _, i in ipairs(ns.BookLines(state.lines, MAX_SKILL_TABS)) do
-                local info = C_SpellBook.GetSpellBookSkillLineInfo(i)
+            for _, i in ipairs(ns.BookTabLines(state.lines, MAX_SKILL_TABS)) do
+                local info = i == ns.OUTFIT_LINE and ns.OutfitTabInfo() or C_SpellBook.GetSpellBookSkillLineInfo(i)
                 shown = shown + 1
                 local tab = self.SkillTabs[shown]
                 tab.line = i
@@ -2270,6 +2281,7 @@ local function RelistBook()
     if not InCombatLockdown() then book:BuildPages() end
     if book:IsShown() and book.Refresh then book:Refresh() end
 end
+ns.RelistSpellBook = RelistBook
 ns.RegisterModule("spellBookTopRank", { apply = RelistBook, restore = RelistBook })
 ns.RegisterModule("spellBookHidePassives", { apply = RelistBook, restore = RelistBook })
 ns.RegisterModule("spellBookFlyouts", { apply = RelistBook, restore = RelistBook })

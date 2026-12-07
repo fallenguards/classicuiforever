@@ -18,7 +18,7 @@ local ICON_TEMPLATE = ns.OnForever() and "InputIconTextureFrameTemplate" or nil
 local dialog, ringFrame, ringBar
 local rings = {}
 local owner = CreateFrame("Frame")
-local pending   -- { slot, bank } while the dialog is up
+local pending   -- { slot, bank, outfit } while the dialog is up
 
 local function Held(binding)
     for _, key in ipairs({ GetBindingKey(binding, 1) }) do
@@ -80,8 +80,14 @@ local function Press(i, key)
     if InCombatLockdown() then return ns.SayNotInCombat() end
     local slot = SlotAt(i)
     local util = GamepadActionBarBindingUtil
-    if slot and util and util.AssignActionToGamepadStandardSlot and C_SpellBook and C_SpellBook.PickupSpellBookItem then
-        util.AssignActionToGamepadStandardSlot(slot, C_SpellBook.PickupSpellBookItem, pending.slot, pending.bank)
+    if slot and util and util.AssignActionToGamepadStandardSlot then
+        -- A transmog outfit (the book's Transmogrify tab) goes by its own pickup, as the game's editor binds one.
+        local outfits = _G.C_TransmogOutfitInfo
+        if pending.outfit ~= nil then
+            if outfits and outfits.PickupOutfit then util.AssignActionToGamepadStandardSlot(slot, outfits.PickupOutfit, pending.outfit) end
+        elseif C_SpellBook and C_SpellBook.PickupSpellBookItem then
+            util.AssignActionToGamepadStandardSlot(slot, C_SpellBook.PickupSpellBookItem, pending.slot, pending.bank)
+        end
     end
     dialog:Hide()
 end
@@ -163,10 +169,12 @@ function ns.PadBindSpell(button)
     local slot, bank = button and button.slot, button and button.bank
     if type(slot) ~= "number" or not (C_SpellBook and C_SpellBook.GetSpellBookItemInfo) then return end
     if InCombatLockdown() then return ns.SayNotInCombat() end
-    local info = C_SpellBook.GetSpellBookItemInfo(slot, bank)
+    -- An entry of the book's Transmogrify tab is an outfit (Windows module), bound as one.
+    local outfit = ns.OutfitSlot and ns.OutfitSlot(slot) and ns.OutfitInfo(slot) or nil
+    local info = outfit or C_SpellBook.GetSpellBookItemInfo(slot, bank)
     if not info or info.isPassive then return end
     if not dialog then Build() end
-    pending = { slot = slot, bank = bank }
+    pending = { slot = slot, bank = bank, outfit = outfit and outfit.outfit or nil }
     dialog.name:SetText(info.name or "")
     dialog.icon:SetTexture(info.iconID)
     dialog:Show()

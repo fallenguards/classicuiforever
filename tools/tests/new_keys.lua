@@ -377,4 +377,6 @@ return {
     moverTook = "same for everyone: a record, empty until a window mover takes a game window; nothing to keep for older players",
     finderPartner = "same for everyone: empty by default, learned from the first press of another addon's group finder tab; it only places that window on the finder's spot",
     finderSpot = "same for everyone: unset by default, the group finder's spot as last seen or dropped; read only while another addon's group finder tab is in use",
+    transmogOffChars = "same for everyone: a record, empty until a transmogrifier's line shows a character's transmog switched off; it hides the spellbook's Transmogrify tab for that character and grays its option",
+    spellBookOutfitsTab = "same for everyone: on by default, a Transmogrify side tab in the spellbook once an outfit is made (the game's own spellbook has it in gamepad mode alone); Transmogrify tab off hides it",
 }

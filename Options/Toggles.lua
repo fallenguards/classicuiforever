@@ -24,6 +24,9 @@ local function OurFinderOff() return ns.OnForever() and ns.ModuleSetting("groupF
 local function ForeverGameBags() return ns.OnForever() and ns.ModuleSetting("classicBar") == false end
 local function RetailGameBags() return not ns.OnForever() and ns.ModuleSetting("classicBar") == false end
 local function NoFold() return ns.ModuleSetting("bagsBackpackOnly") ~= true end
+-- Transmog switched off at a transmogrifier (Core/TransmogOff.lua): no outfit shows, so the spellbook's Transmogrify
+-- tab is hidden (Spells/BookOutfits.lua) and its option moot.
+local function TransmogOff() return ns.TransmogOff() end
 -- Broad mode's own rows (a package's broad flag, Art/GameArt.lua).
 local function NotBroad() return not (ns.PACKAGE and ns.PACKAGE.broad) end
 -- The Windows module's windows, one list sorted by name; one whose box is on another of the module's pages shows here
@@ -521,6 +524,9 @@ ns.TOGGLES = {
         search = "whats training window separate floating popout page tab trainer list" },
     { "spellBookCollectionsTab", L["OPT_spellBookCollectionsTab"], L["OPT_spellBookCollectionsTab_TIP"], parent = "spellBook",
         search = "collections tab foot mounts pets toys appearances hide" },
+    { "spellBookOutfitsTab", L["OPT_spellBookOutfitsTab"], L["OPT_spellBookOutfitsTab_TIP"], parent = "spellBook",
+        grayIf = TransmogOff, grayTip = L["OPT_spellBookOutfitsTab_OFF"],
+        search = "transmog transmogrify outfit outfits appearance wardrobe tab hide gear look" },
     { "talents", L["OPT_talents"], ns.OnForever() and L["OPT_talents_TIP"] or L["OPT_talents_GAME_TIP"] },
 
     { "professionsBook", L["OPT_professionsBook"], L["OPT_professionsBook_TIP"], group = L["GROUP_PROFESSIONS"], module = "Windows" },

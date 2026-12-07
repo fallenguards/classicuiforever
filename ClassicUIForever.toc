@@ -78,6 +78,7 @@ Core\Gamepad.lua
 Core\Setters.lua
 Core\EditMode.lua
 Core\Hooks.lua
+Core\TransmogOff.lua
 Art\ThemeArt.lua
 Art\TextureData.lua
 Art\ThemeParts.lua

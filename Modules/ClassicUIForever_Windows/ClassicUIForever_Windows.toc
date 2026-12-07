@@ -62,6 +62,7 @@ EquipmentPane.lua
 PvPDetail.lua
 StatsSearch.lua
 BookLines.lua
+BookOutfits.lua
 PetPool.lua
 BookFlyouts.lua
 BookGrid.lua
