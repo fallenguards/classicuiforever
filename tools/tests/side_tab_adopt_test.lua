@@ -490,6 +490,32 @@ wx, wy = select(4, window:GetPoint(1))
 Check(wx == 150 and wy == 250, "at another scale: the same spot on screen")
 window._scale = 1
 
+-- The finder draws Era's window 16 left and 12 up of its frame (GroupFinder.lua's origin): its partner's window goes
+-- on that art, and a drop of the partner moves the finder's frame by the same (2026-12-06: it jumped 17 right, 14 down).
+local origin = CreateFrame("Frame", nil, finder)
+origin:SetPoint("TOPLEFT", finder, "TOPLEFT", -16, 12)
+ns.FinderOrigin = function() return origin end
+finder:ClearAllPoints()
+finder._left, finder._top = 300, 500
+finder:Show()
+S.AdoptFinderOthers(finder)
+finder:Hide()
+window:Show()
+window:Fire("OnShow")
+wx, wy = select(4, window:GetPoint(1))
+Check(wx == 284 and wy == 512, string.format("its window on the finder's art, not its frame (now %s, %s)", tostring(wx), tostring(wy)))
+window:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", 600, 400)
+window:StopMovingOrSizing()
+window:Hide()
+finder:Show()
+S.AdoptFinderOthers(finder)
+Check(finder:GetLeft() == 616 and finder:GetTop() == 388, string.format(
+    "its window dropped: the finder's art where its window stood (now %s, %s)", tostring(finder:GetLeft()), tostring(finder:GetTop())))
+finder:Hide()
+ns.FinderOrigin = nil
+window:Show()
+window:Fire("OnShow")
+
 -- Move both: its window dragged and dropped at 900, 700; back to the finder, which MoveAny puts on its own saved spot
 -- (300, 500) as it shows: our pass puts it on the drop.
 window:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", 900, 700)

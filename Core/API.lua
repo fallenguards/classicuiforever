@@ -331,6 +331,12 @@ local function Kit()
             local entry = W and W.ByKey and W.ByKey.groupFinder
             if entry then return W.IsFree(entry) == true end
         end,
+        -- A window sharing the finder's spot gets the finder's lock and reset on its title bar, as the finder's.
+        FinderWindowLock = function(frame)
+            local W = ns.windowEdit
+            local entry = W and W.ByKey and W.ByKey.groupFinder
+            if entry and ns.MakePartnerLock then ns.MakePartnerLock(entry, frame) end
+        end,
         WarmGroupFinder = function() if ns.WarmGroupFinder then ns.WarmGroupFinder() end end,
         -- The finder's Browse page in a companion's wider window: fn() -> its art's width and height while it holds
         -- the page (nil: ours). We size the window to it and keep the close button and side tabs; the page's art, eye

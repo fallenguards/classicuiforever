@@ -462,9 +462,39 @@ local function Keep(spot)
     end
 end
 
+-- The finder draws Era's window off its frame (16 left, 12 up; GroupFinder.lua's origin): a partner's own window goes
+-- on that art, not on the finder's frame (LFG Forever's jumped 17 right and 14 down at each switch). Frame units.
+local function ArtShift()
+    local origin = ns.FinderOrigin and ns.FinderOrigin()
+    if not origin then return 0, 0 end
+    local _, _, _, x, y = origin:GetPoint(1)
+    if ns.AnySecret(x, y) or not (x and y) then return 0, 0 end
+    return x, y
+end
+
+-- The finder's spot to its partner's (sign 1), or back (sign -1); screen pixels.
+local function Shifted(spot, sign)
+    if not spot then return nil end
+    local finder = _G["LFGParentFrame"]
+    local k = finder and finder:GetEffectiveScale() or 1
+    local x, y = ArtShift()
+    return { spot[1] + sign * x * k, spot[2] + sign * y * k }
+end
+
+-- Its lock's reset (UI/WindowLocks.lua): the finder went home; the partner to the finder's new spot, once it is laid.
+function ns.FinderPartnerHome(frame)
+    ns.Sched.NextFrame("finder.partnerHome", function()
+        local finder = _G["LFGParentFrame"]
+        local spot = finder and Spot(finder)
+        if not spot then return end
+        Keep(spot)
+        PutOn(frame, Shifted(spot, 1))
+    end)
+end
+
 local function OnFinderSpot(frame)
     local finder = _G["LFGParentFrame"]
-    PutOn(frame, (finder and finder:IsVisible() and Spot(finder)) or finderSpot)
+    PutOn(frame, Shifted((finder and finder:IsVisible() and Spot(finder)) or finderSpot, 1))
     -- It came up in the finder's place: the finder's next show starts from the shared spot again.
     finderFresh = true
 end
@@ -495,10 +525,10 @@ local function PartnerDropped()
         local box = finder and MoverBox(finder)
         local spot = type(box) == "table" and Spot(box) or nil
         Keep(spot)
-        PutOn(partner, spot or finderSpot)
+        PutOn(partner, Shifted(spot or finderSpot, 1))
         return
     end
-    if not FinderHeld() then Keep(Spot(partner)) end
+    if not FinderHeld() then Keep(Shifted(Spot(partner), -1)) end
 end
 
 local function PartnerDragStart()
@@ -514,7 +544,8 @@ local function PartnerDragStart()
         return
     end
     handing = true
-    ns.SetPointOnce(partner, "TOPLEFT", box, "TOPLEFT", 0, 0)
+    local x, y = ArtShift()
+    ns.SetPointOnce(partner, "TOPLEFT", box, "TOPLEFT", x, y)
 end
 
 local function TakePartner(frame)

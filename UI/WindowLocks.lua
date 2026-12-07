@@ -9,6 +9,9 @@ local Plain = ns.Safe
 local LOCK = "Interface\\Buttons\\LockButton-"
 local LOCK_ZONE_H = 40
 local locks, zones, resets, fits = {}, {}, {}, {}   -- entry key -> its lock, title bar zone, reset, reset face fitter
+-- Another addon's window on a window's spot (LFG Forever's on the finder's): its own lock and reset, the entry's switch.
+-- Keyed by that frame in the tables above.
+local partners = {}   -- { entry, frame }
 local RESET_TIP = { text = HUD_EDIT_MODE_RESET_POSITION or L["UI_RESET_POSITION"], r = 1, g = 1, b = 1, lines = { {
     L["UI_RESET_POSITION_TIP"], nil, nil, nil, true } } }
 -- The reset's red face, as the lock's: the old red button's two ends butted into a square, cut inside its clear edge
@@ -51,18 +54,19 @@ local function LockTip(entry)
 end
 
 -- Maximized, the map is the client's full screen and nothing of ours moves it: no lock then.
-local function LockShown(entry)
-    local lock = locks[entry.key]
+local function LockShown(entry, frame)
+    local key = frame or entry.key
+    local lock = locks[key]
     if not lock then return end
-    local reset = resets[entry.key]
+    local reset = resets[key]
     -- A toplevel window is raised as it opens or is clicked; its drag strip, lock and reset follow it up.
-    local frame = ns.WindowFrame(entry)
+    frame = frame or ns.WindowFrame(entry)
     local level = frame:GetFrameLevel()
     ns.SetLevelIf(lock, level + LIFT)
     ns.SetLevelIf(reset, level + LIFT)
     local strip = W.StripOf(frame)
     if strip then ns.SetLevelIf(strip, level + W.STRIP_LIFT) end
-    local over = ns.db.windowLocksAlways or zones[entry.key]:IsMouseOver() or lock:IsMouseOver() or reset:IsMouseOver()
+    local over = ns.db.windowLocksAlways or zones[key]:IsMouseOver() or lock:IsMouseOver() or reset:IsMouseOver()
     -- Never on the map while our classic map is off: it is the game's then (#192).
     local shown = over and not W.Full(entry, frame) and not ns.MoverHolds(frame) and W.Worn(entry)
     ns.SetShownIf(lock, shown)
@@ -70,18 +74,20 @@ local function LockShown(entry)
     ns.SetShownIf(reset, shown and W.PlaceOf(entry) ~= nil)
 end
 
+local function SyncLock(entry, frame)
+    local lock = locks[frame or entry.key]
+    if not lock then return end
+    local state = W.IsFree(entry) and "Unlocked-" or "Locked-"
+    lock:SetNormalTexture(LOCK .. state .. "Up")
+    lock:SetPushedTexture(LOCK .. state .. "Down")
+    -- Under the mouse, its tooltip says the new state at once.
+    if GameTooltip:IsOwned(lock) then lock:GetScript("OnEnter")(lock) end
+    LockShown(entry, frame)
+end
+
 local function SyncLocks()
-    for _, entry in ipairs(W.WINDOWS) do
-        local lock = locks[entry.key]
-        if lock then
-            local state = W.IsFree(entry) and "Unlocked-" or "Locked-"
-            lock:SetNormalTexture(LOCK .. state .. "Up")
-            lock:SetPushedTexture(LOCK .. state .. "Down")
-            -- Under the mouse, its tooltip says the new state at once.
-            if GameTooltip:IsOwned(lock) then lock:GetScript("OnEnter")(lock) end
-            LockShown(entry)
-        end
-    end
+    for _, entry in ipairs(W.WINDOWS) do SyncLock(entry) end
+    for _, p in ipairs(partners) do SyncLock(p.entry, p.frame) end
 end
 
 local function ToggleLock(entry)
@@ -92,9 +98,10 @@ end
 
 -- Beside the close button (the map's maximize), looked up while shown: our windows make theirs after they register, and
 -- the character sheet sizes its X after the window shows.
-local function PlaceLock(entry)
-    local frame, lock, reset = ns.WindowFrame(entry), locks[entry.key], resets[entry.key]
-    local close = frame.close or frame.Close or frame.CloseButton or _G[entry.name .. "CloseButton"]
+local function PlaceLock(entry, partner)
+    local key = partner or entry.key
+    local frame, lock, reset = partner or ns.WindowFrame(entry), locks[key], resets[key]
+    local close = frame.close or frame.Close or frame.CloseButton or (not partner and _G[entry.name .. "CloseButton"])
     local beside = close
     if entry.quests then
         local border = frame.BorderFrame or frame
@@ -108,7 +115,7 @@ local function PlaceLock(entry)
     local size = close and Plain(close:GetWidth()) or CLOSE_SIZE
     local resetWidth, resetHeight = size + RESET_EXTRA_WIDTH, size + RESET_EXTRA_HEIGHT
     ns.SetSizeIf(lock, size + LOCK_EXTRA_WIDTH, size + LOCK_EXTRA_HEIGHT)
-    if ns.SetSizeIf(reset, resetWidth, resetHeight) then fits[entry.key](resetWidth, resetHeight) end
+    if ns.SetSizeIf(reset, resetWidth, resetHeight) then fits[key](resetWidth, resetHeight) end
     -- Centre on centre, so a size grows round it; the art sits alike in every box. Without an X, where one would be.
     local k = size / CLOSE_SIZE
     local rel, relPoint, x, y = beside, "CENTER", 0, 0
@@ -154,9 +161,10 @@ local function ResetFace(button)
 end
 
 -- The title bar is watched while the window shows: a hover sensor over it would take the close button's hover.
-local function MakeLock(entry)
-    local frame = ns.WindowFrame(entry)
-    if entry.piece or locks[entry.key] or not frame then return end
+local function MakeLock(entry, partner)
+    local key = partner or entry.key
+    local frame = partner or ns.WindowFrame(entry)
+    if entry.piece or locks[key] or not frame then return end
     local parent = entry.quests and frame.BorderFrame or frame
     local lock = ns.NewFrame("Button", nil, parent)
     ns.MarkWindowPiece(lock)
@@ -169,28 +177,30 @@ local function MakeLock(entry)
     local reset = ns.NewFrame("Button", nil, parent)
     ns.MarkWindowPiece(reset)
     reset:SetFrameLevel(frame:GetFrameLevel() + LIFT)
-    fits[entry.key] = ResetFace(reset)
+    fits[key] = ResetFace(reset)
     reset:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
     reset:SetScript("OnClick", function()
         W.Reset(entry)
+        -- The partner goes where the window it shares the spot with now stands.
+        if partner and ns.FinderPartnerHome then ns.FinderPartnerHome(partner) end
         SyncLocks()
     end)
     ns.AttachTip(reset, RESET_TIP)
     reset:Hide()
-    resets[entry.key] = reset
+    resets[key] = reset
     local zone = ns.NewFrame("Frame", nil, parent)
     ns.MarkWindowPiece(zone)
     zone:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
     zone:SetPoint("BOTTOMRIGHT", frame, "TOPRIGHT", 0, -LOCK_ZONE_H)
-    locks[entry.key], zones[entry.key] = lock, zone
-    PlaceLock(entry)
+    locks[key], zones[key] = lock, zone
+    PlaceLock(entry, partner)
     local function Shown()
-        LockShown(entry)
-        if lock:IsShown() then PlaceLock(entry) end
+        LockShown(entry, partner)
+        if lock:IsShown() then PlaceLock(entry, partner) end
     end
     ns.Sched.Attach(frame, { name = "windowLock", every = 0.1, fn = Shown })
     ns.Sched.AfterShow(frame, "windowLock", function()
-        PlaceLock(entry)
+        PlaceLock(entry, partner)
         Shown()
     end)
     if entry.quests then ns.Sched.OnMove(frame, function() ns.Sched.NextFrame("windows.mapLock", Shown) end) end
@@ -198,6 +208,14 @@ end
 
 ns.MakeWindowLock = MakeLock
 ns.SyncWindowLocks = SyncLocks
+
+-- A lock and reset on another addon's window that shares an entry's spot (kit FinderWindowLock): the entry's switch.
+function ns.MakePartnerLock(entry, frame)
+    if not (entry and frame) or locks[frame] then return end
+    partners[#partners + 1] = { entry = entry, frame = frame }
+    MakeLock(entry, frame)
+    SyncLock(entry, frame)
+end
 
 -- Every window back to its own size and spot (the options' Reset windows); locks stay. Sizes first, so each returns
 -- to the row at its own scale.
