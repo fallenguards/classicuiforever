@@ -67,8 +67,10 @@ local function RowFrames()
     for _, name in ipairs(BAG_BUTTONS) do
         if _G[name] then list[#list + 1] = _G[name] end
     end
-    for _, extra in ipairs({ KeyRingButton, CharacterReagentBag0Slot }) do
-        if extra then list[#list + 1] = extra end
+    -- By name: a list of the frames themselves ends at the first one the client lacks (retail has no key ring), so the
+    -- reagent bag was never watched there and the game's bag bar re-lay on each pickup went unseen till the next beat.
+    for _, name in ipairs({ "KeyRingButton", "CharacterReagentBag0Slot" }) do
+        if _G[name] then list[#list + 1] = _G[name] end
     end
     local micro = MicroButtonList()
     for _, button in ipairs(micro) do list[#list + 1] = button end
