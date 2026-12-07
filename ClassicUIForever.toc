@@ -158,5 +158,6 @@ Options\WhatsNewList.lua
 Options\Welcome.lua
 Options\LookPick.lua
 Options\Status.lua
+Options\StatusBars.lua
 Options\VersionCheck.lua
 Core\API.lua

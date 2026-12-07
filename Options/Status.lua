@@ -1,7 +1,8 @@
 local ADDON, ns = ...
 local L = ns.L
 
--- Status report for bug reports: read fresh on each open, never saved; screenshot or copy.
+-- Status report for bug reports: read fresh on each open, never saved; copied into the report (a screenshot of its
+-- first lines was taken for enough, so the hint no longer offers one). The action bars' part: Options/StatusBars.lua.
 
 local O = ns.options
 
@@ -130,6 +131,7 @@ local function StatusText()
     if unpinned then
         for _, line in ipairs(Wrapped("Band bars at the game's default spot: ", unpinned, "none")) do Add(line) end
     end
+    for _, line in ipairs(ns.StatusBarLines()) do Add(line) end
     for _, line in ipairs(Wrapped("Settings changed: ", ChangedSettings(), "none, all as shipped")) do Add(line) end
     local others = OtherAddons()
     for _, line in ipairs(Wrapped("Other addons on (" .. #others .. "): ", others, "none")) do Add(line) end
@@ -151,6 +153,8 @@ local function StatusText()
         Add("Stopped after errors this session:")
         for _, hit in ipairs(ns.stopped) do Add(string.format("    %s %s: %s", hit.when, hit.name, hit.err)) end
     end
+    -- Last, being the longest: a paste cut short loses only its end, and its length is said.
+    for _, line in ipairs(ns.StatusLayoutText()) do Add(line) end
     return table.concat(lines, "\n")
 end
 

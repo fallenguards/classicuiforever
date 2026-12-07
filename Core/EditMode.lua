@@ -46,6 +46,16 @@ function ns.ActiveLayoutInfo()
     return mgr:GetActiveLayoutInfo()
 end
 
+-- A layout as the game's own share text (what its Share button copies); nil where the client lacks the call or refuses
+-- it. For the status report: with it a reported layout can be put on and looked at.
+function ns.LayoutShareText(info)
+    local convert = C_EditMode and C_EditMode.ConvertLayoutInfoToString
+    if type(info) ~= "table" or type(convert) ~= "function" then return nil end
+    local ok, text = pcall(convert, info)
+    if not ok or ns.IsSecret(text) or type(text) ~= "string" or text == "" then return nil end
+    return text
+end
+
 -- A change of ours in edit mode lights its Save and Revert All (the widget's own Enable: no client field); each button is
 -- hooked once per tag, onClick(revert) running after the client's own click.
 local FOOT = { "SaveChangesButton", "RevertAllChangesButton" }

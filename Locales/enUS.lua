@@ -552,7 +552,7 @@ L["OPTWIN_STATUS_REPORT"] = "Status report"
 L["OPTWIN_DELETE_THE_PROFILE_X_CHARACTERS"] = "Delete the profile %s? Characters on it go back to Default."
 
 -- Options/Status.lua
-L["OPTWIN_REPORTING_A_BUG_TAKE_A"] = "Reporting a bug? Take a screenshot with this window and the problem both in it, or press Select all, copy with Ctrl+C, and paste the text into your report. Say what you did and what you expected. If it may be another addon, try once with only this one on."
+L["OPTWIN_REPORTING_A_BUG_TAKE_A"] = "Reporting a bug? Press Select all, copy with Ctrl+C, and paste the text into your report. Say what you did and what you expected. If it may be another addon, try once with only this one on."
 L["OPTWIN_SELECT_ALL"] = "Select all"
 
 -- Options/Welcome.lua
