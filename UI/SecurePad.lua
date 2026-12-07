@@ -132,7 +132,10 @@ local HOVER_HIDE = [[ if PlayerInCombat() then self:GetFrameRef("pad"):Hide(true
 local PRESS_PRE = [[ if not down and PlayerInCombat() then return nil, "down" end ]]
 local PRESS_POST = [[ self:Hide(true) ]]
 local hoverHeader
-local hovers = {}   -- button -> { sensor, cover, inside, covered } of its fight pad
+local hovers = {}   -- button -> { sensor, cover, inside, covered, lit } of its fight pad
+-- button -> another window's button its fight pad serves in the same spot (the Communities window's foot tab).
+local twinOf = {}
+function ns.PadTwin(button, twin) twinOf[button] = twin end
 -- The cover as its owner last asked. Not raised with the mouse on the sensor: that would end the sensor's hover with
 -- no motion, its code would not run and the pad would stay up under the cover; it goes up as the mouse leaves.
 local function LayCover(hover)
@@ -154,14 +157,20 @@ local function FightHover(mapPad, button)
     end
     local hover = { sensor = sensor, cover = cover }
     hovers[button] = hover
-    -- The tab under shows the mouse on it, as under the pad's own hover; and a cover waiting for the mouse to go.
+    -- The tab under shows the mouse on it, as under the pad's own hover: the pad's button, or the other window's tab
+    -- standing in its spot (ns.PadTwin), which stayed dark. And a cover waiting for the mouse to go.
     sensor:HookScript("OnEnter", function()
         hover.inside = true
-        if button:IsVisible() then button:LockHighlight() end
+        local twin = twinOf[button]
+        local under = button:IsVisible() and button or (twin and twin:IsVisible() and twin) or nil
+        if under then under:LockHighlight() end
+        hover.lit = under
     end)
     sensor:HookScript("OnLeave", function()
         hover.inside = false
         button:UnlockHighlight()
+        if hover.lit and hover.lit ~= button then hover.lit:UnlockHighlight() end
+        hover.lit = nil
         LayCover(hover)
     end)
     return hover
@@ -187,7 +196,8 @@ end
 
 local function LayHover(hover)
     if not hover then return end
-    hover.inside, hover.covered = false, false
+    if hover.lit then hover.lit:UnlockHighlight() end
+    hover.inside, hover.covered, hover.lit = false, false, nil
     hover.cover:Hide()
     if not InCombatLockdown() and hover.sensor:IsShown() then hover.sensor:Hide() end
 end

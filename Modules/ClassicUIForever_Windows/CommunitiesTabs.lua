@@ -135,6 +135,9 @@ local function Sync()
         laid = sig
         S.LayTabRow(host, order)
     end
+    -- In a fight the social window's pads serve this row (S.FightTwin). Their covers were decided once, as this window
+    -- showed and before its row stood under them, and one left up kept the Raid tab dead: asked again as the row is kept.
+    if up and InCombatLockdown() and S.PadPressed then S.PadPressed() end
 end
 
 local function NewTab(key, name, id, text, onClick)

@@ -54,6 +54,7 @@ function S.FightTab(tab, client)
     end
     local twin = twins[client] or {}
     tabs[#tabs + 1] = { tab = tab, client = client, twin = twin.tab, host = twin.host, swap = twin.swap }
+    if twin.tab then ns.PadTwin(tab, twin.tab) end
     ns.WhenCalm("social.fightAnchor", EnsureAnchor)
 end
 
@@ -69,7 +70,10 @@ function S.FightTwin(client, tab, host, swap)
         host:HookScript("OnHide", function() if S.PadPressed then S.PadPressed() end end)
     end
     for _, entry in ipairs(tabs) do
-        if entry.client == client then entry.twin, entry.host, entry.swap = tab, host, swap end
+        if entry.client == client then
+            entry.twin, entry.host, entry.swap = tab, host, swap
+            ns.PadTwin(entry.tab, tab)
+        end
     end
 end
 

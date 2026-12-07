@@ -83,6 +83,8 @@ ns.DevNoGuild = nil
 ---------------------------------------------------------------- the foot row (Modules/ClassicUIForever_Windows/CommunitiesTabs.lua)
 
 local opened, rosters, laidRows, attached = 0, 0, {}, nil
+local inFight, gateAsks = false, 0
+S.PadPressed = function() gateAsks = gateAsks + 1 end
 local tabsByName = {}
 local social, host = NewFrame("FriendsFrame"), NewFrame("CommunitiesFrame")
 S.NewTab = function(_, name) return NewFrame(name) end
@@ -119,7 +121,7 @@ local env = setmetatable({
     COMMUNITIES_FRAME_DISPLAY_MODES = { MINIMIZED = 2 },
     PanelTemplates_DeselectTab = function(tab) tab.enabled = true end,
     PanelTemplates_SelectTab = function(tab) tab.enabled = false end,
-    InCombatLockdown = function() return false end,
+    InCombatLockdown = function() return inFight end,
     wipe = function(t) for k in pairs(t) do t[k] = nil end return t end,
 }, { __index = _G })
 rawset(env, "_G", env)
@@ -156,6 +158,29 @@ Check(guild:IsShown() and guild:IsEnabled() and not Gray(guild) and (guild.fitte
     "a guild joined: the tab works again, its gold label back")
 guild:Click()
 Check(opened == 2 and rosters == 2, "and its click opens the roster")
+
+---------------------------------------------------------------- the row in a fight: the pads' covers asked again
+
+-- The author, 2026-12-06: the Raid tab dead from the Communities window in a fight, then "inconsistently clickable".
+-- His record: the social window's pad stood right on the tab's spot under a cover, which is decided once as this
+-- window shows (before its row stands there) and was never asked again. With the gate asked again every quarter
+-- second while this window is up in a fight (the dev addon's switch) the press reached the raid page.
+gateAsks = 0
+attached()
+Check(gateAsks == 0, "out of a fight the row's keeping asks the pads' gate nothing")
+inFight = true
+attached()
+attached()
+Check(gateAsks == 2, "in a fight each keeping of the row asks the pads' gate again: " .. gateAsks)
+host.shown = false
+attached()
+Check(gateAsks == 2, "the window away: not asked")
+host.shown = true
+local keptGate = S.PadPressed
+S.PadPressed = nil
+Check(pcall(attached), "a social window without the gate (its file not loaded): nothing breaks")
+S.PadPressed = keptGate
+inFight = false
 
 if failed > 0 then
     print(failed .. " check(s) failed")

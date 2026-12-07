@@ -245,6 +245,40 @@ Check(pad.shown, "out of a fight the sensor's code does nothing")
 PressPad(false)
 Check(pad.shown, "nor does a press take the pad down out of a fight")
 
+-- The hover lights the button under the mouse. The author, 2026-12-06, of the Communities window's row in a fight: "the
+-- tab doesn't engage at all when i hover it like it's supposed to. like the highlight". It lit only the pad's own
+-- button: now that one while it shows, else the other window's tab told to stand in its spot (ns.PadTwin).
+local lit = {}
+local function Lights(frame)
+    function frame:LockHighlight() lit[self] = true end
+    function frame:UnlockHighlight() lit[self] = nil end
+end
+local otherWindow = NewFrame("CommunitiesFrame", UIParent)
+local otherTab = NewFrame("ClassicUIForeverCommunitiesRaidTab", otherWindow)
+Lights(raidTab)
+Lights(otherTab)
+otherWindow.shown = false
+ns.PadTwin(raidTab, otherTab)
+Start()
+sensor.hooks.OnEnter()
+Check(lit[raidTab] and not lit[otherTab], "the pad's own tab showing: it is lit under the mouse, the other window's tab is not")
+sensor.hooks.OnLeave()
+Check(not lit[raidTab], "the mouse gone: unlit")
+window.shown, otherWindow.shown = false, true
+sensor.hooks.OnEnter()
+Check(lit[otherTab] and not lit[raidTab], "the other window up in its place: its tab is lit under the mouse")
+sensor.hooks.OnLeave()
+Check(not lit[otherTab], "and unlit as the mouse goes")
+otherWindow.shown = false
+sensor.hooks.OnEnter()
+Check(not lit[otherTab] and not lit[raidTab], "both windows away: nothing is lit")
+sensor.hooks.OnLeave()
+otherWindow.shown = true
+sensor.hooks.OnEnter()
+End()
+Check(not lit[otherTab], "the fight over with the mouse resting there: the other window's tab is not left lit")
+window.shown, otherWindow.shown = true, false
+
 -- Its window shut as the fight starts: over the tab's place all the same, for the window opened in the fight.
 window.shown = false
 up = false
@@ -289,6 +323,8 @@ local function LoadFightTabs()
     fns.FightPadsBroken = function() broken = broken + 1 end
     fns.FightPadsTrusted = function() return broken == 0 end
     fns.PadCover = function(tab, on) covered[tab] = on end
+    fns.padTwins = {}
+    fns.PadTwin = function(tab, twin) fns.padTwins[tab] = twin end
     local wraps, refs = {}, {}
     local env = Env(fns, { FriendsFrame = window, FriendsFrameTab1 = fns.clientFriends,
         RaidParentFrameTab1 = NewFrame("RaidParentFrameTab1"),
@@ -459,6 +495,15 @@ fnsT.social.FightTwin(clientRaid, commRaid, host, Swap)
 fnsT.social.FightTab(raidTab, clientRaid)
 local twinState = fnsT.social.FightTabsState()[1]
 Check(twinState and twinState.twin == "ClassicUIForeverCommunitiesRaidTab", "a twin told before the tab is made is kept for it")
+Check(fnsT.padTwins[raidTab] == commRaid, "and the tab's pad is told of it, to light it under the mouse")
+-- Told after: the pad of a tab already made is told too.
+local fnsA, envA = LoadFightTabs()
+rawset(envA, "FriendsFrameTab1", clientFriends)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/FightTabs.lua", "t", envA))("ClassicUIForever", fnsA)
+fnsA.social.FightTab(raidTab, clientRaid)
+Check(fnsA.padTwins[raidTab] == nil, "a tab with no twin yet: its pad is told nothing")
+fnsA.social.FightTwin(clientRaid, commRaid, host, Swap)
+Check(fnsA.padTwins[raidTab] == commRaid, "a twin told after the tab is made: its pad is told then")
 
 -- A client where a disabled button still takes a press: no pad may stay, its press could not be turned off.
 clickInert = false
