@@ -595,6 +595,8 @@ local function ApplyBagArt(button)
     if state.backpack and button.icon then
         ns.SetTex(button.icon, "backpackIcon")
         button.icon:SetTexCoord(0, 1, 0, 1)
+        -- Retail draws its backpack as the button's own art and leaves this icon hidden; Forever shows it itself.
+        if not button.icon:IsShown() then button.icon:Show() state.iconShown = true end
     end
 end
 
@@ -720,6 +722,8 @@ function ns.UnskinBagButton(button)
     end
     local pushed = StateTexture(button, "Pushed")
     if pushed then pushed:SetAlpha(1) end
+    -- The backpack icon we showed (retail keeps it hidden) goes unseen again.
+    if state.iconShown then button.icon:Hide() state.iconShown = nil end
     -- The client's routine puts its own atlases and icon back.
     if button.UpdateTextures then button:UpdateTextures() end
     if state.backpack then UnskinFreeSlots(button, state) end
