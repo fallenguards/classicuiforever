@@ -300,11 +300,13 @@ local function PutBackSaved(art)
     for frame in pairs(saved) do
         if B.TakenAway(frame) then away[frame] = true end
     end
-    -- State layout: Remember in Band.lua.
+    -- State layout: Remember in Band.lua. On the game's override bar a frame is still ours (the micro row in a vehicle).
+    local gameBar = _G.OverrideActionBar
     for frame, state in pairs(saved) do
         local setScale = BaseSetters(frame)
         if state[1] then setScale(frame, state[1]) end
-        if not away[frame] and frame:GetParent() == art and state[2] then
+        local parent = frame:GetParent()
+        if not away[frame] and (parent == art or (gameBar ~= nil and parent == gameBar)) and state[2] then
             -- One pcall per button: the menu re-lays as each returns and a placeless one errored, cutting the hand-back short.
             pcall(frame.SetParent, frame, state[2])
         end

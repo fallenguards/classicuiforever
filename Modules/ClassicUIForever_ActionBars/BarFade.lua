@@ -67,10 +67,13 @@ local function Want(bar)
     local faded = Faded(bar)
     if faded >= 1 or (F.holding and bar ~= MICRO) or F.hovered[bar] or ns.EditMode.Live() or FlyoutFrom(bar) then return 1 end
     if Linked(bar) and LinkedLit() then return 1 end
+    -- The micro row on the game's override bar (BandMicroGame.lua) is off its box, where the mouse lights it: lit there.
+    if bar == MICRO and B.microOnGameBar then return 1 end
     return faded
 end
 
--- The holder's alpha: the bar's own times the fade. The micro buttons each, by the row rule (Bar/BarSkins.lua).
+-- The holder's alpha: the bar's own times the fade, none under the game's override bar (BandBottom.lua). The micro
+-- buttons each, by the row rule (Bar/BarSkins.lua).
 local function Apply(bar)
     local now = F.now[bar] or 1
     if bar == MICRO then
@@ -81,7 +84,7 @@ local function Apply(bar)
     if not holder then return end
     local own = bar:GetAlpha()
     if ns.IsSecret(own) then own = 1 end
-    holder:SetAlpha(own * now)
+    holder:SetAlpha(B.veiled and 0 or own * now)
 end
 
 function B.FadeNow(bar)
@@ -109,6 +112,7 @@ end
 local function Update()
     if F.job then F.job:Wake() end
 end
+B.FadeWake = Update
 
 local function AnyOver(bar)
     for _, button in ipairs(ButtonsOf(bar)) do

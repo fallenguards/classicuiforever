@@ -53,10 +53,11 @@ local function StatusHidden(holder)
 end
 B.StatusHidden = StatusHidden
 
--- A hidden holder's bars go unseen and take no mouse; the client fades only the holder, never its bars.
+-- A hidden holder's bars go unseen and take no mouse; the client fades only the holder, never its bars. So do those of
+-- a holder on the band while the band is unseen under the game's override bar (BandBottom.lua): ours runs past its ends.
 local barsHidden = setmetatable({}, { __mode = "k" })
 function B.ShowHolderBars(container)
-    local hide = StatusHidden(container)
+    local hide = StatusHidden(container) or (B.veiled == true and B.OnBand(container))
     if not hide and not barsHidden[container] then return end
     for _, bar in pairs(container.bars or {}) do
         SetAlphaIf(bar, hide and 0 or 1)

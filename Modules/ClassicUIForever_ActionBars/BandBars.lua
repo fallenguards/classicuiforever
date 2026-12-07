@@ -49,16 +49,29 @@ local holderOf, driverOf = {}, {}
 local backingOf = {}
 local VISIBILITY = { InCombat = "[combat] show; hide", OutOfCombat = "[combat] hide; show" }
 
+-- The game hides bar 1, the stance bar and every extra bar while its override bar is up (a vehicle's or a quest's own:
+-- ActionBarController, MultiActionBar_Update), and leaves its possess bar hidden in a vehicle (PossessActionBarMixin:Update:
+-- a driven vehicle counts as possessed). The holders follow by rule, so in a fight too.
+local OVERRIDE_HIDE = "[petbattle][overridebar][vehicleui] hide; "
+
+-- The game's own state for that (ActionBarController): its override bar is the one in use.
+local function OverrideUp()
+    local state, override = _G.ActionBarController_GetCurrentActionBarState, _G.LE_ACTIONBAR_STATE_OVERRIDE
+    return type(state) == "function" and override ~= nil and state() == override
+end
+B.OverrideUp = OverrideUp
+
+-- nil: the bar is off only by the game's override state; the rule its holder already has covers it and brings it back.
 local function Driver(bar)
     if bar == PetActionBar then return "[petbattle][overridebar][vehicleui][possessbar] hide; [@pet,exists] show; hide" end
-    if bar == PossessActionBar then return "[possessbar] show; hide" end
+    if bar == PossessActionBar then return OVERRIDE_HIDE .. "[possessbar] show; hide" end
     if bar == StanceBar and ns.db and ns.db.hideStanceBar then return "hide" end
     local main = bar == ns.GetMainBar()
     local on = main or bar.isShownExternal
     if on == nil then on = bar:IsShown() end
+    if not on and bar.visibility ~= "Hidden" and OverrideUp() then return nil end
     if not on or bar.visibility == "Hidden" then return "hide" end
-    local lead = (main or bar == StanceBar) and "[petbattle][overridebar][vehicleui] hide; " or "[petbattle] hide; "
-    return lead .. (VISIBILITY[bar.visibility] or "show")
+    return OVERRIDE_HIDE .. (VISIBILITY[bar.visibility] or "show")
 end
 
 -- Out of combat: strata and show rules follow the bar's as the layout runs.
@@ -74,8 +87,8 @@ local function Holder(bar)
         holder:SetPoint("TOPRIGHT", UIParent, "BOTTOMLEFT", 0, 0)
         holderOf[bar] = holder
     end
-    -- At the bar's own alpha, times its Faded Opacity while faded (Bar/BarFade.lua).
-    holder:SetAlpha(bar:GetAlpha() * (B.FadeNow and B.FadeNow(bar) or 1))
+    -- At the bar's own alpha, times its Faded Opacity while faded (BarFade.lua); unseen under the game's override bar.
+    holder:SetAlpha(B.veiled and 0 or bar:GetAlpha() * (B.FadeNow and B.FadeNow(bar) or 1))
     if not InCombatLockdown() then
         -- A spell drag lifts the bar to TOOLTIP for the drop: never copied, and its frame takes no mouse, or the lifted empty
         -- frame over our slots eats the drop (bar 1 is mouse-enabled).
@@ -85,7 +98,7 @@ local function Holder(bar)
             bar:EnableMouse(false)
             mouseOff[bar] = true
         end
-        local driver = Driver(bar)
+        local driver = Driver(bar) or driverOf[bar] or "hide"
         if driverOf[bar] ~= driver then
             driverOf[bar] = driver
             RegisterStateDriver(holder, "visibility", driver)
@@ -96,6 +109,7 @@ end
 
 -- Read by the theme layers: a bar change restyles only what stands in its bar's holder.
 function B.HolderOf(bar) return bar and holderOf[bar] end
+function B.EachHolder(fn) for bar, holder in pairs(holderOf) do fn(holder, bar) end end
 
 -- The button's slot, the button moved into it first; out of combat only, as the layout runs. Explicitly protected:
 -- a snippet's SetParent takes no other frame as the new parent.

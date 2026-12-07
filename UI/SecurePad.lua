@@ -23,6 +23,16 @@ local function QueuePlace()
     ns.Sched.NextFrame("pads", PlaceAll)
 end
 
+-- A pad over a button on the game's override bar (the micro row in a vehicle: the Action Bars module) goes as a fight
+-- starts, not yet locked: that bar can go mid-fight, and a pad left where it stood would press for a button long gone.
+local function DropBarPads()
+    local bar = _G.OverrideActionBar
+    if not bar then return end
+    for button, pad in pairs(mapPads) do
+        if pad:IsShown() and button:GetParent() == bar then pad:Hide() end
+    end
+end
+
 local PLACE_EVENTS = { "PLAYER_REGEN_ENABLED", "UI_SCALE_CHANGED", "DISPLAY_SIZE_CHANGED", "PLAYER_ENTERING_WORLD",
     "GLOBAL_MOUSE_DOWN" }
 local edgesMade = false
@@ -30,6 +40,7 @@ local function MakeEdges()
     if edgesMade then return end
     edgesMade = true
     ns.EventFrame(PLACE_EVENTS, QueuePlace)
+    ns.EventFrame("PLAYER_REGEN_DISABLED", DropBarPads)
     ns.OnEditMode(QueuePlace)
     ns.OnToggle(QueuePlace)
 end
@@ -278,9 +289,11 @@ MapPad = function(button, strata, after, target, when, editMode, before, fight)
         LayHover(hover)
         local left, bottom = button:GetLeft(), button:GetBottom()
         -- Tested before the macro text: a pad not wanted builds none. A micro button hidden in its seat (Keep the
-        -- menu's width) is faded, not hidden: its pad goes too, or it would still open the window.
+        -- menu's width) is faded, not hidden: its pad goes too, or it would still open the window. The same for a
+        -- button on the band while that is unseen under the game's override bar (the Action Bars module's ns.PadVeiled).
         if not button:IsVisible() or ns.EditMode.Live() ~= (editMode == true) or not left or not bottom
-            or (when and not when()) or (ns.MicroSeatHidden and ns.MicroSeatHidden(button)) then
+            or (when and not when()) or (ns.MicroSeatHidden and ns.MicroSeatHidden(button))
+            or (ns.PadVeiled and ns.PadVeiled(button)) then
             HidePad()
             return
         end

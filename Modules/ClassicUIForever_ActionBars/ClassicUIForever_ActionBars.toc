@@ -22,6 +22,7 @@ BandBagsShow.lua
 BandLatency.lua
 BandSection.lua
 BandMicro.lua
+BandMicroGame.lua
 GameMicro.lua
 BandStatusHide.lua
 RestedTip.lua

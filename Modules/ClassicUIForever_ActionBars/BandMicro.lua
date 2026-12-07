@@ -667,7 +667,8 @@ end
 function B.LayoutMicroButtons()
     if microBusy or ns.BarsTaken() then return end
     microBusy = true
-    local art = B.art
+    -- On the band's art, or on the game's override bar while that stands in for bar 1 (BandMicroGame.lua).
+    local art, host = B.art, B.MicroHost and B.MicroHost() or B.art
     -- Every button leaves the client's menu, shown or not, so its layout never finds a lone child without a position.
     -- One another addon moved onto its own bar stays there (B.TakenAway).
     local wanted, rowChanged = {}, false
@@ -680,7 +681,7 @@ function B.LayoutMicroButtons()
             end
         else
             Remember(button)
-            if button:GetParent() ~= art then button:SetParent(art) end
+            if button:GetParent() ~= host then button:SetParent(host) end
             if MicroSkipped(button) then
                 button:ClearAllPoints()
                 button:SetAlpha(0)
@@ -701,6 +702,7 @@ function B.LayoutMicroButtons()
     end
     microRow = wanted
     if #wanted == 0 then microBusy = false return end
+    if host ~= art then B.LayMicroOnGameBar(host, wanted) microBusy = false return end
     -- Off the band (moved, or one-bar corner) the chosen size rides on the group frame with the band scale
     -- divided out; on it the row itself is drawn bigger or smaller.
     local out = (not B.shape.micro) or OneBar()

@@ -197,11 +197,12 @@ end
 B.Remember = Remember
 
 -- A remembered frame now on neither our art nor its own parent: another addon moved it onto its own bar, where it stays.
+-- The game's override bar is no such bar: the micro row stands on it by our own hand (BandMicroGame.lua).
 function B.TakenAway(frame)
     local state = saved[frame]
     if not state then return false end
     local parent = frame:GetParent()
-    return parent ~= B.art and parent ~= (state[2] or nil)
+    return parent ~= B.art and parent ~= (state[2] or nil) and parent ~= _G.OverrideActionBar
 end
 
 local function BarSetting(bar, key)
