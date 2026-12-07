@@ -118,6 +118,9 @@ Check(not Said("SKIN_DETECTED"), "our finder off by the player: no skin offered"
 local name, url = ns.FinderSkinPage("lfgf")
 Check(name == "ClassicUI Forever: LFG Forever Classic Skin" and url:find("classicui%-forever%-lfg%-forever%-classic%-skin"),
     "LFG Forever's skin: its page")
+name, url = ns.FinderSkinPage("lfghsb")
+Check(name == "ClassicUI Forever: LFG - How It Should Be Classic Skin" and url == "https://www.curseforge.com/projects/1857579",
+    "LFG - How It Should Be's skin: its page by project id")
 
 if failed > 0 then
     print("finder_skins_test: " .. failed .. " failed")

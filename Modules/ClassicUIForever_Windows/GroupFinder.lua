@@ -670,7 +670,7 @@ local SKINS = {
         url = "https://www.curseforge.com/wow/addons/classicui-forever-lfg-forever-classic-skin" },
     { key = "lfghsb", host = "LFG - How It Should Be", hostName = "LFG - How It Should Be",
         skin = "ClassicUIForever_LFGHowItShouldBe", project = "ClassicUI Forever: LFG - How It Should Be Classic Skin",
-        url = "https://www.curseforge.com/wow/search?search=ClassicUI%20Forever%20LFG" },
+        url = "https://www.curseforge.com/projects/1857579" },
 }
 local HSB = SKINS[2]
 local RED = "|cffff4040"
