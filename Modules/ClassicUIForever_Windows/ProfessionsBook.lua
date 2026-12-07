@@ -110,10 +110,11 @@ local function Page()
 end
 T.Page = Page
 
+-- A keyed child of the page on both clients. Retail had it as a global till 12.1.7 took the name away (2026-12-01): read
+-- by the global alone the book was never built there, and the game's own stood, large and with no tabs.
 local function Content()
-    if not FOREVER then return _G.ProfessionsContentFrame end
     local page = Page()
-    return page and page.ProfessionsContentFrame
+    return page and page.ProfessionsContentFrame or (not FOREVER and _G.ProfessionsContentFrame) or nil
 end
 
 local function Card(content, name)
@@ -382,8 +383,9 @@ end)
 -- Faded, never hidden: the client re-shows these on every fill but leaves alpha alone.
 local function FadeCard(card)
     ns.FadeKeys(card, CARD_ART)
-    -- Retail's emblem ring has a name only.
-    local ring = not FOREVER and card.GetName and _G[card:GetName() .. "IconBorder"]
+    -- Retail's emblem ring had a name only till 12.1.7 keyed it (faded above) and left its card with no name.
+    local name = not FOREVER and card.GetName and card:GetName()
+    local ring = name and _G[name .. "IconBorder"]
     if ring then ring:SetAlpha(0) end
     local bar = card.StatusBar or card.statusBar
     if bar then
@@ -394,10 +396,12 @@ end
 
 local function DressSpellButton(button)
     if not button or not ns.Once(button, "spellPlate") then return end
-    -- Retail's button still carries the old plate and icon.
-    if not FOREVER then
-        plates[button] = _G[button:GetName() .. "NameFrame"]
-        ns.TintGameArt(plates[button])
+    -- Retail's button carried the old plate and icon till 12.1.7 gave it Forever's (no plate, often no name).
+    local name = not FOREVER and button:GetName()
+    local plate = name and _G[name .. "NameFrame"]
+    if plate then
+        plates[button] = plate
+        ns.TintGameArt(plate)
         return
     end
     SpellPlate(button)
