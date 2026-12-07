@@ -76,6 +76,45 @@ local function Unhook(piece)
     end
 end
 
+-- The game keeps every edit mode frame on the screen (clampedToScreen) and re-sizes a bar we sized whenever it re-lays
+-- it in a fight (45 px buttons for our 36). One that then poked past the screen's edge was shoved back, its buttons
+-- with it, till the fight's end. A bar laid on its own frame is let off that clamp while it stands on the screen.
+local freed = setmetatable({}, { __mode = "k" })   -- bar -> true while we hold its clamp off
+
+local function SetClamp(bar, on)
+    if bar:IsClampedToScreen() ~= on then bar:SetClampedToScreen(on) end
+end
+
+-- The bar's whole box on the screen; false when a reading is held back.
+local function OnScreen(bar)
+    local own, screen = ns.Safe(bar:GetEffectiveScale()), ns.Safe(UIParent:GetEffectiveScale())
+    local left, right, top, bottom = ns.Safe(bar:GetLeft()), ns.Safe(bar:GetRight()), ns.Safe(bar:GetTop()), ns.Safe(bar:GetBottom())
+    local wide, high = ns.Safe(UIParent:GetRight()), ns.Safe(UIParent:GetTop())
+    if not (own and screen and screen > 0 and left and right and top and bottom and wide and high) then return false end
+    local k = own / screen
+    return left * k >= -0.5 and bottom * k >= -0.5 and right * k <= wide + 0.5 and top * k <= high + 0.5
+end
+
+-- Bars laid on their own frame in this pass (rowOf's own) off the clamp, any other of ours back on it. Off the screen
+-- without it (a layout made for a larger screen), the clamp does real work and stays.
+local function FreeClamps()
+    for bar in pairs(freed) do
+        local hung = B.rowOf[bar]
+        if not (hung and hung.own) then
+            SetClamp(bar, true)
+            freed[bar] = nil
+        end
+    end
+    for bar, hung in pairs(B.rowOf) do
+        if hung.own and bar.SetClampedToScreen and bar.IsClampedToScreen then
+            SetClamp(bar, false)
+            local stands = OnScreen(bar)
+            if not stands then SetClamp(bar, true) end
+            freed[bar] = stands or nil
+        end
+    end
+end
+
 -- End of a band pass, outside edit mode: each such piece onto the screen. With the bars taken by another addon the pass
 -- laid nothing and moves nothing: the band's stand-down puts every snap back (B.RehookPieces).
 function B.UnhookPieces()
@@ -84,11 +123,16 @@ function B.UnhookPieces()
     BandPlacedBars()
     wipe(seen)
     for _, piece in ipairs(mgr and mgr.registeredSystemFrames or NONE) do Unhook(piece) end
+    FreeClamps()
 end
 
--- Edit mode open and the band off: back on their snaps, so drags and snaps work as the game's.
+-- Edit mode open and the band off: back on their snaps, so drags and snaps work as the game's, each bar on its clamp.
 function B.RehookPieces()
     if InCombatLockdown() then return end
+    for bar in pairs(freed) do
+        SetClamp(bar, true)
+        freed[bar] = nil
+    end
     for piece in pairs(unhooked) do
         local info = piece.systemInfo and piece.systemInfo.anchorInfo
         local target = info and type(info.relativeTo) == "string" and _G[info.relativeTo]
