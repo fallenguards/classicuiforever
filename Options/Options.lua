@@ -84,16 +84,68 @@ local function Status()
     end
 end
 
-local function SetBool(key, value)
-    if value == "on" or value == "true" or value == "1" then
-        ns.db[key] = true
-    elseif value == "off" or value == "false" or value == "0" then
-        ns.db[key] = false
-    else
-        ns.db[key] = not ns.db[key]
-    end
+-- on|off|true|false|1|0, anything else flips it.
+local function Wanted(key, value)
+    if value == "on" or value == "true" or value == "1" then return true end
+    if value == "off" or value == "false" or value == "0" then return false end
+    return not ns.db[key]
+end
+
+local function SetBool(key, on)
+    ns.db[key] = on
     ns.Print(key .. " = " .. tostring(ns.db[key]))
     ns.ToggleChanged(key)
+end
+
+-- A module may hold its setting where it is: fn(on) -> the reason the change is refused, or nil.
+local holds = {}
+function ns.HoldToggle(key, fn) holds[key] = fn end
+local function Held(key, on)
+    local fn = holds[key]
+    return fn and fn(on) or nil
+end
+
+---------------------------------------------------------------- another addon's switches
+
+-- No player can type before login: a toggle sent then came from another addon (LFG - How It Should Be 1.9.7 sends
+-- "groupFinder off" as it loads). Kept, applied by the login pass, and told to the player at login.
+local switches = {}
+local SAY_AFTER = 4   -- after the login chat
+
+-- The sending addon's folder, from the call's stack; nil when none shows.
+local function Sender()
+    for name in (debugstack(3, 20, 0) or ""):gmatch("AddOns[/\\]([^/\\]+)[/\\]") do
+        if not name:find("^ClassicUIForever") then return name end
+    end
+end
+
+-- held: refused (the setting stays), said at login all the same.
+local function NoteSwitch(key, on, held)
+    if not held then ns.db[key] = on end
+    switches[#switches + 1] = { key = key, on = on, by = Sender(), held = held ~= nil }
+end
+
+local function Label(key)
+    for _, entry in ipairs(ns.TOGGLES) do
+        if entry[1] == key then return entry[2] end
+    end
+    return key
+end
+
+-- The module owning a setting claims its switches: fn(switches) marks those it said (switch.told) and may add its own.
+local claims = {}
+function ns.OnAddonSwitch(fn) claims[#claims + 1] = fn end
+
+-- At login, before any module starts (Core/Core.lua): each switch said once, by its module or here.
+function ns.TellSwitches()
+    for _, fn in ipairs(claims) do ns.SafeCall(fn, switches) end
+    for _, switch in ipairs(switches) do
+        if not switch.told then
+            local line = L["SWITCH_OTHER"]:format(switch.by or UNKNOWN or "?", Label(switch.key))
+            C_Timer.After(SAY_AFTER, function() ns.Print("|cffff4040" .. line .. "|r") end)
+        end
+    end
+    wipe(switches)
 end
 
 -- The color picker is an addon of its own: its own command, never the full addon's.
@@ -171,7 +223,16 @@ SlashCmdList.FOREVERCLASSICUI = function(msg)
         for name, value in pairs(ns.DB_DEFAULTS) do
             if type(value) == "boolean" and name:lower() == cmd then key = name break end
         end
-        if key then SetBool(key, arg) else Help() end
+        if not key then return Help() end
+        local on = Wanted(key, arg)
+        local held = Held(key, on)
+        if not ns.ready then
+            NoteSwitch(key, on, held)
+        elseif held then
+            ns.Print(held)
+        else
+            SetBool(key, on)
+        end
     end
 end
 

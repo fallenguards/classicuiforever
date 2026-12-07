@@ -677,6 +677,8 @@ frame:SetScript("OnEvent", function(_, event, arg1)
     elseif event == "PLAYER_LOGIN" then
         ns.ready = true
         ns.padSession = ns.GamepadUI() and true or false
+        -- Toggles another addon sent before login (Options/Options.lua): settled before any module reads them.
+        if ns.TellSwitches then ns.SafeCall(ns.TellSwitches) end
         OrderModules()
         for _, mod in ipairs(ns.modules) do
             if mod.init then ns.SafeCall(mod.init) end

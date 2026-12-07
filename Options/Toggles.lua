@@ -679,7 +679,10 @@ local FOREVER_ROWS = {
             search = "legacy three trees side by side triple pane tripane all trees" },
     },
     communitiesNoGuildTab = {
-        { "groupFinder", L["OPT_groupFinder"], L["OPT_groupFinder_TIP"] },
+        -- On while LFG - How It Should Be's classic skin is enabled: that addon needs it (Windows/GroupFinder.lua).
+        { "groupFinder", L["OPT_groupFinder"], L["OPT_groupFinder_TIP"],
+            grayIf = function() return ns.FinderHeldBySkin ~= nil and ns.FinderHeldBySkin() end,
+            grayTip = L["OPT_groupFinder_HELD"] },
         -- Only with Group finder unchecked: Who in the social window, none in the game's finder (Social/SocialWindow.lua).
         { "finderWhoInSocial", L["OPT_finderWhoInSocial"], L["OPT_finderWhoInSocial_TIP"], parent = "groupFinder",
             parentOff = true, grayWhen = "groupFinder", needs = "whoList", search = "who tab social window group finder" },

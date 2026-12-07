@@ -128,6 +128,10 @@ local function OnItemRef(link)
         CopyCurseForge()
     elseif target == "easyfind" then
         CopyLink("EasyFind on CurseForge", O.EASYFIND_URL)
+    elseif target == "skin" and ns.FinderSkinPage then
+        -- One of our classic skins for another author's addon (Windows/GroupFinder.lua): its page to copy.
+        local name, url = ns.FinderSkinPage(link:match("^fcui:skin:(%w+)"))
+        if url then CopyLink(name, url) end
     elseif target == "barsnote" then
         ns.OpenOptionsAt("barsTakenNote")
     elseif target == "questcolors" then

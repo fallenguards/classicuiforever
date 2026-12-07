@@ -661,4 +661,90 @@ end
 -- Whether our finder dresses the window (FinderActivityMenu.lua).
 function ns.GroupFinderActive() return active end
 
+---------------------------------------------------------------- other authors' finder addons and our classic skins
+
+-- Each one's classic skin of ours: named in a login line while the addon runs without it (its link copies the page).
+local SKINS = {
+    { key = "lfgf", host = "LFGForever", hostName = "LFG Forever", skin = "ClassicUIForever_LFGForever",
+        project = "ClassicUI Forever: LFG Forever Classic Skin",
+        url = "https://www.curseforge.com/wow/addons/classicui-forever-lfg-forever-classic-skin" },
+    { key = "lfghsb", host = "LFG - How It Should Be", hostName = "LFG - How It Should Be",
+        skin = "ClassicUIForever_LFGHowItShouldBe", project = "ClassicUI Forever: LFG - How It Should Be Classic Skin",
+        url = "https://www.curseforge.com/wow/search?search=ClassicUI%20Forever%20LFG" },
+}
+local HSB = SKINS[2]
+local RED = "|cffff4040"
+local SAY_AFTER, NUDGE_AFTER = 4, 10   -- after the login chat; the nudge as EasyFind's
+local said = {}                        -- skin keys already named this login
+
+local function Loaded(name) return C_AddOns.IsAddOnLoaded(name) == true end
+local function SkinLink(entry) return ns.ChatLink("skin:" .. entry.key, entry.project) end
+local function Say(line) C_Timer.After(SAY_AFTER, function() ns.Print(RED .. line .. "|r") end) end
+
+-- A skin link's page (Options/Welcome.lua's click): its name and address.
+function ns.FinderSkinPage(key)
+    for _, entry in ipairs(SKINS) do
+        if entry.key == key then return entry.project, entry.url end
+    end
+end
+
+-- LFG - How It Should Be's skin needs our finder: on while the skin is enabled, its row grayed, a change refused.
+function ns.FinderHeldBySkin() return Loaded(HSB.skin) end
+if ns.HoldToggle then
+    ns.HoldToggle("groupFinder", function(on)
+        if on == false and Loaded(HSB.skin) then return ns.L["OPT_groupFinder_HELD"] end
+    end)
+end
+
+-- At login, before any module starts. LFG - How It Should Be 1.9.7 turns our finder off as it first loads, once (its
+-- account flag); one sent before we watched shows by that flag. With its skin enabled the finder is on, whatever
+-- turned it off (a direct write to our saved settings too); without, the player is told, with the skin to get.
+if ns.OnAddonSwitch then
+    ns.OnAddonSwitch(function(switches)
+        wipe(said)
+        local hostFlag = _G.LFGEnhancedAccountDB
+        local fromHost, kept = false, false
+        for _, switch in ipairs(switches) do
+            if switch.key == "groupFinder" and switch.on == false then
+                switch.told = true
+                if switch.held then kept = true end
+                if switch.by == HSB.host then fromHost = true end
+            end
+        end
+        if not ns.db.finderSwitchSeen and Loaded(HSB.host) and type(hostFlag) == "table"
+            and hostFlag.classicWindowDefaultSet == true then
+            fromHost = true
+        end
+        if fromHost then ns.db.finderSwitchSeen = true end
+        local off = ns.db.groupFinder == false
+        if Loaded(HSB.skin) then
+            if off then ns.db.groupFinder = true end
+            if kept then
+                Say(ns.L["SWITCH_FINDER_KEPT"]:format(HSB.hostName, HSB.project))
+                said[HSB.key] = true
+            elseif off and fromHost then
+                Say(ns.L["SWITCH_FINDER_BACK"]:format(HSB.hostName, HSB.project))
+                said[HSB.key] = true
+            end
+        elseif off and fromHost then
+            Say(ns.L["SWITCH_FINDER_OFF"]:format(HSB.hostName, SkinLink(HSB)))
+            said[HSB.key] = true
+        end
+    end)
+end
+
+-- Each login: a finder addon of another author's running without our skin for it, while our finder dresses the window.
+local function Nudge()
+    if ns.db.addonMessages == false or ns.ModuleSetting("groupFinder") == false then return end
+    for _, entry in ipairs(SKINS) do
+        if not said[entry.key] and Loaded(entry.host) and not Loaded(entry.skin) then
+            ns.Print(ns.L["SKIN_DETECTED"]:format(entry.hostName, SkinLink(entry)))
+        end
+    end
+end
+ns.EventFrame("PLAYER_LOGIN", function(self)
+    self:UnregisterAllEvents()
+    C_Timer.After(NUDGE_AFTER, Nudge)
+end)
+
 ns.RegisterModule("groupFinder", { apply = Apply, restore = Restore })
