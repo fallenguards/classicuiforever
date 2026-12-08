@@ -113,8 +113,8 @@ ns.TEX = {
     questLogDualLeft = "!UI-QuestLogDualPane-Left",
     questLogDualRight = "!UI-QuestLogDualPane-Right",
     questMapButton = "=QuestFrame\\UI-QuestMap_Button",
-    -- Minimap button face: the end cap's gryphon on a black disc.
-    gryphonIcon = "!Gryphon-Icon",
+    -- Minimap button face: the end cap's gryphon, framed in the file (a button gatherer's copy draws the file whole).
+    gryphonIcon = "!Gryphon-Face",
     lfgEye = "LFGFrame\\LFG-Eye",
     -- Thick health sheets (dev/tools/thick_frames.py).
     targetingFrameThickMana = "!UI-TargetingFrame-ThickMana", targetingFrameThickName = "!UI-TargetingFrame-ThickName",

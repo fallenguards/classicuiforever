@@ -5,17 +5,9 @@ local L = ns.L
 -- (gryphon) here, the addon button collector in MinimapCollector.lua.
 
 local SIZE = 32
--- 8-value coords: centre (u, v), half span, turned counter-clockwise by degrees.
-local function Turned(u, v, half, degrees)
-    local c, s = math.cos(math.rad(degrees)) * half, math.sin(math.rad(degrees)) * half
-    return { u - c + s, v - s - c, u - c - s, v - s + c, u + c + s, v + s - c, u + c - s, v + s + c }
-end
-
 local ICON_FACE, HL_RING = ns.RING_ICON_FACE, ns.RING_HIGHLIGHT   -- UI/RingArt.lua
--- The art's gryphon sits low and leans forward: an icon's face, centred on its body, zoomed in, stood upright.
-local GRYPHON = {}
-for k, v in pairs(ICON_FACE) do GRYPHON[k] = v end
-GRYPHON.coords = Turned(0.578, 0.586, 0.436, 22)
+-- The gryphon's file is its face whole: a button gatherer's copy of the button draws the file alone.
+local WHOLE = { 0, 1, 0, 1 }
 
 local rings = {}
 
@@ -314,7 +306,7 @@ local ShowOptions, HideOptions = ns.RingButton({
             icon:SetTexture(ns.PACKAGE.icon)
             ns.Dress(icon, nil, ICON_FACE)
         else
-            ns.Dress(icon, "gryphonIcon", GRYPHON)
+            ns.Dress(icon, "gryphonIcon", ICON_FACE, nil, nil, nil, nil, nil, WHOLE)
         end
     end,
     onClick = function(_, mouse)
