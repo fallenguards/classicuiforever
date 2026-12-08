@@ -3,10 +3,17 @@ local L = ns.L
 local O = ns.options
 
 -- Max camera distance past the game's own slider (it stops at 2.0; the client takes up to 4.0). A game setting, written
--- only as the player moves this (held in a fight); reset gives the client's default back.
+-- only as the player moves this (held in a fight); reset gives the client's default back, or the game's slider top.
 
 local CVAR = "cameraDistanceMaxZoomFactor"
 local LOW, HIGH, STEPS = 1, 4, 30
+-- Forever's built-in default is the closest view (1.0), no place to send a player back to: the game's slider top there.
+local GAME_TOP = "2.0"
+local function ResetValue()
+    local default = ns.GetCVarDefault(CVAR)
+    if (tonumber(default) or LOW) <= LOW then return GAME_TOP end
+    return default
+end
 -- The value ("4.0") stands 6 past the slider's right edge (the template's RightText): room for it before the reset.
 local VALUE_ROOM = 28
 
@@ -39,8 +46,10 @@ function O.CameraRow(parent, width)
     end
     function row:SetChecked() self:Sync() end
     function row:SetEnabled() self:Sync() end
+    -- The row's own button alone. The row carries no reset field, so Default toggles and a page's Reset toggles, which
+    -- put back the rows that carry one, pass the camera by.
     reset:SetScript("OnClick", function()
-        ns.SetCVarOrHold(CVAR, ns.GetCVarDefault(CVAR))
+        ns.SetCVarOrHold(CVAR, ResetValue())
         row.shown = nil
         ns.Sched.NextFrame("options.cameraReset", function() row:Sync() end)
     end)
