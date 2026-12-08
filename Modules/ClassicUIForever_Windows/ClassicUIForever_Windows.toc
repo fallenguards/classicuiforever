@@ -13,6 +13,7 @@ Attach.lua
 QuestTracker.lua
 QuestWatch.lua
 QuestLogShare.lua
+QuestLogAll.lua
 QuestLogWindow.lua
 QuestLogSearch.lua
 QuestLog.lua

@@ -68,12 +68,6 @@ local COUNT_BOX = {
     { key = INPUT, set = "raw", layer = "ARTWORK", coords = { 0, 0.0625, 0, 0.625 }, w = 8, h = 20,
         point = "RIGHT", relPoint = "LEFT", chain = true },
 }
--- All three under the ARTWORK minus icon.
-local ALL_TAB = {
-    { key = "questLogTabLeft", layer = "BACKGROUND", w = 8, h = 32, point = "TOPLEFT", x = -6, y = 8 },
-    { key = "questLogTabMiddle", layer = "BACKGROUND", w = 38, h = 32, point = "LEFT", relPoint = "RIGHT", chain = true },
-    { key = "questLogTabRight", layer = "BACKGROUND", w = 8, h = 32, point = "LEFT", relPoint = "RIGHT", chain = true },
-}
 
 -- Log, watch, roster and money changes refill the window.
 local LOG_EVENTS = { "QUEST_LOG_UPDATE", "QUEST_WATCH_LIST_CHANGED", "UNIT_QUEST_LOG_CHANGED", "GROUP_ROSTER_UPDATE",
@@ -266,9 +260,16 @@ local function UpdateList(fresh)
     ns.SetCollapseIcon(frame.allIcon, frame.allCollapsed)
     local _, numQuests = C_QuestLog.GetNumQuestLogEntries()
     local max = (C_QuestLog.GetMaxNumQuestsCanAccept and C_QuestLog.GetMaxNumQuestsCanAccept()) or MAX_QUESTS or 20
-    -- Era's: the label in the font's gold, the numbers white.
-    frame.count:SetText(string.format("%s: |cffffffff%d/%d|r", QUESTS or "Quests", numQuests or 0, max))
-    frame.countMiddle:SetWidth(math.max(20, frame.count:GetStringWidth()))
+    -- Era's: the label in the font's gold, the numbers white. The fullest log's width is measured once per limit.
+    local form = (QUESTS or "Quests") .. ": |cffffffff%d/%d|r"
+    if frame.countFullOf ~= max then
+        frame.count:SetText(form:format(max, max))
+        frame.countFull, frame.countFullOf = frame.count:GetStringWidth(), max
+    end
+    frame.count:SetText(form:format(numQuests or 0, max))
+    local width = math.max(20, frame.count:GetStringWidth())
+    frame.countMiddle:SetWidth(width)
+    if frame.dual then QL.CountAfterAll(frame.allTab, frame.countRight, frame, width, frame.countFull) end
 end
 
 ----------------------------------------------------------------- detail pane
@@ -323,7 +324,7 @@ function UpdateAll()
     frame.detail:SetShown(not empty)
     frame.detailBar:SetShown(not empty)
     frame.listBar:SetShown(not empty)
-    frame.allTab:SetShown(not empty and not frame.dual)
+    frame.allTab:SetShown(not empty)
     UpdateList(entries)
     UpdateDetail()
 end
@@ -381,31 +382,6 @@ local function AllClick()
         PlaySound(SOUNDKIT.IG_QUEST_LIST_CLOSE)
     end
     UpdateAll()
-end
-
-local function AllTab(parent)
-    local holder = ns.NewFrame("Frame", nil, parent)
-    holder:SetSize(54, 32)
-    holder:SetPoint("TOPLEFT", parent, "TOPLEFT", 70, -48)
-    local button = ns.NewFrame("Button", nil, holder)
-    button:SetSize(40, 22)
-    button:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, -2)
-    ns.DressPieces(button, ALL_TAB)
-    local icon = button:CreateTexture(nil, "ARTWORK")
-    icon:SetSize(16, 16)
-    icon:SetPoint("LEFT", button, "LEFT", 3, 0)
-    icon:SetTexture(ART.MINUS)
-    local glow = button:CreateTexture(nil, "HIGHLIGHT")
-    glow:SetTexture(ART.PLUS_GLOW)
-    glow:SetBlendMode("ADD")
-    glow:SetAllPoints(icon)
-    local text = button:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    text:SetPoint("LEFT", button, "LEFT", 20, 0)
-    text:SetText(ALL or "All")
-    text:SetTextColor(ns.QuestYellow())
-    button:SetScript("OnClick", AllClick)
-    holder.icon = icon
-    return holder
 end
 
 -- Radio-style check beside the All tab (Track Quest, double pane switch).
@@ -516,13 +492,13 @@ function Layout()
     ns.SetPointOnce(frame.title, "TOP", frame, "TOP", 0, dual and -19 or -17)
     ns.SetPointOnce(frame.close, "TOPRIGHT", frame, "TOPRIGHT", dual and QUEST_LOG_DOUBLE_CLOSE_X or QUEST_LOG_CLOSE_X,
         QUEST_LOG_CLOSE_Y)
-    frame.countRight:ClearAllPoints()
+    -- All beside the book in both shapes; the double pane's count box follows it (single: the header's right end).
+    QL.LayAll(frame.allTab, frame, dual)
     if dual then
-        frame.countRight:SetPoint("TOPLEFT", frame, "TOPLEFT", 190, -40)
+        QL.CountAfterAll(frame.allTab, frame.countRight, frame, frame.countMiddle:GetWidth(), frame.countFull)
     else
-        frame.countRight:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -47, -41)
+        ns.SetPointOnce(frame.countRight, "TOPRIGHT", frame, "TOPRIGHT", -47, -41)
     end
-    frame.allTab:SetShown(not dual)
     frame.track:SetShown(not dual)
     -- Switch under Track Quest in the single pane, beside the count in the double.
     frame.dualToggle:SetChecked(dual)
@@ -683,7 +659,7 @@ local function Build()
     if ns.EscDisarmOnClick then ns.EscDisarmOnClick(ns.MapPad(frame.close, frame, CloseLog, "")) end
 
     frame.count, frame.countMiddle, frame.countRight = CountBox(frame)
-    frame.allTab = AllTab(frame)
+    frame.allTab = QL.BuildAll(frame, AllClick)
     frame.allIcon = frame.allTab.icon
     frame.track = RadioCheck(frame, frame.allTab, 17, TRACK_QUEST or "Track Quest")
     frame.track:SetScript("OnClick", TrackClick)

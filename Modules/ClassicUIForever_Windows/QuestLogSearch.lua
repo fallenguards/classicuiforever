@@ -76,6 +76,9 @@ function QL.BuildSearch(host)
     Sync()
 end
 
+-- The header's controls before the box moved (the count box follows All's label): fitted again once they are laid.
+function QL.RefitSearch() ns.Sched.NextFrame("questlog.search", Sync) end
+
 -- The switch and the option answer at once; the window lays its new size first.
 ns.OnToggle(function(key)
     if key == "questLogSearch" or key == "questLogDual" or key == "questLog" then ns.Sched.NextFrame("questlog.search", Sync) end
