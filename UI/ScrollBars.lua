@@ -84,6 +84,37 @@ function ns.KnobOffset(bar, x) knobOffset[bar] = x end
 local knobStays = setmetatable({}, { __mode = "k" })
 function ns.KnobStays(bar) knobStays[bar] = true end
 
+-- A bar laid out by the client before its track has a height keeps a thumb with no rect, and a press on the track
+-- then errs in the client's own code (#341): its layout is asked again once the track has its height, for these many
+-- frames at most, and the knob stays away until the thumb has its rect.
+local MEND_FRAMES = 30
+local mending = setmetatable({}, { __mode = "k" })
+local mends = 0
+local function TopIsNil(thumb) return thumb:GetTop() == nil end
+local function ThumbLost(thumb)
+    local ok, lost = pcall(TopIsNil, thumb)
+    return ok and lost
+end
+local function Mend(bar, track, thumb, Place)
+    if mending[bar] then return end
+    mending[bar] = true
+    mends = mends + 1
+    local key, frames = "scroll.mend" .. mends, 0
+    local function Try()
+        frames = frames + 1
+        -- Its layout writes its pieces: a protected bar's waits a fight out.
+        local held = InCombatLockdown() and bar.IsProtected and bar:IsProtected()
+        if ThumbLost(thumb) and (track:GetHeight() or 0) > 0 and not held then pcall(bar.Update, bar) end
+        if ThumbLost(thumb) and frames < MEND_FRAMES then
+            ns.Sched.NextFrame(key, Try)
+            return
+        end
+        mending[bar] = nil
+        if not ThumbLost(thumb) then Place() end
+    end
+    ns.Sched.NextFrame(key, Try)
+end
+
 -- The client's thumb stretches with the content, so the knob is placed by scroll fraction.
 function ns.ClassicKnob(bar)
     local track = bar.Track
@@ -94,15 +125,22 @@ function ns.ClassicKnob(bar)
     local function Place()
         local pct = bar.fcuiPct or 0
         -- Nothing to scroll: no knob, as the client hides its thumb (the wheel still moves pct), or one held at the top.
+        local can = true
         if bar.HasScrollableExtent then
-            local ok, can = pcall(bar.HasScrollableExtent, bar)
-            if ok and not can then
+            local ok, answer = pcall(bar.HasScrollableExtent, bar)
+            if ok and not answer then
                 if not knobStays[bar] then
                     knob:Hide()
                     return
                 end
-                pct = 0
+                pct, can = 0, false
             end
+        end
+        -- Something to scroll and the client's thumb with no rect: no knob to press until its layout is whole.
+        if can and bar.Update and ThumbLost(thumb) then
+            knob:Hide()
+            Mend(bar, track, thumb, Place)
+            return
         end
         -- The client's track stops 3 px short of its arrows; the old knob ran up to them.
         local reach = knobReach[bar] or bar.fcuiKnobReach or 3
