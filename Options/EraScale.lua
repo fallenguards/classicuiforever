@@ -26,7 +26,7 @@ end
 function ns.ResetToggles(keys)
     local small = ns.db.classicBarSize
     for _, entry in ipairs(ns.TOGGLES) do
-        if not keys or keys[entry[1]] then ns.db[entry[1]] = ns.DB_DEFAULTS[entry[1]] end
+        if (not keys or keys[entry[1]]) and not entry.layout then ns.db[entry[1]] = ns.DB_DEFAULTS[entry[1]] end
     end
     -- Addon buttons' picks of their own go with Addon buttons'.
     if not keys or keys.showMinimapAddonButtons then ns.db.minimapButtonPicks = nil end

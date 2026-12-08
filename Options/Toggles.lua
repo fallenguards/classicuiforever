@@ -135,16 +135,16 @@ ns.TOGGLES = {
     { "bar2Left", L["OPT_bar2Left"], L["OPT_bar2Place_TIP"], parent = "classicBar", radio = "bar2Place", drop = true },
     { "hideStanceBar", L["OPT_hideStanceBar"], L["OPT_hideStanceBar_TIP"], parent = "classicBar", search = "forms auras shapeshift" },
     { "gryphonsOverBars", L["OPT_gryphonsOverBars"], L["OPT_gryphonsOverBars_TIP"], parent = "classicBar", sub = L["SUB_GRYPHONS"] },
-    { "showGryphonLeft", L["OPT_showGryphonLeft"], GRYPHON_TIP, parent = "classicBar", radio = "gryphonLeftShow", drop = true },
-    { "hideGryphonLeft", L["OPT_hideGryphonLeft"], GRYPHON_TIP, parent = "classicBar", radio = "gryphonLeftShow", drop = true },
-    { "showGryphonRight", L["OPT_showGryphonRight"], GRYPHON_TIP, parent = "classicBar", radio = "gryphonRightShow", drop = true },
-    { "hideGryphonRight", L["OPT_hideGryphonRight"], GRYPHON_TIP, parent = "classicBar", radio = "gryphonRightShow", drop = true },
+    { "showGryphonLeft", L["OPT_showGryphonLeft"], GRYPHON_TIP, layout = true, parent = "classicBar", radio = "gryphonLeftShow", drop = true },
+    { "hideGryphonLeft", L["OPT_hideGryphonLeft"], GRYPHON_TIP, layout = true, parent = "classicBar", radio = "gryphonLeftShow", drop = true },
+    { "showGryphonRight", L["OPT_showGryphonRight"], GRYPHON_TIP, layout = true, parent = "classicBar", radio = "gryphonRightShow", drop = true },
+    { "hideGryphonRight", L["OPT_hideGryphonRight"], GRYPHON_TIP, layout = true, parent = "classicBar", radio = "gryphonRightShow", drop = true },
     { "statusBarBacking", L["OPT_statusBarBacking"], L["OPT_statusBarBacking_TIP"], parent = "classicBar", search = "experience rested reputation dark background transparent see-through",
         sub = L["SUB_STATUS_BARS"] },
     { "xpTipRested", L["OPT_xpTipRested"], L["OPT_xpTipRested_TIP"], parent = "classicBar", search = "experience rested tooltip amount" },
-    { "hideLatencyBar", L["OPT_hideLatencyBar"], L["OPT_hideLatencyBar_TIP"], parent = "classicBar" },
+    { "hideLatencyBar", L["OPT_hideLatencyBar"], L["OPT_hideLatencyBar_TIP"], layout = true, parent = "classicBar" },
     { "microTips", L["OPT_microTips"], L["OPT_microTips_TIP"], parent = "classicBar", search = "tooltip", sub = L["SUB_MICRO_MENU"] },
-    { "hideMicroArt", L["OPT_hideMicroArt"], L["OPT_hideMicroArt_TIP"], parent = "classicBar" },
+    { "hideMicroArt", L["OPT_hideMicroArt"], L["OPT_hideMicroArt_TIP"], layout = true, parent = "classicBar" },
     { "hideMicroButtons", L["OPT_hideMicroButtons"], L["OPT_hideMicroButtons_TIP"], search = "micro menu buttons character spellbook talents professions quest guild group finder collections achievements legacy journal housing help" },
     { "hideMicroCharacter", L["OPT_hideMicroCharacter"], L["OPT_hideMicroCharacter_TIP"], parent = "hideMicroButtons", checks = "hideMicroList", drop = true, dropLabel = L["OPT_DROP_BUTTONS"], dropTip = L["OPT_hideMicroButtons_TIP"] },
     { "hideMicroSpellbook", L["OPT_hideMicroSpellbook"], L["OPT_hideMicroSpellbook_TIP"], parent = "hideMicroButtons", checks = "hideMicroList", drop = true },
@@ -220,16 +220,16 @@ ns.TOGGLES = {
     { "bagsFoldAltRight", L["OPT_bagsFoldAltRight"], L["OPT_bagsFold_TIP"], radio = "bagsFold", drop = true },
     { "bagsFoldShiftRight", L["OPT_bagsFoldShiftRight"], L["OPT_bagsFold_TIP"], radio = "bagsFold", drop = true },
     -- The bag bar's own boxes, on the Bags page; Classic bar (Action bars) gates them.
-    { "hideKeyRing", L["OPT_hideKeyRing"], L["OPT_hideKeyRing_TIP"], needs = "classicBar" },
+    { "hideKeyRing", L["OPT_hideKeyRing"], L["OPT_hideKeyRing_TIP"], layout = true, needs = "classicBar" },
     { "keyRingWithBags", L["OPT_keyRingWithBags"], L["OPT_keyRingWithBags_TIP"], needs = "classicBar",
         search = "key ring keys keyring bags lump together" },
-    { "keyRingArtHidden", L["OPT_keyRingArtHidden"], L["OPT_keyRingArtHidden_TIP"], needs = "classicBar",
+    { "keyRingArtHidden", L["OPT_keyRingArtHidden"], L["OPT_keyRingArtHidden_TIP"], layout = true, needs = "classicBar",
         search = "key ring keys keyring art frame" },
     { "eraBagSize", L["OPT_eraBagSize"], L["OPT_eraBagSize_TIP"], needs = "classicBar", search = "bags big large 37" },
     { "reagentBagSlot", L["OPT_reagentBagSlot"], L["OPT_reagentBagSlot_TIP"], needs = "classicBar", radio = "reagentBag",
         drop = true, dropTip = L["OPT_reagentBag_TIP"] },
-    { "hideBagsArt", L["OPT_hideBagsArt"], L["OPT_hideBagsArt_TIP"], needs = "classicBar" },
-    { "bagsTight", L["OPT_bagsTight"], L["OPT_bagsTight_TIP"], parent = "hideBagsArt", search = "bags gap tight together spacing" },
+    { "hideBagsArt", L["OPT_hideBagsArt"], L["OPT_hideBagsArt_TIP"], layout = true, needs = "classicBar" },
+    { "bagsTight", L["OPT_bagsTight"], L["OPT_bagsTight_TIP"], needs = "hideBagsArt", search = "bags gap tight together spacing" },
     { "bagsAboveRow", L["OPT_bagsAboveRow"], L["OPT_bagsAboveRow_TIP"], needs = "classicBar" },
 
     { "unitFrames", L["OPT_unitFrames"], L["OPT_unitFrames_TIP"], group = L["GROUP_UNIT_FRAMES"], module = "UnitFrames" },
@@ -755,4 +755,13 @@ do
             ns.TOGGLE_RADIO[entry[1]] = group
         end
     end
+end
+
+-- layout: an option set in its piece's edit mode box, kept with the edit mode layout and never with a profile
+-- (UI/WindowLayouts.lua; Core/Profiles.lua gives a layout with no picks yet its character's profile's old ones). Each
+-- profile keeps its own for a layout (scope), so characters on two profiles sharing a layout do not take each other's.
+if ns.KeepPerLayout then
+    ns.KeepPerLayout(ns.LayoutOptionKeys(), function(changed, keys)
+        if changed then ns.TogglesChanged(keys) end
+    end, { store = "layoutPicks", first = ns.LayoutPicksStart, worn = ns.LayoutPicksWorn, scope = ns.ProfileName })
 end

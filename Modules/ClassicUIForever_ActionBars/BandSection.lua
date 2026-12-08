@@ -21,7 +21,8 @@ local ELEMENTS = {
 }
 local LATENCY, KEYRING = ELEMENTS[1], ELEMENTS[2]
 
-local function Hidden(el) return ns.db[el.hideKey] == true end
+-- Off the screen now: hidden by its box, and edit mode shut (Band.lua B.PieceOff).
+local function Hidden(el) return B.PieceOff(el.hideKey) end
 local function Moved(el) return ns.ValidPlace(ns.db[el.posKey]) end
 
 -- The key ring on its side (its dialog): off the band it lies flat, as the game's does by a column of bags, its cut of
@@ -103,7 +104,7 @@ local function RefreshDialog()
     -- Its art is the band's while it stands there.
     local artRow = key and (Moved(dialog.el) or Snapped(dialog.el))
     dialog.title:SetText(dialog.el.label)
-    dialog.check:SetChecked(Hidden(dialog.el))
+    dialog.check:SetChecked(ns.db[dialog.el.hideKey] == true)
     dialog.flat:SetShown(key)
     dialog.flat:SetChecked(Flat(dialog.el))
     dialog.art:SetShown(artRow)
@@ -138,10 +139,10 @@ local function Dialog()
     if dialog then return dialog end
     dialog = B.EditDialog("ForeverClassicUISectionDialog", 300, 136)
     dialog.check = DialogCheck(dialog, true, L["BAR_HIDE"], function(self)
+        -- The piece stands on while edit mode is open, its box with it: unticked here again, it stays.
         local key = dialog.el.hideKey
         ns.db[key] = self:GetChecked() and true or false
         ns.ToggleChanged(key)
-        if ns.db[key] then dialog:Hide() end
     end)
     -- The key ring only: on its side off the band, to ride the far end of a column of bags.
     dialog.flat = DialogCheck(dialog.check, false, L["BAR_KEY_RING_FLAT"], function(self)

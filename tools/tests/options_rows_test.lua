@@ -66,6 +66,19 @@ for _, row in ipairs(built.rows) do
         onPage[key] = (onPage[key] or 0) + 1
     end
 end
+-- An option set in its piece's edit mode box (layout) has no row on any page: it goes with the layout, the page with
+-- the profile. What hung on such a row keeps its own.
+local layoutKeys = 0
+for _, entry in ipairs(ns.TOGGLES) do
+    if entry.layout then
+        layoutKeys = layoutKeys + 1
+        Check(not seen[entry[1]] and not seen["also:" .. entry[1]], entry[1] .. " has no row: its edit mode box sets it")
+        Check(not (entry.radio and seen[entry.radio]), entry[1] .. " has no drop down row")
+    end
+end
+Check(layoutKeys >= 9, "the bar pieces' Hide and Hide Bar Art options are marked (" .. layoutKeys .. ")")
+Check(seen.bagsTight and seen["also:bagsTight"] and seen.keyRingWithBags, "Bags close together and Key ring with bags keep their rows")
+
 for _, key in ipairs(windows or {}) do
     if pageOf[key] then
         Check(onPage[key] == 1, key .. " shows once on All windows (" .. tostring(onPage[key]) .. ")")

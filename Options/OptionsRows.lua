@@ -473,15 +473,14 @@ local function SubHead(parent, title)
     return row
 end
 
--- One bar's pairings under it, each the same setting as its own row elsewhere: key, the pairing it needs.
-local ONE_BAR_PAIRS = { { "hideLatencyBar" }, { "keyRingWithBags" }, { "keyRingArtHidden" }, { "hideMicroArt" },
-    { "hideBagsArt" },
-    { "bagsTight", "hideBagsArt" } }
+-- One bar's pairings under it, each the same setting as its own row elsewhere: key, the setting it needs. The pieces'
+-- own Hide and Hide Bar Art are in their edit mode boxes, with the layout.
+local ONE_BAR_PAIRS = { { "keyRingWithBags" }, { "bagsTight", "hideBagsArt" } }
 
 -- A box for a toggle laid in its own place too (also:key): the same setting; a search finds that row, not this one.
 local function AlsoRow(child, key, colW, add, parent)
     for _, entry in ipairs(ns.TOGGLES) do
-        if entry[1] == key then
+        if entry[1] == key and not entry.layout then
             local box = Checkbox(child, key, entry[2], entry[3])
             box.setting, box.key = key, "also:" .. key
             add(box, parent)
@@ -600,7 +599,7 @@ local function Extras(entry, child, colW, add)
     elseif key == "modernPageArrows" then
         add(SubHead(child, L["SUB_ONE_BAR_PAIRS"]), "oneBar")
         for _, pair in ipairs(ONE_BAR_PAIRS) do
-            local box = AlsoRow(child, pair[1], colW, add, pair[2] and "also:" .. pair[2] or "oneBar")
+            local box = AlsoRow(child, pair[1], colW, add, "oneBar")
             if box then box.needs = pair[2] end
         end
     -- The Other page's last row: the camera block after it.
@@ -724,7 +723,8 @@ function O.BuildRows(child, colW)
             page = entry.group
             heads[page] = heads[page] or GroupHead(child, page, colW - 8)
         end
-        if not laid[entry[1]] then
+        -- An option of its piece's edit mode box (layout) has no row: it goes with the layout, this page with the profile.
+        if not laid[entry[1]] and not entry.layout then
             if entry.sub then Head(entry.sub, entry.parent) end
             local dropGroup = entry.checks or entry.radio
             if entry.drop and not dropped[dropGroup] then

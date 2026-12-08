@@ -44,9 +44,10 @@ local function Finish()
 end
 
 local function TurnOff(keys)
+    -- The page's buttons leave the edit mode boxes' options (layout) to their layouts.
     for _, entry in ipairs(ns.TOGGLES) do
         local key = entry[1]
-        if (not keys or keys[key]) and O.InNone(key) then ns.db[key] = false end
+        if (not keys or keys[key]) and not entry.layout and O.InNone(key) then ns.db[key] = false end
     end
     -- A radio pick that is a classic piece: the game's own choice instead.
     for _, key in ipairs(O.NONE_PICKS) do

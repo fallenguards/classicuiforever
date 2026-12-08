@@ -45,11 +45,17 @@ end
 -- Latency and key ring section, cut from the 1.x key ring sheet (Era's, the fifth piece): left post, the window the latency
 -- tube shows through, shared post, key slot, post.
 B.TAIL_WINDOW, B.TAIL_SLOT = 7, 31   -- window's left column, key slot's middle (Era's key ring, eram bar)
+-- A piece hidden by its edit mode box (key: its Hide option). While edit mode is open it stands as if shown, as the
+-- game's own hidden bars do: its box is the one place that brings it back.
+function B.PieceOff(key)
+    return ns.db ~= nil and ns.db[key] == true and not ns.EditMode.Live()
+end
+
 -- Which halves stand on the band: not hidden, not moved off it (BandSection.lua).
 function B.TailParts()
     local db = ns.db
-    local latency = not (db and (db.hideLatencyBar == true or ns.ValidPlace(db.latencyPos)))
-    local key = B.KeyButton() ~= nil and not (db and (db.hideKeyRing == true or ns.ValidPlace(db.keyRingPos)
+    local latency = not (db and (B.PieceOff("hideLatencyBar") or ns.ValidPlace(db.latencyPos)))
+    local key = B.KeyButton() ~= nil and not (db and (B.PieceOff("hideKeyRing") or ns.ValidPlace(db.keyRingPos)
         or B.KeyRingWithBags()))
     return latency, key
 end
@@ -57,7 +63,7 @@ end
 -- by a column's end. Never while hidden: the bags' pick would show it in their row (the flicker on Hide key ring).
 function B.KeyRingWithBags()
     local db, shape = ns.db, B.shape
-    if not (db and shape) or db.hideKeyRing == true or (shape.bags and not B.OneBar()) then return false end
+    if not (db and shape) or B.PieceOff("hideKeyRing") or (shape.bags and not B.OneBar()) then return false end
     if B.BagsMode and B.BagsMode() == "hidden" then return false end
     return db.keyRingWithBags == true
         or (db.keyRingSnap == true and db.keyRingFlat == true and B.BagsColumn() ~= nil)

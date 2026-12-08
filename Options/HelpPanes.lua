@@ -111,9 +111,9 @@ local FAQ = {
         return G("HUD_EDIT_MODE_SETTING_ACTION_BAR_NUM_ICONS"), G("HUD_EDIT_MODE_SETTING_ACTION_BAR_ICON_SIZE"),
             L["OPT_classicBarSize"], Page("GROUP_ACTION_BARS")
     end },
+    -- Its edit mode box's Show pick, kept with the layout.
     { "FAQ_GRYPHONS_Q", "FAQ_GRYPHONS_A", needs = { "classicBar" }, function()
-        return Page("GROUP_ACTION_BARS"), Before(L["OPT_hideGryphonLeft"]), Before(L["OPT_hideGryphonRight"]),
-            After(L["OPT_hideGryphonLeft"])
+        return L["UI_SHOW"], After(L["OPT_hideGryphonLeft"])
     end },
     { "FAQ_XPBAR_Q", "FAQ_XPBAR_A", needs = { "classicBar" }, function() return L["BAR_HIDE_THIS_BAR"] end },
     { "FAQ_MOVE_Q", "FAQ_MOVE_A", anyOf = LOCKED, function() return L["UI_CLASSICUI_FOREVER_WINDOWS"] end },

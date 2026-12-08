@@ -80,12 +80,26 @@ local function Wear(record)
     if W.GameSettled then W.GameSettled() end
 end
 
--- Flat settings a module keeps per layout too (the classic bar's records of where its pieces stand). They stay what the
--- code reads: a layout picked wears its own, a layout left keeps what stood. onWorn: after a layout's values went in.
-local KEPT, wornHooks = {}, {}
-function ns.KeepPerLayout(keys, onWorn)
-    for _, key in ipairs(keys) do KEPT[#KEPT + 1] = key end
-    wornHooks[#wornHooks + 1] = onWorn
+-- Flat settings kept per layout too, in groups (ns.KeepPerLayout): the classic bar's records of where its pieces stand,
+-- and the options set in a piece's edit mode box. They stay what the code reads: a layout picked wears its own, a
+-- layout left keeps what stood.
+local PLACES = { store = "layoutKept", old = "layoutKeptOld", taken = "layoutKeptTaken" }
+local groups = {}
+-- onWorn(changed, keys): after a layout's values went in. spec (default: the places): store, the records' name in the
+-- settings; old and taken, upgraders' one set for the account; first(), a record for a layout with none, or nil;
+-- worn(), after a session's first wear.
+function ns.KeepPerLayout(keys, onWorn, spec)
+    spec = spec or PLACES
+    local group
+    for _, g in ipairs(groups) do
+        if g.spec == spec then group = g end
+    end
+    if not group then
+        group = { keys = {}, hooks = {}, spec = spec }
+        groups[#groups + 1] = group
+    end
+    for _, key in ipairs(keys) do group.keys[#group.keys + 1] = key end
+    group.hooks[#group.hooks + 1] = onWorn
 end
 
 local function CopyValue(value)
@@ -93,6 +107,13 @@ local function CopyValue(value)
     local copy = {}
     for k, item in pairs(value) do copy[k] = item end
     return copy
+end
+
+-- A record's own copy of a set.
+local function CopyKept(from)
+    local record = {}
+    for key, value in pairs(from) do record[key] = CopyValue(value) end
+    return record
 end
 
 local function SameValue(a, b)
@@ -106,73 +127,101 @@ local function SameValue(a, b)
     return true
 end
 
--- A preset has its record here too: these settings are kept without the game's Save.
-local function KeptStore(id, make)
-    local kind, name = id:match("^(%a+):(.*)$")
-    if kind ~= "char" then return make and ns.DbTable("layoutKept") or ns.db.layoutKept, id end
-    if not ns.char then return nil end
-    if make and type(ns.char.layoutKept) ~= "table" then ns.char.layoutKept = {} end
-    return ns.char.layoutKept, name
+-- A group's root tables: the account's, and this character's for its own layouts.
+local function KeptRoots(g, make)
+    local key = g.spec.store
+    if make and ns.char and type(ns.char[key]) ~= "table" then ns.char[key] = {} end
+    return make and ns.DbTable(key) or ns.db[key], ns.char and ns.char[key]
 end
 
-local function KeptOf(id)
-    local store, name = KeptStore(id)
+-- A preset has its record here too: these settings are kept without the game's Save. A group with a scope (the
+-- options: the profile) keeps a set of records under each, so two profiles on one layout each keep their own.
+local function KeptStore(g, id, make)
+    local kind, name = id:match("^(%a+):(.*)$")
+    local account, own = KeptRoots(g, make)
+    local root = account
+    if kind == "char" then root = own else name = id end
+    local scope = g.spec.scope and g.spec.scope()
+    if scope == nil or type(root) ~= "table" then return root, name end
+    if make and type(root[scope]) ~= "table" then root[scope] = {} end
+    return root[scope], name
+end
+
+-- Every table of a group that holds records by layout: its roots, or with a scope each scope's under them.
+local function KeptTables(g)
+    local account, own = KeptRoots(g)
+    local tables = { account = {}, char = {} }
+    for kind, root in pairs({ account = account, char = own }) do
+        if type(root) == "table" then
+            if not g.spec.scope then
+                tables[kind][1] = root
+            else
+                for _, under in pairs(root) do
+                    if type(under) == "table" then tables[kind][#tables[kind] + 1] = under end
+                end
+            end
+        end
+    end
+    return tables
+end
+
+local function KeptOf(g, id)
+    local store, name = KeptStore(g, id)
     local record = type(store) == "table" and store[name]
     return type(record) == "table" and record or nil
 end
 
-local function KeptNow()
+local function KeptNow(g)
     local record = {}
-    for _, key in ipairs(KEPT) do record[key] = CopyValue(ns.db[key]) end
+    for _, key in ipairs(g.keys) do record[key] = CopyValue(ns.db[key]) end
     return record
 end
 
 -- record nil: what stands now.
-local function KeepStood(id, record)
-    local store, name = KeptStore(id, true)
-    if type(store) == "table" then store[name] = record or KeptNow() end
-end
-
-local function DropKept(id)
-    local store, name = KeptStore(id)
-    if type(store) == "table" then store[name] = nil end
+local function KeepStood(g, id, record)
+    local store, name = KeptStore(g, id, true)
+    if type(store) == "table" then store[name] = record or KeptNow(g) end
 end
 
 -- Upgraders from one set for the account: that set, once, into each listed layout without a record (account layouts
 -- and presets once, a character's own on its first login), so nothing moves on the update.
-local function TakeOldKept(ids)
-    if ns.db.layoutKeptOld == nil then ns.db.layoutKeptOld = KeptNow() end
-    local account = not ns.db.layoutKeptTaken
-    local open = { account = account, preset = account, char = ns.char ~= nil and not ns.char.layoutKeptTaken }
+local function TakeOldKept(g, ids)
+    local old, taken = g.spec.old, g.spec.taken
+    if not old then return end
+    if ns.db[old] == nil then ns.db[old] = KeptNow(g) end
+    local account = not ns.db[taken]
+    local open = { account = account, preset = account, char = ns.char ~= nil and not ns.char[taken] }
     for _, id in ipairs(ids) do
-        if open[id:match("^(%a+):")] and not KeptOf(id) then
-            local record = {}
-            for key, value in pairs(ns.db.layoutKeptOld) do record[key] = CopyValue(value) end
-            KeepStood(id, record)
-        end
+        if open[id:match("^(%a+):")] and not KeptOf(g, id) then KeepStood(g, id, CopyKept(ns.db[old])) end
     end
-    ns.db.layoutKeptTaken = true
-    if ns.char then ns.char.layoutKeptTaken = true end
+    ns.db[taken] = true
+    if ns.char then ns.char[taken] = true end
 end
 
--- The layout's own values into the settings; one first seen now takes what stands.
-local function WearKept(id)
-    local record = KeptOf(id)
+-- The layout's own values into the settings. One with no record starts from the group's first() set (the options: what
+-- the layout showed before each kept its own, so a key ring hidden under one layout stays out of a layout picked for
+-- the first time after it); a group with none, from what stands.
+local function WearKept(g, id)
+    local record = KeptOf(g, id)
     if not record then
-        KeepStood(id)
-        record = KeptOf(id) or ns.EMPTY
+        local start = g.spec.first and g.spec.first()
+        KeepStood(g, id, type(start) == "table" and CopyKept(start) or nil)
+        record = KeptOf(g, id) or ns.EMPTY
     end
-    local defaults, changed = ns.DB_DEFAULTS or ns.EMPTY, false
-    for _, key in ipairs(KEPT) do
+    local defaults, changed = ns.DB_DEFAULTS or ns.EMPTY, {}
+    for _, key in ipairs(g.keys) do
         local value = record[key]
         if value == nil then value = defaults[key] end
         if not SameValue(ns.db[key], value) then
             ns.db[key] = CopyValue(value)
-            changed = true
+            changed[#changed + 1] = key
         end
     end
-    if ns.debugSink then ns.Persist(string.format("layout kept: %s worn, %s", id, changed and "changed" or "as it stood")) end
-    for _, hook in ipairs(wornHooks) do hook(changed) end
+    if ns.debugSink then
+        ns.Persist(string.format("layout %s: %s worn, %d changed", g.spec.store, id, #changed))
+    end
+    for _, hook in ipairs(g.hooks) do hook(#changed > 0, changed) end
+    if g.spec.worn then g.spec.worn() end
 end
 
 local function Layouts()
@@ -215,11 +264,28 @@ local function Prune(ids)
             end
         end
     end
-    for id in pairs(ns.db.layoutKept or ns.EMPTY) do
-        if not Has(ids, id) then ns.db.layoutKept[id] = nil end
+    for _, g in ipairs(groups) do
+        local tables = KeptTables(g)
+        for _, records in ipairs(tables.account) do
+            for id in pairs(records) do
+                if not Has(ids, id) then records[id] = nil end
+            end
+        end
+        for _, records in ipairs(tables.char) do
+            for name in pairs(records) do
+                if not Has(ids, "char:" .. name) then records[name] = nil end
+            end
+        end
     end
-    for name in pairs(ns.char and ns.char.layoutKept or ns.EMPTY) do
-        if not Has(ids, "char:" .. name) then ns.char.layoutKept[name] = nil end
+end
+
+-- A renamed layout's records under its new name, in every scope of the group.
+local function RenameKept(g, from, to)
+    local kind, was = from:match("^(%a+):(.*)$")
+    local now = to:match("^%a+:(.*)$")
+    for _, records in ipairs(KeptTables(g)[kind == "char" and "char" or "account"]) do
+        local old, new = kind == "char" and was or from, kind == "char" and now or to
+        if type(records[old]) == "table" then records[new], records[old] = records[old], nil end
     end
 end
 
@@ -261,20 +327,18 @@ local function Sync()
         if from then
             Put(to, Get(from))
             Put(from, nil)
-            if KeptOf(from) then
-                KeepStood(to, KeptOf(from))
-                DropKept(from)
-            end
+            for _, g in ipairs(groups) do RenameKept(g, from, to) end
             if current == from then current = to end
         end
     end
-    local kept = #KEPT > 0
     if known and (editing or left) then
         -- A layout just made (new, a copy, the one Save asks for on a preset) takes what stood as it was made.
         for i = 1, #ids do
             local made = ids[i]
             if made ~= "" and not Has(known, made) then
-                if kept and not KeptOf(made) then KeepStood(made) end
+                for _, g in ipairs(groups) do
+                    if not KeptOf(g, made) then KeepStood(g, made) end
+                end
                 if not Get(made) and Put(made, left or Live()) then
                     carry = nil
                     if ns.debugSink then ns.Persist("layout spots: " .. made .. " made, takes what stood") end
@@ -283,10 +347,12 @@ local function Sync()
         end
     end
     TakeOldPlaces(ids)
-    if kept then TakeOldKept(ids) end
-    if kept and id ~= current then
-        if current then KeepStood(current) end
-        WearKept(id)
+    for _, g in ipairs(groups) do
+        TakeOldKept(g, ids)
+        if id ~= current then
+            if current then KeepStood(g, current) end
+            WearKept(g, id)
+        end
     end
     if id ~= current then
         local record = Get(id)
@@ -308,10 +374,42 @@ W.SyncLayoutSpots = Sync
 -- The session's last layout keeps what stood: the next character may log in on another. Not while the addon hands
 -- the interface back (it switches layouts and resets the settings in that press).
 ns.EventFrame("PLAYER_LOGOUT", function()
-    if not current or #KEPT == 0 or not ns.db or ns.handingBack then return end
+    if not current or not ns.db or ns.handingBack then return end
     if ns.BeingTurnedOff and ns.BeingTurnedOff() then return end
-    if IdOf(ns.ActiveLayoutInfo()) == current then KeepStood(current) end
+    if IdOf(ns.ActiveLayoutInfo()) ~= current then return end
+    for _, g in ipairs(groups) do KeepStood(g, current) end
 end)
+
+-- A scope about to change (this character switched to another profile): the layout in use keeps what stands under the
+-- old one, change() makes the switch, and the layout's record under the new one is worn.
+function ns.LayoutScopeChange(change)
+    for _, g in ipairs(groups) do
+        if g.spec.scope and current then KeepStood(g, current) end
+    end
+    change()
+    for _, g in ipairs(groups) do
+        if g.spec.scope and current then WearKept(g, current) end
+    end
+end
+
+-- A scope renamed (to), copied (to, keep) or gone (no to): its records go with it, the account's and this character's.
+function ns.LayoutScopeMoved(from, to, keep)
+    for _, g in ipairs(groups) do
+        local account, own = KeptRoots(g)
+        for _, root in pairs(g.spec.scope and { account = account, char = own } or ns.EMPTY) do
+            local records = type(root) == "table" and root[from]
+            if type(records) == "table" then
+                if to and keep then
+                    root[to] = {}
+                    for id, record in pairs(records) do root[to][id] = CopyKept(record) end
+                elseif to then
+                    root[to] = records
+                end
+                if not keep then root[from] = nil end
+            end
+        end
+    end
+end
 
 -- The game's Save pressed: the active layout takes what stands. False on a preset, which the game cannot save: it asks
 -- for a new layout, and that one takes the places as it is made.

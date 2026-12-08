@@ -21,9 +21,12 @@ CharacterReagentBag0Slot = Stub()
 -- Other addon helpers the band files touch at load: callable, indexable, doing nothing.
 local Loose = {}
 setmetatable(Loose, { __index = function() return Loose end, __call = function() return Loose end })
+-- Edit mode shut for the plans below; open, a hidden piece stands in its slot (the last cases).
+local editing = false
 local ns = setmetatable({
     L = setmetatable({}, { __index = function(_, k) return k end }),
     ValidPlace = function(p) return type(p) == "table" and p.point ~= nil end,
+    EditMode = { Live = function() return editing end },
     db = {},
 }, { __index = function() return Loose end })
 for _, file in ipairs({ "Modules/ClassicUIForever_ActionBars/Band.lua", "Modules/ClassicUIForever_ActionBars/BandShape.lua" }) do
@@ -171,6 +174,31 @@ cases = cases + 1
 if not (#whole == 2 and whole[1][4] == whole[2][3]) then
     failures = failures + 1
     print("FAIL the whole third sheet breaks before its end")
+end
+
+-- A piece hidden by its edit mode box stands in its slot while edit mode is open: its box is the one place that brings
+-- it back (the Hide rows left the options page). Shut again, it is off.
+B.KeyButton = function() return keyRingStub end
+ns.db.oneBar, ns.db.keyRingWithBags, ns.db.latencyPos, ns.db.keyRingPos = false, false, nil, nil
+ns.db.hideLatencyBar, ns.db.hideKeyRing = true, true
+local function Tail()
+    local latency, key = B.TailParts()
+    return (latency and "latency" or "-") .. " " .. (key and "key" or "-")
+end
+for _, case in ipairs({ { false, "- -" }, { true, "latency key" }, { false, "- -" } }) do
+    editing = case[1]
+    cases = cases + 1
+    if Tail() ~= case[2] or B.PieceOff("hideKeyRing") == case[1] then
+        failures = failures + 1
+        print(string.format("FAIL both hidden, edit mode %s: on the band %s, wanted %s", case[1] and "open" or "shut", Tail(), case[2]))
+    end
+end
+editing = false
+ns.db.hideLatencyBar, ns.db.hideKeyRing = false, false
+cases = cases + 1
+if Tail() ~= "latency key" then
+    failures = failures + 1
+    print("FAIL neither hidden, edit mode shut: on the band " .. Tail())
 end
 
 print(string.format("band plan: %d cases, %d failures", cases, failures))
