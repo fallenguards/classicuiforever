@@ -102,6 +102,17 @@ function ns.MicroTouched()
     ns.microDirty = true
 end
 
+-- The bar's records of where its pieces stand, one set per edit mode layout (UI/WindowLayouts.lua), as the game keeps
+-- its own pieces. A layout picked wears its own: a move noted for Revert All belonged to the layout left.
+local PER_LAYOUT = { "microPos", "bagsHeld", "bagsFirst", "bagsSnapScale", "keyRingPos", "keyRingSnap", "keyRingFlat",
+    "latencyPos", "barDragged" }
+if ns.KeepPerLayout then
+    ns.KeepPerLayout(PER_LAYOUT, function(changed)
+        ns.microDirty, ns.microBefore = false, nil
+        if changed then ns.QueueBars() end
+    end)
+end
+
 local function MicroUserScale()
     local value = tonumber(ns.db and ns.db.microScale) or 1
     return math.max(0.5, math.min(2, value))
