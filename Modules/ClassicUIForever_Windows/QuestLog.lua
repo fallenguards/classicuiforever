@@ -26,13 +26,45 @@ local function BindClick(_, _, down)
     if not down and QL.active then ns.ToggleQuestLog() end
 end
 
+-- Quest clicks open the map (the option): a quest's name clicked in a tracker is left to the map.
+local function WantsMap() return ns.db ~= nil and ns.db.questClickMap == true end
+
 -- After the game opened the map at a quest: hide the map, never toggle it, and show the quest in ours.
 local function QuestDetailsOpened(questID)
-    if not QL.active then return end
+    if not QL.active or WantsMap() then return end
     -- The combined map up: picked in its own list, the map stays.
     if ns.QuestMapList and ns.QuestMapList.Take(questID) then return end
     if WorldMapFrame and WorldMapFrame:IsShown() then ns.HidePanel(WorldMapFrame) end
     ns.ShowQuestLog(questID)
+end
+
+-- Another addon's tracker may open a quest with no call to the function above: it picks the quest and asks the client
+-- for its map. A map opened this soon after a quest was picked counts as that quest's, so every tracker opens alike.
+local PICK_WINDOW = 0.3
+local picked, pickedAt, ownPick
+local function QuestPicked(questID)
+    if not ownPick then picked, pickedAt = questID, GetTime() end
+end
+local function MapOpened()
+    local questID = picked
+    picked = nil
+    if type(questID) ~= "number" or questID <= 0 or GetTime() - pickedAt > PICK_WINDOW then return end
+    QuestDetailsOpened(questID)
+    -- Our log picks the quest too: that pick is no tracker's.
+    picked = nil
+end
+
+-- A quest's name clicked in a list of ours: our log, or its map with the option or with our log off. The map as the
+-- client opens it: the quest picked and its map asked of the client, whose own code then keeps the map's state.
+function ns.OpenQuest(questID)
+    if QL.active and not WantsMap() then return ns.ShowQuestLog(questID) end
+    if InCombatLockdown() then return ns.SayNotInCombat() end
+    ownPick = true
+    C_QuestLog.SetSelectedQuest(questID)
+    ownPick = false
+    local mapID = GetQuestUiMapID and GetQuestUiMapID(questID)
+    if type(mapID) ~= "number" or mapID <= 0 then mapID = C_Map.GetBestMapForUnit("player") end
+    if mapID and C_Map.OpenWorldMap then C_Map.OpenWorldMap(mapID) end
 end
 
 -- Inside the client's click pass: add no work.
@@ -82,6 +114,7 @@ local function Init()
     end
     -- Callers outside those trackers: another addon's tracker finds no classic log of its own and opens the map's.
     ns.HookGlobal("QuestMapFrame_OpenToQuestDetails", QuestDetailsOpened)
+    if ns.HookGlobal("OpenWorldMap", MapOpened) then ns.HookMethod(C_QuestLog, "SetSelectedQuest", QuestPicked) end
     -- Escape is handled in QuestLogWindow's Build.
     ns.CloseWithGameMenu(QL.Frame, ns.HideQuestLog)
 end

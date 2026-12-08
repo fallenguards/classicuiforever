@@ -325,6 +325,7 @@ ns.DB_DEFAULTS = {
     questLog = true,
     questLogDual = true,
     questLogSearch = true,
+    questClickMap = false,
     unitFramePlayer = true,
     unitFrameTarget = true,
     unitFrameFocus = true,

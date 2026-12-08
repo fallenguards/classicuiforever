@@ -82,7 +82,8 @@ local function Menu()
     return menu
 end
 
--- Left: the quest in our quest log; with the watch modifier (shift), no longer watched, as in Era's log. Right: its menu.
+-- Left: the quest in our quest log, or on the map with Quest clicks open the map or with our log off; with the watch
+-- modifier (shift), no longer watched, as in Era's log. Right: its menu.
 local function TitleClick(hit, button)
     if button == "RightButton" then
         Menu():Follow(home)
@@ -90,7 +91,7 @@ local function TitleClick(hit, button)
     elseif IsModifiedClick("QUESTWATCHTOGGLE") then
         ns.QL.SetWatched(hit.questID, false)
     else
-        ns.ShowQuestLog(hit.questID)
+        ns.OpenQuest(hit.questID)
     end
 end
 
