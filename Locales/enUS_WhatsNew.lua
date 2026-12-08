@@ -2,6 +2,14 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN106_1_TITLE"] = "Quest clicks"
+L["WN106_1_TEXT"] = "A click on a quest's name in any quest tracker now opens the quest log. To open the world map at the quest instead, turn on \"Quest clicks open the map\" in the options (/fcui), on the Quests page. It is off by default."
+L["WN106_2_TITLE"] = "Edit Mode layouts"
+L["WN106_2_TEXT"] = "The micro menu, bags, key ring, and latency bar keep their place for each Edit Mode layout. Hiding the gryphons, the key ring, the latency bar, or a piece's bar art is now done in that piece's Edit Mode box, for each layout and profile, and no longer on the options page."
+L["WN106_3_TITLE"] = "Quest log"
+L["WN106_3_TEXT"] = "The double pane quest log now has the \"All\" tab, which folds or unfolds every zone at once."
+L["WN106_4_TITLE"] = "Fixes"
+L["WN106_4_TEXT"] = "In an addon that gathers minimap buttons, the ClassicUI Forever button's gryphon fills its ring as on the minimap. A click on the scroll knob of the group finder's activity list no longer raises an error."
 L["WN105_1_TITLE"] = "Transmogrify tab"
 L["WN105_1_TEXT"] = "The spellbook has a \"Transmogrify\" tab that lists your outfits. Click one to wear it, or drag it to an action bar. \"Transmogrify tab\" in the options hides it."
 L["WN105_2_TITLE"] = "In a fight"

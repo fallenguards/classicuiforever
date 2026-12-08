@@ -3,6 +3,14 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN106_1_TITLE"] = "Clics en misiones"
+L["WN106_1_TEXT"] = "Un clic en el nombre de una misión en cualquier seguimiento de misiones abre ahora el registro de misiones. Para abrir el mapa del mundo en la misión, activa \"Los clics en misiones abren el mapa\" en las opciones (/fcui), en la página Misiones. Está desactivado por defecto."
+L["WN106_2_TITLE"] = "Diseños del modo de edición"
+L["WN106_2_TEXT"] = "El micromenú, las bolsas, el llavero y la barra de latencia conservan su sitio en cada diseño del modo de edición. Ocultar los grifos, el llavero, la barra de latencia o el arte de barra de una pieza se hace ahora en el cuadro de esa pieza en el modo de edición, para cada diseño y perfil, y ya no en la página de opciones."
+L["WN106_3_TITLE"] = "Registro de misiones"
+L["WN106_3_TEXT"] = "El registro de misiones de doble panel tiene ahora la pestaña que pliega o despliega todas las zonas a la vez."
+L["WN106_4_TITLE"] = "Correcciones"
+L["WN106_4_TEXT"] = "En un addon que reúne los botones del minimapa, el grifo del botón de ClassicUI Forever llena su anillo como en el minimapa. Un clic en el deslizador de la lista de actividades del buscador de grupos ya no produce un error."
 L["WN105_1_TITLE"] = "Pestaña de transfiguración"
 L["WN105_1_TEXT"] = "El libro de hechizos tiene una pestaña lateral con tus conjuntos de transfiguración. Haz clic en uno para llevarlo o arrástralo a una barra de acción. \"Pestaña de transfiguración\" en las opciones la oculta."
 L["WN105_2_TITLE"] = "En combate"

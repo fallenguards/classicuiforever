@@ -3,6 +3,14 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN106_1_TITLE"] = "Questklicks"
+L["WN106_1_TEXT"] = "Ein Klick auf einen Questnamen in einer Questverfolgung öffnet jetzt das Questlog. Um stattdessen die Weltkarte bei der Quest zu öffnen, schalte \"Questklicks öffnen die Karte\" in den Optionen (/fcui) auf der Seite Quests ein. Standardmäßig ist es aus."
+L["WN106_2_TITLE"] = "Layouts des Bearbeitungsmodus"
+L["WN106_2_TEXT"] = "Mikromenü, Taschen, Schlüsselbund und Latenzleiste behalten ihren Platz für jedes Layout des Bearbeitungsmodus. Die Greifen, den Schlüsselbund, die Latenzleiste oder die Leistengrafik eines Teils blendest du jetzt in dessen Feld im Bearbeitungsmodus aus, für jedes Layout und Profil, und nicht mehr auf der Optionsseite."
+L["WN106_3_TITLE"] = "Questlog"
+L["WN106_3_TEXT"] = "Das Questlog in doppelter Ansicht hat jetzt den Reiter, der alle Zonen auf einmal ein- oder ausklappt."
+L["WN106_4_TITLE"] = "Korrekturen"
+L["WN106_4_TEXT"] = "In einem Addon, das Minikartenknöpfe sammelt, füllt der Greif des Knopfs von ClassicUI Forever seinen Ring wie auf der Minikarte. Ein Klick auf den Schieber der Aktivitätenliste der Gruppensuche löst keinen Fehler mehr aus."
 L["WN105_1_TITLE"] = "Transmogrifizieren-Reiter"
 L["WN105_1_TEXT"] = "Das Zauberbuch hat einen seitlichen Reiter, der deine Transmog-Outfits auflistet. Klick eines an, um es zu tragen, oder zieh es auf eine Aktionsleiste. \"Transmogrifizieren-Reiter\" in den Optionen blendet ihn aus."
 L["WN105_2_TITLE"] = "Im Kampf"

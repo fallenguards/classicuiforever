@@ -3,6 +3,14 @@ if ns.LOCALE ~= "frFR" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/frFR.lua.
+L["WN106_1_TITLE"] = "Clics sur les quêtes"
+L["WN106_1_TEXT"] = "Un clic sur le nom d'une quête dans n'importe quel suivi de quêtes ouvre désormais le journal de quêtes. Pour ouvrir la carte du monde sur la quête, activez \"Les clics sur les quêtes ouvrent la carte\" dans les options (/fcui), à la page Quêtes. C'est désactivé par défaut."
+L["WN106_2_TITLE"] = "Dispositions du mode Édition"
+L["WN106_2_TEXT"] = "Le micro-menu, les sacs, le trousseau et la barre de latence gardent leur place pour chaque disposition du mode Édition. Masquer les griffons, le trousseau, la barre de latence ou les graphismes de barre d'un élément se fait désormais dans la boîte de cet élément en mode Édition, pour chaque disposition et profil, et plus sur la page des options."
+L["WN106_3_TITLE"] = "Journal de quêtes"
+L["WN106_3_TEXT"] = "Le journal de quêtes à double volet a désormais l'onglet qui replie ou déplie toutes les zones d'un coup."
+L["WN106_4_TITLE"] = "Corrections"
+L["WN106_4_TEXT"] = "Dans un addon qui regroupe les boutons de la minicarte, le griffon du bouton de ClassicUI Forever remplit son anneau comme sur la minicarte. Un clic sur le curseur de la liste d'activités de la recherche de groupe ne provoque plus d'erreur."
 L["WN105_1_TITLE"] = "Onglet Transmogrification"
 L["WN105_1_TEXT"] = "Le grimoire a un onglet latéral qui liste vos tenues de transmogrification. Cliquez sur une tenue pour la porter, ou faites-la glisser sur une barre d'action. \"Onglet Transmogrification\" dans les options le masque."
 L["WN105_2_TITLE"] = "En combat"

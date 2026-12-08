@@ -2,6 +2,23 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.69.0] - 2026-12-08
+
+### Added
+- "Quest clicks open the map" on the Quests page of the options, off by default. Turn it on and a click on a quest's name in a quest tracker opens the world map at that quest instead of the quest log.
+- The double pane quest log has the "All" tab, which folds or unfolds every zone at once.
+
+### Changed
+- The micro menu, bags, key ring, and latency bar keep their place for each Edit Mode layout. A piece moved under one layout showed moved under every layout.
+- Hiding the gryphons, the key ring, the latency bar, or a piece's bar art is done in that piece's Edit Mode box, for each Edit Mode layout and each profile. Those checkboxes left the options page.
+- The custom theme's drop-down of parts is labeled "Themed parts".
+
+### Fixed
+- A click on a quest's name in a quest tracker opens the quest log every time. Another addon's tracker opened the map for some quests.
+- With "Quest log" turned off, a click on a quest's name in "Objective tracker: Classic Era watch" opens the map. It did nothing.
+- In an addon that gathers minimap buttons, the ClassicUI Forever button's gryphon fills its ring as on the minimap. It showed small and low there.
+- A click on the scroll knob of the group finder's activity list no longer raises an error.
+
 ## [0.68.0] - 2026-12-07
 
 ### Added

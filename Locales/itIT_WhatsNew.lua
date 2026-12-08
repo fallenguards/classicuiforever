@@ -3,6 +3,14 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN106_1_TITLE"] = "Clic sulle missioni"
+L["WN106_1_TEXT"] = "Un clic sul nome di una missione in qualsiasi tracciamento delle missioni apre ora il registro delle missioni. Per aprire la mappa del mondo sulla missione, attiva \"I clic sulle missioni aprono la mappa\" nelle opzioni (/fcui), nella pagina Missioni. È disattivato per impostazione predefinita."
+L["WN106_2_TITLE"] = "Layout della modalità Modifica"
+L["WN106_2_TEXT"] = "Il micromenu, le borse, il portachiavi e la barra della latenza mantengono il loro posto per ogni layout della modalità Modifica. Nascondere i grifoni, il portachiavi, la barra della latenza o la grafica di barra di un elemento si fa ora nel riquadro di quell'elemento in modalità Modifica, per ogni layout e profilo, e non più nella pagina delle opzioni."
+L["WN106_3_TITLE"] = "Registro delle missioni"
+L["WN106_3_TEXT"] = "Il registro delle missioni a doppio riquadro ha ora la scheda che comprime o espande tutte le zone in una volta."
+L["WN106_4_TITLE"] = "Correzioni"
+L["WN106_4_TEXT"] = "In un addon che raccoglie i pulsanti della minimappa, il grifone del pulsante di ClassicUI Forever riempie il suo anello come sulla minimappa. Un clic sul cursore dell'elenco delle attività della ricerca gruppi non genera più un errore."
 L["WN105_1_TITLE"] = "Scheda Trasmogrificazione"
 L["WN105_1_TEXT"] = "Il libro degli incantesimi ha una scheda laterale con i tuoi completi di trasmogrificazione. Fai clic su uno per indossarlo o trascinalo su una barra delle azioni. \"Scheda Trasmogrificazione\" nelle opzioni la nasconde."
 L["WN105_2_TITLE"] = "In combattimento"
