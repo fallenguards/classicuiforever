@@ -271,6 +271,36 @@ local function UnKeyText(button)
     keySize[key] = nil
 end
 
+-- The macro name as Classic Era draws it: 10 high on its 36 px button, in a box as wide as the button. The client's
+-- button is 45 with the name still 10 high and 36 wide, so the name is grown with the slot as the key text is.
+local nameBase = setmetatable({}, { __mode = "k" })
+local nameSize = setmetatable({}, { __mode = "k" })
+
+local function NameText(button, s)
+    local name = button.Name
+    if not name then return end
+    if not nameBase[name] then
+        local file, height, flags = name:GetFont()
+        if not file then return end
+        nameBase[name] = { file, height, flags or "", name:GetWidth(), name:GetHeight() }
+    end
+    local base = nameBase[name]
+    local size = base[2] * s
+    if nameSize[name] == size then return end
+    name:SetFont(base[1], size, base[3])
+    name:SetSize(base[4] * s, base[5] * s)
+    nameSize[name] = size
+end
+
+local function UnNameText(button)
+    local name = button.Name
+    local base = name and nameBase[name]
+    if not (base and nameSize[name]) then return end
+    name:SetFont(base[1], base[2], base[3])
+    name:SetSize(base[4], base[5])
+    nameSize[name] = nil
+end
+
 local function Skin(button)
     if not button then return end
     local band = walkBand
@@ -290,6 +320,7 @@ local function Skin(button)
     -- Hide key text (option): alpha, which the client's own Show and Hide of the text never reset.
     if button.HotKey then ns.SetAlphaIf(button.HotKey, ns.db.hideKeyText and 0 or 1) end
     KeyText(button, s)
+    NameText(button, s)
     local pushed = ns.SetButtonTex(button, "Pushed", "slotPushed")
     if pushed then
         Centered(pushed, slot)
@@ -357,6 +388,7 @@ local function Unskin(button)
     for _, strip in ipairs(borders[button] or ns.EMPTY) do strip:Hide() end
     if button.HotKey then button.HotKey:SetAlpha(1) end
     UnKeyText(button)
+    UnNameText(button)
     UnfitSlot(button)
     button.fcuiBand = nil
     if button.SlotArt then

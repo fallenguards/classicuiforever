@@ -54,7 +54,7 @@ local env = setmetatable({
             end
         end,
     },
-    borders = {}, UnKeyText = function() end, UnfitSlot = function() end,
+    borders = {}, UnKeyText = function() end, UnNameText = function() end, UnfitSlot = function() end,
     COOLDOWNS = { "cooldown" }, COOLDOWN_INSET = 3,
     NORMAL_PUSHED = {}, HIGHLIGHT_CHECKED = { "Highlight", "Checked" }, ToCorner = function() end,
 }, { __index = _G })
