@@ -437,6 +437,7 @@ ns.DB_DEFAULTS = {
     groupFinder = true,
     spellBookSearch = true,
     trainingOwnWindow = false,
+    attOwnWindow = false,
     welcomed = false,
     whatsNewSeen = 0,
     whatsNewFrom = 0,

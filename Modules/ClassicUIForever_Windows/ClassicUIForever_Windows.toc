@@ -75,6 +75,7 @@ ProfessionsBookFrame.lua
 ProfessionsFootTabs.lua
 ProfessionsTraining.lua
 ProfessionsSideTabs.lua
+ProfessionsAtt.lua
 ProfessionsWindow.lua
 ProfessionsBookRetail.lua
 TradeSkillExtras.lua

@@ -541,6 +541,8 @@ ns.TOGGLES = {
         radio = "professionTabsShow", drop = true, search = "tabs always side" },
     { "professionTabsHidden", L["OPT_professionTabsHidden"], L["OPT_professionTabsHidden_TIP"], parent = "professionsBook",
         radio = "professionTabsShow", drop = true, search = "tabs hidden never side" },
+    { "attOwnWindow", L["OPT_attOwnWindow"], L["OPT_attOwnWindow_TIP"], parent = "professionsBook", hideIf = OnRetail,
+        search = "allthethings att collection list own window separate beside page side tab" },
     { "tradeSkill", L["OPT_tradeSkill"], L["OPT_tradeSkill_TIP"] },
     { "tradeSkillSearch", L["OPT_tradeSkillSearch"], L["OPT_tradeSkillSearch_TIP"], parent = "tradeSkill" },
     { "tradeSkillByDifficulty", L["OPT_tradeSkillByDifficulty"], L["OPT_tradeSkillByDifficulty_TIP"], parent = "tradeSkill",

@@ -87,9 +87,10 @@ end
 local function CheckSideTabs()
     if not faceTab then return end
     local up = TrainingListUp()
-    faceTab:SetChecked(not up)
+    faceTab:SetChecked(not (up or (T.AttPageUp and T.AttPageUp())))
     trainTab:SetChecked(up)
 end
+T.CheckSideTabs = CheckSideTabs
 
 -- The face under the list: the book's page, else the open profession's crafting page (ours or the game's).
 local function CraftFace(frame, page)
@@ -125,11 +126,17 @@ local function OpenTraining()
         CheckSideTabs()
         return
     end
+    if T.CloseAttPage then T.CloseAttPage() end
     if not TrainingListUp() then Press("WhatsTrainingCraftingTab") end
     CheckSideTabs()
 end
 local function CloseTraining()
     if TrainingListUp() then Press("WhatsTrainingCraftingReturnTab") end
+    CheckSideTabs()
+end
+local function BackToFace()
+    CloseTraining()
+    if T.CloseAttPage then T.CloseAttPage() end
     CheckSideTabs()
 end
 
@@ -157,7 +164,7 @@ end
 
 -- Ours for the side tabs' pass: the face tab and What's Training's, nil before they are made; the list's state and its
 -- close (a side tab pressed while the list is up turns back to its face).
-function T.TrainingSideTabs() return faceTab, trainTab end
+function T.TrainingSideTabs() return faceTab, trainTab, T.AttTab and T.AttTab() or nil end
 T.TrainingListUp = TrainingListUp
 T.CloseTraining = CloseTraining
 
@@ -177,23 +184,27 @@ local function TrainingStandsDown(frame, page)
         if list:IsShown() then FitTraining(list) end
         ns.TrainingPageLook(list, TrainingOurs())
     end
-    if not (_G.WhatsTrainingCraftingTab and ns.NewSideTab and TrainingOurs()) then
+    local training = _G.WhatsTrainingCraftingTab ~= nil and TrainingOurs()
+    -- AllTheThings' list: for the open profession only (Skills/ProfessionsAtt.lua).
+    local att = T.AttOurs and T.AttOurs(frame) and CraftFace(frame, page)
+    if not (ns.NewSideTab and (training or att)) then
         if faceTab then
             faceTab:Hide()
             trainTab:Hide()
         end
+        if T.AttSideTab then T.AttSideTab(frame, nil, false) end
         return
     end
     -- On the window itself, not a face's page: they stay as the faces turn under the list.
     if not faceTab then
         faceTab = ns.NewSideTab(frame, 1, nil)
-        faceTab:SetScript("OnClick", CloseTraining)
+        faceTab:SetScript("OnClick", BackToFace)
         trainTab = ns.NewSideTab(frame, 2, faceTab)
         trainTab.tooltip = L["SPELL_WHAT_CAN_I_TRAIN"]
         trainTab:SetScript("OnClick", OpenTraining)
     end
     WearFace(frame, page)
-    ns.WearTrainingIcon(trainTab, true)
+    if training then ns.WearTrainingIcon(trainTab, true) end
     PlaceSideTabs(frame, page)
     CheckSideTabs()
     -- Over the Era art frames, children of the window too; the toplevel window's raise re-levels, so each pass.
@@ -202,7 +213,8 @@ local function TrainingStandsDown(frame, page)
     ns.SetLevelIf(trainTab, level)
     local up = page:IsShown() or CraftFace(frame, page)
     SetShownIf(faceTab, up and not SideTabsUp())
-    SetShownIf(trainTab, up)
+    SetShownIf(trainTab, up and training)
+    if T.AttSideTab then T.AttSideTab(frame, trainTab, att, training, level) end
 end
 
 -- The game's controller footer under the foot tabs, not over them (widget calls only: its fields stay the game's).

@@ -68,6 +68,8 @@ rawset(ns, "L", setmetatable({}, { __index = function(_, k) return k end }))
 rawset(T, "Page", function() return page end)
 rawset(T, "Host", function() return window end)
 rawset(T, "BookW", function() return 339 end)
+-- No AllTheThings here (tools/tests/att_prof_tab_test.lua has it).
+for _, key in ipairs({ "AttOurs", "AttSideTab", "AttTab", "AttPageUp", "CloseAttPage" }) do rawset(T, key, false) end
 rawset(ns, "OnForever", function() return true end)
 rawset(ns, "ModuleInForce", function() return true end)
 rawset(ns, "SpellBookActive", function() return true end)

@@ -53,9 +53,10 @@ end
 -- Ours with them (the face tab and What's Training's), made by Skills/ProfessionsFootTabs.lua.
 local function EachOurs(fn, a)
     if not T.TrainingSideTabs then return end
-    local face, train = T.TrainingSideTabs()
+    local face, train, att = T.TrainingSideTabs()
     if face then fn(face, a) end
     if train then fn(train, a) end
+    if att then fn(att, a) end
 end
 
 -- The option's three picks: shown on hover, always (professionTabs), or never (no mouse either, out of combat).
@@ -110,9 +111,11 @@ local function Adopt(frame)
     for _, tab in ipairs(ns.AdoptedSideTabs(frame)) do adopted[tab] = true end
 end
 
--- A side tab pressed with What's Training's list up turns back to that tab's face, as our face tab did.
+-- A side tab pressed with a list over the window (What's Training's, AllTheThings' page) turns back to that tab's face,
+-- as our face tab did.
 local function ListBack()
     if T.TrainingListUp and T.TrainingListUp() then ns.Sched.NextFrame("prof.sideTabBack", T.CloseTraining) end
+    if T.AttPageUp and T.AttPageUp() then ns.Sched.NextFrame("prof.sideTabBackAtt", T.CloseAttPage) end
 end
 local function HookBack(tab)
     if tab then ns.HookScriptOnce(tab, "OnMouseUp", ListBack, "profSideTabBack") end

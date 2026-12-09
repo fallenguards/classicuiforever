@@ -78,6 +78,8 @@ end
 local function HideFloors()
     for _, floor in pairs(floors) do floor:Hide() end
 end
+-- AllTheThings' page lies on the same marble (Skills/ProfessionsAtt.lua).
+T.ListFloor, T.HideListFloors = Floor, HideFloors
 
 -- The list's heights: a recipe line, a heading, a profession header folded.
 local function Extent(index, node)
@@ -228,6 +230,37 @@ end
 local function FadeIn() Fade(true) end
 local function FadeOut() Fade(false) end
 
+-- Its Filter (its own button, 108 x 18 on the game's newer art) as our Era drop downs (skill era-dropdown): Era's 24
+-- high, the small white label; the helper sets the box, arrow and label spot.
+local ERA_DROPDOWN_H = 24
+local function DressFilter(button)
+    local text = button.Text
+    local height, font = button:GetHeight(), text and text:GetFontObject()
+    button:SetHeight(ERA_DROPDOWN_H)
+    if text then
+        text:SetFontObject("GameFontHighlightSmall")
+        text:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB())
+    end
+    ns.EraDropdownArt(button)
+    undo[#undo + 1] = function()
+        button:SetHeight(height)
+        if text and font then
+            text:SetFontObject(font)
+            text:SetTextColor(NORMAL_FONT_COLOR:GetRGB())
+        end
+    end
+end
+
+-- Its page's portrait wears our training tab's own icon (its question mark unless the player picked another).
+local function DressPortrait()
+    local portrait = _G.WhatsTrainingCraftingPortrait
+    local icon = portrait and portrait.Icon
+    if not icon then return end
+    local was = icon:GetTexture()
+    icon:SetTexture(ns.TrainingTabIcon(true))
+    undo[#undo + 1] = function() icon:SetTexture(was) end
+end
+
 local function Style(page, view)
     styled = true
     -- The title stands down in ProfessionsFootTabs.
@@ -248,7 +281,8 @@ local function Style(page, view)
         Relist(box)
     end
     ns.SkinMinimalScrollBar(_G.WhatsTrainingCraftingScrollBar)
-    ns.EraDropdownArt(view.filterDropdown)
+    DressFilter(view.filterDropdown)
+    DressPortrait()
     -- Its every fill folds groups back as saved: opened again in the same breath.
     ns.HookMethod(view, "Filter", ExpandAll)
     DressList(view)

@@ -381,4 +381,5 @@ return {
     finderSpot = "same for everyone: unset by default, the group finder's spot as last seen or dropped; read only while another addon's group finder tab is in use",
     transmogOffChars = "same for everyone: a record, empty until a transmogrifier's line shows a character's transmog switched off; it hides the spellbook's Transmogrify tab for that character and grays its option",
     spellBookOutfitsTab = "same for everyone: on by default, a Transmogrify side tab in the spellbook once an outfit is made (the game's own spellbook has it in gamepad mode alone); Transmogrify tab off hides it",
+    attOwnWindow = "same for everyone: off by default, AllTheThings' list on a page of the professions window under its side tab, as What's Training's; on, its own window beside the window past the side tabs",
 }

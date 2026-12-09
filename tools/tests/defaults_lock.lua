@@ -3,6 +3,7 @@ return {
     achievementToast = false,
     achievementsMinimapButton = true,
     addonMessages = true,
+    attOwnWindow = false,
     bagWindowsFollow = false,
     bags = true,
     bagsAboveRow = false,
