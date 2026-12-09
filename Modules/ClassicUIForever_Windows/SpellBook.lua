@@ -64,9 +64,17 @@ local DRAG_BODY = [[
 
 local pickCount = 0
 
+-- The book's professions page: Forever's professions window; retail's professions book (its crafting window is no page
+-- of the book and stays up beside it, #233).
+local PAGE_WINDOW = ns.OnForever() and "ProfessionsFrame" or "ProfessionsBookFrame"
 local function BookMacro()
-    -- The professions window first: its close is the client's own, so it goes in a fight too (the book takes its slot).
-    return "/click ProfessionsFrameCloseButton\n/click ForeverClassicUISpellBookClicks"
+    -- That page first: its close is the client's own, so it goes in a fight too (the book takes its slot).
+    return "/click " .. PAGE_WINDOW .. "CloseButton\n/click ForeverClassicUISpellBookClicks"
+end
+-- One page of the book at a time, as the key's macro does: the professions page shut first.
+local function ShutPage()
+    local page = _G[PAGE_WINDOW]
+    if page and page:IsShown() and not InCombatLockdown() then ns.HidePanel(page) end
 end
 
 local state = {
@@ -2173,8 +2181,7 @@ function ns.SpellBookPetTitle()
 end
 function ns.ShowSpellBookBank(pet)
     if not active then return false end
-    -- One page of the book at a time, as the key's macro does: the professions window shut first.
-    if _G.ProfessionsFrame and _G.ProfessionsFrame:IsShown() and not InCombatLockdown() then ns.HidePanel(_G.ProfessionsFrame) end
+    ShutPage()
     state.bank = pet and BANK_PET or BANK_PLAYER
     state.training = false
     Show()
@@ -2191,7 +2198,7 @@ function ns.ShowSpellBookTraining()
         ns.SayNotInCombat()
         return false
     end
-    if _G.ProfessionsFrame and _G.ProfessionsFrame:IsShown() and not InCombatLockdown() then ns.HidePanel(_G.ProfessionsFrame) end
+    ShutPage()
     state.bank = BANK_PLAYER
     state.training = true
     Show()

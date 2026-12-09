@@ -342,7 +342,7 @@ function T.BookTabs()
                 local pad = NewPad(frame, bookTabs[4])
                 if PadTabs() then
                     pad:SetAttribute("type", "macro")
-                    pad:SetAttribute("macrotext", "/click ProfessionsFrameCloseButton\n/click CollectionsMicroButton")
+                    pad:SetAttribute("macrotext", "/click " .. frame:GetName() .. "CloseButton\n/click CollectionsMicroButton")
                 else
                     pad:SetAttribute("type", "click")
                     pad:SetAttribute("clickbutton", coll)

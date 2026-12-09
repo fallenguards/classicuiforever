@@ -7,6 +7,8 @@ local P = ns.panels
 -- A tab of ours standing in for a client one takes that tab's lift.
 local lifts = setmetatable({}, { __mode = "k" })
 function ns.SetTabLift(tab, lift) lifts[tab] = lift end
+-- A tab on a row we lay (ns.SystemTabRow): its caps' padding there.
+local rowPads = setmetatable({}, { __mode = "k" })
 
 -- Lift window-anchored tabs to the metal (tab-anchored ones follow). Every fit:
 -- the client resets the anchor at times.
@@ -32,7 +34,7 @@ function ns.FitBottomTab(tab)
     if not text then return end
     -- The game's resize fixes the label to the word it then held: a new one was cut with "...".
     text:SetWidth(0)
-    local pad = eraRows[tab] and ERA_TAB_PAD or tab.fcuiPad or 50
+    local pad = eraRows[tab] and ERA_TAB_PAD or rowPads[tab] or tab.fcuiPad or 50
     local width = math.ceil(text:GetStringWidth() or 0) + pad
     tab:SetWidth(width)
     if tab.Middle then tab.Middle:SetWidth(width - 40) end
@@ -334,4 +336,83 @@ function ns.SkinHangTab(tab)
     glow:SetPoint("TOPLEFT", tab, "TOPLEFT", TOP_GLOW_X, -TOP_GLOW_Y)
     glow:SetPoint("TOPRIGHT", tab, "TOPRIGHT", TOP_GLOW_X, -TOP_GLOW_Y)
     PlaceTopText(tab)
+end
+
+-- A tab system's foot row (retail's crafting window) as an Era row (its character window's): label plus caps (40), each
+-- 16 over the one before, the first centered on the caller's Era spot; the game's own row was 100 wide tabs 1 apart, 22
+-- in. Laid again after each of its layouts; on a window too narrow for the words the caps tighten alike.
+local SYSTEM_PAD_MIN = 30
+local rowTabs, rowHooked = {}, setmetatable({}, { __mode = "k" })
+local rowFirst = setmetatable({}, { __mode = "k" })   -- system -> its first tab's center from the window's left
+local pickWatched = setmetatable({}, { __mode = "k" })
+local function ByLayoutIndex(a, b) return (a.layoutIndex or 0) < (b.layoutIndex or 0) end
+local function GatherTab(tab)
+    if tab.fcuiTab and tab:IsShown() then rowTabs[#rowTabs + 1] = tab end
+end
+local function LabelWidth(tab)
+    local text = tab.Text or (tab.GetFontString and tab:GetFontString())
+    if not text then return 0 end
+    text:SetWidth(0)
+    return math.ceil(text:GetStringWidth() or 0)
+end
+
+-- Overlapping, the picked tab stands over the others (as on our Era rows), the rest over the window's border frame.
+local function LevelTab(tab, base)
+    if tab.fcuiTab then ns.SetLevelIf(tab, base + (PickedFace(tab) and 1 or 0)) end
+end
+local function LevelRow(system)
+    local slice = system:GetParent() and system:GetParent().NineSlice
+    local base = slice and slice.GetFrameLevel and slice:GetFrameLevel() + 1 or system:GetFrameLevel() + 1
+    ns.EachChild(system, LevelTab, base)
+end
+local function TabPicked(tab) LevelRow(tab:GetParent()) end
+
+local function LaySystemRow(system)
+    local window = system:GetParent()
+    if not window or (InCombatLockdown() and ns.Safe(system:IsProtected(), true)) then return end
+    wipe(rowTabs)
+    ns.EachChild(system, GatherTab)
+    local n = #rowTabs
+    if n == 0 then return end
+    table.sort(rowTabs, ByLayoutIndex)
+    local _, _, _, startX = system:GetPoint(1)
+    startX = ns.Safe(startX) or 0
+    local width = ns.Safe(window:GetWidth()) or 0
+    local first, labels, firstLabel = rowFirst[system], 0, LabelWidth(rowTabs[1])
+    for _, tab in ipairs(rowTabs) do labels = labels + LabelWidth(tab) end
+    -- The row's left end from the window's left, never outside it; Era's pad, less while the row passes the right edge.
+    local overlap = ERA_STEP * (n - 1)
+    local function RowLeft(pad)
+        return first and math.max(0, first - (firstLabel + pad) / 2) or startX
+    end
+    local pad = ERA_TAB_PAD
+    while pad > SYSTEM_PAD_MIN and RowLeft(pad) + labels + n * pad + overlap > width do pad = pad - 1 end
+    local x = RowLeft(pad) - startX
+    for _, tab in ipairs(rowTabs) do
+        rowPads[tab] = pad
+        ns.FitBottomTab(tab)
+        local _, _, _, _, y = tab:GetPoint(1)
+        ns.SetPointOnce(tab, "TOPLEFT", system, "TOPLEFT", x, ns.Safe(y) or 0)
+        x = x + tab:GetWidth() + ERA_STEP
+        if not pickWatched[tab] and type(tab.SetTabSelected) == "function" then
+            pickWatched[tab] = ns.HookMethod(tab, "SetTabSelected", TabPicked)
+        end
+    end
+    LevelRow(system)
+end
+
+-- The row laid now and after every layout of the game's from here on. first: the first tab's center from the window's
+-- left (Era's spot on that window), kept for later calls without it; none: from the game's own start.
+function ns.SystemTabRow(system, first)
+    if not system then return end
+    if first ~= nil then rowFirst[system] = first end
+    if not rowHooked[system] then
+        rowHooked[system] = true
+        ns.HookMethod(system, "Layout", LaySystemRow)
+    end
+    LaySystemRow(system)
+end
+-- After a skin dressed its tabs: a row we lay takes their new widths.
+function ns.SystemTabsDressed(system)
+    if rowHooked[system] then LaySystemRow(system) end
 end

@@ -3,12 +3,15 @@ if ns.OnForever() then return end
 
 -- Retail's crafting window: the old trade skill window (Skills/TradeSkill.lua) as its Recipes page; the game's own page
 -- for what 1.x never had (the other tabs, runeforging, an NPC's crafts, a recipe opened there till the window shuts).
--- Watched from our child under the window, never hooked; nothing of the game's page is called.
+-- Watched from our child under the window, and one hook on its width (KeepWidth); nothing of the game's page is called.
 
 local L = ns.L
 local R = ns.tradeReagents
 
 local GAME_W, GAME_H = 942, 658
+-- Era's first foot tab (its character window's) is centered 60 in from its frame's left; that frame stands 10 left of
+-- this window (Skills/ProfessionsBookFrame.lua, trade), so its first tab is centered 50 in from this window's left.
+local ERA_FIRST_TAB = 50
 local PARK_X = 6000
 local state = { ours = false, game = false }
 -- The x ours last stood the window at, the game's panel offset (35, for its own page's art) taken off.
@@ -20,10 +23,30 @@ local function GameWidth(frame)
     return type(width) == "number" and width or GAME_W
 end
 
--- Ours stands for the Recipes tab of a profession the player crafts from.
-local function Wanted(page)
-    if not ns.TradeSkillActive() or state.game or not page:IsShown() then return false end
+-- Ours stands for the Recipes tab of a profession the player crafts from: whenever no other page of the game's is up,
+-- so on the window's first frame too. The game shows it 1 wide and empty and picks its tab a few frames later; ours
+-- waited for that pick and the window jumped into place (#233).
+local OTHER_PAGES = { "SpecPage", "OrdersPage" }
+local function Wanted(frame)
+    if not ns.TradeSkillActive() or state.game then return false end
+    for _, key in ipairs(OTHER_PAGES) do
+        local other = frame[key]
+        if other and other:IsShown() then return false end
+    end
     return not (C_TradeSkillUI.IsRuneforging() or C_TradeSkillUI.IsNPCCrafting())
+end
+
+-- The game's tab pick sets its page's 942 and lays its windows by the window's width in that same call: beside our
+-- book's 575 that ran past the screen and the game shut the book (#233). Ours is back at its own width before that
+-- lay reads it. No watch runs inside that call, hence a hook; the game's manager itself is never called.
+local narrowing = false
+local function KeepWidth(frame)
+    if narrowing or not Wanted(frame) or (InCombatLockdown() and ns.Safe(frame:IsProtected(), true)) then return end
+    local width, now = ns.TradeSkillWindowSize(), ns.Safe(frame:GetWidth())
+    if not now or math.abs(now - width) <= 0.5 then return end
+    narrowing = true
+    pcall(frame.SetWidth, frame, width)
+    narrowing = false
 end
 
 -- The game's page out of sight and still running, or back in its window at the game's size.
@@ -45,6 +68,7 @@ local function Fit(frame)
     local width, height = ns.TradeSkillWindowSize()
     if math.abs(frame:GetWidth() - width) > 0.5 or math.abs(frame:GetHeight() - height) > 0.5 then
         frame:SetSize(width, height)
+        return true
     end
 end
 
@@ -75,7 +99,9 @@ local function OnLine(frame)
     if ns.FramePlaced(frame) then return end
     local wantX = x
     if laidAgain then wantX = BesideBook(frame) and start / ratio or x - ns.GameXOffset(frame) / ratio end
-    if ns.windowParts.TopLeft(frame, wantX, wantY) then stoodX = wantX end
+    if not ns.windowParts.TopLeft(frame, wantX, wantY) then return end
+    stoodX = wantX
+    return true
 end
 
 -- The window stands where ours put it, its panel offset off: the row learns no shift from that offset (UI/GameSpot.lua).
@@ -92,14 +118,24 @@ local function Tick()
     local panel = ns.TradeSkillPage()
     if not page or not panel then return end
     local locked = InCombatLockdown() and (ns.Safe(frame:IsProtected(), true) or ns.Safe(page:IsProtected(), true))
-    local ours = Wanted(page)
+    local ours = Wanted(frame)
+    local resized, moved = false, false
     if ours ~= state.ours and not locked then
         state.ours = ours
         Park(frame, page, ours)
+        resized = true
     end
     if state.ours and not locked then
-        Fit(frame)
-        OnLine(frame)
+        resized = Fit(frame) or resized
+        moved = OnLine(frame) or false
+    end
+    -- The foot tabs fit the window's width now (Windows/Tabs.lua): ours is narrower than the game's row.
+    if resized then ns.SystemTabRow(frame.TabSystem) end
+    -- Ours in the row (the book's page past this window) stand by this window's box: laid again in this frame, not at
+    -- the row's next pass (the page stood 35 aside for two frames, by the game's offset not yet taken off, #233).
+    if resized or moved then
+        ns.LayWindowsNow()
+        ns.KeepBookPageSpot()
     end
     ns.SetShownIf(panel, state.ours)
     -- The game's size button belongs to its own page: on ours it is gone, not faded (faded, it still took the click).
@@ -111,6 +147,8 @@ ns.EventFrame({ "ADDON_LOADED", "PLAYER_ENTERING_WORLD" }, function(self)
     if not ProfessionsFrame then return end
     self:UnregisterAllEvents()
     ns.Sched.Attach(ProfessionsFrame, { name = "tradeskill.retail", every = 0, fn = Tick })
+    ns.SystemTabRow(ProfessionsFrame.TabSystem, ERA_FIRST_TAB)
+    ns.HookMethod(ProfessionsFrame, "SetWidth", KeepWidth)
     ns.Sched.OnVisible(ProfessionsFrame, "tradeskill.game", function(shown)
         if not shown then state.game, stoodX = false, nil end
     end)

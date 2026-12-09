@@ -377,7 +377,10 @@ function ns.SkinWindow(frame, opts)
         P.MaxMinBeside(frame.MaximizeMinimizeButton, frame.CloseButton or (name and _G[name .. "CloseButton"]), 8.5)
     end
     -- Tabs: a tab system, or the classic numbered globals.
-    if frame.TabSystem then ns.EachChild(frame.TabSystem, SkinSystemTab, opts.tabLift or opts.lift) end
+    if frame.TabSystem then
+        ns.EachChild(frame.TabSystem, SkinSystemTab, opts.tabLift or opts.lift)
+        ns.SystemTabsDressed(frame.TabSystem)
+    end
     if name then
         -- Numbers can skip (social window: 1, 3, 4), so try each.
         for i = 1, 10 do
