@@ -15,8 +15,8 @@ local PLUS, MINUS = "Interface\\Buttons\\UI-PlusButton-Up", "Interface\\Buttons\
 local OWN_ICON, OWN_ICON_X = 24, 8
 -- A folded profession header: out of the way, never zero for the list's sums.
 local FOLDED = 1
--- The list box: its own left and top, the foot where its hint stood (its own foot 36).
-local BOX_LEFT, BOX_TOP, BOX_RIGHT, BOX_FOOT, OWN_BOX_FOOT = 14, -51, -30, 14, 36
+-- The list box as it made it, put back when our look goes.
+local BOX_LEFT, BOX_TOP, BOX_RIGHT, OWN_BOX_FOOT = 14, -51, -30, 36
 local DRESS_EVERY = 0.1
 
 local styled = false
@@ -54,22 +54,23 @@ local function HideSelf(self)
     if styled then self:Hide() end
 end
 
--- The spellbook's What's Training marble on the face's own art frame (the spellbook's on the book, Era's trade skill
--- window on a profession), over the page's theme layers (their seams drew lines through it), under its border and header.
+-- A list page wears the spellbook's frame on every face (his pick, 2026-12-08: its header, border and foot as the
+-- book's, the list in place of the parchment): that frame's holder, made ahead out of combat.
+local function BookHolder()
+    if T.EraHolder and not T.EraHolder("book") and T.PrepareEraFrames then T.PrepareEraFrames() end
+    return T.EraHolder and T.EraHolder("book")
+end
+T.ListHolder = BookHolder
+
+-- The spellbook's What's Training marble in place of that frame's parchment, over the page's theme layers (their
+-- seams drew lines through it), under its border and header.
 local floors = {}
--- The double pane's frame runs past its art holder: the floor's right and bottom from the holder's, to that frame's rim.
-local DUAL_FLOOR_RIGHT, DUAL_FLOOR_BOTTOM = 290, 81
 local function Floor()
-    local kind = T.EraKind and T.EraKind()
-    local holder = kind and T.EraHolder(kind)
+    local holder = BookHolder()
     if not holder then return nil end
     local floor = floors[holder]
     if not floor then
-        if kind == "tradeDual" then
-            floor = ns.TrainingMarble(holder, DUAL_FLOOR_RIGHT, DUAL_FLOOR_BOTTOM)
-        else
-            floor = ns.TrainingMarble(holder)
-        end
+        floor = ns.TrainingMarble(holder)
         floor:Hide()
         floors[holder] = floor
     end
@@ -251,14 +252,36 @@ local function DressFilter(button)
     end
 end
 
--- Its page's portrait wears our training tab's own icon (its question mark unless the player picked another).
+-- Its search box in the old input look (the quest log's count box), as every box of ours.
+local function DressSearch(box)
+    local was = box and ns.ClassicInputArt(box)
+    if was then undo[#undo + 1] = function() ns.UndoInputArt(box, was) end end
+end
+
+-- Its Filter's menu is its own frame (not the client's menus our look dresses): Era's drop down art in place of its
+-- backing and gold rim while our look is on, each submenu as it opens.
+local menus = setmetatable({}, { __mode = "k" })   -- its menu frame -> our art
+local function DressMenu(menu)
+    if not (menu and menu.backing) then return end
+    local art = menus[menu]
+    if not art then
+        art = ns.IronMenuArt(menu)
+        menus[menu] = art
+        ns.HookMethod(menu, "OpenSubmenu", function(self)
+            if styled then DressMenu(rawget(self, "submenu")) end
+        end)
+    end
+    ns.SetShownIf(art, styled)
+    ns.SetAlphaIf(menu.backing, styled and 0 or 0.925)
+    if menu.borderFrame then ns.SetShownIf(menu.borderFrame, not styled) end
+end
+local function MenuOpened(button) DressMenu(rawget(button, "popup")) end
+T.TrainingMenuDress = DressMenu
+
+-- Its page's own portrait (an uncropped icon over the window's) goes: the window's portrait wears our training tab's
+-- icon, cropped as every portrait icon (Skills/ProfessionsWindow.lua ProfessionPortrait).
 local function DressPortrait()
-    local portrait = _G.WhatsTrainingCraftingPortrait
-    local icon = portrait and portrait.Icon
-    if not icon then return end
-    local was = icon:GetTexture()
-    icon:SetTexture(ns.TrainingTabIcon(true))
-    undo[#undo + 1] = function() icon:SetTexture(was) end
+    Hide(_G.WhatsTrainingCraftingPortrait)
 end
 
 local function Style(page, view)
@@ -268,8 +291,13 @@ local function Style(page, view)
     ns.EachChild(view, HideBacking, view:GetFrameLevel())
     undo[#undo + 1] = HideFloors
     Hide(view.footer)
-    local box = view.scrollBox
-    ns.SetTwoPointsIf(box, "TOPLEFT", view, "TOPLEFT", BOX_LEFT, BOX_TOP, "BOTTOMRIGHT", view, "BOTTOMRIGHT", BOX_RIGHT, BOX_FOOT)
+    -- The rows on the spellbook list page's box (Skills/BookTraining.lua); its search row is FitTraining's
+    -- (Skills/ProfessionsFootTabs.lua).
+    local box, spots, holder = view.scrollBox, ns.LIST_SPOTS, BookHolder()
+    if holder then
+        ns.SetTwoPointsIf(box, "TOPLEFT", holder, "TOPLEFT", spots.left, spots.top, "BOTTOMRIGHT", holder, "BOTTOMRIGHT",
+            spots.right, spots.foot)
+    end
     local tree = box:GetView()
     local extent, indent = tree:GetElementExtentCalculator(), tree.elementIndentCalculator
     tree:SetElementExtentCalculator(Extent)
@@ -282,6 +310,11 @@ local function Style(page, view)
     end
     ns.SkinMinimalScrollBar(_G.WhatsTrainingCraftingScrollBar)
     DressFilter(view.filterDropdown)
+    ns.HookMethod(view.filterDropdown, "OpenMenu", MenuOpened)
+    undo[#undo + 1] = function()
+        for menu in pairs(menus) do DressMenu(menu) end
+    end
+    DressSearch(view.searchBox)
     DressPortrait()
     -- Its every fill folds groups back as saved: opened again in the same breath.
     ns.HookMethod(view, "Filter", ExpandAll)

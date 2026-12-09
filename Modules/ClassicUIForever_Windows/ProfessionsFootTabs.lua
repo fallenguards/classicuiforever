@@ -59,12 +59,11 @@ local function TrainingListUp()
     return list ~= nil and list:IsShown()
 end
 
--- Its list is laid for the game's wide window (a 552 search row, centered): on our book the search box starts clear of
--- the portrait ring and takes the page's width less the Filter button, which ends over the list's scroll bar; its own
--- title stands down for ours.
-local SEARCH_X, SEARCH_Y, FILTER_W, FILTER_GAP, LIST_GUTTER = 62, -16, 108, 4, 14
+-- Its search row, laid for the game's wide window, in the spellbook frame's header band (ns.LIST_SPOTS), as wide as
+-- leaves its Filter (anchored right of it by its own code) ending where the book's search ends; its title stands down.
+local FILTER_W, FILTER_GAP = 108, 4
 local titleTaken = false
-local function FitTraining(list)
+local function FitTraining()
     local title = _G.WhatsTrainingCraftingTitle
     if not TrainingOurs() then
         if titleTaken and title then title:Show() end
@@ -72,10 +71,11 @@ local function FitTraining(list)
         return
     end
     local search = _G.WhatsTrainingCraftingSearchBox
-    if search then
-        ns.SetPointOnce(search, "TOPLEFT", list, "TOPLEFT", SEARCH_X, SEARCH_Y)
-        local width = list:GetWidth() - SEARCH_X - FILTER_W - FILTER_GAP - LIST_GUTTER
-        if width > 0 then search:SetWidth(width) end
+    local holder, spots = T.ListHolder and T.ListHolder(), ns.LIST_SPOTS
+    if search and holder and spots then
+        ns.SetPointOnce(search, "TOPLEFT", holder, "TOPLEFT", spots.searchLeft, spots.searchTop)
+        local width = holder:GetWidth() + spots.rowEnd - FILTER_W - FILTER_GAP - spots.searchLeft
+        if width > 0 and not ns.Near(search:GetWidth(), width, 0.5) then search:SetWidth(width) end
     end
     if title and title:IsShown() then
         title:Hide()
@@ -89,8 +89,22 @@ local function CheckSideTabs()
     local up = TrainingListUp()
     faceTab:SetChecked(not (up or (T.AttPageUp and T.AttPageUp())))
     trainTab:SetChecked(up)
+    -- The portrait wears the list's icon and the window the spellbook's frame while its page is up, this frame.
+    if ns.ProfessionPortrait then ns.ProfessionPortrait() end
+    if T.PassSoon then T.PassSoon() end
 end
 T.CheckSideTabs = CheckSideTabs
+
+-- A list's page up (What's Training's in our look, or AllTheThings'): the window wears the spellbook's frame.
+function T.ListPageUp()
+    return (T.AttPageUp ~= nil and T.AttPageUp()) or (TrainingListUp() and TrainingOurs()) or false
+end
+
+-- The icon of the list whose page is up, for the window's portrait; nil with the face up.
+function T.ListPortrait()
+    if T.AttPageUp and T.AttPageUp() then return T.AttIcon and T.AttIcon() end
+    if TrainingListUp() and TrainingOurs() then return ns.TrainingTabIcon(true) end
+end
 
 -- The face under the list: the book's page, else the open profession's crafting page (ours or the game's).
 local function CraftFace(frame, page)
@@ -181,7 +195,7 @@ local function TrainingStandsDown(frame, page)
         ns.HookScriptOnce(list, "OnShow", FitTraining, "profTrainingFit")
         ns.HookScriptOnce(list, "OnShow", CheckSideTabs, "profTrainingTabs")
         ns.HookScriptOnce(list, "OnHide", CheckSideTabs, "profTrainingTabs")
-        if list:IsShown() then FitTraining(list) end
+        if list:IsShown() then FitTraining() end
         ns.TrainingPageLook(list, TrainingOurs())
     end
     local training = _G.WhatsTrainingCraftingTab ~= nil and TrainingOurs()

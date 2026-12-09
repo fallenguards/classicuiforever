@@ -128,6 +128,13 @@ local function KeepSwitchLeft(frame, kind)
 end
 T.KeepSwitchLeft = KeepSwitchLeft
 
+-- The Era frame a face wears: the spellbook's on the book and under a list's page (What's Training's, AllTheThings'),
+-- Era's trade skill window (or the double pane) on a profession, none on the client's own.
+function T.FrameKind(bookUp, craftUp, listUp, trade)
+    if bookUp or listUp then return "book" end
+    return craftUp and trade or nil
+end
+
 -- Turn back to the book piece by piece: calling the window's own code would taint it.
 local function BackToBook()
     local frame, page = ProfessionsFrame, Page()
@@ -348,7 +355,11 @@ function ns.ProfessionPortrait(book)
         book = active and page ~= nil and page:IsVisible()
     end
     local icon = BOOK_ICON
-    if not book then
+    -- A list's page over the window (What's Training's, AllTheThings'): that list's own icon.
+    local list = T.ListPortrait and T.ListPortrait()
+    if list then
+        icon = list
+    elseif not book then
         local api = C_TradeSkillUI
         local info = api and api.GetBaseProfessionInfo and api.GetBaseProfessionInfo()
         icon = info and info.professionID and api.GetTradeSkillTexture and api.GetTradeSkillTexture(info.professionID)
@@ -548,11 +559,14 @@ local function WatchTick(self, elapsed)
     local crafting = frame.CraftingPage
     local tradeOn = ns.TradeSkillActive and ns.TradeSkillActive()
     local craftUp = not bookUp and tradeOn and crafting and crafting:IsVisible() and true or false
-    SizeButton(bookUp, craftUp)
+    local listUp = (bookUp or craftUp) and T.ListPageUp ~= nil and T.ListPageUp()
+    -- A list's page wears the spellbook's frame with only its X, as the book.
+    SizeButton(bookUp and not listUp, craftUp and not listUp)
     local trade = ns.tradeDual.On() and "tradeDual" or "trade"
     if active then T.PrepareEraFrames() end
-    T.EraFrame(bookUp and "book" or craftUp and trade or nil)
-    if craftUp then KeepSwitchLeft(frame, trade) end
+    local kind = T.FrameKind(bookUp, craftUp, listUp, trade)
+    T.EraFrame(kind)
+    if craftUp then KeepSwitchLeft(frame, kind) end
     T.Zoom(T.Big() and not craftUp)
     if bookUp or craftUp then ns.ProfessionPortrait(bookUp) end
     T.SyncBookPads()
@@ -560,7 +574,7 @@ local function WatchTick(self, elapsed)
     T.BookTabs()
     if active then EnsureShape(frame) end
     Home(frame)
-    if bookUp then
+    if bookUp or listUp then
         -- Refused in a fight: grown past the window instead.
         FitWindow(BookW(), BookH())
         Grow(Smaller(frame, BookW(), BookH()))
@@ -693,6 +707,14 @@ ns.RegisterModule("professionsBook", { apply = Apply, restore = Restore })
 ns.OnToggle(function(key)
     if key == "professionTabs" or key == "professionTabsHover" or key == "professionTabsHidden" then SyncTabs() end
 end)
+
+-- A pass this frame (a list's page came or went: the frame it wears follows before the next draw).
+function T.PassSoon()
+    if not watch then return end
+    watch.dirty = true
+    watch.since = 1
+    watch:Show()
+end
 
 -- The page size or its art switched (options or popout): rows now, cards and window on the watch's next pass (out of combat).
 ns.OnToggle(function(key)

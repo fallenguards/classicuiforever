@@ -198,6 +198,15 @@ do
             w.rows[i] = row
         end
         w.scrollBar, w.searchBox = Plain(), Plain()
+        -- Its options popup, made in the DIALOG strata over its list.
+        w.groupingPopup = { strata = "DIALOG" }
+        function w.groupingPopup:SetFrameStrata(strata) self.strata = strata end
+        -- Its frame's strata set to the book's pulls its children down with it, as the game does.
+        local setStrata = w.SetFrameStrata
+        function w:SetFrameStrata(strata)
+            self.groupingPopup.strata = strata
+            if setStrata then setStrata(self, strata) end
+        end
         return w
     end
     local globals = { SlashCmdList = {} }
@@ -234,6 +243,8 @@ do
     Check(type(calls.scripts.OnShow) == "function" and type(calls.scripts.OnHide) == "function" and calls.bookHooks >= 1,
         "its show and hide follow the book from then on")
     Check(state2.training == true and turned == 1, "and the page turns to the list")
+    -- His snip 2026-12-09: the scroll bar showed through its options popup once the window took the book's strata.
+    Check(window.groupingPopup.strata == "DIALOG", "its options popup stands over its list again (" .. window.groupingPopup.strata .. ")")
     Click({ SetChecked = function() end })
     Check(calls.slash == 1, "a second press builds nothing again")
 end

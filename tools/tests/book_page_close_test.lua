@@ -52,7 +52,9 @@ local function Client(forever)
         SayNotInCombat = function() end,
     }
     local book = { IsShown = function() return true end, Refresh = function() end, LayerUp = function() return false end }
-    local env = setmetatable({ ns = ns, _G = globals, active = true, book = book, state = {}, BANK_PET = 2, BANK_PLAYER = 1,
+    world.state = {}
+    local env = setmetatable({ ns = ns, _G = globals, active = true, book = book, state = world.state, BANK_PET = 2,
+        BANK_PLAYER = 1, CreateBook = function() return book end,
         InCombatLockdown = function() return world.fight end, Show = function() world.shows = world.shows + 1 end },
         { __index = _G })
     local chunk = Cut("local PAGE_WINDOW = ") .. Cut("local function ShutPage()") .. Cut("function ns.ShowSpellBookBank(pet)")
@@ -80,6 +82,12 @@ do
     w.book.shown = true
     w.ns.ShowSpellBookTraining()
     Check(w.book.shown == false and w.crafting.shown == true, "retail: the trainer list's page the same")
+    -- His snip 2026-12-09: turned to with no list carried in, the book showed its slots empty on every open after.
+    Check(w.state.training == false, "no list to carry in: the book stays on its spells (" .. tostring(w.state.training) .. ")")
+    w.ns.TrainingList = function() return "list" end
+    w.book.shown = true
+    Check(w.ns.ShowSpellBookTraining() == true and w.state.training == true, "its list carried in: the book on its page")
+    w.ns.TrainingList = nil
     -- In a fight neither is touched by our code (the macro's own click shuts the page there).
     w.book.shown, w.fight, w.hidden = true, true, {}
     w.ns.ShowSpellBookBank(false)

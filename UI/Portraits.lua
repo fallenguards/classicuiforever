@@ -25,13 +25,23 @@ end
 -- Client-set sheet coords (class icons) are handled apart.
 -- Round portrait art by file id, its own black to the ring: Era's spellbook icon (the professions book's portrait).
 local ROUND_ART = { [136830] = true }
+-- Icons kept outside an Icons folder (another addon's logo on a list's page): by file and by path.
+local asIcon = {}
+local function PathKey(path) return type(path) == "string" and path:lower():gsub("/", "\\") or nil end
+function ns.PortraitAsIcon(file, path)
+    if file ~= nil then asIcon[file] = true end
+    local key = PathKey(path)
+    if key then asIcon[key] = true end
+end
 local function IsIconTexture(tex)
     local path = tex.GetTextureFilePath and tex:GetTextureFilePath()
+    local file = tex:GetTexture()
+    if not (ns.IsSecret(file) or ns.IsSecret(path))
+        and ((file ~= nil and asIcon[file]) or asIcon[PathKey(path) or false]) then return true end
     -- A texture set by file id (the spec icon) reports "FileData ID n" as its path.
     if type(path) == "string" and not path:find("^FileData ID") then
         return path:lower():find("icons", 1, true) ~= nil
     end
-    local file = tex:GetTexture()
     if type(file) == "number" then return not ROUND_ART[file] end
     if type(file) == "string" then
         local lower = file:lower()

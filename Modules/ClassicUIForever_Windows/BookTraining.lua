@@ -7,25 +7,28 @@ local _, ns = ...
 -- Era's page, the rows 8 lower and one fewer (his pick): 16 apart, over the arrows' spots (hidden with the page);
 -- the bar in the page's margin.
 local ROWS = 21
-local SEARCH_X, SEARCH_Y, SEARCH_W = 81, -34, 124
+-- The search in the book's header band from its old left (its buttons hang off its right end), 45 down: its 32 high
+-- button, centered on it, clear of the band's rule (rows 73 to 75); the row ends where the book's search ends (42 in).
+local SEARCH_X, SEARCH_Y, SEARCH_W, ROW_END = 81, -45, 124, -42
 local ROW_X, ROW_Y = 26, -86
 local BAR_TOP, BAR_RIGHT, BAR_FOOT = -83, -65, 81
+-- Every list page on the spellbook's frame lays out on these (the professions window's, Skills/ProfessionsTraining.lua
+-- and Skills/ProfessionsAtt.lua): the rows' box and the search, from the art's corners.
+ns.LIST_SPOTS = { left = ROW_X, top = ROW_Y, right = BAR_RIGHT, foot = BAR_FOOT, searchLeft = SEARCH_X,
+    searchTop = SEARCH_Y, searchW = SEARCH_W, rowEnd = ROW_END }
 -- The window's own rect: the page body, off the title row and foot tabs (its rows and bar hang on the book itself).
 local BODY_TOP, BODY_RIGHT, BODY_FOOT = -30, -34, 79
--- The skill windows' black marble over the parchment (his pick: the words read better there), a region of the book
--- over its art and under its title and every child (the X, the tabs): its edges from the book's (x + right, y + up),
--- inside the art's bright inset lines (measured: rows 34 and 431, columns 15 and 349).
+-- The skill windows' black marble in place of the parchment (his pick: the words read better there), the book's
+-- header band and its rule kept over it (rows 73 to 75): its edges from the book's (x + right, y + up), inside the art's
+-- bright inset lines (measured: row 431, columns 15 and 349).
 local TRAINING_MARBLE_LEFT = 19
-local TRAINING_MARBLE_TOP = -35
+local TRAINING_MARBLE_TOP = -76
 local TRAINING_MARBLE_RIGHT = -41
 local TRAINING_MARBLE_BOTTOM = 82
 -- Over the page art's Textured color layers (one and two over its sublevel 0), whose parchment drew over the marble.
 local TRAINING_MARBLE_SUBLEVEL = 4
--- The ring's corner lies on the marble: the ring alone and the icon in its hole drawn again over it.
-local RING_PIECES = {
-    { key = "sbIcon", layer = "BACKGROUND", sublevel = 5, w = 58, h = 58, point = "TOPLEFT", x = 10, y = -8 },
-    { key = "sbRing", layer = "BACKGROUND", sublevel = 6, w = 96, h = 96, point = "TOPLEFT" },
-}
+-- The book's portrait wearing the list's tab icon: cropped and cut round as Era's portraits under their ring.
+local PORTRAIT_CROP = 0.07
 
 local list, pieces
 
@@ -41,10 +44,23 @@ end
 
 local function Pieces(book)
     if pieces then return pieces end
-    pieces = ns.DressPieces(book, RING_PIECES, nil, true)
-    pieces[#pieces + 1] = ns.TrainingMarble(book)
+    pieces = { ns.TrainingMarble(book) }
     for _, piece in ipairs(pieces) do piece:Hide() end
     return pieces
+end
+
+-- While its page is up the book's portrait wears the list's tab icon (the question mark unless the player picked
+-- another), as the professions window's does; the book's own art back after.
+local function WearPortrait(book, on)
+    local icon = book.PortraitIcon
+    if not icon then return end
+    if on then
+        icon:SetTexture(ns.TrainingTabIcon(false))
+        ns.RoundIcon(icon, 0, PORTRAIT_CROP)
+    else
+        ns.SetTex(icon, "sbIcon")
+        icon:SetTexCoord(0, 1, 0, 1)
+    end
 end
 
 -- The icon What's Training's own tabs wear (its setting, a question mark unless the player picked another): its
@@ -80,6 +96,7 @@ end
 
 -- The window's pieces that are not the list, by name suffix.
 local SPARE_CHILDREN = { "Close", "ProfessionToggle" }
+local POPUP_STRATA = "DIALOG"   -- its options popup's own
 
 local function Attach(frame, page, book)
     frame:SetParent(book)
@@ -99,6 +116,11 @@ local function Attach(frame, page, book)
     ns.SetTwoPointsIf(frame, "TOPLEFT", book, "TOPLEFT", 0, BODY_TOP, "BOTTOMRIGHT", book, "BOTTOMRIGHT", BODY_RIGHT, BODY_FOOT)
     ns.SetPointOnce(page.searchBox, "TOPLEFT", book, "TOPLEFT", SEARCH_X, SEARCH_Y)
     page.searchBox:SetWidth(SEARCH_W)
+    -- Its search box in the old input look (the quest log's count box), as every box of ours.
+    ns.ClassicInputArt(page.searchBox)
+    -- Its options popup stands over its list as it made it (the strata above pulled it down under the scroll bar).
+    local popup = rawget(page, "groupingPopup")
+    if type(popup) == "table" and popup.SetFrameStrata then popup:SetFrameStrata(POPUP_STRATA) end
     ns.SetTwoPointsIf(page.scrollBar, "TOPLEFT", book, "TOPLEFT", 0, BAR_TOP, "BOTTOMRIGHT", book, "BOTTOMRIGHT", BAR_RIGHT, BAR_FOOT)
     local rows = page.rows
     ns.SetTwoPointsIf(rows[1], "TOPLEFT", book, "TOPLEFT", ROW_X, ROW_Y, "RIGHT", page.scrollBar, "RIGHT", 0, 0)
@@ -190,6 +212,7 @@ function ns.ShowTrainingPage(book, on)
         list:SetShown(on)
         for _, piece in ipairs(Pieces(book)) do piece:SetShown(on) end
     end
+    WearPortrait(book, on)
     -- The drawn slots; the casting buttons over them are secure and stay as they are (their layer is down).
     for _, btn in ipairs(book.Buttons) do btn.slotFrame:SetShown(not on) end
     book.PageText:SetShown(not on)

@@ -8,15 +8,15 @@ local L = ns.L
 local T = ns.prof
 local GAP = -17          -- the column's gap between tabs
 local BESIDE = 4         -- its own window: this far past the side tabs
--- The page: What's Training's list box on this window (its page 3 in and 24 down, the rows 14 in and 51 down from
--- that, the foot 14 over the page's 3), with its scroll bar inside where that list's stands in its gutter.
-local PAGE_LEFT, PAGE_TOP, PAGE_RIGHT, PAGE_FOOT = 17, -75, -17, 17
+-- The page on the spellbook's frame as What's Training's: its rows on that list's box (5 in, its container's inset), the
+-- window on to the parchment's right edge (346 of 384); its scroll bar where that list's stands, 15 past the box's
+-- right and 8 under its top, the arrows (16 high) outside the slider's track.
+local INSET, PARCH_RIGHT, BAR_PAST, BAR_TOP, BAR_ARROW = 5, -38, 15, -8, 16
 -- Its window's backdrop pieces (BackdropTemplate), faded on the page for our marble.
 local BACKDROP = { "TopLeftCorner", "TopRightCorner", "BottomLeftCorner", "BottomRightCorner", "TopEdge", "BottomEdge",
     "LeftEdge", "RightEdge", "Center" }
 
 local attTab
-local masks = setmetatable({}, { __mode = "k" })   -- the portrait holder -> our icon's round mask
 local mode               -- "page" or "window" while its list stands as ours, else nil
 local own                -- its dock as it set it: points, width and strata, put back when ours ends
 local watched = false
@@ -55,25 +55,14 @@ local function Dress(win, page)
     if not page and not close:IsEnabled() then close:Enable() end
 end
 
--- The window's portrait wears its logo while the page is up (masked round, as the portrait itself).
-local function Portrait(frame, on)
-    local holder = frame and frame.PortraitContainer
-    local portrait = holder and holder.portrait
-    if not portrait then return end
-    local icon = ns.OwnTexture(holder, "attPortrait", "OVERLAY", 7)
-    -- Hung on the portrait and its round mask once: they follow wherever the Era frame stands the portrait.
-    if not masks[holder] then
-        local mask = holder:CreateMaskTexture(nil, "OVERLAY")
-        mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-        mask:SetAllPoints(holder.CircleMask or portrait)
-        masks[holder] = mask
-        icon:SetAllPoints(portrait)
-        ns.WearMask(icon, mask, true)
-    end
+-- Its logo, as its own tab wears it: the window's portrait while the page is up (Skills/ProfessionsWindow.lua), cropped
+-- as an icon (its own frame showed inside the ring).
+function T.AttIcon()
     local own = OwnTab()
-    local logo = own and own.Icon and own.Icon:GetTexture()
-    if on and logo and icon:GetTexture() ~= logo then icon:SetTexture(logo) end
-    ns.SetShownIf(icon, on and logo ~= nil)
+    local icon = own and own.Icon
+    local file = icon and icon:GetTexture()
+    if file ~= nil then ns.PortraitAsIcon(file, icon.GetTextureFilePath and icon:GetTextureFilePath()) end
+    return file
 end
 
 local function Cover(on)
@@ -86,9 +75,22 @@ local function Cover(on)
     return floor
 end
 
+-- It counts its rows from its height in its Refresh: again now it is resized, and the next frame once its new rect
+-- settles (its rows ran past the window's foot, counted for the taller dock).
+local function Refresh()
+    local win = List()
+    if win and win.Refresh then pcall(win.Refresh, win) end
+end
+local function Recount(win)
+    if not win.Refresh then return end
+    pcall(win.Refresh, win)
+    ns.Sched.NextFrame("prof.attRecount", Refresh)
+end
+
 local function Enter(win)
     if not own then
-        own = { points = ns.PointsOf(win), width = win:GetWidth(), strata = win:GetFrameStrata() }
+        own = { points = ns.PointsOf(win), width = win:GetWidth(), strata = win:GetFrameStrata(),
+            bar = win.ScrollBar and ns.PointsOf(win.ScrollBar) }
     end
     if mode == "page" then
         if T.CloseTraining and T.TrainingListUp and T.TrainingListUp() then T.CloseTraining() end
@@ -102,22 +104,35 @@ end
 local function Leave(win, was)
     if was == "page" then
         Dress(win, false)
-        Portrait(ProfessionsFrame, false)
+        if win.ScrollBar and win.ScrollBar.back then ns.SetAlphaIf(win.ScrollBar.back, 1) end
         if not (T.TrainingListUp and T.TrainingListUp()) then Cover(false) end
     end
     if own then
         win:SetFrameStrata(own.strata)
         ns.PutPoints(win, own.points)
         if own.width then win:SetWidth(own.width) end
+        if own.bar and win.ScrollBar then ns.PutPoints(win.ScrollBar, own.bar) end
         own = nil
+        Recount(win)
     end
 end
 
--- The page: in What's Training's list box over the face's marble, clear of the portrait ring and the header.
-local function PlacePage(win, frame)
+-- The page: on the spellbook frame's marble in place of its parchment, its scroll bar without its dark track. Resized,
+-- it counts its rows again (they ran past the window's foot).
+local function PlacePage(win)
     Cover(true)
-    Portrait(frame, true)
-    ns.SetTwoPointsIf(win, "TOPLEFT", frame, "TOPLEFT", PAGE_LEFT, PAGE_TOP, "BOTTOMRIGHT", frame, "BOTTOMRIGHT", PAGE_RIGHT, PAGE_FOOT)
+    local holder, spots = T.ListHolder and T.ListHolder(), ns.LIST_SPOTS
+    if not (holder and spots) then return end
+    local moved = ns.SetTwoPointsIf(win, "TOPLEFT", holder, "TOPLEFT", spots.left - INSET, spots.top + INSET, "BOTTOMRIGHT",
+        holder, "BOTTOMRIGHT", PARCH_RIGHT, spots.foot - INSET)
+    local bar = win.ScrollBar
+    if bar then
+        local x = spots.right + BAR_PAST
+        moved = ns.SetTwoPointsIf(bar, "TOP", holder, "TOPRIGHT", x, spots.top + BAR_TOP - BAR_ARROW, "BOTTOM", holder,
+            "BOTTOMRIGHT", x, spots.foot + BAR_ARROW) or moved
+        if bar.back then ns.SetAlphaIf(bar.back, 0) end
+    end
+    if moved then Recount(win) end
 end
 
 -- The side tabs' right edge past the window's, in screen units: our tabs and the game's shown ones.
@@ -156,20 +171,21 @@ local function Sync()
     if not (frame and win) then return end
     local want = T.AttOurs(frame) and attTab ~= nil and attTab:IsShown() and win:IsShown()
         and (OwnWindow() and "window" or "page") or nil
-    if want ~= mode then
+    local turned = want ~= mode
+    if turned then
         local was = mode
         mode = want
         if was then Leave(win, was) end
         if want then Enter(win) end
     end
     if mode == "page" then
-        PlacePage(win, frame)
+        PlacePage(win)
     elseif mode == "window" then
         Dress(win, false)
         PlaceBeside(win, frame)
     end
     if attTab then attTab:SetChecked(Shown(win)) end
-    if T.CheckSideTabs then T.CheckSideTabs() end
+    if turned and T.CheckSideTabs then T.CheckSideTabs() end
 end
 
 local function SetList(win, on)

@@ -39,7 +39,7 @@ RULES = ["CVAR", "CVARREAD", "CVARLOGIN", "CVARREG", "REGISTRY", "HOOK", "ONUPDA
          "LOADADDON", "EDITMODE", "EDITQUERY", "SETTLE",
          "PANELMGR", "SECRET", "WALK", "REGEVENTS", "EVENTFRAME", "POINTONCE", "SETIF", "THEME", "ONCEFLAG",
          "FRAMEFIELD", "GAMEMENU", "SHAREDART", "PLATES", "FORBIDDEN", "SYSBASE", "LAYOUTFIELD", "LISTWRITE", "CLIENTKEY",
-         "PADART", "SECRETMOUSE", "BARCLICK", "AURAREAD", "CLASSCOLOR", "UNITEVENTS", "DRAGPOINT", "STRETCHED", "ERASPOT", "WINDOWORIGIN", "CHECKLABEL", "LUA51", "EDITSAVE", "KEYUP", "MOUSEORDER", "SELFBOX", "PADLIST", "POINTEXACT", "FADEDPIECE", "PCALLMANY", "PLATESHIELD", "PASSWRITE", "ADDONFORBID", "SECRETLAYER", "SECRETATLAS", "SECRETTEXT", "SECRETBAR", "SECRETALPHA", "LOCALE", "OWNRELOAD", "HELDCVAR", "NAVFRAME", "NAMEDTEMPLATE", "CLIENTTEMPLATE", "COMBATMOUSE", "MASKPATH", "MASKWEAR", "EDITDRAG", "PAGEINK", "SNIPPETHIDE", "PVPINFOART", "CLUSTERSCALE", "DBRAW", "FLOORSIZE", "PANELWORD", "FRAMEWALK", "OTHERADDON", "FILESIZE", "FUNCSIZE", "COMMENT", "DUP", "DUPFN", "DEADNS", "UNDEFNS", "LOADORDER", "MODULECALL", "MODULEKEY", "TOC"]
+         "PADART", "SECRETMOUSE", "BARCLICK", "AURAREAD", "CLASSCOLOR", "UNITEVENTS", "DRAGPOINT", "STRETCHED", "ERASPOT", "WINDOWORIGIN", "CHECKLABEL", "LUA51", "EDITSAVE", "KEYUP", "MOUSEORDER", "SELFBOX", "PADLIST", "POINTEXACT", "FADEDPIECE", "PCALLMANY", "PLATESHIELD", "PASSWRITE", "ADDONFORBID", "SECRETLAYER", "SECRETATLAS", "SECRETTEXT", "SECRETBAR", "SECRETALPHA", "LOCALE", "OWNRELOAD", "HELDCVAR", "NAVFRAME", "NAMEDTEMPLATE", "CLIENTTEMPLATE", "COMBATMOUSE", "MASKPATH", "MASKWEAR", "PORTRAITICON", "EDITDRAG", "PAGEINK", "SNIPPETHIDE", "PVPINFOART", "CLUSTERSCALE", "DBRAW", "FLOORSIZE", "PANELWORD", "FRAMEWALK", "OTHERADDON", "FILESIZE", "FUNCSIZE", "COMMENT", "DUP", "DUPFN", "DEADNS", "UNDEFNS", "LOADORDER", "MODULECALL", "MODULEKEY", "TOC"]
 # A hit of these on a line the change adds fails even within the baseline, so swapping one call for another fails.
 # SINCE, DEADNS, FRAMEFIELD, CVARLOGIN and THROTTLEFRAME stay count-only, so a kept line can still be rewritten.
 LINE_RULES = ("CVAR", "REGISTRY", "HOOK", "ONUPDATE", "LOADADDON", "FRAMEWALK", "EDITMODE", "PANELMGR", "SEARCHBOX", "ADDONCHAR",
@@ -50,12 +50,13 @@ LINE_RULES = ("CVAR", "REGISTRY", "HOOK", "ONUPDATE", "LOADADDON", "FRAMEWALK", 
               "DRAGPOINT", "STRETCHED", "ERASPOT", "WINDOWORIGIN", "CVARREG", "CHECKLABEL", "LUA51", "EDITSAVE", "KEYUP", "MOUSEORDER", "SELFBOX", "PADLIST",
               "POINTEXACT",
               "FADEDPIECE", "PCALLMANY", "PLATESHIELD", "PASSWRITE", "ADDONFORBID", "SECRETLAYER", "SECRETATLAS", "SECRETTEXT", "SECRETBAR", "SECRETALPHA", "LOCALE", "OWNRELOAD", "HELDCVAR", "NAVFRAME", "NAMEDTEMPLATE",
-              "CLIENTTEMPLATE", "COMBATMOUSE", "MASKPATH", "MASKWEAR", "EDITDRAG", "PAGEINK", "SNIPPETHIDE", "PVPINFOART", "CLUSTERSCALE", "DBRAW", "FLOORSIZE", "PANELWORD",
+              "CLIENTTEMPLATE", "COMBATMOUSE", "MASKPATH", "MASKWEAR", "PORTRAITICON", "EDITDRAG", "PAGEINK", "SNIPPETHIDE", "PVPINFOART", "CLUSTERSCALE", "DBRAW", "FLOORSIZE", "PANELWORD",
               "MODULECALL", "MODULEKEY")
 
 # The files allowed to hold each pattern, each with its reason; an entry ending in / is a folder.
 ALLOWED = {
     "MASKWEAR": {"Art/ThemeLayers.lua": "ns.WearMask, which masks the theme's layers with the piece"},
+    "PORTRAITICON": {"UI/Portraits.lua": "the portrait helpers: the watched portrait's crop and ns.RoundIcon"},
     "DBRAW": {"Core/Core.lua": "ADDON_LOADED reads the saved table before any pass",
               "Options/Options.lua": "/fcui reset wipes the saved table, never inside a pass"},
     "COMBATMOUSE": {"Core/Scheduler.lua": "Sched.OnHover answers refused in a fight before it calls",
@@ -213,6 +214,9 @@ FIX = {
     "PASSWRITE": "write only on change: ns.SetScaleIf, ns.SetPointIf, ns.SetTwoPointsIf (Core/Setters.lua)",
     "MASKPATH": "wrap it in its own parentheses, SetMaskTexture((ns.TexPath(key))), so only the first path goes",
     "MASKWEAR": "mask through ns.WearMask(tex, mask, on) (Art/ThemeLayers.lua), which masks the theme's layers of it too",
+    "PORTRAITICON": "put the icon on the window's own portrait texture (ns.WatchPortrait crops icons; another addon's logo "
+                    "is named one with ns.PortraitAsIcon), or ns.RoundIcon on a texture of ours: never a texture laid "
+                    "over the portrait or its circle mask (UI/Portraits.lua)",
     "PVPINFOART": "look the art up as the client does: the honor level's reward badge and the side's ring atlas "
                   "(HonorArt in Modules/ClassicUIForever_UnitFrames/UnitFrameCore.lua)",
     "DBRAW": "read and write settings by key (db.x, db[key]); a pass's reader notes each key read, and a whole-table "
@@ -424,6 +428,8 @@ LINE_PATTERNS = {
                               r"GuildRosterSetPublicNote|GuildRosterSetOfficerNote)\s*\("),
     "MASKPATH": re.compile(r"SetMaskTexture\(\s*ns\.TexPath\("),
     "MASKWEAR": re.compile(r":(?:Add|Remove)MaskTexture\("),
+    # A texture hung on a window's portrait or its circle mask: an icon laid over the portrait by hand.
+    "PORTRAITICON": re.compile(r"\b(?:SetAllPoints|SetPoint)\s*\([^\n]*(?:PortraitContainer\b|\.CircleMask\b)"),
     "EDITDRAG": re.compile(r"(?<!\.Selection):IsDragging\s*\("),
     "PVPINFOART": re.compile(r"\.(?:prestigePortraitAtlas|prestigeBadgeFileDataID|pvpIconAtlas)\b"),
     "DBRAW": re.compile(r"\b(?:rawget|rawset|next|pairs|wipe)\s*\(\s*(?:ns\s*\.\s*)?db\s*[,)]"),
@@ -542,6 +548,7 @@ MESSAGES = {
     "FADEDPIECE": "a client end cap faded or laid on the band as a handle (bars snapped to it, saved at the screen top)",
     "MASKPATH": "ns.TexPath returns two paths (ours and the fallback); the minimap's SetMaskTexture took the second as well and drew the map green with no mask (2026-10-18)",
     "MASKWEAR": "a Dark or Custom theme draws a piece again as its own color layer; the day and night's ring cut by a mask on the piece showed on the layer (#194)",
+    "PORTRAITICON": "an icon laid over a window's portrait by hand, uncropped: its own square frame showed inside the ring (the AllTheThings and What's Training pages, 2026-12-08: \"do we need a skill to teach you how to make window top left icons? i feel like i have to say this constantly\")",
     "PVPINFOART": "an art field of UnitFrameUtil.GetUnitPvPIndicatorDisplayInfo: addons get nil there, so the Honor "
                   "badge drew nothing (2026-10-26, /fcuidev honor)",
     "DBRAW": "the saved settings walked or written raw: during a pass ns.db is a reader (Core/Core.lua) that notes the "

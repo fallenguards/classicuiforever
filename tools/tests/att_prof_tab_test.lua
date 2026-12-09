@@ -54,6 +54,11 @@ local function ListWindow()
     -- Its click: the parent hides (its OnCloseButtonPressed).
     function close:Click() if self.enabled and self.mouse then win:Hide() end end
     win.CloseButton = close
+    win.ScrollBar = Region()
+    win.ScrollBar.back = Region()
+    win.ScrollBar.points = { { "BOTTOMRIGHT", "window", "BOTTOMRIGHT", -4, 36 }, { "TOP", "close", "BOTTOM", 0, -15 } }
+    win.refreshes = 0
+    function win:Refresh() self.refreshes = self.refreshes + 1 end
     function win:SetVisible(on) if on then self:Show() else self:Hide() end end
     function win:SetFrameStrata(s) self.strata = s end
     function win:GetFrameStrata() return self.strata end
@@ -69,12 +74,6 @@ _G.ATTWindowTradeskills = win
 _G.ProfessionsFrameTabSideBar = { Tabs = { ownTab } }
 _G.ProfessionsFrame = { right = 400, scale = 1 }
 -- Its portrait and round mask (PortraitFrameTemplate).
-local maskMade
-ProfessionsFrame.PortraitContainer = { portrait = { name = "portrait" }, CircleMask = { name = "circle" } }
-function ProfessionsFrame.PortraitContainer:CreateMaskTexture()
-    maskMade = { SetTexture = function(self, file) self.file = file end, SetAllPoints = function(self, rel) self.over = rel end }
-    return maskMade
-end
 function ProfessionsFrame:GetRight() return self.right end
 function ProfessionsFrame:GetEffectiveScale() return self.scale end
 InCombatLockdown = function() return fight end
@@ -87,6 +86,8 @@ wipe = function(t) for k in pairs(t) do t[k] = nil end return t end
 local forever, bookOn, spellBookOn = true, true, true
 local db = { attOwnWindow = false }
 local faded, covered, floorShown, trainingUp, trainingClosed, checks = nil, nil, false, false, 0, 0
+local asIcons = {}
+local nextFrame = {}
 local floor = { name = "marble" }
 local job, toggles = nil, {}
 local function Tab(name)
@@ -115,8 +116,13 @@ local ns = {
     SetShownIf = function(f, on) f:SetShown(on) end,
     SetLevelIf = function(f, level) f.level = level end,
     SetPointOnce = function(f, point, rel, relPoint, x, y) f.points = { { point, rel, relPoint, x, y } } end,
+    -- As Core/Setters.lua: true when it wrote, false when the two points stood already.
     SetTwoPointsIf = function(f, p1, r1, rp1, x1, y1, p2, r2, rp2, x2, y2)
+        local a, b = f.points and f.points[1], f.points and f.points[2]
+        if a and b and #f.points == 2 and a[1] == p1 and a[2] == r1 and a[3] == rp1 and a[4] == x1 and a[5] == y1
+            and b[1] == p2 and b[2] == r2 and b[3] == rp2 and b[4] == x2 and b[5] == y2 then return false end
         f.points = { { p1, r1, rp1, x1, y1 }, { p2, r2, rp2, x2, y2 } }
+        return true
     end,
     PointsOf = function(f)
         local copy = {}
@@ -131,24 +137,18 @@ local ns = {
     end,
     NewSideTab = function() return Tab("att") end,
     TradeSkillCover = function(on) covered = on end,
-    WearMask = function(tex, mask, on) if on then tex:AddMaskTexture(mask) end end,
-    OwnTexture = function(frame, key)
-        frame.own = frame.own or {}
-        if not frame.own[key] then
-            frame.own[key] = { shown = false,
-                SetAllPoints = function(self, rel) self.over = rel end,
-                AddMaskTexture = function(self, mask) self.mask = mask end,
-                SetTexture = function(self, file) self.file = file end,
-                GetTexture = function(self) return self.file end,
-                SetShown = function(self, on) self.shown = on end }
-        end
-        return frame.own[key]
-    end,
+    PortraitAsIcon = function(file) asIcons[#asIcons + 1] = file end,
+    LIST_SPOTS = { left = 26, top = -86, right = -65, foot = 81, searchLeft = 81, searchTop = -47, searchW = 124,
+        rowEnd = -42 },
     OnToggle = function(fn) toggles[#toggles + 1] = fn end,
-    Sched = { Attach = function(host, spec) job = { host = host, fn = spec.fn } end },
+    Sched = { Attach = function(host, spec) job = { host = host, fn = spec.fn } end,
+        NextFrame = function(key, fn) nextFrame[key] = fn end },
 }
 T.FadePage = function(on) faded = on end
 T.ListFloor = function() return floor end
+-- The spellbook frame's holder on the window, and the spellbook list page's spots (Skills/BookTraining.lua).
+local holder = { name = "book holder" }
+T.ListHolder = function() return holder end
 T.HideListFloors = function() floorShown = false end
 floor.Show = function() floorShown = true end
 T.ShownSideTabs = function() return gameTabs end
@@ -202,24 +202,37 @@ att:Click()
 Check(win.shown, "a click shows its list")
 Check(trainingClosed == 1 and not trainingUp, "What's Training's list goes first: one list over the window")
 Check(T.AttPageUp() and att.checked, "the page is up and our tab checked")
--- The author's snip 2026-12-08: laid on the whole marble it ran over the portrait ring and the header. What's Training's
--- list box instead: its page 3 in and 24 down, its rows 14 in and 51 down from that, the foot 14 over the page's 3.
-Check(win.points[1][2] == ProfessionsFrame and win.points[1][1] == "TOPLEFT" and win.points[1][3] == "TOPLEFT"
-    and win.points[1][4] == 17 and win.points[1][5] == -75
-    and win.points[2][2] == ProfessionsFrame and win.points[2][1] == "BOTTOMRIGHT" and win.points[2][3] == "BOTTOMRIGHT"
-    and win.points[2][4] == -17 and win.points[2][5] == 17,
-    "in What's Training's list box, clear of the portrait ring and the header: " .. tostring(win.points[1][4]) .. ", "
-    .. tostring(win.points[1][5]))
-local logo = ProfessionsFrame.PortraitContainer.own and ProfessionsFrame.PortraitContainer.own.attPortrait
-Check(logo ~= nil and logo.shown and logo.file == "logo_32x32" and logo.over == ProfessionsFrame.PortraitContainer.portrait
-    and logo.mask == maskMade and maskMade.over == ProfessionsFrame.PortraitContainer.CircleMask,
-    "the portrait wears its logo, round on the portrait's own spot (as What's Training's page wears its icon)")
+-- His snip 2026-12-08: the list pages wear the spellbook's frame, the list in place of its parchment, its rows on the
+-- spellbook list page's box (its container 5 in) and the window on to the parchment's right edge.
+Check(win.points[1][2] == holder and win.points[1][1] == "TOPLEFT" and win.points[1][3] == "TOPLEFT"
+    and win.points[1][4] == 26 - 5 and win.points[1][5] == -86 + 5
+    and win.points[2][2] == holder and win.points[2][1] == "BOTTOMRIGHT" and win.points[2][3] == "BOTTOMRIGHT"
+    and win.points[2][4] == -38 and win.points[2][5] == 81 - 5,
+    "on the spellbook frame, on the spellbook list page's box: "
+    .. tostring(win.points[1][4]) .. ", " .. tostring(win.points[1][5]))
+-- The author's snips 2026-12-08: its scroll bar stood in the list on a dark track; What's Training's stands in its gutter.
+local bar = win.ScrollBar
+Check(bar.points[1][1] == "TOP" and bar.points[1][2] == holder and bar.points[1][3] == "TOPRIGHT"
+    and bar.points[1][4] == -65 + 15 and bar.points[1][5] == -86 - 8 - 16
+    and bar.points[2][1] == "BOTTOM" and bar.points[2][3] == "BOTTOMRIGHT" and bar.points[2][4] == -65 + 15
+    and bar.points[2][5] == 81 + 16,
+    "its scroll bar centered in that list's gutter, 18 in, its arrows outside its track")
+Check(bar.back.alpha == 0, "its dark track put away")
+-- And its rows ran past the window's foot: it counts them again once resized.
+Check(win.refreshes >= 1, "resized, it counts its rows again (" .. win.refreshes .. ")")
+local before = win.refreshes
+Check(nextFrame["prof.attRecount"] ~= nil, "and again the next frame, once its new rect settles")
+if nextFrame["prof.attRecount"] then nextFrame["prof.attRecount"]() end
+Check(win.refreshes == before + 1, "that next frame's count reaches its list")
+-- The portrait: the window's own wears its logo (Skills/ProfessionsWindow.lua), cropped as an icon.
+Check(T.AttIcon() == "logo_32x32" and asIcons[#asIcons] == "logo_32x32", "its logo for the portrait, named an icon for the crop")
+Check(checks >= 1, "the side tabs and the portrait are told as the page comes up")
 Check(win.strata == "HIGH", "over the window, which raises itself on a click")
 Check(faded == true and covered == true and floorShown, "our page faded and covered, the marble shown under it")
 Check(win.Center.alpha == 0 and win.TopEdge.alpha == 0 and win.Grip.alpha == 0, "its backdrop and grip put away for the marble")
 Check(win.CloseButton.alpha == 0 and win.CloseButton.mouse == false, "its close put away on the page")
 Frame()
-Check(win.points[1][2] == ProfessionsFrame and win.points[1][5] == -75 and win.strata == "HIGH", "held there frame by frame")
+Check(win.points[1][2] == holder and win.points[1][5] == -81 and win.strata == "HIGH", "held there frame by frame")
 
 -- The face tab turns back: the list goes and everything of its own comes back.
 T.CloseAttPage()
@@ -229,7 +242,9 @@ Check(win.strata == "MEDIUM" and win.points[1][2] == "ProfessionsFrame" and win.
 Check(win.Center.alpha == 1 and win.Grip.alpha == 1 and win.CloseButton.alpha == 1 and win.CloseButton.mouse,
     "its own look back")
 Check(faded == false and covered == false and not floorShown, "our page back")
-Check(not logo.shown, "the portrait back to the profession's own")
+Check(bar.points[1][2] == "close" and bar.points[2][1] == "BOTTOMRIGHT" or bar.points[1][1] == "BOTTOMRIGHT",
+    "its scroll bar back on its own points")
+Check(bar.back.alpha == 1, "its dark track back")
 
 -- Its own window (the option): past the side tabs, its close working.
 db.attOwnWindow = true
@@ -262,7 +277,7 @@ Check(not T.AttPageUp() and win.strata == "MEDIUM" and win.points[1][2] == Profe
     "switched on: its own window past the side tabs, our page back")
 db.attOwnWindow = false
 Toggle("attOwnWindow")
-Check(T.AttPageUp() and win.points[1][5] == -75 and faded == true and logo.shown, "switched off: the page again")
+Check(T.AttPageUp() and win.points[1][5] == -81 and faded == true and bar.back.alpha == 0, "switched off: the page again")
 
 -- Our book turned off with the list up: all of its own given back, its own tab too.
 bookOn = false

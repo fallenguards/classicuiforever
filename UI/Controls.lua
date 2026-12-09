@@ -152,6 +152,48 @@ function ns.SearchClear(box)
     return clear
 end
 
+-- The old input box's trim (Era's InputBoxTemplate, the quest log's count box) on another addon's box built from the
+-- client's newer search box: its own three pieces given that art at Era's spots, drained to silver as every box. The
+-- pieces as they were come back, for a caller's undo.
+local INPUT_BORDER = "Interface\\Common\\Common-Input-Border"
+local INPUT_H, INPUT_END, INPUT_LEFT_X, INPUT_V = 20, 8, -5, 0.625
+local INPUT_COORDS = { Left = { 0, 0.0625 }, Middle = { 0.0625, 0.9375 }, Right = { 0.9375, 1 } }
+function ns.ClassicInputArt(box)
+    -- Its template's pieces are its own fields (parentKey).
+    local left, middle, right = rawget(box, "Left"), rawget(box, "Middle"), rawget(box, "Right")
+    if type(left) ~= "table" or type(middle) ~= "table" or type(right) ~= "table" then return nil end
+    local was = {}
+    for key, coords in pairs(INPUT_COORDS) do
+        local tex = rawget(box, key)
+        was[key] = { atlas = tex.GetAtlas and tex:GetAtlas(), file = tex:GetTexture(), points = ns.PointsOf(tex),
+            w = tex:GetWidth(), h = tex:GetHeight(), coords = { tex:GetTexCoord() } }
+        tex:SetTexture(INPUT_BORDER)
+        tex:SetTexCoord(coords[1], coords[2], 0, INPUT_V)
+        tex:SetHeight(INPUT_H)
+    end
+    left:SetWidth(INPUT_END)
+    right:SetWidth(INPUT_END)
+    ns.SetPointOnce(left, "LEFT", box, "LEFT", INPUT_LEFT_X, 0)
+    ns.SetPointOnce(right, "RIGHT", box, "RIGHT", 0, 0)
+    ns.SetTwoPointsIf(middle, "LEFT", left, "RIGHT", 0, 0, "RIGHT", right, "LEFT", 0, 0)
+    ns.DrainInput(box)
+    return was
+end
+
+-- Those pieces back as they were (ns.ClassicInputArt's return).
+function ns.UndoInputArt(box, was)
+    if not was then return end
+    for key, piece in pairs(was) do
+        local tex = rawget(box, key)
+        if piece.atlas then tex:SetAtlas(piece.atlas) else tex:SetTexture(piece.file) end
+        local c = piece.coords
+        if #c == 8 then tex:SetTexCoord(c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8]) end
+        tex:SetSize(piece.w, piece.h)
+        ns.PutPoints(tex, piece.points)
+    end
+    ns.DrainInput(box, ns.UndrainBronze)
+end
+
 -- A search box in the old input look: hint text while empty, the X to clear; callers show those two by the text.
 function ns.SearchBox(parent, width, hintText)
     local box = ns.NewFrame("EditBox", nil, parent, "InputBoxTemplate")

@@ -863,6 +863,8 @@ local function CreateBook()
     ns.SetTex(icon, "sbIcon")
     icon:SetSize(58, 58)
     icon:SetPoint("TOPLEFT", f, "TOPLEFT", 10, -8)
+    -- The trainer list's page puts its tab's icon here (Skills/BookTraining.lua).
+    f.PortraitIcon = icon
 
     f.Title = f:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     f.Title:SetPoint("CENTER", f, "CENTER", 6, 230)
@@ -1804,6 +1806,8 @@ local function CreateBook()
         end
         -- The trainer list's page yields to a layer a fight holds up (a secure open): its unseen buttons would cast.
         if fight and state.training and self:LayerUp() then state.training = false end
+        -- And to no list in the book: the page without one is the spells' slots with their buttons put away.
+        if state.training and ns.TrainingAttached and not ns.TrainingAttached() then state.training = false end
         self:UpdateBookTabs()
         self:UpdateSkillTabs()
         if not fight and self:IsShown() and self:LayerUp() == state.training then self:SetLayer(not state.training) end
@@ -2200,10 +2204,13 @@ function ns.ShowSpellBookTraining()
     end
     ShutPage()
     state.bank = BANK_PLAYER
-    state.training = true
+    -- Its list carried into the book first, as the tab's press does: turned to without it, the book showed its slots
+    -- empty, on every open after.
+    if not book then book = CreateBook() end
+    state.training = ns.TrainingList ~= nil and ns.TrainingList(book) ~= nil
     Show()
-    if book and book:IsShown() then book:Refresh() end
-    return true
+    if book:IsShown() then book:Refresh() end
+    return state.training
 end
 
 -- Public API (Core/API.lua): the shown page's button for a spell; out of combat the book's search brings it up first.
