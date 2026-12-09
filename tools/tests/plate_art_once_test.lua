@@ -70,6 +70,8 @@ local ns = {
     GetCVar = function() return "1" end,
     Path = function() end,
     SkullLevel = function() return false end,
+    -- The plates' cast bars ours (the option's default).
+    ModuleInForce = function() return true end,
 }
 for _, name in ipairs({ "SetTwoPointsIf", "SetBarColorIf", "SetSizeIf", "SetPointIf", "SetAlphaIf", "SetScaleIf",
     "SetPointOnce", "SetShownIf" }) do

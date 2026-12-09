@@ -156,6 +156,9 @@ local function EraCastBorder(bar)
 end
 
 local function OldCast() return ns.db.plateCastBeside == true end
+-- The plates' cast bars ours, or left whole to the game and any addon that styles them (the option): as the session
+-- started, until the next /reload (Core/Defaults.lua RELOAD_KEYS), so nothing of ours is left half on.
+local function CastOurs() return ns.ModuleInForce("plateCastBar") end
 
 -- The client's spark (its pip) to the old spark and back; what it had kept to give back.
 local sparkWas = setmetatable({}, { __mode = "k" })
@@ -320,14 +323,16 @@ end
 -- The client's bottom-up chain at 1.x sizes, bars scaled by Size; name and auras keep the client's sizing.
 local function LayChain(unitFrame, castContainer, container, health)
     local scale = PlateScale()
-    ns.SetScaleIf(castContainer, scale)
     ns.SetScaleIf(container, scale)
+    ns.SetSizeIf(container, BAR_W, BAR_H)
+    ns.SetTwoPointsIf(health, "TOPLEFT", container, "TOPLEFT", 0, 0, "BOTTOMRIGHT", container, "BOTTOMRIGHT", 0, 0)
+    -- The cast bar left to the game: it and the health bar keep the game's own places.
+    if not CastOurs() then return end
+    ns.SetScaleIf(castContainer, scale)
     ns.SetSizeIf(castContainer, BAR_W, BAR_H)
     ns.SetPointIf(castContainer, "BOTTOM", unitFrame, "BOTTOM", 0, INSET_B)
-    ns.SetSizeIf(container, BAR_W, BAR_H)
     ns.SetPointIf(container, "BOTTOM", castContainer, "TOP", 0,
         OldCast() and INSET_T + BORDER_GAP + INSET_B or ERA_CAST_GAP)
-    ns.SetTwoPointsIf(health, "TOPLEFT", container, "TOPLEFT", 0, 0, "BOTTOMRIGHT", container, "BOTTOMRIGHT", 0, 0)
 end
 
 -- Plate -> its cast was interrupted, till the next one starts (from our event watch: plates are never hooked).
@@ -347,7 +352,7 @@ end
 -- Cast bar: same fill and border, icon to the left, text inside.
 local function LayCast(castContainer, unitFrame)
     local cast = castContainer.castBar
-    if not cast then return end
+    if not cast or not CastOurs() then return end
     local old = OldCast()
     ns.SetTwoPointsIf(cast, "TOPLEFT", castContainer, "TOPLEFT", old and 0 or CAST_EXTRA, 0, "BOTTOMRIGHT", castContainer,
         "BOTTOMRIGHT", CAST_EXTRA, 0)
@@ -408,7 +413,7 @@ end
 -- A cast starting or ending moves only the chain and the cast bar.
 local function CastLayout(unitFrame)
     local container, health, castContainer = Pieces(unitFrame)
-    if not container then return end
+    if not container or not CastOurs() then return end
     LayChain(unitFrame, castContainer, container, health)
     LayCast(castContainer, unitFrame)
 end
@@ -687,6 +692,7 @@ local function OnEvent(_, event, unit, _, _, interruptedBy)
         OverGlow()
     elseif CAST_EVENTS[event] then
         -- Cast start or stop re-lays only that plate's chain and cast bar; a channel's stop names who interrupted it.
+        if not CastOurs() then return end
         local unitFrame = unit and PlateFor(unit)
         if unitFrame then
             if event == "UNIT_SPELLCAST_START" or event == "UNIT_SPELLCAST_CHANNEL_START" then
@@ -735,9 +741,10 @@ local function Restore()
         end
         UnplaceCrowdControl(unitFrame)
         if unitFrame.HealthBarsContainer then unitFrame.HealthBarsContainer:SetScale(1) end
-        if unitFrame.CastBarsContainer then unitFrame.CastBarsContainer:SetScale(1) end
+        local ours = CastOurs()
+        if ours and unitFrame.CastBarsContainer then unitFrame.CastBarsContainer:SetScale(1) end
         local health = ns.Path(unitFrame, "HealthBarsContainer", "healthBar")
-        local cast = ns.Path(unitFrame, "CastBarsContainer", "castBar")
+        local cast = ours and ns.Path(unitFrame, "CastBarsContainer", "castBar") or nil
         if cast then
             OldSpark(cast, false)
             EraShield(cast, false)
@@ -745,7 +752,7 @@ local function Restore()
             if aim then aim:SetAtlas(AIM_ATLAS) aim:SetVertexColor(1, 1, 1) aim:SetBlendMode("BLEND") end
         end
         for _, bar in pairs({ health, cast }) do
-            if bar.fcui then
+            if bar and bar.fcui then
                 for _, tex in pairs(bar.fcui) do tex:Hide() end
             end
         end
@@ -771,7 +778,7 @@ ns.OnToggle(function(key)
             if health then UpdateDragon(unitFrame, health) end
         end)
         PlaceAllCrowdControl()
-    elseif key == "plateCastBeside" then
+    elseif key == "plateCastBeside" and CastOurs() then
         EachPlate(CastLayout)
     elseif CC_KEYS[key] then
         PlaceAllCrowdControl()

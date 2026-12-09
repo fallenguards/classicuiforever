@@ -229,6 +229,7 @@ ns.DB_DEFAULTS = {
     classColorPlatesFriends = true,
     classColorPlatesEnemies = true,
     plateDragons = false,
+    plateCastBar = true,
     plateCastBeside = false,
     plateNameHover = true,
     plateCCBeside = true,
@@ -508,6 +509,8 @@ ns.RELOAD_KEYS = {
     minimap = { off = L["CORE_THE_MINIMAP_S_BUTTONS_AND"] },
     -- Restore hides our pieces; the plates keep our anchors, scale and font.
     namePlates = { off = L["CORE_NAMEPLATES_KEEP_THE_OLD_SIZES"] },
+    -- The plates' cast bars, ours or the game's, as the session started (NamePlates.lua CastOurs): no hand-back half done.
+    plateCastBar = { on = L["CORE_PLATE_CAST_BARS_TAKE"], off = L["CORE_PLATE_CAST_BARS_KEEP"] },
     -- Only the main header is put back; module headers keep the stone art.
     questTracker = { off = L["CORE_THE_OBJECTIVE_TRACKER_KEEPS_THE"] },
     -- Restore hides the floor and parchment; the rows keep the old dress.

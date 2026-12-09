@@ -246,6 +246,7 @@ return {
     mapOptions = "on for everyone: Map Options at the classic map's foot opens the game's own filter menu, hidden before",
     mapOptionsHover = "same for everyone: off by default; a second pick beside shown",
     mapOptionsHidden = "same for everyone: off by default; the filter hidden as before, a third pick",
+    plateCastBar = "same for everyone: on by default, the plates' cast bars dressed as before; off leaves them to the game",
     plateCastBeside = "on for everyone, a restyle: Era's nameplate cast bar (#121); checked gives the old one back",
     spellBookHidePassives = "same for everyone: off by default; the book's options menu or the options window turns it on",
     spellBookFlyouts = "same for everyone: off by default, every spell on its own as before; grouping is opt-in",

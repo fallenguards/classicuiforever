@@ -407,6 +407,7 @@ return {
     plainQuestItems = false,
     plateCCAbove = false,
     plateCCBeside = true,
+    plateCastBar = true,
     plateCastBeside = false,
     plateDragons = false,
     plateHealthTextLeft = false,
