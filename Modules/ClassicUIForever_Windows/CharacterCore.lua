@@ -102,7 +102,7 @@ end
 -- Answers in a fight too: nothing here is protected.
 ns.OnToggle(function(key)
     if key ~= "sheetEnchantGlow" or not (T.active and T.built) then return end
-    LayEnchantFlash(CharacterFrame, T.ART_RIGHT_EDGE + (ns.EquipmentPaneExtent and ns.EquipmentPaneExtent() or 0))
+    LayEnchantFlash(CharacterFrame, T.ART_RIGHT_EDGE + ns.SheetExtent())
 end)
 
 function T.PlaceGlow(frame, extra)
@@ -330,15 +330,114 @@ function T.BuildArt(frame, doll)
     T.face = Face(frame, T.ringOver)
 end
 
+------------------------------------------------------------------ the dock
+
+-- A docked copy of the doll (another addon's) gets a page of its own: the window drawn DOCK_SHIFT wider.
+-- Doll-art px: the page again from its first socket column, the doll's rock strip left between them.
+T.DOCK_SHIFT = 331
+local DOCK_TOP_H = 74
+local DOCK_FILL_FROM, DOCK_FILL_TO = 116, 320   -- the title band's plain middle, repeated across
+local DOCK_BODY_AT, DOCK_EDGE_AT = 18, 348
+local DOCK_MOUSE_TOP, DOCK_MOUSE_H = 14, 424
+local FULL = { 0, 1, 0, 1 }
+
+-- The parts of the pieces inside columns c0..c1 and rows r0..r1 of the page, moved dx right, into out.
+local function Cut(pieces, c0, c1, r0, r1, dx, out)
+    for _, p in ipairs(pieces) do
+        local top = -p.y
+        local x0, x1 = math.max(p.x, c0), math.min(p.x + p.w, c1)
+        local y0, y1 = math.max(top, r0), math.min(top + p.h, r1)
+        if x0 < x1 and y0 < y1 then
+            local c = p.coords or FULL
+            local u, v = (c[2] - c[1]) / p.w, (c[4] - c[3]) / p.h
+            out[#out + 1] = { key = p.key, layer = p.layer, sublevel = p.sublevel, point = "TOPLEFT", x = x0 + dx,
+                y = -y0, w = x1 - x0, h = y1 - y0,
+                coords = { c[1] + (x0 - p.x) * u, c[1] + (x1 - p.x) * u, c[3] + (y0 - top) * v, c[3] + (y1 - top) * v } }
+        end
+    end
+    return out
+end
+
+function T.PagePieces() return ns.OnForever() and DOLL or RETAIL_DOLL end
+
+-- The new page and the title band over it; the right edge (border, close box) apart, a side panel covers it.
+local function DockPieces()
+    local page = T.PagePieces()
+    local band = { page[1], page[2] }
+    local body, edge = {}, {}
+    local at, stop = DOCK_FILL_TO, DOCK_FILL_TO + T.DOCK_SHIFT
+    while at < stop do
+        local w = math.min(DOCK_FILL_TO - DOCK_FILL_FROM, stop - at)
+        Cut(band, DOCK_FILL_FROM, DOCK_FILL_FROM + w, 0, DOCK_TOP_H, at - DOCK_FILL_FROM, body)
+        at = at + w
+    end
+    Cut(page, DOCK_BODY_AT, DOCK_EDGE_AT, DOCK_TOP_H, T.HEIGHT, T.DOCK_SHIFT, body)
+    Cut(page, DOCK_EDGE_AT, T.WIDTH, DOCK_TOP_H, T.HEIGHT, T.DOCK_SHIFT, edge)
+    Cut(band, DOCK_FILL_TO, T.WIDTH, 0, DOCK_TOP_H, T.DOCK_SHIFT, edge)
+    return body, edge
+end
+T.DockPieces = DockPieces
+
+-- Over the doll page's art; the mouse taken over the new page only, as the window's own.
+function T.BuildDock(page)
+    local dock = ns.NewFrame("Frame", "ForeverClassicUISheetDock", page)
+    dock:SetPoint("TOPLEFT", page, "TOPLEFT", DOCK_BODY_AT + T.DOCK_SHIFT, -DOCK_MOUSE_TOP)
+    dock:SetSize(T.DOCK_SHIFT, DOCK_MOUSE_H)
+    dock:SetFrameLevel(page:GetFrameLevel() + 1)
+    dock:EnableMouse(true)
+    local body, edge = DockPieces()
+    dock.body = ns.DressPieces(dock, body, page, true)
+    dock.edge = ns.DressPieces(dock, edge, page, true)
+    dock:Hide()
+    T.dock = dock
+    return dock
+end
+
+-- How far right the docked page stands: 0 undocked, off the doll page, or with the sheet off.
+function ns.SheetDockShift()
+    return (T.active and T.docked and PaperDollFrame and PaperDollFrame:IsShown()) and T.DOCK_SHIFT or 0
+end
+
+-- How far the window's art reaches past the sheet's own: the docked page, then an open side panel.
+function ns.SheetExtent()
+    return ns.SheetDockShift() + (ns.EquipmentPaneExtent and ns.EquipmentPaneExtent() or 0)
+end
+
+-- Up while docked on the active sheet; its right edge only while no side panel covers it.
+-- Docked, the doll's model is the docking addon's (its actual gear over ours): our rotate arrows stand down.
+function T.SyncDock()
+    local rotate = (T.active and not T.docked) and true or false
+    if T.rotateLeft then ns.SetShownIf(T.rotateLeft, rotate) end
+    if T.rotateRight then ns.SetShownIf(T.rotateRight, rotate) end
+    local dock = T.dock
+    if not dock then return end
+    ns.SetShownIf(dock, (T.active and T.docked) and true or false)
+    local edge = not (ns.EquipmentPaneExtent and ns.EquipmentPaneExtent() > 0)
+    for _, tex in ipairs(dock.edge) do ns.SetShownIf(tex, edge) end
+end
+
 ----------------------------------------------------------- docking API
 
 -- Another addon's character window copy wears the same art: painted once, then toggled.
 local dressed = setmetatable({}, { __mode = "k" })
 
--- Width, height, art right edge (past the side panel while open), art left edge.
+-- For an addon docking a copy of the doll in the window (Transmog Inspector): on draws the window a doll page wider
+-- and returns how far right that page stands, off narrows it again; 0 with the sheet off.
+function ForeverClassicUI_DockCharacterSheet(on)
+    on = on and true or false
+    if (T.docked or false) ~= on then
+        T.docked = on
+        if T.active and T.built then
+            T.SyncDock()
+            T.Relayout()
+        end
+    end
+    return ns.SheetDockShift()
+end
+
+-- Width, height, art right edge (past a docked page and the side panel while open), art left edge.
 function ForeverClassicUI_CharacterSheetSize()
-    local extra = ns.EquipmentPaneExtent and ns.EquipmentPaneExtent() or 0
-    return T.WIDTH, T.HEIGHT, T.ART_RIGHT_EDGE + extra, T.ART_LEFT_EDGE
+    return T.WIDTH, T.HEIGHT, T.ART_RIGHT_EDGE + ns.SheetExtent(), T.ART_LEFT_EDGE
 end
 
 -- True when the sheet is on and the art was drawn.

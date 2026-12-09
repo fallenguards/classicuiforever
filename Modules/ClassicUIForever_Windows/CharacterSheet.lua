@@ -300,10 +300,11 @@ end
 
 ------------------------------------------------------------- the window
 
--- Title and close button follow the side panel's title bar.
+-- Title and close button follow the title bar out over a docked page and the side panel.
 local function PlaceChrome()
     local frame = CharacterFrame
-    local extra = ns.EquipmentPaneExtent and ns.EquipmentPaneExtent() or 0
+    local extra = ns.SheetExtent()
+    T.SyncDock()
     T.PlaceGlow(frame, extra)
     local title = frame.TitleContainer and frame.TitleContainer.TitleText
     if title then
@@ -516,6 +517,7 @@ local function Build()
     T.built = true
     local frame, doll = CharacterFrame, PaperDollFrame
     T.BuildArt(frame, doll)
+    T.BuildDock(doll)
     T.BuildStats(doll)
     T.BuildRotate(doll)
     T.WatchStats(doll)
@@ -644,7 +646,7 @@ local function SideWatch(_, elapsed)
     if not T.active then return end
     if Due(sideBeat, elapsed, 0.25) then
         Requiet()
-        if T.built then T.PlaceGlow(CharacterFrame, ns.EquipmentPaneExtent and ns.EquipmentPaneExtent() or 0) end
+        if T.built then T.PlaceGlow(CharacterFrame, ns.SheetExtent()) end
     end
     local tabs = PaperDollSidebarTabs
     local host = CharacterFrame.RightPaneHost
@@ -762,6 +764,7 @@ local function Restore()
     T.active = false
     ForeverClassicUI_CharacterSheetActive = false
     if not T.built then return end
+    T.SyncDock()
     if T.level then T.level:Hide() end
     for _, tab in ipairs(T.tabs or EMPTY) do tab:Hide() end
     if T.petTab then T.petTab:Hide() end
@@ -783,6 +786,11 @@ local function Restore()
     if PaperDollSidebarTabs then PaperDollSidebarTabs:SetAlpha(1) end
     GiveBack()
     ns.needsReload = true
+end
+
+-- A pass now, or from inside one (a docked addon's laid signal) the next frame's.
+function T.Relayout()
+    if laying then LayoutNextFrame() else Layout() end
 end
 
 ns.RegisterModule("characterSheet", { apply = Apply, restore = Restore })

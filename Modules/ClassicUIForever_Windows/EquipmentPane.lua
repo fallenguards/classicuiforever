@@ -422,10 +422,20 @@ local function PetView()
     return sheet and sheet.PetView and sheet.PetView() or false
 end
 
+-- Past a docked page when one is in the window.
+local paneAt
+local function PlacePane()
+    local at = LOW_CUT + (ns.SheetDockShift and ns.SheetDockShift() or 0)
+    if paneAt == at then return end
+    paneAt = at
+    ns.SetPointOnce(pane, "TOPLEFT", PaperDollFrame, "TOPLEFT", at, 0)
+end
+
 Sync = function()
     if not pane then return end
     local pet = PetView()
     local shown = active and open and not pet
+    PlacePane()
     pane:SetShown(shown)
     for i, page in ipairs(pages) do page:SetShown(shown and i == current) end
     local manager = Manager()
@@ -517,7 +527,7 @@ local function Build()
     if pane or not PaperDollFrame or not CharacterFrame then return end
     pane = ns.NewFrame("Frame", "ForeverClassicUIEquipmentPane", PaperDollFrame)
     pane:SetSize(SIDE_PANEL_WIDTH + 3, PANE_H)
-    pane:SetPoint("TOPLEFT", PaperDollFrame, "TOPLEFT", LOW_CUT, 0)
+    PlacePane()
     -- Over the doll's art, level with the manager pane, whose lists and buttons stand above it.
     pane:SetFrameLevel(PaperDollFrame:GetFrameLevel() + 1)
     -- Only the art past the sheet takes the mouse, not the air above it.

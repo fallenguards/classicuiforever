@@ -141,8 +141,8 @@ local function ClientSpan(name, panel)
     local left, right, k = Span(panel)
     if not left then return nil end
     if name == "CharacterFrame" and ForeverClassicUI_CharacterSheetActive then
-        -- The old sheet's art is narrower than its frame; the equipment dialog hangs off its edge.
-        local extra = ns.EquipmentPaneExtent and ns.EquipmentPaneExtent() or 0
+        -- The old sheet's art is narrower than its frame; a docked page and the equipment dialog reach past its edge.
+        local extra = ns.SheetExtent and ns.SheetExtent() or 0
         return left, left + (BESIDE_WIDTH + extra) * k
     end
     local pieces = SIDE_PIECES[name]
