@@ -2,6 +2,22 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.70.0] - 2026-12-09
+
+### Added
+- "Hide help tips" under Other in the options, off by default. It hides the game's pop-up tips, such as the reminder about unspent talent points.
+- "Cast bar" under Nameplates in the options, on by default. Unchecked, the nameplates' cast bars are left to the game and to other nameplate addons.
+
+### Changed
+- On Forever, AllTheThings' list opens inside the profession window, like What can I train. "AllTheThings in its own window" under Professions in the options, off by default, keeps its own window.
+- On Forever, What can I train and AllTheThings look like the spellbook.
+
+### Fixed
+- Macro names on the action buttons are drawn at Classic Era's size. They were a fifth smaller.
+- On retail, the profession window opens in its place from the spellbook's Professions tab, with no jump, the first time after logging in too.
+- On retail, the professions book stays open beside the profession window, and its Spellbook and Pet tabs no longer close the profession window.
+- On retail, the profession window's Recipes, Specializations, and Crafting Orders tabs sit inside the window, spaced like Classic Era's tabs.
+
 ## [0.69.0] - 2026-12-08
 
 ### Added

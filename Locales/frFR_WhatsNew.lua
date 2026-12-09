@@ -3,6 +3,18 @@ if ns.LOCALE ~= "frFR" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/frFR.lua.
+L["WN107_1_TITLE"] = "AllTheThings"
+L["WN107_1_TEXT"] = "Sa liste s'ouvre désormais dans la fenêtre de métier, comme What's Training. Pour sa propre fenêtre, activez \"AllTheThings dans sa propre fenêtre\" dans Métiers des options (/fcui)."
+L["WN107_2_TITLE"] = "Masquer les astuces"
+L["WN107_2_TEXT"] = "Activez \"Masquer les astuces\" dans Autre des options (/fcui) pour masquer les astuces du jeu."
+L["WN107_3_TITLE"] = "Barres de nom"
+L["WN107_3_TEXT"] = "Décochez \"Barre d'incantation\" dans Barres de nom des options (/fcui) pour laisser les barres d'incantation des barres de nom au jeu ou à un autre addon de barres de nom."
+L["WN107_4_TITLE"] = "Listes de métier"
+L["WN107_4_TEXT"] = "What's Training et AllTheThings ont désormais l'aspect du grimoire."
+L["WN107_5_TITLE"] = "Fenêtre de métier"
+L["WN107_5_TEXT"] = "S'ouvre à sa place à côté du grimoire sans saut, le livre des métiers reste ouvert et ses onglets sont espacés comme dans Classic Era."
+L["WN107_6_TITLE"] = "Barres d'action"
+L["WN107_6_TEXT"] = "Les noms de macro ont désormais la taille de Classic Era."
 L["WN106_1_TITLE"] = "Clics sur les quêtes"
 L["WN106_1_TEXT"] = "Un clic sur le nom d'une quête dans n'importe quel suivi de quêtes ouvre désormais le journal de quêtes. Pour ouvrir la carte du monde sur la quête, activez \"Les clics sur les quêtes ouvrent la carte\" dans les options (/fcui), à la page Quêtes. C'est désactivé par défaut."
 L["WN106_2_TITLE"] = "Dispositions du mode Édition"

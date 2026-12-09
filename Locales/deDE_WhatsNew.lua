@@ -3,6 +3,18 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN107_1_TITLE"] = "AllTheThings"
+L["WN107_1_TEXT"] = "Seine Liste öffnet sich jetzt im Berufsfenster, wie What's Training. Für ein eigenes Fenster \"AllTheThings in eigenem Fenster\" unter Berufe in den Optionen (/fcui) einschalten."
+L["WN107_2_TITLE"] = "Hilfetipps ausblenden"
+L["WN107_2_TEXT"] = "\"Hilfetipps ausblenden\" unter Sonstiges in den Optionen (/fcui) einschalten, um die Hinweisfenster des Spiels auszublenden."
+L["WN107_3_TITLE"] = "Namensplaketten"
+L["WN107_3_TEXT"] = "\"Zauberleiste\" unter Namensplaketten in den Optionen (/fcui) abwählen, um die Zauberleisten der Namensplaketten dem Spiel oder einem anderen Namensplaketten-Addon zu überlassen."
+L["WN107_4_TITLE"] = "Berufslisten"
+L["WN107_4_TEXT"] = "What's Training und AllTheThings sehen jetzt wie das Zauberbuch aus."
+L["WN107_5_TITLE"] = "Berufsfenster"
+L["WN107_5_TEXT"] = "Öffnet sich ohne Sprung an seinem Platz neben dem Zauberbuch, das Berufebuch bleibt offen, und seine Reiter stehen wie in Classic Era."
+L["WN107_6_TITLE"] = "Aktionsleisten"
+L["WN107_6_TEXT"] = "Makronamen haben jetzt die Größe von Classic Era."
 L["WN106_1_TITLE"] = "Questklicks"
 L["WN106_1_TEXT"] = "Ein Klick auf einen Questnamen in einer Questverfolgung öffnet jetzt das Questlog. Um stattdessen die Weltkarte bei der Quest zu öffnen, schalte \"Questklicks öffnen die Karte\" in den Optionen (/fcui) auf der Seite Quests ein. Standardmäßig ist es aus."
 L["WN106_2_TITLE"] = "Layouts des Bearbeitungsmodus"

@@ -3,6 +3,18 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN107_1_TITLE"] = "AllTheThings"
+L["WN107_1_TEXT"] = "Su lista se abre ahora dentro de la ventana de profesión, como What's Training. Para su propia ventana, activa \"AllTheThings en su propia ventana\" en Profesiones dentro de las opciones (/fcui)."
+L["WN107_2_TITLE"] = "Ocultar consejos de ayuda"
+L["WN107_2_TEXT"] = "Activa \"Ocultar consejos de ayuda\" en Otros dentro de las opciones (/fcui) para ocultar los avisos emergentes del juego."
+L["WN107_3_TITLE"] = "Placas de nombre"
+L["WN107_3_TEXT"] = "Desmarca \"Barra de lanzamiento\" en Placas de nombre dentro de las opciones (/fcui) para dejar las barras de lanzamiento de las placas al juego o a otro addon de placas."
+L["WN107_4_TITLE"] = "Listas de profesión"
+L["WN107_4_TEXT"] = "What's Training y AllTheThings tienen ahora el aspecto del libro de hechizos."
+L["WN107_5_TITLE"] = "Ventana de profesión"
+L["WN107_5_TEXT"] = "Se abre en su sitio junto al libro de hechizos sin saltos, el libro de profesiones sigue abierto y sus pestañas se colocan como en Classic Era."
+L["WN107_6_TITLE"] = "Barras de acción"
+L["WN107_6_TEXT"] = "Los nombres de macro tienen ahora el tamaño de Classic Era."
 L["WN106_1_TITLE"] = "Clics en misiones"
 L["WN106_1_TEXT"] = "Un clic en el nombre de una misión en cualquier seguimiento de misiones abre ahora el registro de misiones. Para abrir el mapa del mundo en la misión, activa \"Los clics en misiones abren el mapa\" en las opciones (/fcui), en la página Misiones. Está desactivado por defecto."
 L["WN106_2_TITLE"] = "Diseños del modo de edición"

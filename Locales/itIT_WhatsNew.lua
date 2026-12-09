@@ -3,6 +3,18 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN107_1_TITLE"] = "AllTheThings"
+L["WN107_1_TEXT"] = "La sua lista ora si apre dentro la finestra della professione, come What's Training. Per una finestra propria, attiva \"AllTheThings in una finestra propria\" in Professioni nelle opzioni (/fcui)."
+L["WN107_2_TITLE"] = "Nascondi i suggerimenti"
+L["WN107_2_TEXT"] = "Attiva \"Nascondi i suggerimenti\" in Altro nelle opzioni (/fcui) per nascondere i suggerimenti a comparsa del gioco."
+L["WN107_3_TITLE"] = "Targhette"
+L["WN107_3_TEXT"] = "Deseleziona \"Barra di lancio\" in Targhette nelle opzioni (/fcui) per lasciare le barre di lancio delle targhette al gioco o a un altro addon di targhette."
+L["WN107_4_TITLE"] = "Liste delle professioni"
+L["WN107_4_TEXT"] = "What's Training e AllTheThings ora hanno l'aspetto del grimorio."
+L["WN107_5_TITLE"] = "Finestra della professione"
+L["WN107_5_TEXT"] = "Si apre al suo posto accanto al grimorio senza salti, il libro delle professioni resta aperto e le sue schede sono distanziate come in Classic Era."
+L["WN107_6_TITLE"] = "Barre delle azioni"
+L["WN107_6_TEXT"] = "I nomi delle macro ora hanno le dimensioni di Classic Era."
 L["WN106_1_TITLE"] = "Clic sulle missioni"
 L["WN106_1_TEXT"] = "Un clic sul nome di una missione in qualsiasi tracciamento delle missioni apre ora il registro delle missioni. Per aprire la mappa del mondo sulla missione, attiva \"I clic sulle missioni aprono la mappa\" nelle opzioni (/fcui), nella pagina Missioni. È disattivato per impostazione predefinita."
 L["WN106_2_TITLE"] = "Layout della modalità Modifica"

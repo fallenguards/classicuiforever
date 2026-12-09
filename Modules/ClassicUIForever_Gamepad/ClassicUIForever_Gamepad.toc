@@ -2,7 +2,7 @@
 ## Title: ClassicUI Forever: Gamepad
 ## Notes: The classic gamepad layer of ClassicUI Forever: the pad on the action bars, its targeting and its picks. Off: the game's own gamepad settings come back.
 ## Author: justawower
-## Version: 0.69.0
+## Version: 0.70.0
 ## IconTexture: Interface\MainMenuBar\UI-MainMenuBar-EndCap-Dwarf
 ## Category: UI
 ## Group: ClassicUIForever

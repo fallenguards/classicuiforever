@@ -2,6 +2,18 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN107_1_TITLE"] = "AllTheThings"
+L["WN107_1_TEXT"] = "Its list now opens inside the profession window, like What can I train. For its own window, turn on \"AllTheThings in its own window\" under Professions in the options (/fcui)."
+L["WN107_2_TITLE"] = "Hide help tips"
+L["WN107_2_TEXT"] = "Turn on \"Hide help tips\" under Other in the options (/fcui) to hide the game's pop-up tips."
+L["WN107_3_TITLE"] = "Nameplates"
+L["WN107_3_TEXT"] = "Uncheck \"Cast bar\" under Nameplates in the options (/fcui) to leave the nameplates' cast bars to the game or another nameplate addon."
+L["WN107_4_TITLE"] = "Profession lists"
+L["WN107_4_TEXT"] = "What can I train and AllTheThings now look like the spellbook."
+L["WN107_5_TITLE"] = "Profession window"
+L["WN107_5_TEXT"] = "Opens in place beside the spellbook with no jump, the professions book stays open, and its tabs are spaced like Classic Era's."
+L["WN107_6_TITLE"] = "Action bars"
+L["WN107_6_TEXT"] = "Macro names are now Classic Era's size."
 L["WN106_1_TITLE"] = "Quest clicks"
 L["WN106_1_TEXT"] = "A click on a quest's name in any quest tracker now opens the quest log. To open the world map at the quest instead, turn on \"Quest clicks open the map\" in the options (/fcui), on the Quests page. It is off by default."
 L["WN106_2_TITLE"] = "Edit Mode layouts"
