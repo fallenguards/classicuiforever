@@ -167,6 +167,7 @@ return {
     hideGryphonLeft = false,
     hideGryphonRight = false,
     hideHelpButtons = true,
+    hideHelpTips = false,
     hideItemQuality = false,
     hideJunkCoin = false,
     hideKeyRing = false,

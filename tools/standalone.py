@@ -49,7 +49,7 @@ PACKAGES = [
     # Legacy and collections, professions, social, the game's own windows, menus and tooltips.
     dict(id="WindowsAndMenus", name="Windows and Menus",
          pages=["GROUP_ALL_WINDOWS", "GROUP_QUESTS", "GROUP_CHARACTER_AND_SPELLS", "GROUP_PROFESSIONS", "GROUP_SOCIAL"],
-         roots=["classicFonts", "windowLocksAlways", "eraCoins", "dressUpLarge", "lootToast", "hideHelpButtons",
+         roots=["classicFonts", "windowLocksAlways", "eraCoins", "dressUpLarge", "lootToast", "hideHelpButtons", "hideHelpTips",
                 "groupFinder"],
          modules=["panels", "clientMenus", "tooltips", "questListFont"], project=1813615, version="1.1.0",
          icon="Interface\\Icons\\INV_Misc_Book_08",

@@ -622,6 +622,8 @@ ns.TOGGLES = {
         search = "zone text subzone area name popup fade screen entering territory" },
     { "hideHelpButtons", L["OPT_hideHelpButtons"], L["OPT_hideHelpButtons_TIP"],
         search = "help tutorial info i button map professions spellbook hints tips" },
+    { "hideHelpTips", L["OPT_hideHelpTips"], L["OPT_hideHelpTips_TIP"],
+        search = "help tip tips popup pop-up alert talent points unspent tutorial hint gold box arrow micro menu" },
     { "addonMessages", L["OPT_addonMessages"], L["OPT_addonMessages_TIP"], search = "chat login lines quiet" },
     { "welcomeNote", L["OPT_welcomeNote"], L["OPT_welcomeNote_TIP"], parent = "addonMessages" },
     { "foreverWelcome", L["OPT_foreverWelcome"], L["OPT_foreverWelcome_TIP"], parent = "addonMessages", hideIf = OnRetail,

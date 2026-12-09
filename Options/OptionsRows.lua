@@ -71,7 +71,7 @@ O.OPTION_TIP = OPTION_TIP
 -- A parent's picked boxes (its windows, its frames) go off with it: none is none.
 local NOT_IN_NONE = { minimapButton = true, welcomeNote = true, foreverWelcome = true, barsTakenNote = true,
     questLevels = true, questColors = true, questColorsNote = true, questAutoTrack = true, mapPlayerCoords = true,
-    mapCursorCoords = true }
+    mapCursorCoords = true, hideHelpTips = true }
 function O.InNone(key)
     return not NOT_IN_NONE[key] and not ns.TOGGLE_RADIO[key]
 end
