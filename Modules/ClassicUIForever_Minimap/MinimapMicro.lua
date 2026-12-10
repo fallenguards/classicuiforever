@@ -52,8 +52,12 @@ local MICROS = {
         angle = 232, free = true, label = L["OPT_hideMicroHousing"], rule = "HousingDashboardDisabled" },
 }
 -- Retail's own buttons 1.x never had: off the micro menu by default, each with its way in on the ring. Achievements
--- wears the 1.x achievement face (Forever's Legacy icon there); the adventure guide has no 1.x sheet.
+-- wears the 1.x achievement face (Forever's Legacy icon there); the adventure guide has no 1.x sheet. Legacy is
+-- Forever's alone: retail's client keeps a button by its name, and its icon stood beside Achievements' as a second one.
 if not ns.OnForever() then
+    for i = #MICROS, 1, -1 do
+        if MICROS[i].id == "Legacy" then table.remove(MICROS, i) end
+    end
     MICROS[#MICROS + 1] = { toggle = "achievementsMinimapButton", micro = "AchievementMicroButton", face = "Achievement",
         id = "Achievements", angle = 232, free = true, label = L["OPT_hideMicroAchievements"] }
     MICROS[#MICROS + 1] = { toggle = "journalMinimapButton", micro = "EJMicroButton", atlas = "UI-HUD-MicroMenu-AdventureGuide-Up",

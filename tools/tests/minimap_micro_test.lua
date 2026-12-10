@@ -75,9 +75,9 @@ local EYE, LEGACY, QUEST, SHOP, MAP = "ForeverClassicUIGroupFinderButton", "Fore
 ns.db = { microMinimapButtons = true, lfgMinimapButton = true, legacyMinimapButton = true, hideMicroButtons = true,
     hideMicroGroupFinder = false }
 Pass()
-Check(shown[EYE] and shown[LEGACY], "Legacy and the eye show by default, the micro button shown or not")
+-- His snip 2026-12-09: on retail a Legacy icon stood beside Achievements' (retail keeps a button by that name).
+Check(shown[EYE] and not shown[LEGACY] and _G[LEGACY] == nil, "retail: the eye shows by default; no Legacy icon is made")
 Check(not shown[QUEST] and not shown[SHOP], "the rest stay off until checked")
-Check(pads[_G[LEGACY]].clickbutton == LegacyMicroButton, "the Legacy icon presses the Legacy micro button")
 
 -- A button whose micro button opens a window of ours through its own pad: the icon presses that pad.
 ns.db.questLogMinimapButton, ns.db.worldMapMinimapButton = true, true
@@ -158,6 +158,29 @@ ns.KeepLegacyIcon()
 Check(ns.db.legacyMinimapButton == false and ns.db.profiles.showing.legacyMinimapButton == false, "no Legacy icon where the button shows")
 Check(ns.db.profiles.hidden.legacyMinimapButton == nil, "Legacy icon by default where the button is hidden")
 Check(ns.db.dbVersion == 10, "writes dbVersion 10")
+
+-- Forever: Legacy is its own, on by default, pressing the Legacy micro button.
+do
+    local foreverShown, foreverPads, foreverApply, foreverSoon = {}, {}, nil, {}
+    local copy = {}
+    for k, v in pairs(ns) do copy[k] = v end
+    copy.OnForever = function() return true end
+    copy.RingButton = function(spec)
+        _G[spec.name] = { name = spec.name }
+        return function() foreverShown[spec.name] = true end, function() foreverShown[spec.name] = nil end
+    end
+    copy.RegisterModule = function(_, spec) foreverApply = spec.apply end
+    copy.MapPad = function(button, _, _, target) foreverPads[button] = { clickbutton = target } end
+    copy.PadOf = function(button) return foreverPads[button] end
+    copy.Sched = { NextFrame = function(_, fn) foreverSoon[#foreverSoon + 1] = fn end, OnVisible = noop }
+    copy.db = { microMinimapButtons = true, lfgMinimapButton = true, legacyMinimapButton = true, hideMicroButtons = true }
+    assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Minimap/MinimapMicro.lua"))("ClassicUIForever", copy)
+    foreverApply()
+    for _, fn in ipairs(foreverSoon) do fn() end
+    Check(foreverShown[LEGACY] == true, "Forever: the Legacy icon shows by default")
+    Check(foreverPads[_G[LEGACY]] ~= nil and foreverPads[_G[LEGACY]].clickbutton == LegacyMicroButton,
+        "Forever: the Legacy icon presses the Legacy micro button")
+end
 
 if failures > 0 then
     print(string.format("minimap micro: %d failed", failures))
