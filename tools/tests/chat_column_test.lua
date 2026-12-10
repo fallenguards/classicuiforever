@@ -102,6 +102,16 @@ local mute = CreateFrame("Button", "ChatFrameToggleVoiceMuteButton", UIParent)
 menu:SetPoint("BOTTOM", general.buttonFrame, "BOTTOM", 0, 0)
 local toBottom = CreateFrame("Button", nil, general)
 general.ScrollToBottomButton = toBottom
+-- Its background, with the room the client keeps for the scroll bar on the right; the tab dock hangs on it
+-- (FCFDock_SetPrimary) and sizes its tabs only when the game is asked.
+general.ScrollBar = CreateFrame("Frame", nil, general)
+general.Background = CreateFrame("Frame", nil, general)
+general.Background:SetPoint("TOPRIGHT", general, "TOPRIGHT", 24, 0)
+general.Background:SetPoint("BOTTOMRIGHT", general, "BOTTOMRIGHT", 24, 0)
+GENERAL_CHAT_DOCK = { primary = general }
+local tabRelays = {}
+function FCFDock_UpdateTabs(dock, force) tabRelays[#tabRelays + 1] = { dock = dock, force = force } end
+local nextFrame = {}
 
 ------------------------------------------------------------------ the addon
 
@@ -112,7 +122,7 @@ local function NewJob(spec) return { Wake = noop, Sleep = noop, Kick = function(
 ns.Sched = {
     OnFrame = function(_, spec) return NewJob(spec) end,
     Job = NewJob,
-    NextFrame = noop,
+    NextFrame = function(key, fn) nextFrame[key] = fn end,
     Soon = noop,
     OnVisible = function(host, _, fn) shownHooks[host] = fn end,
     AfterShow = noop,
@@ -236,6 +246,24 @@ Check(toBottom:GetFrameLevel() == heldLevel, "shown again: at the level it had a
 ns.db.hideChatButtons = true
 Check(pcall(module.apply) and toBottom:GetParent() ~= general, "hidden again before the restore")
 Check(pcall(module.restore) and toBottom:GetParent() == general, "restore: the scroll-to-bottom button back on its chat")
+
+-- His snip 2026-12-09: the last chat tab stood cut at the dock's edge. Our pass pulls the background's right edge in
+-- (the scroll bar's room goes) after the game sized the tabs; it now asks the game to size them again.
+do
+    for key in pairs(nextFrame) do nextFrame[key] = nil end
+    for i = #tabRelays, 1, -1 do tabRelays[i] = nil end
+    general.Background:SetPoint("TOPRIGHT", general, "TOPRIGHT", 24, 0)
+    general.Background:SetPoint("BOTTOMRIGHT", general, "BOTTOMRIGHT", 24, 0)
+    local ran = pcall(module.apply)
+    local relay = nextFrame["chat.dockTabs"]
+    Check(ran and relay ~= nil, "the background's edge moved: the tabs are sized again a frame on")
+    if relay then relay() end
+    Check(#tabRelays == 1 and tabRelays[1].dock == GENERAL_CHAT_DOCK and tabRelays[1].force == true,
+        "the game's dock sizes its tabs for its new width")
+    for key in pairs(nextFrame) do nextFrame[key] = nil end
+    pcall(module.apply)
+    Check(nextFrame["chat.dockTabs"] == nil, "a pass that moves nothing asks nothing")
+end
 
 if failures > 0 then
     print(string.format("chat column: %d failed", failures))

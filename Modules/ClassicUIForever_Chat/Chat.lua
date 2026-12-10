@@ -215,17 +215,31 @@ local function AnchorBar(chat)
     end
 end
 
+-- True when it moved the edge.
 local function Edge(region, point, chat, relPoint, x)
-    if not region then return end
+    if not region then return false end
     for i = 1, region:GetNumPoints() do
         local p, _, _, ox, oy = region:GetPoint(i)
         if p == point then
-            if ns.Near(ox, x, 0.01) then return end
+            if ns.Near(ox, x, 0.01) then return false end
             SavePoints(region)
             region:SetPoint(point, chat, relPoint, x, oy)
-            return
+            return true
         end
     end
+    return false
+end
+
+-- The tab dock hangs on the docked chat's background (FCFDock_SetPrimary) and sizes its tabs only when they change:
+-- that edge moved, the game sizes them again for the dock's new width (the last tab stood cut at the edge).
+local function RelayTabs()
+    local dock = _G.GENERAL_CHAT_DOCK
+    local update = _G.FCFDock_UpdateTabs
+    if dock and update then update(dock, true) end
+end
+local function BackgroundMoved(chat)
+    local dock = _G.GENERAL_CHAT_DOCK
+    if dock and dock.primary == chat then ns.Sched.NextFrame("chat.dockTabs", RelayTabs) end
 end
 
 -- Chat scroll bar keeps the client's bar track and its room on the right.
@@ -238,6 +252,7 @@ local function UnfitRight(chat)
         if region and was[region] then
             RestorePoints(region, was[region])
             was[region] = nil
+            if key == "Background" then BackgroundMoved(chat) end
         end
     end
 end
@@ -254,8 +269,9 @@ end
 local function FitRight(chat)
     if not chat.ScrollBar then return end
     if KeepBar() then UnfitRight(chat) return end
-    Edge(chat.Background, "TOPRIGHT", chat, "TOPRIGHT", BG_RIGHT)
-    Edge(chat.Background, "BOTTOMRIGHT", chat, "BOTTOMRIGHT", BG_RIGHT)
+    local moved = Edge(chat.Background, "TOPRIGHT", chat, "TOPRIGHT", BG_RIGHT)
+    moved = Edge(chat.Background, "BOTTOMRIGHT", chat, "BOTTOMRIGHT", BG_RIGHT) or moved
+    if moved then BackgroundMoved(chat) end
     Edge(chat.editBox, "RIGHT", chat, "RIGHT", EDIT_RIGHT)
     Edge(chat.CombatLogQuickButtonFrame, "BOTTOMRIGHT", chat, "TOPRIGHT", QUICK_RIGHT)
 end
