@@ -105,10 +105,11 @@ ns.WINDOW_LIST = {
     { key = "minimapAddonBag", label = L["MAP_ADDON_BUTTONS"], name = "ForeverClassicUIMinimapCollector", w = 32, h = 32,
         section = L["UI_MINIMAP"], piece = true, ringKey = "minimapCollectorAngle", choice = "addonBagShow", choiceLabel = L["UI_SHOW"],
         ringIf = "minimapCollectorSnap", switch = "minimapCollectorSnap", switchLabel = SNAP },
-    -- Era's quest watch (Quest/QuestWatch.lua), under the minimap until placed.
-    -- Laid by the Quests module (Quest/QuestWatch.lua): no box without it.
+    -- Era's quest watch (Quest/QuestWatch.lua), under the minimap until placed; moved in the game's own edit mode as the
+    -- objective tracker it stands for (#347), one place for every layout as it always had.
     { key = "questWatch", label = L["UI_QUEST_WATCH"], name = "ForeverClassicUIQuestWatch", w = 200, h = 80, piece = true,
-        section = L["UI_QUEST_WATCH"], dressed = function() return ns.LayQuestWatch ~= nil end },
+        gameEdit = true, global = true, dressed = function() return ns.LayQuestWatch ~= nil end,
+        gameIf = function() return ns.QuestWatchFrame ~= nil and ns.QuestWatchFrame() ~= nil end },
     -- The classic bar's gryphons (Bar/BandArt.lua), on the band ends until placed.
     { key = "gryphonLeft", label = L["UI_GRYPHON_LEFT"], name = "ForeverClassicUIGryphonLeft", w = 128, h = 128,
         piece = true, gameEdit = true, choice = "gryphonLeftShow", choiceLabel = L["UI_SHOW"], note = GryphonNote },

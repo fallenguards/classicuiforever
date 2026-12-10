@@ -54,6 +54,27 @@ local function MapOpened()
     picked = nil
 end
 
+-- On the map as the game's tracker leaves it (#347): the quest picked in our combined list and lit on the map (the map's
+-- focused quest), once the client has shown the map.
+local FOCUS_TRIES = 10
+local focusID, focusTries = nil, 0
+local function FocusQuest()
+    local map, questID = WorldMapFrame, focusID
+    if not questID or not map then return end
+    if not map:IsShown() then
+        focusTries = focusTries + 1
+        if focusTries < FOCUS_TRIES then ns.Sched.NextFrame("questLog.focus", FocusQuest) else focusID = nil end
+        return
+    end
+    focusID = nil
+    if ns.QuestMapList and ns.QuestMapList.Take then
+        ownPick = true
+        ns.QuestMapList.Take(questID)
+        ownPick = false
+    end
+    if map.SetFocusedQuestID then map:SetFocusedQuestID(questID) end
+end
+
 -- A quest's name clicked in a list of ours: our log, or its map with the option or with our log off. The map as the
 -- client opens it: the quest picked and its map asked of the client, whose own code then keeps the map's state.
 function ns.OpenQuest(questID)
@@ -65,6 +86,8 @@ function ns.OpenQuest(questID)
     local mapID = GetQuestUiMapID and GetQuestUiMapID(questID)
     if type(mapID) ~= "number" or mapID <= 0 then mapID = C_Map.GetBestMapForUnit("player") end
     if mapID and C_Map.OpenWorldMap then C_Map.OpenWorldMap(mapID) end
+    focusID, focusTries = questID, 0
+    ns.Sched.NextFrame("questLog.focus", FocusQuest)
 end
 
 -- Inside the client's click pass: add no work.

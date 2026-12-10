@@ -68,9 +68,10 @@ C_QuestLog = {
 
 local apply
 local noop = function() end
+local framesMade = {}
 local ns = {
     db = { questWatch = true },
-    NewFrame = function() return NewFrame() end,
+    NewFrame = function() local f = NewFrame() framesMade[#framesMade + 1] = f return f end,
     SetPointOnce = noop, SyncGameTracker = noop, OnToggle = noop, RegisterEvents = noop,
     EventFrame = function() return NewFrame() end,
     IsSecret = function() return false end,
@@ -128,6 +129,27 @@ Check(home.shown == true and home.h == 30, "no quests: the watch shows for the b
 quests = saved
 ns.QuestWatchRoom("bottom", nil)
 Check(home.h == plainH, "given back, the watch is as before")
+
+-- A shift-click on a title: its link into an open chat box first, as Era's log; only with none open, untracked (a
+-- player's report 2026-12-09: with the chat box open it untracked the quest instead of linking it).
+local hit
+for _, f in ipairs(framesMade) do
+    if f.scripts.OnClick and f.questID == 1 then hit = f end
+end
+Check(hit ~= nil, "the first title takes clicks")
+if hit then
+    local untracked, linked, chatOpen = {}, {}, true
+    ns.QL = { SetWatched = function(id, on) if not on then untracked[#untracked + 1] = id end end }
+    GetQuestLink = function(id) return "|Hquest:" .. id .. "|h[quest]|h" end
+    ChatFrameUtil = { InsertLink = function(link) if chatOpen then linked[#linked + 1] = link return true end return false end }
+    IsModifiedClick = function(kind) return kind == "CHATLINK" or kind == "QUESTWATCHTOGGLE" end
+    hit.scripts.OnClick(hit, "LeftButton")
+    Check(#linked == 1 and #untracked == 0, "chat box open: shift-click links the quest, it stays tracked")
+    chatOpen = false
+    hit.scripts.OnClick(hit, "LeftButton")
+    Check(#untracked == 1 and untracked[1] == 1, "no chat box open: shift-click untracks it, as Era's log")
+    IsModifiedClick = function() return false end
+end
 
 -- The tracker's three boxes as one choice: an install from before keeps what it showed.
 ns.db = {

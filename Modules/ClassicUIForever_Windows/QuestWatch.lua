@@ -82,12 +82,20 @@ local function Menu()
     return menu
 end
 
--- Left: the quest in our quest log, or on the map with Quest clicks open the map or with our log off; with the watch
--- modifier (shift), no longer watched, as in Era's log. Right: its menu.
+-- The quest's link into the open chat box; false with none open.
+local function LinkToChat(questID)
+    local link = GetQuestLink and GetQuestLink(questID)
+    return link ~= nil and ChatFrameUtil ~= nil and ChatFrameUtil.InsertLink ~= nil and ChatFrameUtil.InsertLink(link) == true
+end
+
+-- Left: the quest in our quest log, or on the map with Quest clicks open the map or with our log off; shift: its link
+-- into an open chat box, else no longer watched, in that order as Era's log. Right: its menu.
 local function TitleClick(hit, button)
     if button == "RightButton" then
         Menu():Follow(home)
         Menu():Open(hit, hit.title:GetText())
+    elseif IsModifiedClick("CHATLINK") and LinkToChat(hit.questID) then
+        return
     elseif IsModifiedClick("QUESTWATCHTOGGLE") then
         ns.QL.SetWatched(hit.questID, false)
     else

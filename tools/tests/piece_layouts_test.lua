@@ -35,7 +35,9 @@ ns = {
     EventFrame = function() end,
     Sched = { NextFrame = function(_, fn) fn() end },
     windowEdit = {
-        WINDOWS = { { key = "character" }, { key = "gryphonLeft", gameEdit = true }, { key = "gryphonRight", gameEdit = true } },
+        WINDOWS = { { key = "character" }, { key = "gryphonLeft", gameEdit = true }, { key = "gryphonRight", gameEdit = true },
+            -- The Era quest watch: in the game's edit mode, one place for every layout.
+            { key = "questWatch", gameEdit = true, global = true } },
         Places = function() return Table("windowPos") end,
         Scales = function() return Table("windowScale") end,
         Return = function() returned = returned + 1 end,
@@ -230,6 +232,19 @@ Pick("Old")
 Check(At("gryphonLeft") == "5,6", "the reset leaves the player's other layouts their records")
 Pick("ClassicUI Forever")
 Check(At("gryphonLeft") == "home", "the classic layout reset: home")
+
+-- The Era quest watch (#347): moved in the game's edit mode, its place one for every layout as it always was, so
+-- a player's placed watch never goes home on a layout's wear.
+Move("questWatch", 50, 60)
+Pick("Old")
+Pick("ClassicUI Forever")
+Check(At("questWatch") == "50,60", "the quest watch keeps its one place across layouts (" .. At("questWatch") .. ")")
+Check(W.SaveLayoutSpots() ~= nil, "a layout saved")
+local held = false
+for _, record in pairs(ns.db.layoutSpots or {}) do
+    if record.pos and record.pos.questWatch then held = true end
+end
+Check(not held, "and no layout's record holds the watch's place")
 
 if failed > 0 then
     print(failed .. " check(s) failed")

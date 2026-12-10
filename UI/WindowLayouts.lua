@@ -8,7 +8,7 @@ local W = ns.windowEdit
 local Places, Scales = W.Places, W.Scales
 local PIECES = {}
 for _, entry in ipairs(W.WINDOWS) do
-    if entry.gameEdit then PIECES[#PIECES + 1] = entry end
+    if entry.gameEdit and not entry.global then PIECES[#PIECES + 1] = entry end
 end
 local EVENTS = { "EDIT_MODE_LAYOUTS_UPDATED", "PLAYER_SPECIALIZATION_CHANGED", "PLAYER_ENTERING_WORLD" }
 

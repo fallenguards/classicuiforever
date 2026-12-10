@@ -178,12 +178,29 @@ function W.GameSettled()
     if gameSaved then gameSaved = Snapshot() end
 end
 
--- Only with the classic bar on: its gryphons exist then.
+-- Each while its piece stands: the gryphons with the classic bar on, another by its own gameIf (the quest watch).
 local function GameBoxes(on)
-    on = on and ns.ClassicBarActive and ns.ClassicBarActive()
+    local bar = ns.ClassicBarActive ~= nil and ns.ClassicBarActive()
     for _, entry in ipairs(WINDOWS) do
-        if entry.gameEdit then ShowHandle(entry, on) end
+        if entry.gameEdit then
+            local stands = entry.gameIf and entry.gameIf() or (not entry.gameIf and bar)
+            ShowHandle(entry, on and stands and true or false)
+        end
     end
+end
+
+-- A global piece (one place for every layout) is saved as it stands whatever the layout: a preset, which keeps no
+-- layout's places, keeps it too.
+local function KeepGlobal(snap)
+    local places, scales = Places(), Scales()
+    for _, entry in ipairs(WINDOWS) do
+        if entry.gameEdit and entry.global then
+            local pos = places[entry.key]
+            snap.pos[entry.key] = pos and { pos[1], pos[2] } or nil
+            snap.scale[entry.key] = scales[entry.key]
+        end
+    end
+    return snap
 end
 
 local function GameFootClick(revert)
@@ -192,6 +209,7 @@ local function GameFootClick(revert)
         if Dirty(gameSaved) then Restore(gameSaved, true) end
     elseif not W.SaveLayoutSpots() then
         -- A preset: the game asks for a new layout's name, and the change stays unsaved until one is made.
+        KeepGlobal(gameSaved)
         return
     end
     gameSaved = Snapshot()
@@ -204,7 +222,8 @@ end
 -- The game's own prompt (it has changes of its own too): Save and Exit shuts the mode inside its click, so ours are
 -- written before it; on a preset they wait for the new layout.
 local function SaveBeforeExit()
-    if gameSaved and Dirty(gameSaved) and W.SaveLayoutSpots() then gameSaved = Snapshot() end
+    if not (gameSaved and Dirty(gameSaved)) then return end
+    if W.SaveLayoutSpots() then gameSaved = Snapshot() else KeepGlobal(gameSaved) end
 end
 
 local function HookExitPrompt()

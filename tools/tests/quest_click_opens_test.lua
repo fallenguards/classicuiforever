@@ -36,7 +36,15 @@ function IsModifiedClick() return false end
 function GetBindingKey() end
 function ClearOverrideBindings() end
 local mapShown, mapAt, selected = false, nil, nil
-WorldMapFrame = { IsShown = function() return mapShown end }
+local focused
+WorldMapFrame = { IsShown = function() return mapShown end, SetFocusedQuestID = function(_, questID) focused = questID end }
+-- The next frame's work, run by the test.
+local nextFrame = {}
+local function RunNextFrame()
+    local fns = nextFrame
+    nextFrame = {}
+    for _, fn in pairs(fns) do fn() end
+end
 function OpenWorldMap(mapID) mapShown, mapAt = true, mapID end
 function QuestMapFrame_OpenToQuestDetails(questID)
     selected = questID
@@ -59,6 +67,7 @@ local ns = setmetatable({
     QL = { Frame = function() end },
     -- The combined map's own quest list (the World Map module) is not loaded here.
     QuestMapList = false,
+    Sched = { NextFrame = function(key, fn) nextFrame[key] = fn end },
     ShowQuestLog = function(questID) logAt = questID end,
     HideQuestLog = function() logAt = nil end,
     HidePanel = function(frame) if frame == WorldMapFrame then mapShown = false end end,
@@ -141,6 +150,25 @@ Reset()
 ns.OpenQuest(44)
 Check(logAt == nil and mapShown and selected == 44 and mapAt == 1436,
     "with the option, a quest's name in our own watch: the quest picked and its map asked of the client (" .. Opened() .. ")")
+RunNextFrame()
+-- A player's report (#347): the game's tracker leaves the quest lit on the map; our watch only opened its zone.
+Check(focused == 44, "with the option, a frame on: the quest lit on the map, as the game's tracker leaves it ("
+    .. tostring(focused) .. ")")
+local taken
+ns.QuestMapList = { Take = function(questID) taken = questID return true end }
+Reset()
+ns.OpenQuest(46)
+RunNextFrame()
+Check(taken == 46 and focused == 46, "the combined map up: the quest picked in its own list and lit on the map")
+ns.QuestMapList = false
+Reset()
+mapShown = false
+focused = nil
+OpenWorldMap = function() end
+ns.OpenQuest(47)
+for _ = 1, 12 do RunNextFrame() end
+Check(focused == nil, "a map that never shows lights nothing, and the waiting ends")
+OpenWorldMap = function(mapID) mapShown, mapAt = true, mapID end
 Reset()
 ns.OpenQuest(77)
 Check(mapShown and mapAt == 1429, "a quest with no map of its own: the map of where the player stands (" .. tostring(mapAt) .. ")")
