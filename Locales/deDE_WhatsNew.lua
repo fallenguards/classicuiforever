@@ -3,6 +3,10 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN108_1_TITLE"] = "Questverfolgung"
+L["WN108_1_TEXT"] = "Die Questverfolgung aus Classic Era wird jetzt im Bearbeitungsmodus des Spiels verschoben, wie die Zielverfolgung. Schalte \"Questklicks öffnen die Karte\" in den Optionen (/fcui) ein, und ein Klick auf eine Quest zeigt ihr Zielgebiet auf der Karte. Ein Shift-Klick bei offener Chateingabe verlinkt die Quest im Chat."
+L["WN108_2_TITLE"] = "Korrekturen"
+L["WN108_2_TEXT"] = "Chat-Reiter ragen nicht mehr über den Rand des Chatfensters hinaus, und das Symbol für eine getrennte Verbindung bei einem Gruppenmitglied sitzt auf seinem Porträt."
 L["WN107_1_TITLE"] = "AllTheThings"
 L["WN107_1_TEXT"] = "Seine Liste öffnet sich jetzt im Berufsfenster, wie What's Training. Für ein eigenes Fenster \"AllTheThings in eigenem Fenster\" unter Berufe in den Optionen (/fcui) einschalten."
 L["WN107_2_TITLE"] = "Hilfetipps ausblenden"

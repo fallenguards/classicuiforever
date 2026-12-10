@@ -3,6 +3,10 @@ if ns.LOCALE ~= "frFR" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/frFR.lua.
+L["WN108_1_TITLE"] = "Suivi des quêtes"
+L["WN108_1_TEXT"] = "Le suivi des quêtes de Classic Era se déplace désormais dans le mode Édition du jeu, comme le suivi des objectifs. Activez \"Les clics sur les quêtes ouvrent la carte\" dans les options (/fcui) et un clic sur une quête montre sa zone d'objectifs sur la carte. Un Maj-clic avec la saisie du chat ouverte insère le lien de la quête dans le chat."
+L["WN108_2_TITLE"] = "Corrections"
+L["WN108_2_TEXT"] = "Les onglets du chat ne dépassent plus du bord de la fenêtre de chat, et l'icône de déconnexion d'un membre du groupe se place sur son portrait."
 L["WN107_1_TITLE"] = "AllTheThings"
 L["WN107_1_TEXT"] = "Sa liste s'ouvre désormais dans la fenêtre de métier, comme What's Training. Pour sa propre fenêtre, activez \"AllTheThings dans sa propre fenêtre\" dans Métiers des options (/fcui)."
 L["WN107_2_TITLE"] = "Masquer les astuces"

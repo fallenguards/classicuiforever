@@ -2,6 +2,10 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN108_1_TITLE"] = "Quest watch"
+L["WN108_1_TEXT"] = "The Classic Era quest watch now moves in the game's Edit Mode, like the objective tracker. Turn on \"Quest clicks open the map\" in the options (/fcui) and a click on a quest shows its objective area on the map. A shift-click with the chat box open links the quest in chat."
+L["WN108_2_TITLE"] = "Fixes"
+L["WN108_2_TEXT"] = "Chat tabs no longer run past the chat window's edge, and the disconnected icon on a party member sits on their portrait."
 L["WN107_1_TITLE"] = "AllTheThings"
 L["WN107_1_TEXT"] = "Its list now opens inside the profession window, like What can I train. For its own window, turn on \"AllTheThings in its own window\" under Professions in the options (/fcui)."
 L["WN107_2_TITLE"] = "Hide help tips"

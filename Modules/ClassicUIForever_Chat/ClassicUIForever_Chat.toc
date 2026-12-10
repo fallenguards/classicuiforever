@@ -2,7 +2,7 @@
 ## Title: ClassicUI Forever: Chat
 ## Notes: The 1.x chat of ClassicUI Forever. Off: the game's own version comes back, with the game settings it overrode for its look.
 ## Author: justawower
-## Version: 0.70.0
+## Version: 0.71.0
 ## IconTexture: Interface\MainMenuBar\UI-MainMenuBar-EndCap-Dwarf
 ## Category: UI
 ## Group: ClassicUIForever

@@ -2,7 +2,7 @@
 ## Title: ClassicUI Forever: Windows and Menus
 ## Notes: The 1.x quest log, character, spellbook, talents, professions and social windows, and the game's own windows and menus in 1.x frames. Off: the game's own come back.
 ## Author: justawower
-## Version: 0.70.0
+## Version: 0.71.0
 ## IconTexture: Interface\MainMenuBar\UI-MainMenuBar-EndCap-Dwarf
 ## Category: UI
 ## Group: ClassicUIForever

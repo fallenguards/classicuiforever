@@ -3,6 +3,10 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN108_1_TITLE"] = "Tracciamento delle missioni"
+L["WN108_1_TEXT"] = "Il tracciamento delle missioni di Classic Era ora si sposta nella modalità Modifica del gioco, come il tracciamento degli obiettivi. Attiva \"I clic sulle missioni aprono la mappa\" nelle opzioni (/fcui) e un clic su una missione mostra la sua area degli obiettivi sulla mappa. Maiusc+clic con la chat aperta inserisce il collegamento della missione nella chat."
+L["WN108_2_TITLE"] = "Correzioni"
+L["WN108_2_TEXT"] = "Le schede della chat non escono più dal bordo della finestra della chat, e l'icona di disconnessione di un membro del gruppo sta sul suo ritratto."
 L["WN107_1_TITLE"] = "AllTheThings"
 L["WN107_1_TEXT"] = "La sua lista ora si apre dentro la finestra della professione, come What's Training. Per una finestra propria, attiva \"AllTheThings in una finestra propria\" in Professioni nelle opzioni (/fcui)."
 L["WN107_2_TITLE"] = "Nascondi i suggerimenti"

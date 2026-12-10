@@ -2,6 +2,17 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.71.0] - 2026-12-10
+
+### Changed
+- The Classic Era quest watch moves in the game's Edit Mode, like the objective tracker. It keeps one place for every Edit Mode layout.
+- With "Quest clicks open the map" on, a click on a quest in the Classic Era quest watch opens the map with that quest's objective area shown.
+
+### Fixed
+- Shift-clicking a quest in the Classic Era quest watch with the chat box open links it in chat. It untracked the quest.
+- Chat tabs fit inside the chat window. The last tab could be cut off at the right edge.
+- The disconnected icon on a party member sits on their portrait.
+
 ## [0.70.0] - 2026-12-09
 
 ### Added

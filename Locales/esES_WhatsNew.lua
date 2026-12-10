@@ -3,6 +3,10 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN108_1_TITLE"] = "Seguimiento de misiones"
+L["WN108_1_TEXT"] = "El seguimiento de misiones de Classic Era se mueve ahora en el modo de edición del juego, como el seguimiento de objetivos. Activa \"Los clics en misiones abren el mapa\" en las opciones (/fcui) y un clic en una misión muestra su zona de objetivos en el mapa. Mayús+clic con el chat abierto enlaza la misión en el chat."
+L["WN108_2_TITLE"] = "Correcciones"
+L["WN108_2_TEXT"] = "Las pestañas del chat ya no se salen del borde de la ventana de chat, y el icono de desconexión de un miembro del grupo queda sobre su retrato."
 L["WN107_1_TITLE"] = "AllTheThings"
 L["WN107_1_TEXT"] = "Su lista se abre ahora dentro de la ventana de profesión, como What's Training. Para su propia ventana, activa \"AllTheThings en su propia ventana\" en Profesiones dentro de las opciones (/fcui)."
 L["WN107_2_TITLE"] = "Ocultar consejos de ayuda"
