@@ -103,6 +103,14 @@ local function PlaceRoleIcon(frame)
     if icon then ns.SetPointOnce(icon, "TOPRIGHT", frame, "TOPLEFT", 19, -41) end
 end
 
+-- The disconnect icon where Era has it on the portrait (PartyFrameTemplates.xml: LEFT -7, -1 on the 53 high frame, the
+-- 37 portrait at 7, -6): from our portrait's middle, as ours stands 8 lower it stood off it (#359).
+local DISCONNECT_X, DISCONNECT_Y = -0.5, -3
+local function PlaceDisconnect(frame)
+    local icon = frame.PartyMemberOverlay and frame.PartyMemberOverlay.Disconnect
+    if icon and frame.Portrait then ns.SetPointOnce(icon, "CENTER", frame.Portrait, "CENTER", DISCONNECT_X, DISCONNECT_Y) end
+end
+
 -- Placed for the game's own frame art, it stood above our portrait (#225).
 local function DressStatus(frame)
     local overlay = frame.PartyMemberOverlay
@@ -154,6 +162,7 @@ local function SkinPartyMember(frame)
         if overlay.PVPIcon then ns.SetPointOnce(overlay.PVPIcon, "TOPLEFT", frame, "TOPLEFT", -9, -23) end
     end
     PlaceRoleIcon(frame)
+    PlaceDisconnect(frame)
     DressStatus(frame)
     UF.DressGlow(frame.Flash, "partyFlash", PARTY_FLASH_LAYERED, frame)
 end
@@ -200,6 +209,7 @@ local function KeepParty()
             UF.DressGlow(frame.Flash, "partyFlash", PARTY_FLASH, frame)
             DressStatus(frame)
             PlaceRoleIcon(frame)
+            PlaceDisconnect(frame)
             DrainPartyTrim(frame)
             if undone and not Busy() then SkinPartyMember(frame) end
         end
