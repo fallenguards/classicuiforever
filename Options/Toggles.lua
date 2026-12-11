@@ -507,6 +507,8 @@ ns.TOGGLES = {
         drop = true },
     { "hideObjectiveTracker", L["OPT_hideObjectiveTracker"], L["OPT_hideObjectiveTracker_TIP"], radio = "objectiveTracker",
         drop = true, search = "hide another addon" },
+    { "questWatchSteady", L["OPT_questWatchSteady"], L["OPT_questWatchSteady_TIP"], needs = "questWatch",
+        search = "quest watch era width fixed still steady moves slides shifts jumps left right" },
     { "hideTrackerHeader", L["OPT_hideTrackerHeader"]:format(_G.TRACKER_ALL_OBJECTIVES or "All Objectives"),
         L["OPT_hideTrackerHeader_TIP"], search = "all objectives header title top line tracker" },
 

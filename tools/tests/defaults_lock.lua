@@ -443,6 +443,7 @@ return {
     questTextFontSize = 0,
     questTracker = true,
     questWatch = false,
+    questWatchSteady = false,
     raidManagerEdge = false,
     raidManagerHover = false,
     reagentBagCombined = false,

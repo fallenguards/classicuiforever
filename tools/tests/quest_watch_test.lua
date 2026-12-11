@@ -66,13 +66,13 @@ C_QuestLog = {
 
 ------------------------------------------------------------------ the addon
 
-local apply
+local apply, toggle
 local noop = function() end
 local framesMade = {}
 local ns = {
     db = { questWatch = true },
     NewFrame = function() local f = NewFrame() framesMade[#framesMade + 1] = f return f end,
-    SetPointOnce = noop, SyncGameTracker = noop, OnToggle = noop, RegisterEvents = noop,
+    SetPointOnce = noop, SyncGameTracker = noop, OnToggle = function(fn) toggle = fn end, RegisterEvents = noop,
     EventFrame = function() return NewFrame() end,
     IsSecret = function() return false end,
     RegisterModule = function(_, spec) apply = spec.apply end,
@@ -129,6 +129,29 @@ Check(home.shown == true and home.h == 30, "no quests: the watch shows for the b
 quests = saved
 ns.QuestWatchRoom("bottom", nil)
 Check(home.h == plainH, "given back, the watch is as before")
+
+-- As wide as its longest line, as Era, and held by its right side: its text slides when the longest line goes (the
+-- author, 2026-12-10, untracking by shift-click: "it's moving to the right"). Kept in place (the option), it holds its
+-- full width whatever the quests, so the text's left edge stays.
+local wideAll = home.w
+quests = { saved[1] }
+ns.QuestWatchRoom("top", nil)
+Check(home.w == 124 and wideAll == 290, "as Era: the watch narrows when its longest line goes (" .. home.w .. " from " .. wideAll .. ")")
+ns.db.questWatchSteady = true
+toggle("questWatchSteady")
+Check(home.w == 290, "kept in place: its full width at once, Era's 280 and 10 (" .. home.w .. ")")
+quests = saved
+ns.QuestWatchRoom("top", nil)
+Check(home.w == 290, "the same with every quest back (" .. home.w .. ")")
+ns.QuestWatchRoom("top", 40, 400)
+Check(home.w == 410, "a wider block above still widens it (" .. home.w .. ")")
+ns.QuestWatchRoom("top", nil)
+quests = { saved[1] }
+ns.db.questWatchSteady = false
+toggle("questWatchSteady")
+Check(home.w == 124, "the option off: as wide as its longest line again, as Era (" .. home.w .. ")")
+quests = saved
+ns.QuestWatchRoom("top", nil)
 
 -- A shift-click on a title: its link into an open chat box first, as Era's log; only with none open, untracked (a
 -- player's report 2026-12-09: with the chat box open it untracked the quest instead of linking it).

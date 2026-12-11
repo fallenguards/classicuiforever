@@ -161,6 +161,9 @@ local function Update()
     for i = used + 1, #lines do lines[i]:Hide() end
     for i = quests + 1, #hits do hits[i]:Hide() end
     home:SetShown(used > 0 or top ~= nil or bottom ~= nil)
+    -- Era's frame is as wide as its longest line and held by its right side, so its text slides as quests come and go.
+    -- Kept in place (the option): always its full width, the text's left edge where it is.
+    if ns.db.questWatchSteady then widest = math.max(widest, MAX_W) end
     home:SetSize(math.max(1, widest + PAD_W), math.max(1, tall))
     Lay()
 end
@@ -219,6 +222,10 @@ ns.RegisterModule(KEY, { apply = Apply, restore = Restore, afterBars = true })
 
 -- Any pick of the tracker's choice is seen at once in a fight; the game's tracker follows when it ends.
 ns.OnToggle(function(key)
+    if key == "questWatchSteady" then
+        Update()
+        return
+    end
     local group = ns.TOGGLE_RADIO[KEY]
     if not group or ns.TOGGLE_RADIO[key] ~= group then return end
     if ns.db.questWatch then Apply() elseif home then Restore() end

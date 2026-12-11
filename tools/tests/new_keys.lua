@@ -164,6 +164,7 @@ return {
     statusBarBacking = "on for everyone: Era's half-dark backing behind the XP and reputation bars; off is the old see-through bar",
     castBarInterrupter = "opt-in, off by default: every install now shows the plain 1.x Interrupted; on brings the name back",
     hideCombatGlow = "same for everyone: opt-in, off by default; the red combat glow shows as before",
+    questWatchSteady = "same for everyone: opt-in, off by default (the Era watch as wide as its longest line, as Era, unless checked)",
     questWatch = "same for everyone: opt-in, off by default; the game's objective tracker stays as before",
     gameObjectiveTracker = "kept as before: the tracker's boxes became one choice; a dbVersion 11 migration (ns.OneTrackerChoice) picks this where the classic look was off",
     microMinimapButtons = "on for everyone: the block's own switch; only Legacy and the group finder are on under it",

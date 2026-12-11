@@ -324,6 +324,7 @@ ns.DB_DEFAULTS = {
     hideTrackerHeader = false,
     gameObjectiveTracker = false,
     questWatch = false,
+    questWatchSteady = false,
     questLog = true,
     questLogDual = true,
     questLogSearch = true,
