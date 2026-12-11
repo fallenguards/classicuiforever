@@ -786,3 +786,5 @@ L["SWITCH_FINDER_KEPT"] = "%s ha provato a disattivare la tua impostazione Ricer
 L["SWITCH_OTHER"] = "%s ha cambiato l'impostazione \"%s\" di ClassicUI Forever. Puoi ripristinarla in /fcui."
 L["SKIN_DETECTED"] = "%s rilevato. Installa %s per averlo con l'aspetto classico."
 L["OPT_groupFinder_HELD"] = "Resta attiva finché ClassicUI Forever: LFG - How It Should Be Classic Skin è abilitato: ne ha bisogno. Disabilita quell'addon per spegnerla."
+L["HOST_SKILLUP_HELD"] = "Disattivata finché SkillUp Forever è abilitato. SkillUp Forever si basa sulla finestra delle professioni del gioco. %s, un addon che li fa funzionare insieme, arriverà presto. La tua impostazione resta salvata."
+L["HOST_SKILLUP_SAID"] = "SkillUp Forever rilevato. Il libro delle professioni e le finestre delle professioni di ClassicUI Forever sono disattivati finché è abilitato. %s, un addon che li fa funzionare insieme, arriverà presto."

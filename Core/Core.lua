@@ -168,10 +168,20 @@ local function ToggleTree()
     end
 end
 
+-- A toggle held off while something else stands in its place (another author's addon without our skin for it): the
+-- saved setting stays the player's, the module does not run, its row is grayed. fn() -> the reason, or nil.
+local heldOff = {}
+function ns.HoldOffWhile(key, fn) heldOff[key] = fn end
+function ns.KeyHeldOff(key)
+    local fn = heldOff[key]
+    return fn and fn() or nil
+end
+
 -- A module runs while its toggle, every parent toggle and the toggle it needs (on another page) are on (a sub-toggle
 -- alone never applies).
 local function ModuleOn(key)
     if ns.db[key] == false or not ns.PackageRuns(key) then return false end
+    if ns.KeyHeldOff(key) then return false end
     -- A module addon's setting while that addon does not run (Core/Modules.lua).
     if ns.ModuleKeyOff and ns.ModuleKeyOff(key) then return false end
     ToggleTree()

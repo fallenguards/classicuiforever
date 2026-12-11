@@ -27,6 +27,13 @@ local function TipHeld(self)
     local key = self.setting or self.key
     return key and ns.BarRowHeld and ns.BarRowHeld(key) and L["BARS_TAKEN_TIP"] or nil
 end
+-- Held off while something else stands in its place (ns.HoldOffWhile): its reason, in the red of the login lines
+-- about another author's addon (no standard text of the row: it is there for want of our skin).
+local HELD_OFF_RED = { 1, 0.25, 0.25 }
+local function TipHeldOff(self)
+    local key = self.setting or self.key
+    return key and ns.KeyHeldOff and ns.KeyHeldOff(key) or nil
+end
 -- Grayed for a toggle on another page (needs): which one turns it back on.
 local function TipNeeds(self)
     local need = self.needs
@@ -63,7 +70,8 @@ function O.OffByOn(key)
 end
 -- White title, wrapped body, and why it is grayed (another addon holds the bars, a toggle it needs is off, or one does it).
 local OPTION_TIP = { when = TipBody, text = TipLabel, r = 1, g = 1, b = 1,
-    lines = { { TipBody, nil, nil, nil, true }, { TipHeld, 1, 0.82, 0, true }, { TipNeeds, 1, 0.82, 0, true },
+    lines = { { TipBody, nil, nil, nil, true }, { TipHeld, 1, 0.82, 0, true }, { TipHeldOff, HELD_OFF_RED[1], HELD_OFF_RED[2], HELD_OFF_RED[3], true },
+        { TipNeeds, 1, 0.82, 0, true },
         { TipGrayWhen, 1, 0.82, 0, true }, { TipGrayIf, 1, 0.82, 0, true }, { TipOffBy, 1, 0.82, 0, true } } }
 O.OPTION_TIP = OPTION_TIP
 

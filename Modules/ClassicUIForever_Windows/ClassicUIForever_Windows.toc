@@ -70,6 +70,7 @@ BookGrid.lua
 SpellBook.lua
 BookTraining.lua
 SkillShell.lua
+ProfessionsHost.lua
 ProfessionsBook.lua
 ProfessionsBookFrame.lua
 ProfessionsFootTabs.lua

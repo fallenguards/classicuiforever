@@ -795,3 +795,5 @@ L["SWITCH_FINDER_KEPT"] = "%s tried to turn off your Group finder setting in Cla
 L["SWITCH_OTHER"] = "%s changed ClassicUI Forever's \"%s\" setting. You can change it back in /fcui."
 L["SKIN_DETECTED"] = "%s detected. Install %s to get it with the classic look."
 L["OPT_groupFinder_HELD"] = "Stays on while ClassicUI Forever: LFG - How It Should Be Classic Skin is enabled: it needs this. Disable that addon to turn this off."
+L["HOST_SKILLUP_HELD"] = "Off while SkillUp Forever is enabled. SkillUp Forever builds on the game's own Professions window. %s, an addon that makes the two work together, is coming soon. Your setting is kept."
+L["HOST_SKILLUP_SAID"] = "SkillUp Forever detected. The Professions book and Profession windows of ClassicUI Forever are off while it is enabled. %s, an addon that makes them work together, is coming soon."

@@ -527,17 +527,18 @@ end
 function O.RefreshRows(built)
     local parentOf = built.parentOf
     for _, row in ipairs(built.rows) do
-        -- Done by another toggle (offBy): checked and grayed, as it is in force.
+        -- Done by another toggle (offBy): checked and grayed, as it is in force. Held off (ns.HoldOffWhile): unchecked.
         local doneBy = O.OffByOn(row.offBy)
-        row:SetChecked(doneBy or ns.db[row.setting or row.key] ~= false)
+        local heldOff = ns.KeyHeldOff ~= nil and ns.KeyHeldOff(row.setting or row.key) ~= nil
+        row:SetChecked(not heldOff and (doneBy or ns.db[row.setting or row.key] ~= false))
         -- Disabled and grayed under any parent that is off.
         local on, up = not (row.needs and ns.db[row.needs] == false), row.parent
         -- A module addon's rows while it does not run this session (its switch: the list, Core/Modules.lua).
-        if ns.ModuleKeyOff(row.setting or row.key) then on = false end
+        if heldOff or ns.ModuleKeyOff(row.setting or row.key) then on = false end
         -- parentOff: under its parent for when that is unchecked (its grayWhen grays it while checked).
         if row.parentOff then up = parentOf[up] end
         while up do
-            if ns.db[up] == false or ns.ModuleKeyOff(up) then on = false break end
+            if ns.db[up] == false or ns.ModuleKeyOff(up) or (ns.KeyHeldOff and ns.KeyHeldOff(up)) then on = false break end
             up = parentOf[up]
         end
         if on and ((ns.BarRowHeld and ns.BarRowHeld(row.setting or row.key)) or doneBy or (row.grayWhen and ns.db[row.grayWhen] == true)

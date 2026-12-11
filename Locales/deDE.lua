@@ -786,3 +786,5 @@ L["SWITCH_FINDER_KEPT"] = "%s wollte deine Einstellung Gruppensuche in ClassicUI
 L["SWITCH_OTHER"] = "%s hat die Einstellung \"%s\" von ClassicUI Forever geändert. Du kannst sie in /fcui zurückändern."
 L["SKIN_DETECTED"] = "%s erkannt. Installiere %s, um es im klassischen Look zu bekommen."
 L["OPT_groupFinder_HELD"] = "Bleibt an, solange ClassicUI Forever: LFG - How It Should Be Classic Skin aktiviert ist: es braucht das. Deaktiviere dieses Addon, um es auszuschalten."
+L["HOST_SKILLUP_HELD"] = "Aus, solange SkillUp Forever aktiviert ist. SkillUp Forever baut auf dem Berufsfenster des Spiels auf. %s, ein Addon, das beide zusammenarbeiten lässt, erscheint bald. Deine Einstellung bleibt erhalten."
+L["HOST_SKILLUP_SAID"] = "SkillUp Forever erkannt. Berufsbuch und Berufsfenster von ClassicUI Forever sind aus, solange es aktiviert ist. %s, ein Addon, das beide zusammenarbeiten lässt, erscheint bald."

@@ -101,6 +101,9 @@ end
 local holds = {}
 function ns.HoldToggle(key, fn) holds[key] = fn end
 local function Held(key, on)
+    -- Held off (Core/Core.lua ns.HoldOffWhile): turning it on is refused with that reason.
+    local off = on and ns.KeyHeldOff and ns.KeyHeldOff(key)
+    if off then return off end
     local fn = holds[key]
     return fn and fn(on) or nil
 end
