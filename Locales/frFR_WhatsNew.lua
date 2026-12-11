@@ -3,6 +3,10 @@ if ns.LOCALE ~= "frFR" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/frFR.lua.
+L["WN109_1_TITLE"] = "Suivi des quêtes"
+L["WN109_1_TEXT"] = "Une nouvelle option pour le suivi des quêtes de Classic Era : activez \"Suivi de Classic Era : garder son texte en place\" dans les options (/fcui) et son texte ne glisse plus sur le côté quand vous suivez une quête ou cessez de la suivre."
+L["WN109_2_TITLE"] = "Corrections"
+L["WN109_2_TEXT"] = "Les barres d'action ne peuvent plus se décaler de quelques pixels à la fin d'un combat. La distance max. de la caméra réglée avec le curseur de l'addon reste telle que vous l'avez réglée. Un double-clic sur une ligne de la liste de guilde, de la liste Qui ou des Alliés récents ne lance plus de chuchotement."
 L["WN108_1_TITLE"] = "Suivi des quêtes"
 L["WN108_1_TEXT"] = "Le suivi des quêtes de Classic Era se déplace désormais dans le mode Édition du jeu, comme le suivi des objectifs. Activez \"Les clics sur les quêtes ouvrent la carte\" dans les options (/fcui) et un clic sur une quête montre sa zone d'objectifs sur la carte. Un Maj-clic avec la saisie du chat ouverte insère le lien de la quête dans le chat."
 L["WN108_2_TITLE"] = "Corrections"

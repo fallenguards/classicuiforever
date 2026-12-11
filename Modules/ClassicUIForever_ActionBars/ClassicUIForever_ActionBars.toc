@@ -2,7 +2,7 @@
 ## Title: ClassicUI Forever: Action Bars
 ## Notes: The 1.x gryphon bar of ClassicUI Forever: square buttons, micro menu, XP bar, key ring and bag bar. Off: the game's own bars come back.
 ## Author: justawower
-## Version: 0.71.0
+## Version: 0.72.0
 ## IconTexture: Interface\MainMenuBar\UI-MainMenuBar-EndCap-Dwarf
 ## Category: UI
 ## Group: ClassicUIForever

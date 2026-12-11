@@ -3,6 +3,10 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN109_1_TITLE"] = "Seguimiento de misiones"
+L["WN109_1_TEXT"] = "Una opción nueva para el seguimiento de misiones de Classic Era: activa \"Seguimiento de Classic Era: mantener el texto en su sitio\" en las opciones (/fcui) y su texto ya no se desliza hacia los lados cuando sigues o dejas de seguir una misión."
+L["WN109_2_TITLE"] = "Correcciones"
+L["WN109_2_TEXT"] = "Las barras de acción ya no pueden desplazarse un par de píxeles cuando termina un combate. La distancia máxima de cámara que eliges con el deslizador del addon se queda como la dejas. Un doble clic en una fila de la lista de la hermandad, la lista Quién o Aliados recientes ya no inicia un susurro."
 L["WN108_1_TITLE"] = "Seguimiento de misiones"
 L["WN108_1_TEXT"] = "El seguimiento de misiones de Classic Era se mueve ahora en el modo de edición del juego, como el seguimiento de objetivos. Activa \"Los clics en misiones abren el mapa\" en las opciones (/fcui) y un clic en una misión muestra su zona de objetivos en el mapa. Mayús+clic con el chat abierto enlaza la misión en el chat."
 L["WN108_2_TITLE"] = "Correcciones"

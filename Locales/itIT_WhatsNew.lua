@@ -3,6 +3,10 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN109_1_TITLE"] = "Tracciamento delle missioni"
+L["WN109_1_TEXT"] = "Una nuova opzione per il tracciamento delle missioni di Classic Era: attiva \"Tracciamento di Classic Era: tieni fermo il testo\" nelle opzioni (/fcui) e il suo testo non scorre più di lato quando segui una missione o smetti di seguirla."
+L["WN109_2_TITLE"] = "Correzioni"
+L["WN109_2_TEXT"] = "Le barre delle azioni non possono più spostarsi di un paio di pixel quando finisce un combattimento. La distanza massima della telecamera impostata con il cursore dell'addon resta come l'hai impostata. Un doppio clic su una riga dell'elenco della gilda, dell'elenco Chi o degli Alleati recenti non avvia più un sussurro."
 L["WN108_1_TITLE"] = "Tracciamento delle missioni"
 L["WN108_1_TEXT"] = "Il tracciamento delle missioni di Classic Era ora si sposta nella modalità Modifica del gioco, come il tracciamento degli obiettivi. Attiva \"I clic sulle missioni aprono la mappa\" nelle opzioni (/fcui) e un clic su una missione mostra la sua area degli obiettivi sulla mappa. Maiusc+clic con la chat aperta inserisce il collegamento della missione nella chat."
 L["WN108_2_TITLE"] = "Correzioni"

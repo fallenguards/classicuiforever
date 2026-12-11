@@ -2,6 +2,10 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN109_1_TITLE"] = "Quest watch"
+L["WN109_1_TEXT"] = "A new option for the Classic Era quest watch: turn on \"Classic Era watch: keep its text in place\" in the options (/fcui) and its text no longer slides sideways when you track or untrack a quest."
+L["WN109_2_TITLE"] = "Fixes"
+L["WN109_2_TEXT"] = "The action bars can no longer shift by a couple of pixels when a fight ends. Max camera distance set with the addon's slider stays as you set it. A double-click on a row of the guild roster, the Who list or Recent Allies no longer starts a whisper."
 L["WN108_1_TITLE"] = "Quest watch"
 L["WN108_1_TEXT"] = "The Classic Era quest watch now moves in the game's Edit Mode, like the objective tracker. Turn on \"Quest clicks open the map\" in the options (/fcui) and a click on a quest shows its objective area on the map. A shift-click with the chat box open links the quest in chat."
 L["WN108_2_TITLE"] = "Fixes"

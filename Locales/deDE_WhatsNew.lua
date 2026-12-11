@@ -3,6 +3,10 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN109_1_TITLE"] = "Questverfolgung"
+L["WN109_1_TEXT"] = "Eine neue Option für die Questverfolgung aus Classic Era: Schalte \"Verfolgung aus Classic Era: Text an Ort und Stelle halten\" in den Optionen (/fcui) ein, und ihr Text rutscht nicht mehr zur Seite, wenn du eine Quest verfolgst oder nicht mehr verfolgst."
+L["WN109_2_TITLE"] = "Korrekturen"
+L["WN109_2_TEXT"] = "Die Aktionsleisten können sich am Ende eines Kampfes nicht mehr um ein paar Pixel verschieben. Die maximale Kameraentfernung bleibt so, wie du sie mit dem Regler des Addons eingestellt hast. Ein Doppelklick auf eine Zeile der Gildenliste, der Wer-Liste oder der Kürzlichen Verbündeten beginnt kein Flüstern mehr."
 L["WN108_1_TITLE"] = "Questverfolgung"
 L["WN108_1_TEXT"] = "Die Questverfolgung aus Classic Era wird jetzt im Bearbeitungsmodus des Spiels verschoben, wie die Zielverfolgung. Schalte \"Questklicks öffnen die Karte\" in den Optionen (/fcui) ein, und ein Klick auf eine Quest zeigt ihr Zielgebiet auf der Karte. Ein Shift-Klick bei offener Chateingabe verlinkt die Quest im Chat."
 L["WN108_2_TITLE"] = "Korrekturen"

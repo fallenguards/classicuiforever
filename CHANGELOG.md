@@ -2,6 +2,16 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.72.0] - 2026-12-11
+
+### Added
+- An option for the Classic Era quest watch, off by default: "Classic Era watch: keep its text in place". The watch keeps its full width, so its text no longer slides sideways when quests are tracked or untracked.
+
+### Fixed
+- The action bars can no longer shift by a couple of pixels when a fight ends, if the interface loaded during that fight.
+- Max camera distance set with the addon's slider stays as set. It went back to the closest view after a session with the addon turned off.
+- A double-click on a row of the guild roster, the Who list or Recent Allies no longer starts a whisper. Whisper is on the row's right-click menu.
+
 ## [0.71.0] - 2026-12-10
 
 ### Changed
