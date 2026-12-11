@@ -43,6 +43,11 @@ function ns.RepairDamageNumbers()
     for _, name in ipairs(DAMAGE_CVARS) do ns.TurnCVarBackOn(name) end
 end
 
+-- Game settings our options only pass on for the player (Max camera distance): their own pick. No copy is kept and
+-- none is handed back when the addon is turned off (theirs went back to the closest view with every turn-off).
+local PLAYERS_OWN = { cameraDistanceMaxZoomFactor = true }
+function ns.PlayersOwnCVar(name) return PLAYERS_OWN[name] == true end
+
 -- Guarded cvars (the nameplate family) block any addon write in combat, same-value included.
 function ns.SetCVar(name, value)
     if not name or value == nil then return false end
@@ -51,7 +56,7 @@ function ns.SetCVar(name, value)
     local ok, current = pcall(C_CVar.GetCVar, name)
     if ok and current ~= nil and tostring(current) == tostring(value) then return true end
     -- Keep the pre-change value to hand back at turn-off.
-    if ok and current ~= nil and ns.db and not ns.handingBack then
+    if ok and current ~= nil and ns.db and not ns.handingBack and not PLAYERS_OWN[name] then
         ns.DbTable("cvarWas")
         if ns.db.cvarWas[name] == nil then ns.db.cvarWas[name] = tostring(current) end
     end

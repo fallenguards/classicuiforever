@@ -287,7 +287,10 @@ function ns.HandBack()
         local index = LayoutIndexByName(wanted, true) or 1
         if pcall(C_EditMode.SetActiveLayout, index) then ns.db.layoutSelectPending = true end
     end
-    for name, value in pairs(ns.db.cvarWas or {}) do if not ns.ModuleOwnsCVar(name) then ns.WriteCVar(name, value) end end
+    -- A module's own settings go by its own path; the player's own picks (an older build kept copies) stay as set.
+    for name, value in pairs(ns.db.cvarWas or {}) do
+        if not ns.ModuleOwnsCVar(name) and not ns.PlayersOwnCVar(name) then ns.WriteCVar(name, value) end
+    end
     ns.db.cvarWas = nil
 end
 

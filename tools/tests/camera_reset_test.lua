@@ -62,6 +62,38 @@ if click then
     Check(Reset(nil) == "2.0", "a client that names no default: the game's slider top, never nothing")
 end
 
+------------------------------------------------------------------ the player's pick is theirs: no hand-back
+
+-- The author, 2026-12-10: "something is resetting my camera zoom max", set with this slider, "back down at 1". The
+-- write kept the value before it (1.0) as a copy to hand back, and the addon turned off for a session (his log,
+-- 22:36:48 that night: Layout.lua HandBack at logout) wrote every such copy back, the camera with them.
+do
+    local cvars = { cameraDistanceMaxZoomFactor = "1", mapFade = "1" }
+    C_CVar = { GetCVar = function(name) return cvars[name] end, SetCVar = function(name, value) cvars[name] = tostring(value) end }
+    InCombatLockdown = function() return false end
+    wipe = function(t) for k in pairs(t) do t[k] = nil end end
+    local core = { db = {} }
+    assert(loadfile(ROOT .. "/Core/Settings.lua"))("ClassicUIForever", core)
+    core.SetCVarOrHold("cameraDistanceMaxZoomFactor", "4.0")
+    core.SetCVar("mapFade", "0")
+    Check(cvars.cameraDistanceMaxZoomFactor == "4.0", "the slider's write goes through")
+    Check((core.db.cvarWas or {}).cameraDistanceMaxZoomFactor == nil, "no copy of the camera's earlier value is kept")
+    Check((core.db.cvarWas or {}).mapFade == "1", "a setting the addon itself changes still keeps its copy")
+    -- The hand-back, the code run, on a save an older build left a camera copy in.
+    local layout = io.open(ROOT .. "/Options/Layout.lua", "r"):read("a"):gsub("\r\n", "\n")
+    local a = assert(layout:find("function ns.HandBack()", 1, true))
+    local b = assert(layout:find("\nend\n", a, true))
+    core.db.cvarWas = { cameraDistanceMaxZoomFactor = "1", mapFade = "1" }
+    core.OurLayoutActive = function() return false end
+    core.ModuleOwnsCVar = function() return false end
+    assert(load(layout:sub(a, b + 4), "@Layout.lua", "t", setmetatable({ ns = core }, { __index = _G })))()
+    core.HandBack()
+    Check(cvars.mapFade == "1", "turned off: a setting the addon changed goes back")
+    Check(cvars.cameraDistanceMaxZoomFactor == "4.0", "turned off: the camera stays where the player set it, got "
+        .. tostring(cvars.cameraDistanceMaxZoomFactor))
+    Check(core.db.cvarWas == nil, "and the copies are let go")
+end
+
 if failed > 0 then
     print(string.format("camera reset: %d failed", failed))
     os.exit(1)
