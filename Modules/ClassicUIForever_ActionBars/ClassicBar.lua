@@ -100,6 +100,8 @@ local function ReadShape()
     -- A new row size is measured again (BandMicro FitRegion).
     if shape.regionRaw ~= raw then shape.regionRaw, shape.microTrim = raw, 0 end
     shape.region = math.max(MICRO_LEAD + MICRO_END_GAP, raw - (shape.microTrim or 0))
+    -- The trim this pass's plan is built with: FitRegion counts from it, however often the row is laid on one plan.
+    shape.planTrim = shape.microTrim or 0
     shape.bagsReal, shape.microReal = shape.bags, shape.micro
     shape.noPages = B.NoPages(ns.GetMainBar())
     local icons = BarSetting(ns.GetMainBar(), "NumIcons")
@@ -279,7 +281,24 @@ local function Apply()
     SetLane(true)
     B.applying = true
     ns.bandPasses = (ns.bandPasses or 0) + 1
+    B.fullPass, B.shape.refit = true, nil
     local ok, err = pcall(Layout)
+    -- The micro row's measure trims the band's width (FitRegion): laid again in this pass, so none ends on a width it
+    -- is about to leave. A UI loaded in a fight stood on the first width till the fight's end, the bars 2 px off.
+    local refitted = false
+    for _ = 1, 2 do
+        if not (ok and B.shape.refit) then break end
+        B.shape.refit, refitted = nil, true
+        ok, err = pcall(Layout)
+    end
+    -- What the band's shape places follows it, as after the full pass the trim asked for before (the bar's own modules).
+    if refitted then ns.QueueBars() end
+    -- Still asking after the last lay (a row that will not settle): the next pass takes it, as before.
+    if B.shape.refit then
+        B.shape.refit = nil
+        ns.QueueApply()
+    end
+    B.fullPass = false
     if ok then ok, err = pcall(B.UnhookPieces) end
     B.applying = false
     Snapshot()

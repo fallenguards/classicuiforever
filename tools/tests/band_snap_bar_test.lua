@@ -60,7 +60,7 @@ local rowOf, moved, editing, mainBar, taken, writes = {}, {}, false, nil, false,
 local ns = {
     db = {},
     BarsTaken = function() return taken end,
-    band = { OWNED_SYSTEMS = { "MultiBarBottomLeft" }, rowOf = rowOf,
+    band = { OWNED_SYSTEMS = { "MultiBarBottomLeft" }, rowOf = rowOf, shape = {},
         SystemMoved = function(frame) return moved[frame] == true end,
         ColumnBox = function(bar)
             local left, bottom = bar:Spot("BOTTOMLEFT")
@@ -333,7 +333,9 @@ Check(source:find("            hung.own, ownBar = point, false", 1, true) ~= nil
 local classic = assert(io.open(ROOT .. "/Modules/ClassicUIForever_ActionBars/ClassicBar.lua", "r"))
 local text = classic:read("a"):gsub("\r\n", "\n")
 classic:close()
-Check(text:find("    local ok, err = pcall(Layout)\n    if ok then ok, err = pcall(B.UnhookPieces) end", 1, true) ~= nil,
+-- After the last lay of the pass (it lays again when the micro row's measure trims the band: band_width_one_pass_test).
+Check(text:find("    B.fullPass = false\n    if ok then ok, err = pcall(B.UnhookPieces) end", 1, true) ~= nil
+    and text:find("pcall(B.UnhookPieces)", 1, true) > text:find("        ok, err = pcall(Layout)", 1, true),
     "the pieces come off after the pass has laid every bar")
 
 if failed > 0 then

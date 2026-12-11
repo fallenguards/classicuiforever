@@ -614,11 +614,14 @@ local function FitRegion(last, art, trail)
     if ns.AnySecret(right, left) or not right or not left then return end
     local rowEnd = right * last:GetEffectiveScale() / art:GetEffectiveScale() - left + trail
     -- Room added under bars 2 and 3 (ReadShape) is wanted, not slack.
-    local trim = (shape.microTrim or 0) + plan.microEnd - (shape.microGrow or 0) - MICRO_END_GAP - rowEnd
+    -- From the trim the plan was built with (ReadShape): the row laid twice on one plan counted its slack twice.
+    local trim = (shape.planTrim or shape.microTrim or 0) + plan.microEnd - (shape.microGrow or 0) - MICRO_END_GAP - rowEnd
     trim = math.floor(math.max(0, math.min(TRIM_MAX, trim)) + 0.5)
     if trim ~= (shape.microTrim or 0) then
         shape.microTrim = trim
-        ns.QueueApply()
+        -- A full pass lays the band again at once (ClassicBar Apply); any other caller waits for the next pass.
+        shape.refit = true
+        if not B.fullPass then ns.QueueApply() end
     end
 end
 
