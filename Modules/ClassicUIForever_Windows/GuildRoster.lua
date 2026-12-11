@@ -167,9 +167,21 @@ end
 
 -- The member's status is the client's own frame, opened by the row pad's click on its row; in a fight our card.
 -- A right-click through the pad opened the client's member menu (clientMenu); without a pad, ours.
-local function Row_OnClick(self, button, clientMenu)
+-- A left click on the picked member with their window open (wasOpen, read before the pad's click) shuts it, as Era.
+local function Row_OnClick(self, button, clientMenu, wasOpen)
     if not self.entry then return end
-    G.selected = EntryKey(self.entry)
+    local key = EntryKey(self.entry)
+    if button ~= "RightButton" then
+        if wasOpen == nil then wasOpen = G.MemberWindowShown() end
+        if wasOpen and key == G.selected then
+            G.selected = nil
+            if SetGuildRosterSelection then pcall(SetGuildRosterSelection, 0) end
+            G.CloseMemberWindow()
+            UpdateRows()
+            return
+        end
+    end
+    G.selected = key
     if button == "RightButton" then
         UpdateRows()
         if not clientMenu then ShowRowMenu(self.entry) end
@@ -180,12 +192,6 @@ local function Row_OnClick(self, button, clientMenu)
     G.ShowMemberCard()
 end
 G.Row_OnClick = Row_OnClick
-
-local function Row_OnDoubleClick(self)
-    if not self.entry or not self.entry.online then return end
-    ns.Whisper(self.entry.name)
-end
-G.Row_OnDoubleClick = Row_OnDoubleClick
 
 -- The client sorts its roster by our field too, so repeat clicks turn it as 1.x did.
 local function Header_OnClick(self)
@@ -389,7 +395,8 @@ function G.Build()
         if GameTooltip:IsOwned(self) then self:GetScript("OnEnter")(self) end
     end)
 
-    S.ScrollRows(panel, panel.totals, 4, UpdateRows, COLUMNS, Row_OnClick, Row_OnDoubleClick, PlaceList)
+    -- No double click, as Era: a quick second click is a second click, and shuts the member's window.
+    S.ScrollRows(panel, panel.totals, 4, UpdateRows, COLUMNS, Row_OnClick, PlaceList)
     -- After the rows: the bridge hears the mouse on them.
     G.WatchBridge(panel)
 

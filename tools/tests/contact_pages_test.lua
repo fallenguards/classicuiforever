@@ -114,6 +114,7 @@ local S = {
         return box
     end,
     ShowRow = function(row, entry) row.entry = entry end,
+    PickRow = function(row, picked) row.Selected:SetShown(picked) end,
 }
 -- As the real one: its scroll frame is page.list.
 S.ScrollRows = function(page)

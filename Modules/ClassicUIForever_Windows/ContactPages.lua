@@ -133,7 +133,7 @@ local function UpdateRows(page)
             row.entry = entry
             row.Name:SetText(entry.name)
             row.Name:SetTextColor(BNET_BLUE[1], BNET_BLUE[2], BNET_BLUE[3])
-            row.Selected:SetShown(picked)
+            S.PickRow(row, picked)
             row:Show()
         end
     end
@@ -165,10 +165,6 @@ local function RowClick(self, button)
     end
     UpdateRows(page)
     if button == "RightButton" and page.key == "allies" then S.ShowPlayerMenu(page, self.entry) end
-end
-
-local function RowDoubleClick(self)
-    if self.entry and self:GetParent():GetParent():GetParent().key == "allies" then ns.Whisper(self.entry.name) end
 end
 
 -- Where you last met, under the name.
@@ -263,7 +259,7 @@ local function BuildPage(key)
         page.found:SetPoint("BOTTOM", page.listBox, "BOTTOM", 0, 19)
         local query = S.SearchLine(page, function(self) self:ClearFocus() end)
         query:HookScript("OnTextChanged", function() Refresh(page) end)
-        S.ScrollRows(page, page.found, 2, function() UpdateRows(page) end, columns, RowClick, RowDoubleClick, S.PlaceListBar)
+        S.ScrollRows(page, page.found, 2, function() UpdateRows(page) end, columns, RowClick, S.PlaceListBar)
         -- The game alone may ask for the data (TryRequestRecentAlliesData is forbidden to addons): its lists ask as they
         -- open; ours reads what it holds and follows its updates.
         page:SetScript("OnShow", function(self)
@@ -271,7 +267,7 @@ local function BuildPage(key)
             Refresh(self)
         end)
     else
-        S.ScrollRows(page, divider, 2, function() UpdateRows(page) end, columns, RowClick, RowDoubleClick)
+        S.ScrollRows(page, divider, 2, function() UpdateRows(page) end, columns, RowClick)
         page.empty = page.listBox:CreateFontString(nil, "ARTWORK", "GameFontDisable")
         page.empty:SetPoint("CENTER", page.listBox, "CENTER", 0, 0)
         page.empty:SetText(NO_FRIEND_REQUESTS or "")

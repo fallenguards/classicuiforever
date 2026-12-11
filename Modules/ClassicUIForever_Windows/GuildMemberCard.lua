@@ -63,6 +63,18 @@ local function HideCard()
 end
 G.HideMemberCard = HideCard
 
+-- The member window open where the player sees it, the client's or ours.
+function G.MemberWindowShown()
+    return ClientCardShown() or (card ~= nil and card:IsShown())
+end
+
+-- Both shut, as Era's second click on the picked member (the client's roster only ever opens its window).
+function G.CloseMemberWindow()
+    HideCard()
+    local frame = CommunitiesFrame
+    if frame and frame.CloseGuildMemberDetailFrame then pcall(frame.CloseGuildMemberDetailFrame, frame) end
+end
+
 local function SelectedEntry()
     local key = G.selected
     if key == nil then return nil end

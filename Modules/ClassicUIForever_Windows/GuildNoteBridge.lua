@@ -5,7 +5,7 @@ local _, ns = ...
 local G = ns.guild
 local IsSecret, Safe = ns.IsSecret, ns.Safe
 local ShowOffline = G.ShowOffline
-local Row_OnClick, Row_OnDoubleClick = G.Row_OnClick, G.Row_OnDoubleClick
+local Row_OnClick = G.Row_OnClick
 local DockNotes, SyncBridge
 
 ---------------------------------------------------------------- the note bridge
@@ -255,7 +255,8 @@ local function PlaceSensor(scale)
     if not sensor:IsShown() then sensor:Show() end
 end
 
-local lastPadClick = {}
+-- Whether the member window was open before this click: the pad's click on the client's row opens it.
+local padWasOpen
 local function Pad(index)
     local pad = bridge.pads[index]
     if pad then return pad end
@@ -282,19 +283,16 @@ local function Pad(index)
         if row then row:UnlockHighlight() end
         RowsLeft()
     end)
+    pad:SetScript("PreClick", function(_, _, down)
+        if not down then padWasOpen = G.MemberWindowShown() end
+    end)
     -- The client's row is pressed by now; our row under the pad takes the click as usual.
     pad:SetScript("PostClick", function(_, button, down)
         if down then return end
         local row = G.panel and G.panel.rows[index]
         if not row or not row.entry or not row:IsVisible() then return end
-        local now = GetTime()
-        if button == "LeftButton" and lastPadClick.entry == row.entry and now - (lastPadClick.at or 0) < 0.4 then
-            lastPadClick.entry = nil
-            Row_OnDoubleClick(row)
-            return
-        end
-        lastPadClick.entry, lastPadClick.at = row.entry, now
-        Row_OnClick(row, button, true)
+        -- Every click is a click, however quick the second (no double click, as Era).
+        Row_OnClick(row, button, true, padWasOpen)
     end)
     bridge.pads[index] = pad
     return pad

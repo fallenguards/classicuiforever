@@ -379,14 +379,15 @@ function S.RowCount(panel)
 end
 
 -- A list row: gold bar (or bar) on the chosen row and under the mouse, one text per column (row.Name, row.Zone, ...).
-local function ListRow(parent, index, columns, onClick, onDoubleClick, bar)
+-- A click only, no double click (Era's lists have none): a quick second click is a second click.
+local function ListRow(parent, index, columns, onClick, bar)
     local row = ns.NewFrame("Button", nil, parent)
     row:SetHeight(ROW_H)
     row:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, -(index - 1) * ROW_H)
     row:SetPoint("TOPRIGHT", parent, "TOPRIGHT", 0, -(index - 1) * ROW_H)
     row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     row.Selected = ns.DressNew(row, bar or ns.ART.GOLD_BAR, bar and OWN_SEL or GOLD_SEL)
-    ns.DressNew(row, bar or ns.ART.GOLD_BAR, bar and OWN_HL or GOLD_HL)
+    row.Hover = ns.DressNew(row, bar or ns.ART.GOLD_BAR, bar and OWN_HL or GOLD_HL)
     for _, column in ipairs(columns) do
         local text = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
         text:SetPoint("LEFT", row, "LEFT", column.x, 0)
@@ -396,7 +397,6 @@ local function ListRow(parent, index, columns, onClick, onDoubleClick, bar)
         row[column.key:gsub("^%l", string.upper)] = text
     end
     row:SetScript("OnClick", onClick)
-    row:SetScript("OnDoubleClick", onDoubleClick)
     return row
 end
 
@@ -471,7 +471,7 @@ end
 
 -- The list over foot (gap above it), its bar and 30 rows. placeBar(bar,
 -- list) re-anchors the bar before its column is put on.
-function S.ScrollRows(panel, foot, gap, onValue, columns, onClick, onDoubleClick, placeBar)
+function S.ScrollRows(panel, foot, gap, onValue, columns, onClick, placeBar)
     local list = ns.NewFrame("Frame", nil, panel.listBox)
     list:SetPoint("TOPLEFT", panel.listBox, "TOPLEFT", 8, -4)
     list:SetPoint("BOTTOMRIGHT", foot, "TOPRIGHT", 0, gap)
@@ -492,7 +492,7 @@ function S.ScrollRows(panel, foot, gap, onValue, columns, onClick, onDoubleClick
     end)
 
     panel.rows = {}
-    for i = 1, 30 do panel.rows[i] = ListRow(list, i, columns, onClick, onDoubleClick, panel.rowBar) end
+    for i = 1, 30 do panel.rows[i] = ListRow(list, i, columns, onClick, panel.rowBar) end
     return list
 end
 
@@ -517,8 +517,14 @@ function S.ShowRow(row, entry, zone, level, class, classFile, selected, dim, nam
         local r, g, b = ns.ClassRGB(classFile)
         if ns.IsSecret(r) or r then row.Class:SetTextColor(r, g, b) else row.Class:SetTextColor(1, 1, 1) end
     end
-    row.Selected:SetShown(selected)
+    S.PickRow(row, selected)
     row:Show()
+end
+
+-- The picked row's bar stands for its hover too, as Era locks a row's own highlight: under the mouse it lights once.
+function S.PickRow(row, picked)
+    row.Selected:SetShown(picked)
+    row.Hover:SetAlpha(picked and 0 or 1)
 end
 
 function S.HideRow(row)

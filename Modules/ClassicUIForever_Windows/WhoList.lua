@@ -139,10 +139,6 @@ local function Row_OnClick(self, button)
     end
 end
 
-local function Row_OnDoubleClick(self)
-    if self.entry then ns.Whisper(self.entry.name) end
-end
-
 -- Forever's surnames cut names short: over a cut one, the whole name (and the middle column, when that is cut too).
 local function Row_OnEnter(self)
     local entry = self.entry
@@ -315,7 +311,7 @@ local function Build()
 
     -- Era's inset runs down round the search line to the buttons.
     panel.insetFoot = panel.refresh
-    S.ScrollRows(panel, panel.found, 2, UpdateRows, COLUMNS, Row_OnClick, Row_OnDoubleClick, S.PlaceListBar)
+    S.ScrollRows(panel, panel.found, 2, UpdateRows, COLUMNS, Row_OnClick, S.PlaceListBar)
     for _, row in ipairs(panel.rows) do
         row:HookScript("OnEnter", Row_OnEnter)
         row:HookScript("OnLeave", ns.HideTip)
