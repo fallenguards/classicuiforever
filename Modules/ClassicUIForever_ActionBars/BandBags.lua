@@ -285,6 +285,39 @@ local function KeptOldSpot()
     return false
 end
 
+-- Where a point stands in a box, as shares of its width and height.
+local POINT_X = { TOPLEFT = 0, LEFT = 0, BOTTOMLEFT = 0, TOP = 0.5, CENTER = 0.5, BOTTOM = 0.5, TOPRIGHT = 1, RIGHT = 1,
+    BOTTOMRIGHT = 1 }
+local POINT_Y = { BOTTOMLEFT = 0, BOTTOM = 0, BOTTOMRIGHT = 0, LEFT = 0.5, CENTER = 0.5, RIGHT = 0.5, TOPLEFT = 1, TOP = 1,
+    TOPRIGHT = 1 }
+
+-- The point the game itself holds a placed piece by (its edit mode anchor), while the piece hangs by that one point.
+local function GameCorner(piece)
+    local info = piece.systemInfo and piece.systemInfo.anchorInfo
+    if not info or piece:GetNumPoints() ~= 1 then return nil end
+    local point = piece:GetPoint(1)
+    if point and point == info.point and POINT_X[point] then return point end
+end
+
+-- From that corner to the row's own point, in a box of our size: the game's larger box, laid again from the same
+-- corner in a fight, leaves the row where it stands (hung by its own point it went 2 right and 3 down till the fight's end).
+local function FromCorner(corner, point, boxW, boxH)
+    return (POINT_X[point] - POINT_X[corner]) * boxW, (POINT_Y[point] - POINT_Y[corner]) * boxH
+end
+
+-- The row's first button: on a placed piece by the game's corner (or its own point), else on the band.
+local function HangFirst(button, grow, home, piece, corner, onBand, homePoint, x, y, boxW, boxH)
+    if home == piece and corner then
+        button:SetPoint(grow[1], piece, corner, FromCorner(corner, grow[1], boxW, boxH))
+    elseif home == piece then
+        button:SetPoint(grow[1], piece, grow[1], 0, 0)
+    elseif onBand then
+        button:SetPoint(grow[1], home, homePoint, x, y)
+    else
+        button:SetPoint("BOTTOMRIGHT", home, homePoint, x, y)
+    end
+end
+
 local function HoldBackpackEnd(piece, grow, boxW, boxH, fullW, fullH)
     if piece.isDragging then return end
     local w, h = piece:GetSize()
@@ -370,6 +403,8 @@ function B.LayoutBags()
             home = relativeTo
         end
     end
+    -- A placed piece on the game's own anchor: the row hangs from that corner (GameCorner).
+    local corner = out and home == piece and GameCorner(piece) or nil
     local level = ButtonLevel()
     local prev
     local rowShown = B.BagsMode() ~= "hidden"
@@ -383,12 +418,8 @@ function B.LayoutBags()
             Seat(button, buttonScale, size, size, level)
             if prev then
                 Chain(button, prev, grow, gap)
-            elseif home == piece then
-                button:SetPoint(grow[1], piece, grow[1], 0, 0)
-            elseif onBand then
-                button:SetPoint(grow[1], home, homePoint, homeX / buttonScale, homeY / buttonScale)
             else
-                button:SetPoint("BOTTOMRIGHT", home, homePoint, homeX / buttonScale, homeY / buttonScale)
+                HangFirst(button, grow, home, piece, corner, onBand, homePoint, homeX / buttonScale, homeY / buttonScale, boxW, boxH)
             end
             ns.SkinBagButton(button, size, name == "MainMenuBarBackpackButton")
             ns.SetShownIf(button, rowShown)
@@ -423,6 +454,8 @@ function B.LayoutBags()
     art.bagsLast = prev
     -- Once moved, the piece is only sized to its row.
     if piece and out and not locked then piece:SetSize(boxW, boxH) end
+    -- Hung by the game's corner it needs no screen clamp: the game's larger box, clamped, was shoved back with the row.
+    if piece and not locked and B.FreePiece then B.FreePiece(piece, corner ~= nil) end
     if piece and locked then
         ns.WhenCalm("band.bagsPiece", function() if B.active and B.RowsBack then B.RowsBack() end end)
     end

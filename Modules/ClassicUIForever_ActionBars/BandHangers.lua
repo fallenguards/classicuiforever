@@ -98,9 +98,10 @@ end
 -- Bars laid on their own frame in this pass (rowOf's own) off the clamp, any other of ours back on it. Off the screen
 -- without it (a layout made for a larger screen), the clamp does real work and stays.
 local function FreeClamps()
-    for bar in pairs(freed) do
+    for bar, how in pairs(freed) do
         local hung = B.rowOf[bar]
-        if not (hung and hung.own) then
+        -- A piece let off by B.FreePiece is that call's to put back.
+        if how ~= "piece" and not (hung and hung.own) then
             SetClamp(bar, true)
             freed[bar] = nil
         end
@@ -112,6 +113,21 @@ local function FreeClamps()
             if not stands then SetClamp(bar, true) end
             freed[bar] = stands or nil
         end
+    end
+end
+
+-- A placed piece whose row hangs from the game's own corner (the bags, BandBags.lua): off the clamp while it stands on
+-- the screen, back on it when no longer wanted; edit mode's open puts every freed frame back (B.RehookPieces).
+function B.FreePiece(piece, want)
+    if InCombatLockdown() or not (piece.SetClampedToScreen and piece.IsClampedToScreen) then return end
+    if want and not EditModeLive() then
+        SetClamp(piece, false)
+        local stands = OnScreen(piece)
+        if not stands then SetClamp(piece, true) end
+        freed[piece] = stands and "piece" or nil
+    elseif freed[piece] then
+        SetClamp(piece, true)
+        freed[piece] = nil
     end
 end
 
