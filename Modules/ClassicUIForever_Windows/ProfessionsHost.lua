@@ -1,9 +1,9 @@
 local _, ns = ...
 local L = ns.L
 
--- SkillUp Forever (another author's addon) builds on the game's own Professions window. With our Professions book or
--- our Profession windows in that window's place its wide frame showed behind ours and broke after some use (#322).
--- While it runs without our classic skin for it, both of ours are held off: the saved settings stay the player's.
+-- SkillUp Forever (another author's addon) builds on the game's own Professions window: with our Professions book or
+-- Profession windows in its place its frame showed behind ours and broke (#322). Without our skin for it both of ours
+-- are held off (settings kept); with it, its window wears our look in place of our Profession windows, the book ours.
 local HOST, SKIN = "SkillUpForever", "ClassicUIForever_SkillUpForever"
 -- Our skin by the name a player finds it under: the reason and the login line name it.
 local PROJECT = "ClassicUI Forever: SkillUp Forever Classic Skin"
@@ -25,18 +25,29 @@ local function Runs(addon)
 end
 
 -- Settled once the character is known: the AddOns list can be ticked mid-session, what loads cannot change.
-local settled, held = false, false
+local settled, hostOn, skinOn = false, false, false
+local function State()
+    if not settled then
+        hostOn, skinOn = Runs(HOST), Runs(SKIN)
+        settled = UnitGUID ~= nil and UnitGUID("player") ~= nil
+    end
+    return hostOn, skinOn
+end
+-- Held with nothing of ours in its place.
 function ns.SkillUpHolds()
-    if settled then return held end
-    local now = Runs(HOST) and not Runs(SKIN)
-    if UnitGUID and UnitGUID("player") then settled, held = true, now end
-    return now
+    local host, skin = State()
+    return host and not skin
 end
 
-local function Reason()
-    if ns.SkillUpHolds() then return L["HOST_SKILLUP_HELD"]:format(PROJECT) end
+local function Reason(key)
+    return function()
+        local host, skin = State()
+        if not host then return nil end
+        if not skin then return L["HOST_SKILLUP_HELD"]:format(PROJECT) end
+        if key == "tradeSkill" then return PROJECT, true end
+    end
 end
-for _, key in ipairs(KEYS) do ns.HoldOffWhile(key, Reason) end
+for _, key in ipairs(KEYS) do ns.HoldOffWhile(key, Reason(key)) end
 
 ns.EventFrame("PLAYER_LOGIN", function(self)
     self:UnregisterAllEvents()

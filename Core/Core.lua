@@ -169,12 +169,18 @@ local function ToggleTree()
 end
 
 -- A toggle held off while something else stands in its place (another author's addon without our skin for it): the
--- saved setting stays the player's, the module does not run, its row is grayed. fn() -> the reason, or nil.
+-- saved setting stays the player's, the module does not run, its row is grayed. fn() -> the reason, or nil; a second
+-- true for a quiet hold (what stands in wears our look and rides the toggle: the row stays the player's to turn).
 local heldOff = {}
 function ns.HoldOffWhile(key, fn) heldOff[key] = fn end
 function ns.KeyHeldOff(key)
     local fn = heldOff[key]
-    return fn and fn() or nil
+    if fn then return fn() end
+end
+-- The reason a row shows and a command is refused with: none for a quiet hold.
+function ns.KeyHeldOffReason(key)
+    local reason, quiet = ns.KeyHeldOff(key)
+    if reason and not quiet then return reason end
 end
 
 -- A module runs while its toggle, every parent toggle and the toggle it needs (on another page) are on (a sub-toggle

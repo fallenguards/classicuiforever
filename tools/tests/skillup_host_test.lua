@@ -70,7 +70,9 @@ if hostSrc then
     Check(#printed == 0 and holds.professionsBook() ~= nil, "with the addon's login lines off: held all the same, nothing said")
 
     holds = Session(both, both, {}, "Player-1", true)
-    Check(holds.professionsBook() == nil and holds.tradeSkill() == nil, "with our skin for it on alongside: not held")
+    Check(holds.professionsBook() == nil, "with our skin for it on alongside: the Professions book is ours again")
+    local stands, quiet = holds.tradeSkill()
+    Check(stands ~= nil and quiet == true, "and our Profession windows stand down quietly for its window in our look")
 
     holds, printed, Login = Session({}, {}, {}, "Player-1", true)
     Login()
@@ -151,6 +153,13 @@ if hasHold then
     Check(ns.db.professionsBook == true and ns.db.profBookBig == true, "the saved settings stay the player's")
     held = false
     Check(ModuleOn("professionsBook") == true and ModuleOn("profBookBig") == true, "no longer held: back as saved")
+    -- A quiet hold: the module stands down, nothing is said on its row.
+    ns.HoldOffWhile("tradeSkill", function() return "our skin", true end)
+    Check(ModuleOn("tradeSkill") == false, "a quiet hold: the module does not run")
+    Check(ns.KeyHeldOffReason("tradeSkill") == nil, "and its row has no reason to show")
+    Check(ns.KeyHeldOffReason("professionsBook") == nil, "a hold let go has none either")
+    held = true
+    Check(ns.KeyHeldOffReason("professionsBook") == "the reason", "a plain hold shows its reason")
 end
 
 ------------------------------------------------------------------ the options: refused, unchecked, grayed, with the reason
@@ -158,7 +167,7 @@ end
 local options = Read("Options/Options.lua")
 do
     local reason
-    local ns = { KeyHeldOff = function(key) return key == "professionsBook" and reason or nil end }
+    local ns = { KeyHeldOffReason = function(key) return key == "professionsBook" and reason or nil end }
     local Held = assert(load(Cut(options, "local holds = {}", "\nend\n") .. "return Held, ns.HoldToggle", "@Options.lua", "t",
         setmetatable({ ns = ns }, { __index = _G })))()
     reason = "the reason"
@@ -173,7 +182,7 @@ local window = Read("Options/OptionsWindow.lua")
 do
     local heldKey = "professionsBook"
     local ns = { db = { professionsBook = true, profBookBig = true, questLog = true },
-        KeyHeldOff = function(key) return key == heldKey and "the reason" or nil end,
+        KeyHeldOffReason = function(key) return key == heldKey and "the reason" or nil end,
         ModuleKeyOff = function() return false end }
     local O = { OffByOn = function() return false end }
     assert(load(Cut(window, "function O.RefreshRows(built)", "\nend\n"), "@OptionsWindow.lua", "t",

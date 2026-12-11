@@ -32,7 +32,7 @@ end
 local HELD_OFF_RED = { 1, 0.25, 0.25 }
 local function TipHeldOff(self)
     local key = self.setting or self.key
-    return key and ns.KeyHeldOff and ns.KeyHeldOff(key) or nil
+    return key and ns.KeyHeldOffReason and ns.KeyHeldOffReason(key) or nil
 end
 -- Grayed for a toggle on another page (needs): which one turns it back on.
 local function TipNeeds(self)

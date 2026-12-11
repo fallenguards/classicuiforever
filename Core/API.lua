@@ -281,6 +281,9 @@ local function Kit()
     kit = {
         version = 1,
         IsOn = function(name) return API.IsOn(name) end,
+        -- A toggle as the player left it, while another addon's window stands in for its module wearing our look (a
+        -- companion rides it): on unless unchecked, off while its module addon does not run.
+        LookOn = function(name) return ns.db ~= nil and ns.db[name] ~= false and not ns.ModuleKeyOff(name) end,
         OnToggle = function(fn) ns.OnToggle(fn) end,
         -- Art by our keys, following the theme; tiled floors; the dark shade our panes wear.
         SetTex = function(tex, key, ...) return ns.SetTex(tex, key, ...) end,
@@ -310,6 +313,8 @@ local function Kit()
             if title then ns.DialogHeader(frame, nil, { restyle = true, fontObject = "GameFontNormal" }, nil, title) end
         end,
         SkinTopTab = function(tab, padding, widest, level) ns.SkinTopTab(tab, padding, widest, level) end,
+        -- A foot tab of the game's panel tab template in ours (whole: a tab system's tab, which flips its own faces).
+        SkinBottomTab = function(tab, whole) ns.SkinBottomTab(tab, whole) end,
         ClassicScrollBar = function(parent, anchorTo, onValue) return ns.ClassicScrollBar(parent, anchorTo, onValue) end,
         -- Side tabs: another addon's game side tabs as ours (AdoptSideTabs(window, under, own, first)).
         AdoptSideTabs = function(window, under, own, first) ns.AdoptSideTabs(window, under, own, first) end,
