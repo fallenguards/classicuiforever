@@ -373,6 +373,54 @@ function ns.KeepBagsSpot()
     ns.db.dbVersion = 38
 end
 
+-- dbVersion 39: the key ring's Show, one pick of three in its edit mode box (shown, with the bags, hidden), kept with
+-- the layout as Hide key ring was. Key ring with the bags was a profile's box: each profile's goes into the picks its
+-- layouts keep and the old picks they start from; a hidden key ring stays hidden. A record that has the pick is left.
+local function KeyRingPick(record, withBags)
+    if type(record) ~= "table" or record.keyRingShown ~= nil then return end
+    local hidden = record.hideKeyRing == true
+    record.keyRingWithBags = not hidden and withBags == true
+    record.keyRingShown = not hidden and withBags ~= true
+end
+
+-- Every record under a store of layout picks (by profile, then by layout), each with its profile's old box.
+local function KeyRingPicksUnder(root, withBags)
+    if type(root) ~= "table" then return end
+    for profile, records in pairs(root) do
+        if type(records) == "table" then
+            for _, record in pairs(records) do KeyRingPick(record, withBags[profile]) end
+        end
+    end
+end
+
+function ns.KeyRingShowPicks()
+    local db = ns.db
+    local profiles = type(db.profiles) == "table" and db.profiles or {}
+    local withBags = {}
+    for name, shot in pairs(profiles) do
+        if type(shot) == "table" then withBags[name] = shot.keyRingWithBags == true end
+    end
+    -- Kept for the layouts a character keeps for itself, read at its login (ns.KeyRingShowOwn).
+    db.keyRingWithBagsOld = withBags
+    KeyRingPick(db, db.keyRingWithBags)
+    -- A profile's own values too: a save from before the layouts kept these takes its old picks from them.
+    for name, shot in pairs(profiles) do
+        if type(shot) == "table" then KeyRingPick(shot, withBags[name]) end
+    end
+    KeyRingPicksUnder(db.layoutPicks, withBags)
+    if type(db.profileLayoutOld) == "table" then
+        for name, record in pairs(db.profileLayoutOld) do KeyRingPick(record, withBags[name]) end
+    end
+    db.dbVersion = 39
+end
+
+-- This character's own layouts' picks (the account's upgraded with the save), once their store is read.
+function ns.KeyRingShowOwn()
+    if not ns.char then return end
+    local withBags = type(ns.db.keyRingWithBagsOld) == "table" and ns.db.keyRingWithBagsOld or {}
+    KeyRingPicksUnder(ns.char.layoutPicks, withBags)
+end
+
 -- Old saves: one hide key for both zoom buttons, the calendar and the tracking icon on or off.
 function ns.MigrateMinimapShow(db)
     if db.classicTracking ~= nil then

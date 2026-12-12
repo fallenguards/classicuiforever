@@ -54,6 +54,11 @@ local function ShowArt()
             changed[#changed + 1] = k
         end
     end
+    -- With the bags is one pick of the key ring's Show: off it, the key ring is back on the band.
+    if db.keyRingWithBags == false and db.hideKeyRing ~= true and db.keyRingShown ~= true then
+        db.keyRingShown = true
+        changed[#changed + 1] = "keyRingShown"
+    end
     ns.TogglesChanged(changed)
 end
 

@@ -221,9 +221,13 @@ ns.TOGGLES = {
     { "bagsFoldAltRight", L["OPT_bagsFoldAltRight"], L["OPT_bagsFold_TIP"], radio = "bagsFold", drop = true },
     { "bagsFoldShiftRight", L["OPT_bagsFoldShiftRight"], L["OPT_bagsFold_TIP"], radio = "bagsFold", drop = true },
     -- The bag bar's own boxes, on the Bags page; Classic bar (Action bars) gates them.
-    { "hideKeyRing", L["OPT_hideKeyRing"], L["OPT_hideKeyRing_TIP"], layout = true, needs = "classicBar" },
-    { "keyRingWithBags", L["OPT_keyRingWithBags"], L["OPT_keyRingWithBags_TIP"], needs = "classicBar",
-        search = "key ring keys keyring bags lump together" },
+    -- The key ring's Show in its edit mode box (BandSection.lua), as the gryphons': on the band, with the bags, hidden.
+    { "keyRingShown", L["OPT_keyRingShown"], L["OPT_keyRingShow_TIP"], layout = true, needs = "classicBar",
+        radio = "keyRingShow", drop = true },
+    { "keyRingWithBags", L["OPT_keyRingWithBags"], L["OPT_keyRingShow_TIP"], layout = true, needs = "classicBar",
+        radio = "keyRingShow", drop = true },
+    { "hideKeyRing", L["OPT_hideKeyRing"], L["OPT_keyRingShow_TIP"], layout = true, needs = "classicBar",
+        radio = "keyRingShow", drop = true },
     { "keyRingArtHidden", L["OPT_keyRingArtHidden"], L["OPT_keyRingArtHidden_TIP"], layout = true, needs = "classicBar",
         search = "key ring keys keyring art frame" },
     { "eraBagSize", L["OPT_eraBagSize"], L["OPT_eraBagSize_TIP"], needs = "classicBar", search = "bags big large 37" },

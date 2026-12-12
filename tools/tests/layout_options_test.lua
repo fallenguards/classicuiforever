@@ -29,12 +29,12 @@ local marked = {}
 for _, entry in ipairs(tableNs.TOGGLES) do
     if entry.layout then marked[entry[1]] = true end
 end
-for _, key in ipairs({ "hideKeyRing", "hideLatencyBar", "hideGryphonLeft", "showGryphonLeft", "hideGryphonRight",
-    "showGryphonRight", "hideMicroArt", "hideBagsArt", "keyRingArtHidden" }) do
+for _, key in ipairs({ "hideKeyRing", "keyRingShown", "keyRingWithBags", "hideLatencyBar", "hideGryphonLeft",
+    "showGryphonLeft", "hideGryphonRight", "showGryphonRight", "hideMicroArt", "hideBagsArt", "keyRingArtHidden" }) do
     Check(marked[key], key .. " is set in its piece's edit mode box: kept with the layout")
 end
 -- Sizes and the rest of the page stay a profile's.
-for _, key in ipairs({ "classicBar", "bagsTight", "keyRingWithBags", "hideMicroButtons", "bagsAboveRow" }) do
+for _, key in ipairs({ "classicBar", "bagsTight", "hideMicroButtons", "bagsAboveRow" }) do
     Check(not marked[key], key .. " stays an option of the page, with the profile")
 end
 

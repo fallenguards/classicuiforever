@@ -421,7 +421,9 @@ local function ResetNow()
     ns.db.hideMicroArt, ns.db.hideBagsArt = false, false
     ns.db.barArtHidden, ns.db.barArtKeep = false, nil
     -- The band's own pieces back on it at their defaults: latency bar, key ring, the reagent bag in its full slot.
-    ns.db.hideLatencyBar, ns.db.hideKeyRing = false, false
+    ns.db.hideLatencyBar = false
+    -- A hidden key ring shown again; one with the bags stays with them (its Show: one pick of three).
+    if ns.db.hideKeyRing == true then ns.db.hideKeyRing, ns.db.keyRingShown = false, true end
     ns.db.latencyPos, ns.db.keyRingPos = nil, nil
     local defaults = ns.DB_DEFAULTS
     ns.db.reagentBagSlot, ns.db.reagentBagRound, ns.db.reagentBagHover =

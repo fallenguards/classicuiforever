@@ -2,7 +2,7 @@ local _, ns = ...
 local L = ns.L
 
 ns.DB_DEFAULTS = {
-    dbVersion = 38,
+    dbVersion = 39,
     classicBar = true,
     oneBar = false,
     classicBarSize = false,
@@ -257,6 +257,8 @@ ns.DB_DEFAULTS = {
     minimapButton = true,
     minimapCollector = false,
     hideLatencyBar = false,
+    -- The key ring's Show (one of the three on): on the band, with the bags, hidden.
+    keyRingShown = true,
     hideKeyRing = false,
     hideBagsArt = false,
     hideMicroArt = false,

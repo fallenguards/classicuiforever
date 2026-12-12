@@ -482,8 +482,8 @@ local function SubHead(parent, title)
 end
 
 -- One bar's pairings under it, each the same setting as its own row elsewhere: key, the setting it needs. The pieces'
--- own Hide and Hide Bar Art are in their edit mode boxes, with the layout.
-local ONE_BAR_PAIRS = { { "keyRingWithBags" }, { "bagsTight", "hideBagsArt" } }
+-- own Show, Hide and Hide Bar Art are in their edit mode boxes, with the layout (the key ring with the bags too).
+local ONE_BAR_PAIRS = { { "bagsTight", "hideBagsArt" } }
 
 -- A box for a toggle laid in its own place too (also:key): the same setting; a search finds that row, not this one.
 local function AlsoRow(child, key, colW, add, parent)

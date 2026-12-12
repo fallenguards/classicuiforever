@@ -614,6 +614,7 @@ local function Migrate(saved)
     if saved < 35 then ns.HideFinderWhoNow() end
     if saved < 37 then ns.PadAutorunStick() end
     if saved < 38 then ns.KeepBagsSpot() end
+    if saved < 39 then ns.KeyRingShowPicks() end
 end
 
 -- Our first frame: db loads and the post-combat pass runs before any other frame of ours sees the event.
@@ -686,6 +687,7 @@ frame:SetScript("OnEvent", function(_, event, arg1)
         -- The profile's One Bag, before the game reads Combined Bags at VARIABLES_LOADED: its bag code read clean after
         -- this write (dev bagmode probe, 2026-11-21).
         local oneBag = ns.ProfileOneBagWant(ns.LoadProfile())
+        ns.KeyRingShowOwn()
         if oneBag and ns.ModuleDesired("Bags") ~= false then ns.SetCVar("combinedBags", oneBag) end
         -- The old default sat on the tracking spell; a dragged angle is never exactly 160.
         if ns.db.minimapCollectorAngle == 160 then ns.db.minimapCollectorAngle = nil end

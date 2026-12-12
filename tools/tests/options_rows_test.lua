@@ -77,7 +77,10 @@ for _, entry in ipairs(ns.TOGGLES) do
     end
 end
 Check(layoutKeys >= 9, "the bar pieces' Hide and Hide Bar Art options are marked (" .. layoutKeys .. ")")
-Check(seen.bagsTight and seen["also:bagsTight"] and seen.keyRingWithBags, "Bags close together and Key ring with bags keep their rows")
+Check(seen.bagsTight and seen["also:bagsTight"], "Bags close together keeps its rows")
+-- The key ring's Show (shown, with the bags, hidden) is its edit mode box's, as the gryphons': no row here or under One bar.
+Check(not seen.keyRingWithBags and not seen["also:keyRingWithBags"] and not seen.keyRingShow,
+    "Key ring with the bags has no row: its pick is in the key ring's edit mode box")
 
 for _, key in ipairs(windows or {}) do
     if pageOf[key] then

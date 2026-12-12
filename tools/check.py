@@ -2270,7 +2270,12 @@ def news_hits():
         return hits
     # A check list row reads "Group: item": its group names it too. A label an on-by-default option shares (World map,
     # a section and a micro button row) names that one.
-    on_labels = {english.get("OPT_" + key) for key in on}
+    # A drop down's group ("Key ring: shown", "Key ring: hidden") with one pick on by default is no opt-in either.
+    on_labels = set()
+    for key in on:
+        label = english.get("OPT_" + key)
+        if label:
+            on_labels.update({label, label.split(":")[0]})
     labels = {}
     for key in off:
         label = english.get("OPT_" + key)

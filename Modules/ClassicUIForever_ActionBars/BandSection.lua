@@ -97,20 +97,66 @@ end
 ------------------------------------------------------------------ dialog
 
 local dialog
-local DIALOG_H, FLAT_ROW = 136, 32
+local DIALOG_H, FLAT_ROW, NOTE_H = 136, 32, 14
+-- The key ring's Show: one pick of three (Options/Toggles.lua), as the gryphons' in our windows edit mode.
+local SHOW_GROUP = "keyRingShow"
+
+-- With the bags picked while the bags stand on the band (One bar off) or are hidden: it stays on the band, said in red.
+local function WithBagsNote()
+    if ns.db.keyRingWithBags ~= true or not B.shape or B.KeyRingWithBags() then return nil end
+    return L["BAR_KEY_RING_STAYS"]
+end
+
 local function RefreshDialog()
     if not (dialog and dialog:IsShown() and dialog.el) then return end
     local key = dialog.el == KEYRING
     -- Its art is the band's while it stands there.
     local artRow = key and (Moved(dialog.el) or Snapped(dialog.el))
+    local note = key and WithBagsNote()
     dialog.title:SetText(dialog.el.label)
+    dialog.check:SetShown(not key)
     dialog.check:SetChecked(ns.db[dialog.el.hideKey] == true)
+    dialog.show:SetShown(key)
+    if key then dialog.show.dropdown:GenerateMenu() end
+    dialog.show.note:SetText(note or "")
+    ns.SetPointOnce(dialog.flat, "TOPLEFT", dialog.show, "BOTTOMLEFT", 0, -2 - (note and NOTE_H or 0))
     dialog.flat:SetShown(key)
     dialog.flat:SetChecked(Flat(dialog.el))
     dialog.art:SetShown(artRow)
     dialog.art:SetChecked(ns.db.keyRingArtHidden == true)
-    dialog:SetHeight(DIALOG_H + (key and FLAT_ROW or 0) + (artRow and FLAT_ROW or 0))
+    dialog:SetHeight(DIALOG_H + (key and FLAT_ROW or 0) + (artRow and FLAT_ROW or 0) + (note and NOTE_H or 0))
     dialog.reset:SetEnabled(Moved(dialog.el) or (key and (ns.db.keyRingSnap == true or ns.db.keyRingFlat == true)))
+end
+
+local function PickShow(pick)
+    ns.db[pick] = true
+    ns.ToggleChanged(pick)
+    RefreshDialog()
+end
+
+-- Its label, and the drop down of the picks beside it where the latency bar's Hide check stands.
+local function ShowRow()
+    local row = CreateFrame("Frame", nil, dialog)
+    row:SetSize(260, 30)
+    row:SetPoint("TOPLEFT", dialog, "TOPLEFT", 20, -46)
+    local label = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightMedium")
+    label:SetSize(70, 30)
+    label:SetJustifyH("LEFT")
+    label:SetPoint("LEFT", row, "LEFT", 4, 0)
+    label:SetText(L["UI_SHOW"])
+    local dropdown = CreateFrame("DropdownButton", nil, row, "WowStyle1DropdownTemplate")
+    dropdown:SetWidth(180)
+    dropdown:SetPoint("LEFT", row, "LEFT", 74, 0)
+    ns.SkinDropdown(dropdown)
+    dropdown:SetupMenu(function(_, root)
+        for _, choice in ipairs(ns.WindowChoiceRows(SHOW_GROUP)) do
+            root:CreateRadio(choice.text, function(pick) return ns.db[pick] == true end, PickShow, choice.key)
+        end
+    end)
+    row.dropdown = dropdown
+    row.note = row:CreateFontString(nil, "ARTWORK", "GameFontRedSmall")
+    row.note:SetPoint("TOPLEFT", dropdown, "BOTTOMLEFT", 2, 3)
+    return row
 end
 
 local function Save()
@@ -138,14 +184,16 @@ end
 local function Dialog()
     if dialog then return dialog end
     dialog = B.EditDialog("ForeverClassicUISectionDialog", 300, 136)
+    -- The latency bar's Hide; the key ring has its Show in that place.
     dialog.check = DialogCheck(dialog, true, L["BAR_HIDE"], function(self)
         -- The piece stands on while edit mode is open, its box with it: unticked here again, it stays.
         local key = dialog.el.hideKey
         ns.db[key] = self:GetChecked() and true or false
         ns.ToggleChanged(key)
     end)
+    dialog.show = ShowRow()
     -- The key ring only: on its side off the band, to ride the far end of a column of bags.
-    dialog.flat = DialogCheck(dialog.check, false, L["BAR_KEY_RING_FLAT"], function(self)
+    dialog.flat = DialogCheck(dialog.show, false, L["BAR_KEY_RING_FLAT"], function(self)
         ns.db.keyRingFlat = self:GetChecked() and true or false
         if not ns.db.keyRingFlat then ns.db.keyRingSnap = false end
         Save()
