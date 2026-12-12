@@ -38,6 +38,16 @@ local function OtherAddons()
     return names
 end
 
+-- A setting's value as the report shows it: a table (a record kept per layout, where the default is off) by its keys,
+-- never by its address.
+local function Shown(value)
+    if type(value) ~= "table" then return tostring(value) end
+    local keys = {}
+    for key in pairs(value) do keys[#keys + 1] = tostring(key) end
+    table.sort(keys)
+    return "{" .. table.concat(keys, " ") .. "}"
+end
+
 -- Settings that differ from the shipped defaults.
 local function ChangedSettings()
     local changed = {}
@@ -46,7 +56,7 @@ local function ChangedSettings()
         if not INTERNAL[key] and (kind == "boolean" or kind == "number" or kind == "string") then
             local value = ns.db and ns.db[key]
             if value ~= nil and value ~= default then
-                changed[#changed + 1] = key .. "=" .. tostring(value)
+                changed[#changed + 1] = key .. "=" .. Shown(value)
             end
         end
     end
