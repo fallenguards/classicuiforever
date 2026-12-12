@@ -3,6 +3,10 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN111_1_TITLE"] = "Apariencias"
+L["WN111_1_TEXT"] = "La página Apariencias tiene un cuadro de búsqueda que encuentra apariencias por el nombre de sus objetos, como la ventana del juego. La ranura se elige en Ranura del menú Filtro."
+L["WN111_2_TITLE"] = "Probador"
+L["WN111_2_TEXT"] = "Al probarte algo en la casa de subastas, el probador se abre sin su lista de apariencias, así que la casa de subastas sigue abierta."
 L["WN110_1_TITLE"] = "Llavero"
 L["WN110_1_TEXT"] = "El recuadro del llavero en el modo edición tiene un desplegable \"Mostrar\": Visible, Con las bolsas u Oculto, guardado con cada distribución del modo edición. \"Llavero con las bolsas\" pasó allí desde la página Bolsas."
 L["WN110_2_TITLE"] = "Correcciones"

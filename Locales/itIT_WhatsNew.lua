@@ -3,6 +3,10 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN111_1_TITLE"] = "Aspetti"
+L["WN111_1_TEXT"] = "La pagina Aspetti ha una casella di ricerca che trova gli aspetti dal nome dei loro oggetti, come la finestra del gioco. Lo spazio si sceglie sotto Spazio nel menu Filtro."
+L["WN111_2_TITLE"] = "Camerino"
+L["WN111_2_TEXT"] = "Provando un oggetto alla casa d'aste, il camerino si apre senza il suo elenco degli aspetti, così la casa d'aste resta aperta."
 L["WN110_1_TITLE"] = "Portachiavi"
 L["WN110_1_TEXT"] = "Il riquadro del portachiavi in modalità modifica ha un menu a tendina \"Mostra\": Visibile, Con le borse o Nascosto, salvato con ogni layout della modalità modifica. \"Portachiavi con le borse\" è stato spostato lì dalla pagina Borse."
 L["WN110_2_TITLE"] = "Correzioni"

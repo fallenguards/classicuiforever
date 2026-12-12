@@ -2,6 +2,14 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.74.0] - 2026-12-12
+
+### Added
+- The Collections window's Appearances page has a search box that finds looks by their items' names, as the game's own window does; the slot is picked under Slot in its Filter menu. "Appearances: search box" off puts the slot drop down back in its place.
+
+### Changed
+- Tried on at the auction house, the dressing room opens without its Appearance List, so the auction house stays open; your own pick for the list comes back as the auction house closes. "Dressing room at the auction house: no Appearance List" off leaves the game's way.
+
 ## [0.73.0] - 2026-12-12
 
 ### Changed

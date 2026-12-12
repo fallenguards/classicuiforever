@@ -3,6 +3,10 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN111_1_TITLE"] = "Vorlagen"
+L["WN111_1_TEXT"] = "Die Seite Vorlagen hat ein Suchfeld, das Vorlagen nach den Namen ihrer Gegenstände findet, wie das Fenster des Spiels. Der Platz wird unter Platz im Menü Filter gewählt."
+L["WN111_2_TITLE"] = "Anprobe"
+L["WN111_2_TEXT"] = "Im Auktionshaus anprobiert, öffnet sich die Anprobe ohne ihre Vorlagenliste, sodass das Auktionshaus offen bleibt."
 L["WN110_1_TITLE"] = "Schlüsselbund"
 L["WN110_1_TEXT"] = "Der Kasten des Schlüsselbunds im Bearbeitungsmodus hat ein Auswahlmenü \"Anzeige\": Angezeigt, Bei den Taschen oder Ausgeblendet, für jedes Layout des Bearbeitungsmodus gespeichert. \"Schlüsselbund bei den Taschen\" ist von der Seite Taschen dorthin gewandert."
 L["WN110_2_TITLE"] = "Korrekturen"

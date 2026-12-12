@@ -3,6 +3,10 @@ if ns.LOCALE ~= "frFR" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/frFR.lua.
+L["WN111_1_TITLE"] = "Apparences"
+L["WN111_1_TEXT"] = "La page Apparences a un champ de recherche qui trouve les apparences par le nom de leurs objets, comme la fenêtre du jeu. L'emplacement se choisit sous Emplacement dans le menu Filtre."
+L["WN111_2_TITLE"] = "Cabine d'essayage"
+L["WN111_2_TEXT"] = "Un objet essayé à l'hôtel des ventes ouvre la cabine sans sa liste des apparences, et l'hôtel des ventes reste ouvert."
 L["WN110_1_TITLE"] = "Trousseau"
 L["WN110_1_TEXT"] = "Le cadre du trousseau en mode Édition a un menu déroulant \"Affichage\" : Affiché, Avec les sacs ou Masqué, gardé avec chaque disposition du mode Édition. \"Trousseau avec les sacs\" y a été déplacé depuis la page Sacs."
 L["WN110_2_TITLE"] = "Corrections"

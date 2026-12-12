@@ -2,6 +2,10 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN111_1_TITLE"] = "Appearances"
+L["WN111_1_TEXT"] = "The Appearances page has a search box that finds looks by their items' names, as the game's own window does. The slot is picked under Slot in its Filter menu."
+L["WN111_2_TITLE"] = "Dressing room"
+L["WN111_2_TEXT"] = "Tried on at the auction house, the dressing room opens without its Appearance List, so the auction house stays open."
 L["WN110_1_TITLE"] = "Key ring"
 L["WN110_1_TEXT"] = "The key ring's edit mode box has a \"Show\" drop down: Shown, With the bags, or Hidden, kept with each edit mode layout. \"Key ring with the bags\" moved there from the Bags page."
 L["WN110_2_TITLE"] = "Fixes"
