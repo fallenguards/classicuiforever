@@ -3,6 +3,10 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN110_1_TITLE"] = "Llavero"
+L["WN110_1_TEXT"] = "El recuadro del llavero en el modo edición tiene un desplegable \"Mostrar\": Visible, Con las bolsas u Oculto, guardado con cada distribución del modo edición. \"Llavero con las bolsas\" pasó allí desde la página Bolsas."
+L["WN110_2_TITLE"] = "Correcciones"
+L["WN110_2_TEXT"] = "La ventana Quién ya no puede abrirse sola cuando otro addon busca jugadores en segundo plano."
 L["WN109_1_TITLE"] = "Seguimiento de misiones"
 L["WN109_1_TEXT"] = "Una opción nueva para el seguimiento de misiones de Classic Era: activa \"Seguimiento de Classic Era: mantener el texto en su sitio\" en las opciones (/fcui) y su texto ya no se desliza hacia los lados cuando sigues o dejas de seguir una misión."
 L["WN109_2_TITLE"] = "Correcciones"

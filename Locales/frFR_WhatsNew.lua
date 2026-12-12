@@ -3,6 +3,10 @@ if ns.LOCALE ~= "frFR" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/frFR.lua.
+L["WN110_1_TITLE"] = "Trousseau"
+L["WN110_1_TEXT"] = "Le cadre du trousseau en mode Édition a un menu déroulant \"Affichage\" : Affiché, Avec les sacs ou Masqué, gardé avec chaque disposition du mode Édition. \"Trousseau avec les sacs\" y a été déplacé depuis la page Sacs."
+L["WN110_2_TITLE"] = "Corrections"
+L["WN110_2_TEXT"] = "La fenêtre Qui ne peut plus s'ouvrir d'elle-même quand un autre addon cherche des joueurs en arrière-plan."
 L["WN109_1_TITLE"] = "Suivi des quêtes"
 L["WN109_1_TEXT"] = "Une nouvelle option pour le suivi des quêtes de Classic Era : activez \"Suivi de Classic Era : garder son texte en place\" dans les options (/fcui) et son texte ne glisse plus sur le côté quand vous suivez une quête ou cessez de la suivre."
 L["WN109_2_TITLE"] = "Corrections"

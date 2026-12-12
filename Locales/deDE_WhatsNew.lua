@@ -3,6 +3,10 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN110_1_TITLE"] = "Schlüsselbund"
+L["WN110_1_TEXT"] = "Der Kasten des Schlüsselbunds im Bearbeitungsmodus hat ein Auswahlmenü \"Anzeige\": Angezeigt, Bei den Taschen oder Ausgeblendet, für jedes Layout des Bearbeitungsmodus gespeichert. \"Schlüsselbund bei den Taschen\" ist von der Seite Taschen dorthin gewandert."
+L["WN110_2_TITLE"] = "Korrekturen"
+L["WN110_2_TEXT"] = "Das Wer-Fenster kann sich nicht mehr von selbst öffnen, wenn ein anderes Addon im Hintergrund nach Spielern sucht."
 L["WN109_1_TITLE"] = "Questverfolgung"
 L["WN109_1_TEXT"] = "Eine neue Option für die Questverfolgung aus Classic Era: Schalte \"Verfolgung aus Classic Era: Text an Ort und Stelle halten\" in den Optionen (/fcui) ein, und ihr Text rutscht nicht mehr zur Seite, wenn du eine Quest verfolgst oder nicht mehr verfolgst."
 L["WN109_2_TITLE"] = "Korrekturen"

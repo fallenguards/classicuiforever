@@ -2,6 +2,15 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.73.0] - 2026-12-12
+
+### Changed
+- The key ring's edit mode box has a "Show" drop down in place of its Hide box: Shown, With the bags, or Hidden, kept with each edit mode layout as the gryphons' is. "Key ring with the bags" moved into it from the Bags page.
+
+### Fixed
+- The Who window can no longer open on its own when another addon looks players up in the background.
+- The status report (/fcui status) shows a setting kept as a list by its entries, not by a memory address.
+
 ## [0.72.0] - 2026-12-11
 
 ### Added

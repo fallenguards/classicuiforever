@@ -3,6 +3,10 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN110_1_TITLE"] = "Portachiavi"
+L["WN110_1_TEXT"] = "Il riquadro del portachiavi in modalità modifica ha un menu a tendina \"Mostra\": Visibile, Con le borse o Nascosto, salvato con ogni layout della modalità modifica. \"Portachiavi con le borse\" è stato spostato lì dalla pagina Borse."
+L["WN110_2_TITLE"] = "Correzioni"
+L["WN110_2_TEXT"] = "La finestra Chi non può più aprirsi da sola quando un altro addon cerca giocatori in sottofondo."
 L["WN109_1_TITLE"] = "Tracciamento delle missioni"
 L["WN109_1_TEXT"] = "Una nuova opzione per il tracciamento delle missioni di Classic Era: attiva \"Tracciamento di Classic Era: tieni fermo il testo\" nelle opzioni (/fcui) e il suo testo non scorre più di lato quando segui una missione o smetti di seguirla."
 L["WN109_2_TITLE"] = "Correzioni"

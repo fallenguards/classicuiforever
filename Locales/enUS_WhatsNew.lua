@@ -2,6 +2,10 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN110_1_TITLE"] = "Key ring"
+L["WN110_1_TEXT"] = "The key ring's edit mode box has a \"Show\" drop down: Shown, With the bags, or Hidden, kept with each edit mode layout. \"Key ring with the bags\" moved there from the Bags page."
+L["WN110_2_TITLE"] = "Fixes"
+L["WN110_2_TEXT"] = "The Who window can no longer open on its own when another addon looks players up in the background."
 L["WN109_1_TITLE"] = "Quest watch"
 L["WN109_1_TEXT"] = "A new option for the Classic Era quest watch: turn on \"Classic Era watch: keep its text in place\" in the options (/fcui) and its text no longer slides sideways when you track or untrack a quest."
 L["WN109_2_TITLE"] = "Fixes"
