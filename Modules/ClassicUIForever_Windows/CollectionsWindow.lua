@@ -38,57 +38,8 @@ function CW.State() return W end
 local active = false
 
 CW.Text = ns.GameText
-
--- The game's own filters in a page's Filter menu, as its journals lay them; a row the game has no name for is left out.
-function CW.GameName(global)
-    local text = _G[global]
-    if type(text) == "string" and text ~= "" then return text end
-end
--- The rows given, the missing ones dropped.
-function CW.Rows(...)
-    local out = {}
-    for i = 1, select("#", ...) do
-        local row = select(i, ...)
-        if row then out[#out + 1] = row end
-    end
-    return out
-end
-function CW.FilterCheck(label, get, set, after)
-    if not label then return nil end
-    return { label, check = function() return get() == true end, toggle = function()
-        set(not get())
-        after()
-    end }
-end
--- A submenu: Check All, Uncheck All, then a box per index the game names (nameOf).
-function CW.FilterSub(label, setAll, count, nameOf, get, set, after)
-    if not label then return nil end
-    local function Entries()
-        local out = {
-            { CW.Text("CHECK_ALL", "COLL_CHECK_ALL"), click = function()
-                setAll(true)
-                after()
-            end },
-            { CW.Text("UNCHECK_ALL", "COLL_UNCHECK_ALL"), click = function()
-                setAll(false)
-                after()
-            end },
-        }
-        for i = 1, count or 0 do
-            local name = nameOf(i)
-            if name then
-                out[#out + 1] = { name, check = function() return get(i) == true end, toggle = function()
-                    set(i, not get(i))
-                    after()
-                end }
-            end
-        end
-        return out
-    end
-    return { label, sub = Entries }
-end
--- A page listed through the game's filters: the list is already what they show.
-function CW.AllShown() return true, true end
+-- The game's own filters in a page's Filter menu: CW.FilterCheck, CW.FilterSub and the rest, in
+-- Collections/CollectionsFilters.lua.
 
 -- A picture's middle square as an icon (a campsite's).
 local function SquareFrom(tex, atlas)
@@ -107,8 +58,8 @@ local function SquareFrom(tex, atlas)
 end
 
 -- page: key, tab, icon, tip, events, List() -> { id, name, icon, collected }, Fill, Show(entry, box), Action -> label,
--- enabled; Act or Macro (the button's secure pad), Pickup, Tip; FilterEntries(after) and Shown() -> collected, missing
--- (a page on the game's own filters); ownedOnly (no filter); Picker { Entries(after), Get, Label } (in the search's place).
+-- enabled; Act or Macro (secure pad), Pickup, Tip; FilterEntries(after), Shown() -> collected, missing (game filters);
+-- ownedOnly; Picker { Entries(after), Get, Label } in the search's place, or in Filter while Search { On, Set, Stop }.
 function CW.AddPage(page)
     CW.pages[page.tab] = page
 end
@@ -179,9 +130,12 @@ local function Wanted(entry)
     return missing
 end
 
+-- A page the game searches (Appearances, its names read only as drawn) lists only what matches already.
+local function GameSearches(page) return page.Search ~= nil and page.Search.On() end
+
 local function Matches(entry)
     if not Wanted(entry) then return false end
-    if W.search == "" then return true end
+    if W.search == "" or GameSearches(W.current) then return true end
     return (entry.name or ""):lower():find(W.search, 1, true) ~= nil
 end
 
@@ -310,8 +264,12 @@ local function Listen(on)
     if on and W.current and W.current.events then ns.RegisterEvents(W.watch, W.current.events) end
 end
 
+-- The page's pick in the search's place, or the search box handing its text to the game's search (the pick then in the
+-- page's Filter menu).
 local function ShowPicker(page)
-    local picker = page.Picker
+    local searches = GameSearches(page)
+    local picker = not searches and page.Picker or nil
+    if searches and W.frame:IsShown() then page.Search.Set(W.searchBox:GetText() or "") end
     -- A search left from another page would hide every entry here, where names come only as drawn.
     if picker and W.search ~= "" then W.searchBox:SetText("") end
     W.searchBox:SetShown(not picker)
@@ -326,6 +284,15 @@ local function ShowPicker(page)
     W.pickerLists[page]:Follow(W.frame)
 end
 
+-- The Appearances search turned on or off on its page: the box or the slot's drop down, the game's search let go.
+ns.OnToggle(function(key)
+    if key ~= "collAppearanceSearch" or not (W.frame and W.current and W.current.Search) then return end
+    W.current.Search.Stop()
+    ShowPicker(W.current)
+    W.page = 1
+    CW.Refresh()
+end)
+
 -- An atlas picture fitted in the box, its shape kept.
 function CW.ShowPicture(box, atlas)
     local info = atlas and C_Texture.GetAtlasInfo(atlas)
@@ -339,6 +306,8 @@ end
 -- The tab, title and portrait first: a page whose game data fails still shows as the one picked.
 local function ShowPage(page)
     if W.current == page then return end
+    -- The game's search let go as its page goes, as the game's own window does.
+    if W.current and W.current.Search then W.current.Search.Stop() end
     W.current, W.page = page, 1
     for i, tab in ipairs(W.tabs) do tab:SetChecked(CW.pages[i] == page) end
     W.frame.title:SetText(CW.Text(page.tip[1], page.tip[2]))
@@ -640,6 +609,7 @@ local function BuildSearch(frame)
         -- Only a new search turns to page 1: the box's own call as it first shows kept an entry an addon turned to.
         if text:lower() == W.search then return end
         W.search, W.page = text:lower(), 1
+        if W.current and GameSearches(W.current) then W.current.Search.Set(text) end
         CW.Refresh()
     end)
 end
@@ -728,11 +698,13 @@ local function Build()
         CW.FootShown()
         Listen(true)
         PlaySound(SOUNDKIT.IG_CHARACTER_INFO_OPEN)
+        if GameSearches(W.current) then W.current.Search.Set(W.searchBox:GetText() or "") end
         CW.Refresh()
         ns.Sched.NextFrame("collections.reframe", Reframe)
     end)
     frame:SetScript("OnHide", function()
         Listen(false)
+        if W.current.Search then W.current.Search.Stop() end
         PlaySound(SOUNDKIT.IG_CHARACTER_INFO_CLOSE)
     end)
     -- After the window's own SetScripts, which wipe earlier hooks; the next window keeps clear of the side tabs. A page

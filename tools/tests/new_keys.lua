@@ -318,6 +318,8 @@ return {
     showCollReset = "same for everyone: on by default, the preview's reset button as it came",
     hoverCollReset = "same for everyone: opt-in, off by default",
     hideCollReset = "same for everyone: opt-in, off by default",
+    collAppearanceSearch = "on for everyone (#360): the Appearances page's search box where its slot drop down stood, the slot moved into its Filter menu; unchecked leaves the drop down",
+    dressUpAuctionNoList = "on for everyone (#360): the dressing room opened at the auction house leaves its Appearance List shut so the auction house stays; the player's own list pick comes back as it closes; unchecked leaves the game's",
     levelUpBanner = "off for everyone, a restyle: the game's level-up banners go, as 1.x had none; checked brings them back",
     zoneTerritory = "on for everyone, a restyle: Era's territory line and colors outside the capitals (Forever); unchecked leaves the game's",
     hideZoneText = "off for everyone, a new choice: zone text shows as before; checked hides it",

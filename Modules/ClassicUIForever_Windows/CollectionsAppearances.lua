@@ -1,8 +1,8 @@
 local _, ns = ...
 
--- The Collections window's Appearances page: one slot's appearances (the slot picked in the search's place), each read
--- with the slot location the game's wardrobe passes (the list call without it aborts the client); the picked look tried
--- on your character in the model box. Names and icons come from a look's sources, read only for the page shown.
+-- The Collections window's Appearances page: one slot's appearances (the slot in the Filter menu, or in the search's
+-- place with the search off), read with the slot location the game's wardrobe passes (without it the list call aborts
+-- the client); the picked look tried on in the model box. Names and icons come from sources, read for the page shown.
 
 local CW = ns.collections
 local TC = C_TransmogCollection
@@ -17,7 +17,7 @@ local ARMOR = {
 }
 local MAIN_HAND, OFF_HAND, RANGED = 16, 17, 18
 
-local A = { slot = 1 }
+local A = { slot = 1, text = "" }
 
 -- Weapon categories: the enum's from Wand to its last (a number past its end is an error, not a nil answer).
 local function WeaponRange()
@@ -61,6 +61,38 @@ local function ByOrder(a, b)
     if a.collected ~= b.collected then return a.collected end
     return (a.order or 0) < (b.order or 0)
 end
+
+-- The search (#360) is the game's own wardrobe search, as its Appearances window's: it matches every source's item by
+-- name, and its answer comes in the slot's list itself as it finishes (TRANSMOG_SEARCH_UPDATED). Set on the slot shown;
+-- cleared as the page or the window goes, as the game's.
+local SEARCH_ITEMS = Enum.TransmogSearchType and Enum.TransmogSearchType.Items or 1
+local function SearchOn() return ns.db.collAppearanceSearch ~= false end
+
+local function ApplySearch()
+    if A.text == "" or not SearchOn() then
+        if A.searching then TC.ClearSearch(SEARCH_ITEMS) end
+        A.searching = false
+        return
+    end
+    TC.SetSearchAndFilterCategory(A.slot)
+    TC.SetSearch(SEARCH_ITEMS, A.text)
+    A.searching = true
+end
+
+local Search = {
+    On = SearchOn,
+    Set = function(text)
+        A.text = text or ""
+        ApplySearch()
+    end,
+    Stop = function()
+        if A.searching then
+            TC.ClearSearch(SEARCH_ITEMS)
+            TC.EndSearch()
+        end
+        A.searching = false
+    end,
+}
 
 -- The game starts the wardrobe's filters over each session: the player's picks are saved (db.collectionsShow.appearances)
 -- and put back the first time the page lists.
@@ -192,6 +224,20 @@ local function ClassEntries(after)
     return out
 end
 
+-- The slots, armor then weapons, while the search box stands in the slot's place.
+local function SlotEntries(refiltered)
+    local out = {}
+    for i, category in ipairs(Categories()) do
+        if i == #ARMOR + 1 then out[#out + 1] = { divider = true } end
+        out[#out + 1] = { A.names[category], radio = function() return A.slot == category end, pick = function()
+            A.slot = category
+            ApplySearch()
+            refiltered()
+        end }
+    end
+    return out
+end
+
 local function FilterEntries(refiltered)
     local function after()
         Remember()
@@ -199,13 +245,17 @@ local function FilterEntries(refiltered)
     end
     local collected, toggleCollected = Check(TC.GetCollectedShown, TC.SetCollectedShown, after)
     local missing, toggleMissing = Check(TC.GetUncollectedShown, TC.SetUncollectedShown, after)
-    return {
-        { CW.Text("COLLECTED", "COLL_COLLECTED"), check = collected, toggle = toggleCollected },
-        { CW.Text("NOT_COLLECTED", "COLL_NOT_COLLECTED"), check = missing, toggle = toggleMissing },
-        { divider = true },
-        { CW.Text("SOURCES", "COLL_SOURCES"), sub = function() return SourceEntries(after) end },
-        { CW.Text("CLASS", "COLL_CLASS"), sub = function() return ClassEntries(after) end },
-    }
+    local out = {}
+    if SearchOn() then
+        out[1] = { ns.L["COLL_SLOT"], sub = function() return SlotEntries(refiltered) end }
+        out[2] = { divider = true }
+    end
+    out[#out + 1] = { CW.Text("COLLECTED", "COLL_COLLECTED"), check = collected, toggle = toggleCollected }
+    out[#out + 1] = { CW.Text("NOT_COLLECTED", "COLL_NOT_COLLECTED"), check = missing, toggle = toggleMissing }
+    out[#out + 1] = { divider = true }
+    out[#out + 1] = { CW.Text("SOURCES", "COLL_SOURCES"), sub = function() return SourceEntries(after) end }
+    out[#out + 1] = { CW.Text("CLASS", "COLL_CLASS"), sub = function() return ClassEntries(after) end }
+    return out
 end
 
 local Picker = {
@@ -215,6 +265,7 @@ local Picker = {
         for _, known in ipairs(Categories()) do
             if known == category then
                 A.slot = category
+                ApplySearch()
                 return true
             end
         end
@@ -239,9 +290,10 @@ local Picker = {
 CW.AddPage({
     -- After Heirlooms on retail, as the game's window has them.
     key = "appearances", tab = ns.OnForever() and 4 or 5, pan = true, icon = APPEARANCES_ICON, tip = { "WARDROBE", "COLL_APPEARANCES" },
-    events = { "TRANSMOG_COLLECTION_UPDATED", "TRANSMOG_COLLECTION_SOURCE_ADDED", "TRANSMOG_COLLECTION_SOURCE_REMOVED" },
+    events = { "TRANSMOG_COLLECTION_UPDATED", "TRANSMOG_COLLECTION_SOURCE_ADDED", "TRANSMOG_COLLECTION_SOURCE_REMOVED",
+        "TRANSMOG_SEARCH_UPDATED", "SEARCH_DB_LOADED" },
     List = List, Fill = Fill, Show = Show, Action = Action, Tip = Tip, Shown = Shown, FilterEntries = FilterEntries,
-    Picker = Picker,
+    Picker = Picker, Search = Search,
     -- The camera stays while looks of one slot are picked; a new slot starts it over.
     View = function(entry) return entry.category end,
     -- The game's framing draws the character 1.1 times the box's height; 1.3 back fits it, clear of the name

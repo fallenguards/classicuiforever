@@ -123,6 +123,8 @@ ns.TOGGLES = {
     { "eraCoins", L["OPT_eraCoins"], L["OPT_eraCoins_TIP"], search = "gold silver copper coins money currency icons era vanilla" },
     { "dressUpLarge", L["OPT_dressUpLarge"], L["OPT_dressUpLarge_TIP"], needs = "panelDressUp",
         search = "dressing room size large big enlarged small" },
+    { "dressUpAuctionNoList", L["OPT_dressUpAuctionNoList"], L["OPT_dressUpAuctionNoList_TIP"], needs = "panelDressUp",
+        search = "dressing room auction house appearance list try on closes" },
 
     { "classicBar", L["OPT_classicBar"], L["OPT_classicBar_TIP"], group = L["GROUP_ACTION_BARS"], module = "ActionBars" },
     { "classicBarSize", L["OPT_classicBarSize"], L["OPT_classicBarSize_TIP"], parent = "classicBar", search = "scale size 1.25 small big large buttons 36 45 game era forever" },
@@ -671,6 +673,8 @@ local COLLECTIONS_ROWS = {
         drop = true },
     { "hideCollReset", L["OPT_hideCollReset"], L["OPT_collReset_TIP"], parent = "collectionsWindow", radio = "collResetShow",
         drop = true },
+    { "collAppearanceSearch", L["OPT_collAppearanceSearch"], L["OPT_collAppearanceSearch_TIP"], parent = "collectionsWindow",
+        search = "appearances search box find item name wardrobe transmog slot filter" },
 }
 
 -- Forever's Legacy system, after Talents; retail has none.
