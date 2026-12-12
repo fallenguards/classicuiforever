@@ -326,16 +326,26 @@ local function Build()
         if C_FriendList and C_FriendList.SetWhoToUi then pcall(C_FriendList.SetWhoToUi, false) end
     end)
 
+    -- Results fill ours while it is up; a result alone never opens it. Other addons ask the server quietly (one every
+    -- half minute or so: our window kept popping up, #297), and the game opens its own list only when asked
+    -- (ShowWhoPanel, its finder's Who page shown), which ours takes below.
     ns.EventFrame("WHO_LIST_UPDATE", function()
         -- Who left in the game's finder (our finder off): its own page answers.
-        if not active or S.WhoInFinder() then return end
-        ns.OpenWhoList()
+        if not active or S.WhoInFinder() or not panel:IsVisible() then return end
         HideBlizzardPanels()
         DressWindow()
         Refresh()
         -- The client shows its list on this event too; ours goes back in front next frame.
         ns.Sched.NextFrame("who.front", FrontAgain)
     end)
+    -- The client asking for its who list (a /who with more results than chat takes): ours instead.
+    if type(_G.ShowWhoPanel) == "function" then
+        ns.HookGlobal("ShowWhoPanel", function()
+            if not active or S.WhoInFinder() then return end
+            ns.OpenWhoList()
+            HideBlizzardPanels()
+        end)
+    end
     -- /who, the Who key or a finder reopened on its Who page shows the client's list: sent away before it draws (#127).
     ns.AttachWhenLoaded(function()
         local who = _G["LFGWhoListFrame"]
