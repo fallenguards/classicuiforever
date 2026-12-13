@@ -17,6 +17,7 @@ local LIST_X, LIST_Y, LIST_W = 19, -75, 300
 local LIST_H = 93   -- the art's list track; rows clip to it
 local DETAIL_GAP, DETAIL_H = 7, 260
 local TITLE_TAG_ROOM = 275
+local CHECK_SIZE = 16
 -- The X's top right from the window's (the double pane's own x), and its size.
 local QUEST_LOG_CLOSE_X = -30
 local QUEST_LOG_DOUBLE_CLOSE_X = 3
@@ -166,7 +167,7 @@ local function MakeRow()
     row.tag:SetPoint("RIGHT", row, "RIGHT", -2, 0)
     row.check = row:CreateTexture(nil, "OVERLAY")
     row.check:SetTexture(CHECK_MARK)
-    row.check:SetSize(16, 16)
+    row.check:SetSize(CHECK_SIZE, CHECK_SIZE)
     row.highlight = row:CreateTexture(nil, "HIGHLIGHT")
     row.highlight:SetBlendMode("ADD")
     row:SetScript("OnClick", RowClick)
@@ -212,14 +213,22 @@ function FillRow(row, info)
     local tag = TagFor(info)
     row.tagText = tag
     row.tag:SetText(tag and ("(" .. tag .. ")") or "")
-    -- The title yields to the tag; the check follows the title.
+    -- The title yields, the check follows it. 1.x: room for the tag alone, the check 4 past the title. 3.x
+    -- (QuestLogTitleButton_Resize): room for the tag and 4, and a shown check's width and 2; the check 2 past.
+    local watched = IsWatched(info.questID)
     row.text:SetWidth(0)
     local natural = row.text:GetStringWidth()
-    local room = TITLE_TAG_ROOM - (tag and (row.tag:GetStringWidth() + 15) or 0)
+    local room, after
+    if frame.dual then
+        room = DUAL.LIST_W - 20 - (tag and (row.tag:GetStringWidth() + 4) or 0) - (watched and (CHECK_SIZE + 2) or 0)
+        after = 2
+    else
+        room, after = TITLE_TAG_ROOM - (tag and (row.tag:GetStringWidth() + 15) or 0), 4
+    end
     local width = math.min(natural, room)
     row.text:SetWidth(width)
-    ns.SetPointOnce(row.check, "LEFT", row, "LEFT", 20 + width + 4, 0)
-    row.check:SetShown(IsWatched(info.questID))
+    ns.SetPointOnce(row.check, "LEFT", row, "LEFT", 20 + width + after, 0)
+    row.check:SetShown(watched)
     ns.SetTex(row.highlight, "questLogHighlight")
     row.highlight:SetAllPoints(row)
     -- 1.x: only the picked quest has a bar, in its level color, and white text; a hover only whitens the text.
