@@ -22,7 +22,9 @@ local BOTTOM_TOP, BOTTOM_BOTTOM, BOTTOM_H = 0.330078125, 0.349609375, 10
 local BACKPACK_ROWS = 4          -- the backpack sheet carries four rows and the money strip
 local BACKPACK_TOP, BACKPACK_SPLIT = 255, 210   -- the sheet's height, and where it splits when rows are added
 local BACKPACK_BASE_H = 240
-local BACKPACK_FIRST_Y, BACKPACK_HEADER = -211, 51   -- the first backpack slot's bottom with four rows; the sheet above the first slot row
+-- The first backpack slot's bottom with four rows: Era's (FIRST_BACKPACK_BUTTON_OFFSET_BASE); 3 lower showed each hole's
+-- top edge over the slots (#351). Then the sheet above the first slot row.
+local BACKPACK_FIRST_Y, BACKPACK_HEADER = -208, 51
 local BACKPACK_MIDDLE_TOP = 215 / 512   -- backpack extra rows start lower on the sheet than a bag's
 local MONEY_Y = -215
 -- Close button, its top right from the frame's: the backpack (and the one bag), then every other bag and the key ring.
@@ -444,42 +446,6 @@ local function LayoutItems(frame, backpackExtra, combined, plusTwo)
     if made then for j = blanks + 1, #made do made[j]:Hide() end end
 end
 
--- The gamepad's bag bar in the combined bag: since beta 70291 the client no longer hides it without a controller, and its
--- unplaced buttons pile up over the sort button. Faded and deaf, never hidden: its buttons' close code would run as ours.
-local function Deaf(frame, depth)
-    if frame.IsMouseEnabled and frame:IsMouseEnabled() then frame:EnableMouse(false) end
-    if depth < 3 then ns.EachChild(frame, Deaf, depth + 1) end
-end
-
--- Returns the bar while it is off, for the sort button to stand above it.
-local function GamepadBarOff()
-    local bar = _G.GamepadBagBar
-    if not bar or ns.GamepadUI() then return nil end
-    ns.SetAlphaIf(bar, 0)
-    -- Its buttons' dropdowns take the mouse too.
-    Deaf(bar, 0)
-    return bar
-end
-
--- The sort button near the client's 28 x 26, its foot clear of the top row (51 down); its hover glow (24 x 23) to match.
-local SORT_W, SORT_H, SORT_GLOW_W, SORT_GLOW_H = 24, 22, 21, 20
-local function PlaceSearch(frame)
-    if BagItemSearchBox and BagItemSearchBox:GetParent() == frame then
-        ns.SetPointOnce(BagItemSearchBox, "TOPLEFT", frame, "TOPLEFT", 52, -31)
-        BagItemSearchBox:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -(10 + SORT_W + 4), -31)
-        BagItemSearchBox:SetHeight(16)
-    end
-    if BagItemAutoSortButton and BagItemAutoSortButton:GetParent() == frame then
-        ns.SetPointOnce(BagItemAutoSortButton, "TOPRIGHT", frame, "TOPRIGHT", -10, -28)
-        ns.SetSizeIf(BagItemAutoSortButton, SORT_W, SORT_H)
-        local glow = BagItemAutoSortButton:GetHighlightTexture()
-        if glow then ns.SetSizeIf(glow, SORT_GLOW_W, SORT_GLOW_H) end
-    end
-    local bar = frame.IsCombinedBagContainer and frame:IsCombinedBagContainer() and GamepadBarOff()
-    if bar and BagItemAutoSortButton then ns.SetLevelIf(BagItemAutoSortButton, bar:GetFrameLevel() + 5) end
-    ns.ShowBagHeader()
-end
-
 local shape = setmetatable({}, { __mode = "k" })   -- bag frame -> { extra, plusTwo, wider } as last drawn
 local parked = setmetatable({}, { __mode = "k" })  -- the game's reagent window while our slots fill the combined bag
 function ns.BagIsParked(frame) return parked[frame] == true end
@@ -539,7 +505,7 @@ local function Skin(frame, part)
     -- Nothing drawn yet to place by: the whole skin.
     if not at then part = nil end
     if part == "items" then return LayoutItems(frame, at.extra, combined, at.plusTwo) end
-    if part == "search" then return PlaceSearch(frame) end
+    if part == "search" then return B.PlaceSearch(frame) end
     local keyring = frame.MatchesBagID and frame:MatchesBagID(KEYRING)
     local tokenRow = main and TokenRow(frame)
     if part ~= "trim" then
@@ -628,7 +594,7 @@ local function Skin(frame, part)
         tokenRow:SetPoint("TOPRIGHT", frame, "TOPRIGHT", STRIP_RIGHT, y)
         if tokenRow.Border then ns.FadeTextures(tokenRow.Border) end
     end
-    if part == nil then PlaceSearch(frame) end
+    if part == nil then B.PlaceSearch(frame) end
 end
 
 -- The game's layout steps and the part of the skin each undoes (ContainerFrame.lua; a bag opening runs all four after
