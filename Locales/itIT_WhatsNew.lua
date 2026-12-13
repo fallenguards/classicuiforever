@@ -3,6 +3,8 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN112_1_TITLE"] = "Correzioni"
+L["WN112_1_TEXT"] = "Nel doppio riquadro del registro delle missioni, il segno di spunta di una missione seguita non può più coprire l'etichetta dopo il titolo quando questo è troncato. Gli spazi dello zaino cadono nei fori del suo disegno, come in Classic Era, e la ricerca delle borse e il pulsante di riordino sono un po' più piccoli per non toccarli. Il bagliore sulla barra di lancio di una targhetta per un incantesimo lanciato su di te non può più uscire dal bordo della barra quando l'icona dell'incantesimo sta accanto alla barra."
 L["WN111_1_TITLE"] = "Aspetti"
 L["WN111_1_TEXT"] = "La pagina Aspetti ha una casella di ricerca che trova gli aspetti dal nome dei loro oggetti, come la finestra del gioco. Lo spazio si sceglie sotto Spazio nel menu Filtro."
 L["WN111_2_TITLE"] = "Camerino"

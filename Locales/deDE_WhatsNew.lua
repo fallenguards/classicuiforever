@@ -3,6 +3,8 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN112_1_TITLE"] = "Korrekturen"
+L["WN112_1_TEXT"] = "In der doppelten Ansicht des Questlogs kann das Häkchen einer verfolgten Quest den Zusatz hinter ihrem Titel nicht mehr verdecken, wenn der Titel gekürzt ist. Die Plätze des Rucksacks sitzen wie in Classic Era in den Löchern seines Bildes, und das Suchfeld der Taschen und der Aufräumen-Knopf sind etwas kleiner, damit sie frei bleiben. Das Leuchten an der Zauberleiste einer Namensplakette bei einem Zauber auf dich kann nicht mehr über den Rand der Leiste hinausragen, wenn das Symbol des Zaubers neben der Leiste steht."
 L["WN111_1_TITLE"] = "Vorlagen"
 L["WN111_1_TEXT"] = "Die Seite Vorlagen hat ein Suchfeld, das Vorlagen nach den Namen ihrer Gegenstände findet, wie das Fenster des Spiels. Der Platz wird unter Platz im Menü Filter gewählt."
 L["WN111_2_TITLE"] = "Anprobe"

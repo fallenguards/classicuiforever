@@ -2,6 +2,13 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.74.1] - 2026-12-13
+
+### Fixed
+- In the double-pane quest log, a tracked quest's check can no longer cover its tag, such as "(Complete)", when the title is cut off.
+- The backpack's slots sit in the holes of its art, as in Classic Era, and the bags' search box and Clean Up button are a little smaller to stay clear of them.
+- The glow on a nameplate's cast bar for a cast aimed at you can no longer reach past the bar's border when the spell's icon stands beside the bar.
+
 ## [0.74.0] - 2026-12-12
 
 ### Added

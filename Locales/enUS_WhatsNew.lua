@@ -2,6 +2,8 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN112_1_TITLE"] = "Fixes"
+L["WN112_1_TEXT"] = "In the double-pane quest log, a tracked quest's check can no longer cover its tag, such as \"(Complete)\", when the title is cut off. The backpack's slots sit in the holes of its art, as in Classic Era, and the bags' search box and Clean Up button are a little smaller to stay clear of them. The glow on a nameplate's cast bar for a cast aimed at you can no longer reach past the bar's border when the spell's icon stands beside the bar."
 L["WN111_1_TITLE"] = "Appearances"
 L["WN111_1_TEXT"] = "The Appearances page has a search box that finds looks by their items' names, as the game's own window does. The slot is picked under Slot in its Filter menu."
 L["WN111_2_TITLE"] = "Dressing room"

@@ -3,6 +3,8 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN112_1_TITLE"] = "Correcciones"
+L["WN112_1_TEXT"] = "En el doble panel del registro de misiones, la marca de una misión seguida ya no puede tapar la etiqueta tras su título cuando este aparece cortado. Las casillas de la mochila quedan en los huecos de su dibujo, como en Classic Era, y la búsqueda de bolsas y el botón de ordenar son un poco más pequeños para no tocarlas. El brillo de la barra de lanzamiento de una placa de nombre para un hechizo lanzado contra ti ya no puede sobresalir del borde de la barra cuando el icono del hechizo está al lado de la barra."
 L["WN111_1_TITLE"] = "Apariencias"
 L["WN111_1_TEXT"] = "La página Apariencias tiene un cuadro de búsqueda que encuentra apariencias por el nombre de sus objetos, como la ventana del juego. La ranura se elige en Ranura del menú Filtro."
 L["WN111_2_TITLE"] = "Probador"
