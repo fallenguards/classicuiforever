@@ -70,6 +70,20 @@ local function SlotAt(i)
     if slot and slot ~= 0 then return slot end
 end
 
+-- Fallen's Flyouts places it when it is there (FallensFlyoutsAPI.PadBind), so a taken button can offer Add to Flyout as
+-- the game's dialog does; its offer holds the pad keys till answered, so the book's pad layer yields to it meanwhile.
+local offers = {}
+local function Place(util, slot, pickup, a, b)
+    local ff = _G.FallensFlyoutsAPI
+    local placed, asking = false, nil
+    if ff and type(ff.PadBind) == "function" then placed, asking = ff.PadBind(slot, pickup, a, b) end
+    if type(asking) == "table" and asking.IsShown and not offers[asking] then
+        offers[asking] = true
+        ns.PadNavYield(asking)
+    end
+    if not placed then util.AssignActionToGamepadStandardSlot(slot, pickup, a, b) end
+end
+
 -- Action button i pressed: B with no trigger held is the footer's back, every other press binds.
 local function Press(i, key)
     if not pending then return end
@@ -84,11 +98,12 @@ local function Press(i, key)
         -- A transmog outfit (the book's Transmogrify tab) goes by its own pickup, as the game's editor binds one.
         local outfits = _G.C_TransmogOutfitInfo
         if pending.outfit ~= nil then
-            if outfits and outfits.PickupOutfit then util.AssignActionToGamepadStandardSlot(slot, outfits.PickupOutfit, pending.outfit) end
+            if outfits and outfits.PickupOutfit then Place(util, slot, outfits.PickupOutfit, pending.outfit) end
         elseif C_SpellBook and C_SpellBook.PickupSpellBookItem then
-            util.AssignActionToGamepadStandardSlot(slot, C_SpellBook.PickupSpellBookItem, pending.slot, pending.bank)
+            Place(util, slot, C_SpellBook.PickupSpellBookItem, pending.slot, pending.bank)
         end
     end
+    -- Its hiding runs the pad layer's pass, which finds an offer up and lets go of the keys.
     dialog:Hide()
 end
 

@@ -236,7 +236,7 @@ Check(book:find("for _, line in ipairs(ns.BookLines(state.lines)) do", 1, true) 
 -- The gamepad's bind of the entry under the pointer.
 local pad = Read("Modules/ClassicUIForever_Gamepad/PadBind.lua")
 Check(pad:find("local outfit = ns.OutfitSlot and ns.OutfitSlot(slot) and ns.OutfitInfo(slot) or nil", 1, true) ~= nil, "PadBind.lua: an entry is taken as an outfit")
-Check(pad:find("util.AssignActionToGamepadStandardSlot(slot, outfits.PickupOutfit, pending.outfit)", 1, true) ~= nil, "PadBind.lua: and bound by the outfit's own pickup")
+Check(pad:find("Place(util, slot, outfits.PickupOutfit, pending.outfit)", 1, true) ~= nil, "PadBind.lua: and bound by the outfit's own pickup")
 
 -- The option: on by default, on the settings page under the spellbook, in every language.
 Check(Read("Core/Defaults.lua"):find("spellBookOutfitsTab = true,", 1, true) ~= nil, "the tab is on by default")
