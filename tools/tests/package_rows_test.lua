@@ -28,16 +28,18 @@ end
 -- Global looks: the module, and the packages whose pieces show its work.
 local LOOKS = {
     classicFonts = { "ActionBars", "UnitFrames", "Nameplates" },   -- key labels and counts, pet bar numbers, plate names
-    eraCoins = { "Bags", "WindowsAndMenus", "Maps" },              -- bag money, quest rewards, the map's quest list
+    eraCoins = { "Bags", "WindowsAndMenus", "WorldMap" },          -- bag money, quest rewards, the map's quest list
 }
 -- Game windows a piece opens, and settings two pieces share: kept by each package listed.
 local SHARED = {
-    panelBank = { "Bags" }, panelCalendar = { "Maps" }, panelTaxi = { "Maps" }, panelChannels = { "Chat" },
+    panelBank = { "Bags" }, panelCalendar = { "Minimap" }, panelTaxi = { "WorldMap" }, panelChannels = { "Chat" },
     panelQuest = { "WindowsAndMenus" }, panelGossip = { "WindowsAndMenus" }, hideLastNames = { "UnitFrames", "Nameplates" },
+    hideZoneText = { "Minimap" }, minimapButton = { "WorldMap" },
 }
 -- Switches a package keeps, so each piece in it still turns off on its own.
 local SWITCHES = {
-    Maps = { "minimap", "worldMap" },
+    Minimap = { "minimap" },
+    WorldMap = { "worldMap" },
     WindowsAndMenus = { "characterSheet", "spellBook", "talents", "collectionsWindow", "questLog", "professionsBook",
         "tradeSkill", "trainer", "whoList", "guildRoster", "groupFinder", "gameMenu", "settingsPanel", "lootWindow" },
 }

@@ -28,6 +28,7 @@ PACKAGES = [
     # The bag bar rides the band: its rows (the Bags page's bag bar section) go with the bars. Classic fonts: the
     # buttons' key labels and counts. Era coins: bag money, quest rewards. Each piece takes the look it shows, and the
     # game windows it opens (the bank with the bags, the calendar and flight map with the maps, channels with chat).
+    # A piece's id is its icon's and changelog's name (standalone_icons/<Id>.png, standalone_changelogs/<Id>.md).
     dict(id="ActionBars", name="Action Bars", pages=["GROUP_ACTION_BARS"],
          roots=["showBags", "bagsBesideBars", "hideKeyRing", "keyRingWithBags", "keyRingArtHidden", "eraBagSize",
                 "reagentBagSlot", "hideBagsArt", "bagsAboveRow", "classicFonts", "bagsFoldCtrl"], modules=[], project=1771847,
@@ -42,9 +43,12 @@ PACKAGES = [
          project=1773378, version="1.0.4", icon="Interface\\Icons\\Ability_Hunter_SniperShot", notes="1.x nameplates."),
     dict(id="Chat", name="Chat", pages=["GROUP_CHAT"], roots=["panelChannels"], modules=["panels"],
          icon="Interface\\Icons\\INV_Misc_Note_01", notes="The 1.x chat frame look."),
-    dict(id="Maps", name="Minimap & World Map", pages=["GROUP_MINIMAP", "GROUP_MAP"],
-         roots=["eraCoins", "panelCalendar", "panelTaxi", "hideZoneText", "zoneTerritory"], modules=["mapCoords", "panels"],
-         icon="Interface\\Icons\\INV_Misc_Map_01", notes="The 1.x minimap and its ring buttons, and Era's world map."),
+    # The minimap and the world map are pieces of their own. The minimap takes the calendar its button opens and the
+    # zone text beside its zone name; the world map the flight map and Era coins in its quest list.
+    dict(id="Minimap", name="Minimap", pages=["GROUP_MINIMAP"], roots=["panelCalendar", "hideZoneText", "zoneTerritory"],
+         modules=["panels"], icon="Interface\\Icons\\INV_Misc_Spyglass_03", notes="The 1.x minimap and its ring buttons."),
+    dict(id="WorldMap", name="World Map", pages=["GROUP_MAP"], roots=["eraCoins", "panelTaxi"], modules=["mapCoords", "panels"],
+         icon="Interface\\Icons\\INV_Misc_Map_01", notes="Era's world map and its quest list."),
     # Every window in one piece (one piece runs at a time): the quest log and tracker, character, spellbook, talents,
     # Legacy and collections, professions, social, the game's own windows, menus and tooltips.
     dict(id="WindowsAndMenus", name="Windows and Menus",

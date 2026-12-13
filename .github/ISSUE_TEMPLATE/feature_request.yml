@@ -20,7 +20,8 @@ body:
         - "ClassicUI Forever: Standalone Cast Bars and Unit Frames"
         - "ClassicUI Forever: Standalone Nameplates"
         - "ClassicUI Forever: Standalone Chat"
-        - "ClassicUI Forever: Standalone Minimap & World Map"
+        - "ClassicUI Forever: Standalone Minimap"
+        - "ClassicUI Forever: Standalone World Map"
         - "ClassicUI Forever: Standalone Windows and Menus"
         - "ClassicUI Forever: Standalone Damage Meter Skins"
       default: 0
