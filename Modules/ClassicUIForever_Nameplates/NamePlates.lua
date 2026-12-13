@@ -339,13 +339,20 @@ end
 local castCut = setmetatable({}, { __mode = "k" })
 
 -- The game's "cast at you" glow (#223), shown by a value kept secret: its own texture wears a red copy of our border.
-local AIM = { layer = "OVERLAY", sublevel = 0, coords = { 0, 1, 0.5, 1 }, point = "TOPLEFT", y = INSET_T, point2 = "BOTTOMRIGHT",
-    y2 = -INSET_B, blend = "ADD", vertex = { 1, 0.35, 0.2 } }
+-- With the icon beside, the old border has no slot (#276): Era's cast border cut past its slot (columns 20 to 125), its
+-- gold lines on the old border's, 3 in from each end; it ran 17 past the right end there.
+local AIM = { layer = "OVERLAY", sublevel = 0, point = "TOPLEFT", y = INSET_T, point2 = "BOTTOMRIGHT", y2 = -INSET_B,
+    blend = "ADD", vertex = { 1, 0.35, 0.2 } }
+local AIM_ERA, AIM_OLD, AIM_OLD_IN = { 0, 1, 0.5, 1 }, { 20 / 128, 125 / 128, 0.5, 1 }, 3
 local AIM_ATLAS = "ui-hud-nameplates-targetedbyenemy"
 local function AimGlow(cast, old)
     local aim = cast.CastTargetIndicator
     if not aim then return end
-    AIM.x, AIM.x2 = old and -INSET_L or -INSET_R, old and INSET_R or INSET_L
+    if old then
+        AIM.coords, AIM.x, AIM.x2 = AIM_OLD, AIM_OLD_IN - INSET_L, INSET_L - AIM_OLD_IN
+    else
+        AIM.coords, AIM.x, AIM.x2 = AIM_ERA, -INSET_R, INSET_L
+    end
     Dress(aim, "nameplateCastBorder", AIM)
 end
 
