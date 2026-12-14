@@ -16,7 +16,17 @@ local drained = setmetatable({}, weak)   -- client bronze drained when off -> {r
 local bordered = setmetatable({}, weak)  -- backdrop -> base colour and backdrop pair
 local swapped = setmetatable({}, weak)   -- texture -> TEX key, or a file path (it holds a separator)
 local swapArgs = setmetatable({}, weak)  -- file-swapped texture -> its extra SetTexture args, when it had any
-B.tinted, B.silvered, B.swapped, B.swapArgs = tinted, silvered, swapped, swapArgs
+local closed = setmetatable({}, weak)    -- piece -> the list it left when the game closed it to addon code
+B.tinted, B.silvered, B.swapped, B.swapArgs, B.closed = tinted, silvered, swapped, swapArgs, closed
+
+-- A piece the game has closed to addon code (made forbidden, or refusing our calls though it says it is not) leaves
+-- its list as last painted: the repaints went on calling it, an error on each (CurseForge, retail, 2026-12-14).
+local function Shut(region, list, name)
+    if not ns.IsForbidden(region) then return false end
+    list[region] = nil
+    closed[region] = name
+    return true
+end
 
 function ns.BronzeOn()
     return ThemeName() ~= nil
@@ -127,6 +137,10 @@ local function Paint(texture, theme, share, silver)
 end
 
 local function PaintTint(texture)
+    if Shut(texture, tinted, "tinted") then
+        silvered[texture] = nil
+        return
+    end
     if texture.SetDesaturated then Paint(texture, ns.ThemeFor(texture), tinted[texture], silvered[texture]) end
 end
 
@@ -157,6 +171,10 @@ local function GiveBack(texture)
     if was then texture:SetVertexColor(was[2], was[3], was[4], was[5]) else texture:SetVertexColor(1, 1, 1) end
 end
 local function PaintGame(texture)
+    if Shut(texture, gameArt, "gameArt") then
+        gameWas[texture] = nil
+        return
+    end
     if OnCopy(texture) then return end
     paintedAt[texture] = GetTime()
     local share = gameArt[texture]
@@ -183,7 +201,7 @@ end
 function ns.UntintGameArt(texture)
     if not texture or gameArt[texture] == nil then return end
     gameArt[texture] = nil
-    if OnCopy(texture) then return end
+    if OnCopy(texture) or Shut(texture, gameWas, "gameArt") then return end
     GiveBack(texture)
 end
 
@@ -202,7 +220,7 @@ function ns.UntintBronze(texture)
     if not texture then return end
     tinted[texture] = nil
     silvered[texture] = nil
-    if not texture.SetDesaturated then return end
+    if not texture.SetDesaturated or Shut(texture, tinted, "tinted") then return end
     texture:SetDesaturated(false)
     texture:SetVertexColor(1, 1, 1)
 end
@@ -214,6 +232,7 @@ end
 
 -- Client bronze hidden for the old look, shown only with the theme.
 local function PaintKeep(region)
+    if Shut(region, kept, "kept") then return end
     region:SetAlpha(ns.ThemeFor(region) and 1 or 0)
 end
 
@@ -261,7 +280,7 @@ end
 function ns.BronzeBackdrop(frame, r, g, b, a, grey)
     if not frame or not frame.SetBackdropBorderColor then return end
     -- One taken off stays off: the options window inside the game's settings had its dialog back on each repaint (#203).
-    if not frame.backdropInfo then return end
+    if Shut(frame, bordered, "bordered") or not frame.backdropInfo then return end
     local base = bordered[frame]
     if r or type(base) ~= "table" then
         base = { r or 1, g or r or 1, b or r or 1, a or 1, info = type(base) == "table" and base.info or nil }
@@ -289,6 +308,7 @@ end
 -- the old metal (tint: its grey) when off, as drawn with a theme showing client art, drained and tinted with another.
 local SILVER = { 1, 1, 1, plain = true }
 local function PaintDrain(region, tint)
+    if Shut(region, drained, "drained") then return end
     if tint == SILVER then
         region:SetDesaturated(true)
         if region.SetVertexColor then region:SetVertexColor(1, 1, 1) end
@@ -335,13 +355,14 @@ end
 function ns.UndrainBronze(region)
     if not region or not region.SetDesaturated then return end
     drained[region] = nil
+    if Shut(region, drained, "drained") then return end
     region:SetDesaturated(false)
     if region.SetVertexColor then region:SetVertexColor(1, 1, 1) end
 end
 
 -- Drained once; drained again when the client resets its desaturation (an unreadable state counts as right).
 function ns.KeepDrained(region, r, g, b)
-    if not region or not region.SetDesaturated then return end
+    if not region or not region.SetDesaturated or Shut(region, drained, "drained") then return end
     local grey = ns.ThemeLook(true, region) ~= "client"
     if drained[region] == nil or (region.IsDesaturated and ns.Safe(region:IsDesaturated(), grey) ~= grey) then
         ns.DrainBronze(region, r, g, b)
@@ -413,7 +434,9 @@ function ns.RepaintBronze()
     for region in pairs(kept) do PaintKeep(region) end
     for frame in pairs(bordered) do ns.BronzeBackdrop(frame) end
     for texture, what in pairs(swapped) do
-        if what:find("[\\/]") then
+        if Shut(texture, swapped, "swapped") then
+            swapArgs[texture] = nil
+        elseif what:find("[\\/]") then
             local args = swapArgs[texture]
             -- Most themed sheets are the file itself: the layers, not a new path, tell the theme on.
             local copy = ns.ThemeFor(texture) and ns.BronzeCopy(what) or nil

@@ -33,6 +33,7 @@ local ns = {
     FlatOn = function() return false end,
     OnForever = function() return true end,
     IsThemeLayer = function(region) return region == layer end,
+    IsForbidden = function() return false end,
     OnToggle = noop,
     RegisterModule = noop,
 }
