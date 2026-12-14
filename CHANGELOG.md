@@ -2,6 +2,11 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.74.2] - 2026-12-14
+
+### Fixed
+- On Retail, the addon can no longer cause a Lua error in Bronze.lua ("calling 'SetDesaturated' on bad self") when the game locks a piece of art the addon had colored.
+
 ## [0.74.1] - 2026-12-13
 
 ### Fixed

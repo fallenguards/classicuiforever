@@ -3,6 +3,8 @@ if ns.LOCALE ~= "frFR" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/frFR.lua.
+L["WN113_1_TITLE"] = "Corrections"
+L["WN113_1_TEXT"] = "Sur Retail, l'addon ne peut plus provoquer d'erreur Lua dans Bronze.lua (\"calling 'SetDesaturated' on bad self\") quand le jeu verrouille un élément graphique que l'addon avait coloré."
 L["WN112_1_TITLE"] = "Corrections"
 L["WN112_1_TEXT"] = "Dans le double volet du journal de quêtes, la coche d'une quête suivie ne peut plus couvrir l'étiquette après son titre quand celui-ci est tronqué. Les emplacements du sac à dos tombent dans les trous de son dessin, comme dans Classic Era, et la recherche des sacs et le bouton de rangement sont un peu plus petits pour ne pas les toucher. La lueur de la barre d'incantation d'une barre de nom pour un sort lancé sur vous ne peut plus dépasser du bord de la barre quand l'icône du sort est à côté de la barre."
 L["WN111_1_TITLE"] = "Apparences"
