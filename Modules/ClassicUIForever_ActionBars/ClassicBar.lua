@@ -369,6 +369,8 @@ local function Apply()
     Snapshot()
     -- Frames the game holds may stand off our buttons: no box or click of theirs over the band outside edit mode.
     pcall(B.HoldBandBoxes, not ns.EditMode.Live())
+    -- The tracker stands beside the side bars this pass laid.
+    if ok and ns.LayTrackerBeside then ns.SafeCall(ns.LayTrackerBeside) end
     if not ok then geterrorhandler()(err) end
 end
 B.Apply = Apply

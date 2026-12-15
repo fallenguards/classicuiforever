@@ -342,6 +342,27 @@ local function PlaceTracker(system)
     return true
 end
 
+-- After each band pass, the tracker's frame clear of the side bars as they stand now (placed or turned on since the load):
+-- only as far in as they need, never past its layout spot. The layout is not written mid-game (that taints Edit Mode).
+function ns.LayTrackerBeside()
+    local tracker = ObjectiveTrackerFrame
+    if not tracker or InCombatLockdown() or ns.EditMode.Live() then return false end
+    local active = ns.ActiveLayoutInfo()
+    for _, system in ipairs(active and active.systems or {}) do
+        if system.system == Enum.EditModeSystem.ObjectiveTracker then
+            local info = system.anchorInfo
+            if system.isInDefaultPosition ~= false or type(info) ~= "table" or not TRACKER_EDGE_POINTS[info.point]
+                or info.relativePoint ~= info.point or (info.relativeTo ~= nil and info.relativeTo ~= "UIParent") then
+                return false
+            end
+            local side = ns.band and ns.band.SideColumnsWidth and ns.band.SideColumnsWidth() or 0
+            local x = math.min(info.offsetX or 0, -(side + TRACKER_GAP))
+            return ns.SetPointIf(tracker, info.point, UIParent, info.point, x, info.offsetY or 0)
+        end
+    end
+    return false
+end
+
 -- Era's Classic preset unit frames (its Blizzard_EditMode/Classic file; the mainline file's preset is the game's own).
 local ERA_FRAME_SPOTS = { PlayerFrame = { -1, 0 }, TargetFrame = { 232, 0 }, FocusFrame = { 174, -178 } }
 
