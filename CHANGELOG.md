@@ -2,6 +2,15 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.74.3] - 2026-12-15
+
+### Fixed
+- The stance and pet bars can no longer sit on top of Action Bar 2 after you move it in Edit Mode.
+- The totem bar can no longer drop onto a moved Action Bar 2 when you change target or start a fight.
+- The quest tracker can no longer end up under Action Bars 4 and 5 when you move them further in.
+- The tracking icon (Find Herbs, Find Minerals and the like) can no longer show up among your buffs during or after a fight.
+- A hidden latency bar or key ring no longer shifts your bars as Edit Mode opens and closes. In Edit Mode its box shows faded beside the bar, so you can turn it back on.
+
 ## [0.74.2] - 2026-12-14
 
 ### Fixed

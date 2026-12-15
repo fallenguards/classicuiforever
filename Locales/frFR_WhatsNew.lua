@@ -3,6 +3,8 @@ if ns.LOCALE ~= "frFR" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/frFR.lua.
+L["WN114_1_TITLE"] = "Corrections"
+L["WN114_1_TEXT"] = "Les barres de posture et de familier ne peuvent plus se poser sur la barre d'action 2 après l'avoir déplacée en mode Édition. La barre de totems ne peut plus tomber sur une barre d'action 2 déplacée quand vous changez de cible ou qu'un combat commence. Le suivi des quêtes ne peut plus se retrouver sous les barres d'action 4 et 5 quand vous les déplacez vers l'intérieur. L'icône d'un pistage (herbes, gisements et autres) ne peut plus apparaître parmi vos améliorations pendant ou après un combat. Une barre de latence ou un trousseau masqués ne décalent plus vos barres à l'ouverture et à la fermeture du mode Édition. En mode Édition, son cadre apparaît estompé à côté de la barre, pour que vous puissiez le réafficher."
 L["WN113_1_TITLE"] = "Corrections"
 L["WN113_1_TEXT"] = "Sur Retail, l'addon ne peut plus provoquer d'erreur Lua dans Bronze.lua (\"calling 'SetDesaturated' on bad self\") quand le jeu verrouille un élément graphique que l'addon avait coloré."
 L["WN112_1_TITLE"] = "Corrections"

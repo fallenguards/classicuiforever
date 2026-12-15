@@ -2,6 +2,8 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN114_1_TITLE"] = "Fixes"
+L["WN114_1_TEXT"] = "The stance and pet bars can no longer sit on top of Action Bar 2 after you move it in Edit Mode. The totem bar can no longer drop onto a moved Action Bar 2 when you change target or start a fight. The quest tracker can no longer end up under Action Bars 4 and 5 when you move them further in. The tracking icon (Find Herbs, Find Minerals and the like) can no longer show up among your buffs during or after a fight. A hidden latency bar or key ring no longer shifts your bars as Edit Mode opens and closes. In Edit Mode its box shows faded beside the bar, so you can turn it back on."
 L["WN113_1_TITLE"] = "Fixes"
 L["WN113_1_TEXT"] = "On Retail, the addon can no longer cause a Lua error in Bronze.lua (\"calling 'SetDesaturated' on bad self\") when the game locks a piece of art the addon had colored."
 L["WN112_1_TITLE"] = "Fixes"

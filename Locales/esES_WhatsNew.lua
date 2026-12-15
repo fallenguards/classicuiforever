@@ -3,6 +3,8 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN114_1_TITLE"] = "Correcciones"
+L["WN114_1_TEXT"] = "Las barras de actitud y de mascota ya no pueden quedar encima de la barra de acción 2 después de moverla en el modo de edición. La barra de tótems ya no puede caer sobre una barra de acción 2 movida al cambiar de objetivo o al empezar un combate. El seguimiento de misiones ya no puede quedar debajo de las barras de acción 4 y 5 cuando las mueves hacia dentro. El icono de un rastreo (de hierbas, de minerales y similares) ya no puede aparecer entre tus beneficios durante un combate ni después. Una barra de latencia o un llavero ocultos ya no desplazan tus barras al abrir y cerrar el modo de edición. En el modo de edición su recuadro se ve atenuado junto a la barra, para que puedas volver a mostrarlo."
 L["WN113_1_TITLE"] = "Correcciones"
 L["WN113_1_TEXT"] = "En Retail, el addon ya no puede provocar un error de Lua en Bronze.lua (\"calling 'SetDesaturated' on bad self\") cuando el juego bloquea una pieza de arte que el addon había coloreado."
 L["WN112_1_TITLE"] = "Correcciones"

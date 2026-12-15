@@ -3,6 +3,8 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN114_1_TITLE"] = "Korrekturen"
+L["WN114_1_TEXT"] = "Haltungs- und Begleiterleiste können nicht mehr auf Aktionsleiste 2 liegen, nachdem du sie im Bearbeitungsmodus verschoben hast. Die Totemleiste kann nicht mehr auf eine verschobene Aktionsleiste 2 rutschen, wenn du das Ziel wechselst oder ein Kampf beginnt. Die Questverfolgung kann nicht mehr unter den Aktionsleisten 4 und 5 landen, wenn du sie weiter nach innen verschiebst. Das Symbol einer Aufspürfähigkeit (etwa für Kräuter oder Mineralien) kann nicht mehr während oder nach einem Kampf zwischen deinen Stärkungszaubern auftauchen. Eine ausgeblendete Latenzleiste oder ein ausgeblendeter Schlüsselbund verschiebt deine Leisten nicht mehr, wenn der Bearbeitungsmodus öffnet und schließt. Im Bearbeitungsmodus zeigt sich sein Rahmen blass neben der Leiste, damit du ihn wieder einblenden kannst."
 L["WN113_1_TITLE"] = "Korrekturen"
 L["WN113_1_TEXT"] = "Auf Retail kann das Addon keinen Lua-Fehler in Bronze.lua (\"calling 'SetDesaturated' on bad self\") mehr auslösen, wenn das Spiel ein Stück Grafik sperrt, das das Addon eingefärbt hatte."
 L["WN112_1_TITLE"] = "Korrekturen"

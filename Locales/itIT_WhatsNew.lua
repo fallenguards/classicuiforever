@@ -3,6 +3,8 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN114_1_TITLE"] = "Correzioni"
+L["WN114_1_TEXT"] = "Le barre di postura e del famiglio non possono più finire sopra la barra delle azioni 2 dopo che l'hai spostata in modalità modifica. La barra dei totem non può più scendere su una barra delle azioni 2 spostata quando cambi bersaglio o inizia un combattimento. L'elenco missioni non può più finire sotto le barre delle azioni 4 e 5 quando le sposti più all'interno. L'icona di un tracciamento (erbe, minerali e simili) non può più comparire tra i tuoi benefici durante o dopo un combattimento. Una barra della latenza o un portachiavi nascosti non spostano più le tue barre quando la modalità modifica si apre e si chiude. In modalità modifica il suo riquadro appare sbiadito accanto alla barra, così puoi mostrarlo di nuovo."
 L["WN113_1_TITLE"] = "Correzioni"
 L["WN113_1_TEXT"] = "Su Retail, l'addon non può più causare un errore Lua in Bronze.lua (\"calling 'SetDesaturated' on bad self\") quando il gioco blocca un elemento grafico che l'addon aveva colorato."
 L["WN112_1_TITLE"] = "Correzioni"
