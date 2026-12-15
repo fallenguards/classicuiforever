@@ -10,9 +10,41 @@ local CELLS = SLOTS + 2   -- summon, the four slots, recall
 local NATIVE_W, NATIVE_H, NATIVE_GAP = 230, 38, 8
 local DEFAULTS = { totemOrientation = "horizontal", totemRows = 1, totemSize = 100, totemPadding = 8, totemKeepRoom = false }
 local EVENTS = { "PLAYER_ENTERING_WORLD", "UPDATE_MULTI_CAST_ACTIONBAR", "SPELLS_CHANGED" }
-local taken = false
 local cells = {}   -- this lay's cells: a slot index, or the summon or recall button
 local watch
+local home, onBar  -- what the buttons hang on, and whether it lies on the bar itself
+
+-- The buttons hang on a twin of the bar, laid where the band (or the player) lays the bar: the game re-stacks a default
+-- totem bar on bar 1 at each target change and fight, and the band leaves its frame there, on a bar 2 the player raised
+-- (#324). With Edit Mode open (drags) or the band off the twin lies on the bar itself, as the game's buttons do.
+local function Follow()
+    local bar = _G.MultiCastActionBarFrame
+    if not bar or InCombatLockdown() then return end
+    home = home or CreateFrame("Frame", nil, UIParent)
+    local band = ns.band
+    local _, rel = bar:GetPoint(1)
+    local off = not (band and band.active)
+    local ours = not off and (rel == band.art or band.SystemMoved(bar))
+    -- On the bar with the band off, before the band first lays it, and in Edit Mode once the bar stands on the band's
+    -- spot or the player's (a drag carries it): Edit Mode opened on the game's re-stack would take the buttons along.
+    if off or (onBar == nil and not ours) or (ns.EditMode.Live() and ours) then
+        if not onBar then
+            home:ClearAllPoints()
+            home:SetAllPoints(bar)
+            onBar = true
+        end
+        return
+    end
+    -- Only the band's spot or the player's is copied; the game's re-stack leaves the twin.
+    if not ours or ns.EditMode.Live() then return end
+    local l, b, w, h = bar:GetLeft(), bar:GetBottom(), bar:GetWidth(), bar:GetHeight()
+    if ns.AnySecret(l, b, w, h) or not (l and b and w and h) then return end
+    local k = bar:GetEffectiveScale() / UIParent:GetEffectiveScale()
+    ns.SetPointOnce(home, "BOTTOMLEFT", UIParent, "BOTTOMLEFT", l * k, b * k)
+    home:SetSize(w * k, h * k)
+    onBar = false
+end
+local function FollowSoon() ns.Sched.NextFrame("totemBar.home", Follow) end
 
 local function AtDefaults()
     for key, value in pairs(DEFAULTS) do
@@ -24,7 +56,7 @@ end
 local function Put(button, point, x, y, scale)
     ns.SetScaleIf(button, scale, 0.001)
     -- Offsets count in the button's own scale.
-    ns.SetPointOnce(button, point, _G.MultiCastActionBarFrame, "TOPLEFT", x / scale, y / scale)
+    ns.SetPointOnce(button, point, home, "TOPLEFT", x / scale, y / scale)
 end
 
 local function Cells(keepRoom)
@@ -38,19 +70,23 @@ local function Cells(keepRoom)
     return cells
 end
 
--- The game's own anchors (MultiCastActionBarFrame.xml, and where its updates put the first slot and recall).
+-- The game's own anchors (MultiCastActionBarFrame.xml, and where its updates put the first slot and recall), on the
+-- twin: the pages too, which hold the action buttons.
 local function GiveBack()
     local bar = _G.MultiCastActionBarFrame
     local summon, recall = _G.MultiCastSummonSpellButton, _G.MultiCastRecallSpellButton
     summon:SetScale(1)
     recall:SetScale(1)
-    ns.SetPointOnce(summon, "BOTTOMLEFT", bar, "BOTTOMLEFT", MARGIN, MARGIN)
+    ns.SetPointOnce(summon, "BOTTOMLEFT", home, "BOTTOMLEFT", MARGIN, MARGIN)
     local first = summon:IsShown() and summon:GetWidth() + NATIVE_GAP + MARGIN or MARGIN
+    for page = 1, PAGES do
+        ns.SetPointOnce(_G["MultiCastActionPage" .. page], "BOTTOMLEFT", home, "BOTTOMLEFT", first, MARGIN)
+    end
     for i = 1, SLOTS do
         local slot = _G["MultiCastSlotButton" .. i]
         slot:SetScale(1)
         if i == 1 then
-            ns.SetPointOnce(slot, "BOTTOMLEFT", bar, "BOTTOMLEFT", first, MARGIN)
+            ns.SetPointOnce(slot, "BOTTOMLEFT", home, "BOTTOMLEFT", first, MARGIN)
         else
             ns.SetPointOnce(slot, "LEFT", _G["MultiCastSlotButton" .. (i - 1)], "RIGHT", NATIVE_GAP, 0)
         end
@@ -66,15 +102,17 @@ local function GiveBack()
     local last = active > 0 and _G["MultiCastSlotButton" .. active] or _G.MultiCastActionButton4
     ns.SetPointOnce(recall, "LEFT", last, "RIGHT", NATIVE_GAP, 0)
     bar:SetSize(NATIVE_W, NATIVE_H)
-    taken = false
+    Follow()
 end
 
 local function Lay()
     local bar = _G.MultiCastActionBarFrame
     if not (bar and ns.db) then return end
     if InCombatLockdown() then return ns.WhenCalm("totemBar", Lay) end
+    Follow()
+    if not home then return end
     if AtDefaults() then
-        if taken then GiveBack() end
+        GiveBack()
         return
     end
     local list = Cells(ns.db.totemKeepRoom == true)
@@ -106,18 +144,21 @@ local function Lay()
     local wide, tall = perLine, lines
     if vertical then wide, tall = lines, perLine end
     bar:SetSize(2 * MARGIN + wide * cell + (wide - 1) * pad, 2 * MARGIN + tall * cell + (tall - 1) * pad)
-    taken = true
+    Follow()
 end
 
--- The client's updates first, then ours; events only while a setting is off its default.
+-- The client's updates first (they hang the first slot and the pages on the bar again), then ours.
 local function LaySoon() ns.Sched.NextFrame("totemBar.lay", Lay) end
 local function Watch()
-    local on = not AtDefaults()
-    if on and not watch then watch = ns.EventFrame(EVENTS, LaySoon) end
-    if watch and (on ~= (watch.on == true)) then
-        if on then ns.RegisterEvents(watch, EVENTS) else watch:UnregisterAllEvents() end
-    end
-    if watch then watch.on = on end
+    if watch then return end
+    watch = ns.EventFrame(EVENTS, LaySoon)
+    -- The twin follows each move of the bar outside a fight (band passes, Edit Mode), and a fight's end.
+    local bar = _G.MultiCastActionBarFrame
+    local function Moved() if not InCombatLockdown() then FollowSoon() end end
+    ns.HookMethod(bar, "SetPoint", Moved)
+    if type(bar.SetPointBase) == "function" then ns.HookMethod(bar, "SetPointBase", Moved) end
+    ns.EventFrame("PLAYER_REGEN_ENABLED", FollowSoon)
+    ns.OnEditMode(function() ns.Sched.NextFrame("totemBar.lay", Lay) end)
 end
 
 local function SetTotem(key, value)
