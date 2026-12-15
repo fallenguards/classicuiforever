@@ -36,16 +36,76 @@ local function IsTracking(info)
     return tex == icon and dur == 0
 end
 
+-- The tracking aura's rank among the permanent buffs and how many there were, at its last sighting.
+local trackRank, trackPerm
+
+-- Its place in the live list by its instance: readable outside a fight.
+local function LiveIndex()
+    local get = C_UnitAuras and C_UnitAuras.GetAuraDataByIndex
+    if not get or auraID == nil then return nil end
+    for i = 1, 40 do
+        local ok, aura = pcall(get, "player", i, "HELPFUL")
+        if not ok or aura == nil or IsSecret(aura) or IsSecret(aura.auraInstanceID) then return nil end
+        if aura.auraInstanceID == auraID then return i end
+    end
+    return nil
+end
+
+-- In a fight a refill hides each aura's id, icon and duration, but the game's button still marks a permanent buff (a
+-- tracking spell's): no countdown, so no timeLeft (AuraButtonMixin:UpdateExpirationTime). A timed one's reads hidden.
+local function Permanent(b)
+    local left = b.timeLeft
+    return not IsSecret(left) and left == nil
+end
+
+-- The tracking button among the permanent ones by its rank, while as many stand: timed buffs come and go around it.
+local function ByRank(n)
+    if trackRank == nil then return nil end
+    local perm = {}
+    for i = 1, n do
+        local b = frames[i]
+        if b.auraType == "Buff" and Permanent(b) then perm[#perm + 1] = i end
+    end
+    if #perm == trackPerm then return perm[trackRank] end
+    return nil
+end
+
+local function ByPlace(place, n)
+    if place == nil then return nil end
+    for i = 1, n do
+        local b = frames[i]
+        local index = b.auraType == "Buff" and b.buttonInfo and b.buttonInfo.index
+        if not IsSecret(index) and index == place then return i end
+    end
+    return nil
+end
+
 -- Filled buttons are a prefix: the tracking one's index (or nil) and the prefix length.
 -- Edit mode examples keep stale info, so they end it: the example grid stays whole.
 local function Find()
     local mine = PlayerFrame and PlayerFrame.unit == "player"
-    local t, n = nil, 0
+    local t, n, unread = nil, 0, false
     for i = 1, #frames do
         local b = frames[i]
         if not b.hasValidInfo or b.isExample then break end
         n = i
-        if mine and not t and b.auraType == "Buff" and IsTracking(b.buttonInfo) then t = i end
+        if b.auraType == "Buff" then
+            if b.buttonInfo and IsSecret(b.buttonInfo.auraInstanceID) then unread = true end
+            if mine and not t and IsTracking(b.buttonInfo) then t = i end
+        end
+    end
+    if mine and not t and unread then t = ByPlace(LiveIndex(), n) or ByRank(n) end
+    -- Its rank among the permanent buffs, for the next fight's refills.
+    if t and Permanent(frames[t]) then
+        local rank, perm = 0, 0
+        for i = 1, n do
+            local b = frames[i]
+            if b.auraType == "Buff" and Permanent(b) then
+                perm = perm + 1
+                if i <= t then rank = perm end
+            end
+        end
+        trackRank, trackPerm = rank, perm
     end
     return t, n
 end
@@ -169,8 +229,10 @@ end
 
 local function Kept() return kept end
 
--- Our handler runs after the client's, so the refill is seen in this frame's OnUpdate.
-local function OnRefill()
+-- Our handler runs after the client's, so the refill is seen in this frame's OnUpdate. A fight's end refills nothing (the
+-- bar keeps the fight's unreadable info), so the pass is asked for: the live list reads again.
+local function OnRefill(_, event)
+    if event == "PLAYER_REGEN_ENABLED" then seenInfo = nil end
     if kept then SetWatch("on") end
 end
 
@@ -186,6 +248,7 @@ local function Init()
     ns.RegisterEvents(watch, REFILL_EVENTS)
     ns.RegisterEvents(watch, VEHICLE_EVENTS, "player")
     ns.RegisterEvents(watch, AURA_EVENTS, "player", "vehicle")
+    ns.RegisterEvents(watch, { "PLAYER_REGEN_ENABLED" })
     ns.OnEditMode(OnRefill)
     -- Probe P12: Changed() true while kept and asleep is a missed refill.
     MM.TrackingBuffChanged = Changed
@@ -208,7 +271,7 @@ end
 -- From Minimap.lua's tracking update: the active tracking spell while the classic icon shows it, else nil.
 function MM.TrackingBuff(info)
     local newSpell = info and ns.Safe(info.spellID) or nil
-    if newSpell ~= spell then auraID = nil end
+    if newSpell ~= spell then auraID, trackRank, trackPerm = nil, nil, nil end
     spell, icon = newSpell, info and ns.Safe(info.texture) or nil
     kept = spell ~= nil or icon ~= nil
     if not kept then
