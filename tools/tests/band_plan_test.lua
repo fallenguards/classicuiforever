@@ -176,8 +176,8 @@ if not (#whole == 2 and whole[1][4] == whole[2][3]) then
     print("FAIL the whole third sheet breaks before its end")
 end
 
--- A piece hidden by its edit mode box stands in its slot while edit mode is open: its box is the one place that brings
--- it back (the Hide rows left the options page). Shut again, it is off.
+-- A piece hidden by its edit mode box stays off the band while edit mode is open too, as a hidden gryphon: the bars kept
+-- moving as edit mode opened and shut (the author, 2026-12-14). Its faded box off the band brings it back (BandSection).
 B.KeyButton = function() return keyRingStub end
 ns.db.oneBar, ns.db.keyRingWithBags, ns.db.latencyPos, ns.db.keyRingPos = false, false, nil, nil
 ns.db.hideLatencyBar, ns.db.hideKeyRing = true, true
@@ -185,10 +185,10 @@ local function Tail()
     local latency, key = B.TailParts()
     return (latency and "latency" or "-") .. " " .. (key and "key" or "-")
 end
-for _, case in ipairs({ { false, "- -" }, { true, "latency key" }, { false, "- -" } }) do
+for _, case in ipairs({ { false, "- -" }, { true, "- -" }, { false, "- -" } }) do
     editing = case[1]
     cases = cases + 1
-    if Tail() ~= case[2] or B.PieceOff("hideKeyRing") == case[1] then
+    if Tail() ~= case[2] or B.PieceOff("hideKeyRing") ~= true then
         failures = failures + 1
         print(string.format("FAIL both hidden, edit mode %s: on the band %s, wanted %s", case[1] and "open" or "shut", Tail(), case[2]))
     end

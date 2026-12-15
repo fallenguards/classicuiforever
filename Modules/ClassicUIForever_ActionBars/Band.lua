@@ -45,10 +45,10 @@ end
 -- Latency and key ring section, cut from the 1.x key ring sheet (Era's, the fifth piece): left post, the window the latency
 -- tube shows through, shared post, key slot, post.
 B.TAIL_WINDOW, B.TAIL_SLOT = 7, 31   -- window's left column, key slot's middle (Era's key ring, eram bar)
--- A piece hidden by its edit mode box (key: its Hide option). While edit mode is open it stands as if shown, as the
--- game's own hidden bars do: its box is the one place that brings it back.
+-- A piece hidden by its edit mode box (key: its Hide option), edit mode open or not: as a hidden gryphon it takes no room,
+-- so the bars stay put as edit mode opens and shuts; its box shows faded off the band instead (BandSection.lua).
 function B.PieceOff(key)
-    return ns.db ~= nil and ns.db[key] == true and not ns.EditMode.Live()
+    return ns.db ~= nil and ns.db[key] == true
 end
 
 -- Which halves stand on the band: not hidden, not moved off it (BandSection.lua).

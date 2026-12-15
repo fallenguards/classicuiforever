@@ -109,7 +109,9 @@ local function Frame(kind)
         local menu = {}
         local root = {}
         function root:CreateRadio(text, isOn, onPick, data)
-            menu[#menu + 1] = { text = text, on = isOn(data), pick = function() onPick(data) end }
+            local item = { text = text, on = isOn(data), pick = function() onPick(data) end }
+            menu[#menu + 1] = item
+            return { SetTooltip = function(_, fn) item.tip = fn end }
         end
         self.setup(self, root)
         self.menu = menu
@@ -120,7 +122,7 @@ function CreateFrame(kind) return Frame(kind) end
 
 local B = ns.band
 local withBags, farEnd = false, nil
-function B.PieceOff() return false end   -- edit mode open: a hidden piece stands
+function B.PieceOff() return false end   -- the key ring not hidden
 function B.KeyRingWithBags() return withBags end
 function B.BagsFarEnd() return farEnd end
 B.shape = {}
@@ -147,6 +149,12 @@ local Dialog, RefreshDialog, KEYRING, LATENCY, NOTE_H = assert(load(chunk, "dial
 
 ns.db = { keyRingShown = true, keyRingWithBags = false, hideKeyRing = false, hideLatencyBar = false,
     keyRingFlat = false, keyRingSnap = false, keyRingArtHidden = false }
+-- Tooltips seen: the Hide check's spec, and a menu entry's lines.
+local tips = {}
+ns.AttachTip = function(widget, spec) tips[widget] = spec end
+local tipLines = {}
+_G.GameTooltip_SetTitle = function(_, text) tipLines[#tipLines + 1] = text end
+_G.GameTooltip_AddNormalLine = function(_, text) tipLines[#tipLines + 1] = text end
 local d = Dialog()
 local function Open(el)
     d.el = el
@@ -171,6 +179,9 @@ end
 
 Open(LATENCY)
 Check(d.check.shown and not d.show.shown, "the latency bar's box keeps its Hide check")
+local spec = tips[d.check]
+Check(spec and spec.lines and spec.lines[1][1] == L["BAR_HIDDEN_EDIT_TIP"] and spec.lines[1][5] == true,
+    "its Hide says why a hidden piece's box still shows in edit mode (the author, 2026-12-15: so players do not ask)")
 
 Open(KEYRING)
 local plain = d.height
@@ -179,6 +190,12 @@ Check(#d.show.dropdown.menu == 3, "its drop down holds the three picks")
 Check(Picked() == "Shown", "a key ring on the band reads Shown")
 Check(d.flat.shown and FlatGap() == -2, "Horizontal stays under it")
 
+local hiddenTip
+for _, item in ipairs(d.show.dropdown.menu) do
+    if item.text == "Hidden" then hiddenTip = item.tip end
+end
+if hiddenTip then hiddenTip({}) end
+Check(tipLines[1] == "Hidden" and tipLines[2] == L["BAR_HIDDEN_EDIT_TIP"], "the Hidden pick says the same")
 Check(PickNamed("Hidden"), "Hidden can be picked")
 Check(ns.db.hideKeyRing == true and ns.db.keyRingShown == false and ns.db.keyRingWithBags == false,
     "Hidden: hidden, the other two off")

@@ -91,3 +91,5 @@ L["LAUNCH_THANKS"] = "Danke, dass du %s nutzt."
 L["LAUNCH_EASYFIND"] = "Wenn dir das gefällt, magst du vielleicht auch mein Addon für globale Suche und Befehlspalette %s."
 L["OPT_foreverWelcome"] = "WoW-Forever-Willkommen"
 L["OPT_foreverWelcome_TIP"] = "Eine Dankeszeile im Chat bei jeder Anmeldung in Forever."
+-- A hidden latency bar or key ring: why its box still shows in Edit Mode (BandSection.lua).
+L["BAR_HIDDEN_EDIT_TIP"] = "Beim Spielen ausgeblendet. Im Bearbeitungsmodus bleibt sein Rahmen blass rechts neben der Leiste, damit du es wieder einblenden kannst."

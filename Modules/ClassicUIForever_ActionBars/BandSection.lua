@@ -20,8 +20,11 @@ local ELEMENTS = {
     { label = L["BAR_KEY_RING"], hideKey = "hideKeyRing", posKey = "keyRingPos", u0 = 23, u1 = 45, cap = 7 },
 }
 local LATENCY, KEYRING = ELEMENTS[1], ELEMENTS[2]
+-- A hidden piece's box in edit mode, faded, right of the band's right gryphon (its 128 px home reaches 96 past the band).
+LATENCY.ghostX, KEYRING.ghostX = 104, 134
+local GHOST_ALPHA = 0.5
 
--- Off the screen now: hidden by its box, and edit mode shut (Band.lua B.PieceOff).
+-- Hidden by its box, edit mode open or not (Band.lua B.PieceOff).
 local function Hidden(el) return B.PieceOff(el.hideKey) end
 local function Moved(el) return ns.ValidPlace(ns.db[el.posKey]) end
 
@@ -150,7 +153,14 @@ local function ShowRow()
     ns.SkinDropdown(dropdown)
     dropdown:SetupMenu(function(_, root)
         for _, choice in ipairs(ns.WindowChoiceRows(SHOW_GROUP)) do
-            root:CreateRadio(choice.text, function(pick) return ns.db[pick] == true end, PickShow, choice.key)
+            local radio = root:CreateRadio(choice.text, function(pick) return ns.db[pick] == true end, PickShow, choice.key)
+            -- Hidden: why its box still shows in edit mode.
+            if choice.key == "hideKeyRing" and radio and radio.SetTooltip then
+                radio:SetTooltip(function(tooltip)
+                    GameTooltip_SetTitle(tooltip, choice.text)
+                    GameTooltip_AddNormalLine(tooltip, L["BAR_HIDDEN_EDIT_TIP"])
+                end)
+            end
         end
     end)
     row.dropdown = dropdown
@@ -186,11 +196,13 @@ local function Dialog()
     dialog = B.EditDialog("ForeverClassicUISectionDialog", 300, 136)
     -- The latency bar's Hide; the key ring has its Show in that place.
     dialog.check = DialogCheck(dialog, true, L["BAR_HIDE"], function(self)
-        -- The piece stands on while edit mode is open, its box with it: unticked here again, it stays.
+        -- Off the band at once, its box faded right of the band: unticked there again, it comes back.
         local key = dialog.el.hideKey
         ns.db[key] = self:GetChecked() and true or false
         ns.ToggleChanged(key)
     end)
+    ns.AttachTip(dialog.check, { text = L["BAR_HIDE"], r = 1, g = 1, b = 1,
+        lines = { { L["BAR_HIDDEN_EDIT_TIP"], nil, nil, nil, true } } })
     dialog.show = ShowRow()
     -- The key ring only: on its side off the band, to ride the far end of a column of bags.
     dialog.flat = DialogCheck(dialog.show, false, L["BAR_KEY_RING_FLAT"], function(self)
@@ -336,27 +348,29 @@ local function Cut(home, tex, x, width, u0, u1, turn)
 end
 
 -- On the band over its piece of the section (the band draws the art), or alone at its place in its own cut; the key
--- ring flat, or riding a column's far end.
+-- ring flat, or riding a column's far end. Hidden, in edit mode only: faded at its place, or right of the band (ghost).
 local function Place(el, plan, level)
-    local pos = not Hidden(el) and ns.db[el.posKey] or nil
+    local ghost = Hidden(el) and ns.EditMode.Live()
+    local pos = (ghost or not Hidden(el)) and ns.db[el.posKey] or nil
     if pos ~= nil and not ns.ValidPlace(pos) then
         ns.db[el.posKey], pos = nil, nil
     end
     local snapped = not Hidden(el) and Snapped(el)
     local x, w = OnBand(el, plan)
-    if (not pos and not x and not snapped) or (el == KEYRING and not B.KeyButton()) then
+    if (not ghost and not pos and not x and not snapped) or (el == KEYRING and not B.KeyButton()) then
         if el.home then el.home:Hide() end
         return false
     end
     local home = Home(el)
+    ns.SetAlphaIf(home, ghost and GHOST_ALPHA or 1)
     -- Riding the bags' floor: under it, so the floor's end post covers the cut's own.
     ns.SetLevelIf(home, math.max(0, level - (snapped and 2 or 1)))
     local left   -- the sheet's u at the home's left edge
     local turn, scale = nil, 1
     -- No art: the home is the key itself (across too, so the key centres on the bags at any size), and against the bags
     -- it stands as close as they stand to each other.
-    local bare, cross = (pos or snapped) and Bare(el), BAND_H
-    if pos or snapped then
+    local bare, cross = (pos or snapped or ghost) and Bare(el), BAND_H
+    if pos or snapped or ghost then
         left = el.u0 - el.cap
         local long = el.cap + el.u1 - el.u0
         if bare then
@@ -376,8 +390,10 @@ local function Place(el, plan, level)
         if turn then home:SetSize(cross, long) else home:SetSize(long, cross) end
         if snapped and not el.moving then
             ns.SetPointIf(home, point, frame, relPoint, dx or 0, 0)
-        elseif not el.moving then
+        elseif pos and not el.moving then
             ns.SetPointOnce(home, pos.point, UIParent, pos.relPoint, pos.x, pos.y)
+        elseif not el.moving then
+            ns.SetPointOnce(home, "BOTTOMLEFT", B.art, "BOTTOMRIGHT", el.ghostX, 0)
         end
         if Bare(el) then
             home.art:Hide()
@@ -399,7 +415,14 @@ local function Place(el, plan, level)
     if not home:IsShown() then home:Show() end
     if el == LATENCY then
         -- On the band the band's own tube shows (BandLatency).
-        B.PlaceTube(home.tube, home, pos and (B.TAIL_WINDOW - left) or nil)
+        B.PlaceTube(home.tube, home, (pos or ghost) and (B.TAIL_WINDOW - left) or nil)
+    elseif ghost then
+        -- No key while hidden: the box is the faded cut.
+        local handle = home.handle
+        if handle and not ns.IsAt(handle, "TOPLEFT", home, "TOPLEFT", 0, 0) then
+            handle:ClearAllPoints()
+            handle:SetAllPoints(home)
+        end
     else
         local keyRing = B.KeyButton()
         -- Retail's reagent bag squeezed in as a bag: a bag's height, its frame.
