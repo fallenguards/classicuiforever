@@ -8,6 +8,7 @@ local BUTTON_SIZE = 36
 -- Era's small bars (EditModePresetLayouts): 30 px buttons, stance and possess at 41.5 and 7 apart, pet at 71 and 8 apart.
 local STANCE_X, PET_X, SMALL_BUTTON = 41.5, 71, 30
 local STANCE_PITCH, PET_PITCH = 37, 38
+B.STANCE_X, B.SMALL_BUTTON = STANCE_X, SMALL_BUTTON
 local SIDE_BAR_X, SIDE_BAR_Y, SIDE_BAR_GAP = -2, 98, 6   -- right bars hang from the bottom right corner
 local PAGE_X, PAGE_UP_Y, PAGE_DOWN_Y = 522, -22, -42
 local PAGE_OVER_BUTTONS = 2

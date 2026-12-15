@@ -165,6 +165,68 @@ local function ReadShape()
 end
 B.ReadShape = ReadShape
 
+-- Bars 2 and 3 on their own frames (placed in Edit Mode, turned, folded) where the stance and pet row would stand: the row
+-- stands 7 over them as Era's over bar 2, without its backing. Boxes from the drawn buttons: a faded bar still counts.
+local function OverOwnBars(rowY, free, rowLeft, rowRight, tall)
+    local art = B.art
+    local artLeft, artBottom, artScale = art:GetLeft(), art:GetBottom(), art:GetEffectiveScale()
+    if not (artLeft and artBottom and artScale) then return rowY, free end
+    local boxes = {}
+    for _, name in ipairs({ "MultiBarBottomLeft", "MultiBarBottomRight" }) do
+        local bar = _G[name]
+        local hung = bar and bar:IsShown() and B.rowOf[bar]
+        if hung and hung.onBar then
+            local box
+            for i = 1, RowSlots(bar) do
+                local button = bar.actionButtons[i]
+                local l, b, w, h = button:GetRect()
+                if l and b and w and h then
+                    local k = button:GetEffectiveScale() / artScale
+                    local left, bottom = l * k - artLeft, b * k - artBottom
+                    local right, top = left + w * k, bottom + h * k
+                    if box then
+                        box[1], box[2] = math.min(box[1], left), math.max(box[2], right)
+                        box[3], box[4] = math.max(box[3], top), math.min(box[4], bottom)
+                    else
+                        box = { left, right, top, bottom }
+                    end
+                end
+            end
+            boxes[#boxes + 1] = box
+        end
+    end
+    -- Twice: the bar it rose over may stand under the other.
+    for _ = 1, 2 do
+        for _, box in ipairs(boxes) do
+            if box[1] < rowRight and box[2] > rowLeft and box[4] < rowY + tall and box[3] > rowY then
+                rowY, free = box[3] + SMALL_GAP, false
+            end
+        end
+    end
+    return rowY, free
+end
+
+-- The row's span in band px: its stance and pet buttons, and the totem bar the band stands on it (its shown buttons:
+-- the frame is wider). A placed bar 2 under the totem bar's far end went uncovered (#324).
+local TOTEM_BUTTONS = { "MultiCastSummonSpellButton", "MultiCastRecallSpellButton", "MultiCastSlotButton1",
+    "MultiCastSlotButton2", "MultiCastSlotButton3", "MultiCastSlotButton4" }
+for i = 1, 12 do TOTEM_BUTTONS[#TOTEM_BUTTONS + 1] = "MultiCastActionButton" .. i end
+local function RowSpan()
+    local left, right = B.STANCE_X, B.PetRowEnd()
+    local totem, art = _G.MultiCastActionBarFrame, B.art
+    local artLeft, artScale = art:GetLeft(), art:GetEffectiveScale()
+    if not (totem and totem:IsShown() and artLeft and not SystemMoved(totem)) then return left, right end
+    for _, name in ipairs(TOTEM_BUTTONS) do
+        local button = _G[name]
+        local l, r = button and button:IsShown() and button:GetLeft(), button and button:GetRight()
+        if l and r then
+            local k = button:GetEffectiveScale() / artScale
+            left, right = math.min(left, l * k - artLeft), math.max(right, r * k - artLeft)
+        end
+    end
+    return left, right
+end
+
 local function Layout()
     local bar = ns.GetMainBar()
     -- Taken by another addon since our last full pass: nothing of the client's is laid again (the band stands down at
@@ -254,6 +316,9 @@ local function Layout()
     local rowY, free = SMALL_ROW_Y + barLift, true
     if lowerOn and not onLine then rowY, free = overLower, false end
     if upperOn and upper:IsShown() and underRow then rowY, free = math.max(rowY, overUpper), false end
+    local grown = math.max(1, (StanceBar and IconScale(StanceBar) or band) / band)
+    local rowLeft, rowRight = RowSpan()
+    rowY, free = OverOwnBars(rowY, free, rowLeft, rowRight, B.SMALL_BUTTON * grown)
     local high = math.max(rowY, onLine and rowY or overLower, underRow and overUpper or rowY)
     LayoutPetRow(rowY, high, free)
     LayoutSideBars()
