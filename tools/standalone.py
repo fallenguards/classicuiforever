@@ -44,10 +44,12 @@ PACKAGES = [
     dict(id="Chat", name="Chat", pages=["GROUP_CHAT"], roots=["panelChannels"], modules=["panels"],
          icon="Interface\\Icons\\INV_Misc_Note_01", notes="The 1.x chat frame look."),
     # The minimap and the world map are pieces of their own. The minimap takes the calendar its button opens and the
-    # zone text beside its zone name; the world map the flight map and Era coins in its quest list.
+    # zone text beside its zone name; the world map the flight map, Era coins in its quest list, and the help button and
+    # tips its frame carries.
     dict(id="Minimap", name="Minimap", pages=["GROUP_MINIMAP"], roots=["panelCalendar", "hideZoneText", "zoneTerritory"],
          modules=["panels"], icon="Interface\\Icons\\INV_Misc_Spyglass_03", notes="The 1.x minimap and its ring buttons."),
-    dict(id="WorldMap", name="World Map", pages=["GROUP_MAP"], roots=["eraCoins", "panelTaxi"], modules=["mapCoords", "panels"],
+    dict(id="WorldMap", name="World Map", pages=["GROUP_MAP"],
+         roots=["eraCoins", "panelTaxi", "hideHelpButtons", "hideHelpTips"], modules=["mapCoords", "panels"],
          icon="Interface\\Icons\\INV_Misc_Map_01", notes="Era's world map and its quest list."),
     # Every window in one piece (one piece runs at a time): the quest log and tracker, character, spellbook, talents,
     # Legacy and collections, professions, social, the game's own windows, menus and tooltips.

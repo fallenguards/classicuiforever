@@ -35,6 +35,8 @@ local SHARED = {
     panelBank = { "Bags" }, panelCalendar = { "Minimap" }, panelTaxi = { "WorldMap" }, panelChannels = { "Chat" },
     panelQuest = { "WindowsAndMenus" }, panelGossip = { "WindowsAndMenus" }, hideLastNames = { "UnitFrames", "Nameplates" },
     hideZoneText = { "Minimap" }, minimapButton = { "WorldMap" },
+    -- The map frame's help button and its tips: the World Map piece keeps the addon's default, the button hidden.
+    hideHelpButtons = { "WindowsAndMenus", "WorldMap" }, hideHelpTips = { "WindowsAndMenus", "WorldMap" },
 }
 -- Switches a package keeps, so each piece in it still turns off on its own.
 local SWITCHES = {
