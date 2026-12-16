@@ -1,7 +1,8 @@
 -- Offline test under Lua 5.4: a standalone piece's one-page settings (Options/PieceWindow.lua) for every package, over
 -- the real options list, its package trim (Core/Package.lua) and the real row builder (Options/OptionsRows.lua). Every
 -- setting shows once; a page with a heading has rows enough or is the piece's own; one section has no heading; the
--- minimap button sits in the foot unless the piece holds the whole Minimap page.
+-- minimap button sits in the foot unless the piece holds the whole Minimap page, its label clear of the foot's buttons;
+-- two blocks or more take two columns at least.
 -- Run from the addon root: lua tools/tests/piece_window_test.lua (CI runs every tools/tests/*_test.lua).
 -- luacheck: std lua54
 -- luacheck: ignore 111 112 113 121 122 212
@@ -109,6 +110,14 @@ for _, spec in ipairs(specs or {}) do
     Check(minimapOwn and foot == nil or not minimapOwn and foot ~= nil and foot.key == "minimapButton",
         name .. ": the minimap button in the foot unless the piece holds the Minimap page")
     local columns, tallest, scrolls = O.PieceShape(blocks)
+    Check(#blocks < 2 or columns >= 2, name .. ": two columns at least with " .. #blocks .. " blocks (" .. columns .. ")")
+    -- The foot at the window's least width: the box at 18 and its label, the gap, both buttons 16 from the right.
+    for _, labelW in ipairs({ 60, 140, 220 }) do
+        local frameW = math.max(O.PieceFootBoxWidth(foot and labelW, true), 12 + 272 + 28) + 2 * 16
+        local labelEnd = foot and 16 + 2 + 26 + labelW or 16
+        Check(labelEnd + 12 <= frameW - 16 - (2 * 110 + 6),
+            name .. ": a " .. labelW .. " wide foot label ends clear of Reset windows")
+    end
     local titles = {}
     for _, section in ipairs(sections) do titles[#titles + 1] = section.title or "(one)" end
     print(string.format("  %-16s %d lines, %d column(s), %d tall%s: %s", name, lines, columns, tallest,
@@ -122,7 +131,7 @@ local function Plan(id)
             local ns, O = Piece(spec)
             local built = O.BuildRows(Stub(), 272)
             local sections, foot = O.PiecePlan(built, ns.PACKAGE)
-            return sections, foot, O.PieceBlocks(built, sections)
+            return sections, foot, O.PieceBlocks(built, sections), O
         end
     end
 end
@@ -130,6 +139,8 @@ local sections, _, blocks = Plan("Nameplates")
 Check(sections and #sections == 1, "Nameplates: one section, so no heading")
 local last = blocks and blocks[#blocks]
 Check(last and last[#last].key == "classicFonts", "Nameplates: Classic fonts joins the end of the plates' rows")
+local _, _, mapBlocks, mapO = Plan("WorldMap")
+Check(mapBlocks and mapO.PieceShape(mapBlocks) == 2, "World Map: its 17 lines in two columns, not one narrow one")
 sections = Plan("ActionBars")
 Check(sections and #sections == 2 and sections[1].title == "GROUP_ACTION_BARS" and sections[2].title == "GROUP_BAGS",
     "Action Bars: the bars' section, then the bags'")

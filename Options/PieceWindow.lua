@@ -14,9 +14,11 @@ local BOX_X, PAD, LIST_TOP, BAR_ROOM = 16, 12, 10, 28
 local TAB_TOP, TAB_H, TAB_SIDE, TAB_OVERLAP, TAB_INSET = 30, 24, 20, 16, 6
 local BOX_TOP = TAB_TOP + TAB_H - 2
 local FOOT_H, FOOT_Y = 40, 14
--- Two columns past ONE_COLUMN lines, three where two would pass MAX_LINES; past that a column scrolls. The Settings tab
--- is its search over its rows (SETTINGS_MIN at least); a reading tab takes READ_LINES, the window's top kept.
-local ONE_COLUMN, MAX_LINES, SETTINGS_MIN, READ_LINES = 20, 24, 3, 12
+-- The foot's buttons, its check box with the gap to its label, and the least room between them.
+local FOOT_BUTTON_W, FOOT_BUTTON_GAP, FOOT_BOX_W, FOOT_GAP = 110, 6, 26, 12
+-- Two columns (one with a single block), three where two would pass MAX_LINES; past that a column scrolls. The Settings
+-- tab is its search over its rows (SETTINGS_MIN at least); a reading tab takes READ_LINES, the window's top kept.
+local MAX_LINES, SETTINGS_MIN, READ_LINES = 24, 3, 12
 -- A page from the full window with fewer rows than this joins the first section instead of heading its own.
 local SECTION_MIN = 3
 local SEARCH_W, SEARCH_H = 240, 28
@@ -299,14 +301,14 @@ local function Foot(frame)
         foot.listAt = nil
         frame.footRegions[1] = foot
     end
-    local reset = ns.PanelButton(frame, L["OPTWIN_RESET_TOGGLES"], 110)
+    local reset = ns.PanelButton(frame, L["OPTWIN_RESET_TOGGLES"], FOOT_BUTTON_W)
     reset:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -BOX_X, FOOT_Y)
     reset:SetScript("OnClick", function() ResetAll(frame) end)
     Tip(reset, L["OPTWIN_RESET_TOGGLES"], L["OPTWIN_PAGE_RESET_TIP"])
     frame.footRegions[#frame.footRegions + 1] = reset
     if HasWindows() then
-        local windows = ns.PanelButton(frame, L["OPTWIN_RESET_WINDOWS"], 110)
-        windows:SetPoint("RIGHT", reset, "LEFT", -6, 0)
+        local windows = ns.PanelButton(frame, L["OPTWIN_RESET_WINDOWS"], FOOT_BUTTON_W)
+        windows:SetPoint("RIGHT", reset, "LEFT", -FOOT_BUTTON_GAP, 0)
         windows:SetScript("OnClick", function() StaticPopup_Show("FCUI_WINDOWS_RESET") end)
         Tip(windows, L["OPTWIN_RESET_WINDOWS"], L["OPTWIN_PUTS_EVERY_WINDOW_BACK"])
         frame.footRegions[#frame.footRegions + 1] = windows
@@ -315,14 +317,20 @@ end
 
 -- The page's shape from its blocks, unsearched: columns, the taller column's lines, and whether it scrolls.
 function O.PieceShape(blocks)
-    local _, total = O.PieceSplit(blocks, 1)
-    local columns = total > ONE_COLUMN and 2 or 1
+    local columns = #blocks > 1 and 2 or 1
     local _, tallest = O.PieceSplit(blocks, columns)
     if tallest > MAX_LINES then
         columns = 3
         _, tallest = O.PieceSplit(blocks, columns)
     end
     return columns, tallest, tallest > MAX_LINES
+end
+
+-- The box's least width for the foot: the check box and its label at the left, the gap, the buttons at the right.
+function O.PieceFootBoxWidth(labelW, windows)
+    local buttons = windows and 2 * FOOT_BUTTON_W + FOOT_BUTTON_GAP or FOOT_BUTTON_W
+    local left = labelW and 2 + FOOT_BOX_W + math.ceil(labelW) + FOOT_GAP or 0
+    return left + buttons
 end
 
 local function Measure(frame)
@@ -394,7 +402,8 @@ local function Build()
     Measure(frame)
     Tabs(frame, box)
     local content = frame.columns * COL_W + (frame.columns - 1) * COL_GAP
-    local boxW = math.max(PAD + content + BAR_ROOM, TabsWidth(frame))
+    local label = frame.foot and frame.foot.text and frame.foot.text:GetStringWidth()
+    local boxW = math.max(PAD + content + BAR_ROOM, TabsWidth(frame), O.PieceFootBoxWidth(label, HasWindows()))
     box:SetWidth(boxW)
     frame:SetSize(boxW + 2 * BOX_X, BOX_TOP + LIST_TOP + SEARCH_H + frame.lines * ROW + 8 + FOOT_H)
     list:SetWidth(boxW - PAD - BAR_ROOM)
