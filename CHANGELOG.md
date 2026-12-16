@@ -2,6 +2,16 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.75.0] - 2026-12-16
+
+### Added
+- Bank bags open as bags, as in Classic: the bank shows its own slots, and a click on a bank bag slot opens that bag in a window of its own, on Classic's bank bag art. "Bank bags open as bags" on the Bags page turns it off and puts every bag's slots back in the bank.
+- "Hide bank side tabs", under it and on by default, hides the bank's page tab, which has nothing to switch with the bags opened as bags.
+
+### Fixed
+- In the Classic Era watch, a tracked quest with no objectives, such as one that only asks you to go somewhere, shows its turn-in text under its name, as the game's own tracker does. It was left out of the watch.
+- At max level, the quest log's rewards can no longer sit right on the bottom edge of the page.
+
 ## [0.74.3] - 2026-12-15
 
 ### Fixed

@@ -3,6 +3,10 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN115_1_TITLE"] = "Le borse della banca si aprono come borse"
+L["WN115_1_TEXT"] = "Come in Classic, la banca mostra solo i suoi spazi, e un clic sullo spazio di una borsa della banca apre quella borsa in una finestra tutta sua. Anche la scheda laterale della banca è nascosta. Disattivalo con \"Le borse della banca si aprono come borse\" nella pagina Borse delle opzioni (/fcui)."
+L["WN115_2_TITLE"] = "Correzioni"
+L["WN115_2_TEXT"] = "Con il tracciamento di Classic Era (da attivare nelle opzioni, /fcui, come tracciamento degli obiettivi nella pagina Missioni), una missione seguita senza obiettivi mostra il testo di consegna sotto il nome invece di restare fuori. Al livello massimo, le ricompense del registro delle missioni non possono più stare attaccate al bordo inferiore della pagina."
 L["WN114_1_TITLE"] = "Correzioni"
 L["WN114_1_TEXT"] = "Le barre di postura e del famiglio non possono più finire sopra la barra delle azioni 2 dopo che l'hai spostata in modalità modifica. La barra dei totem non può più scendere su una barra delle azioni 2 spostata quando cambi bersaglio o inizia un combattimento. L'elenco missioni non può più finire sotto le barre delle azioni 4 e 5 quando le sposti più all'interno. L'icona di un tracciamento (erbe, minerali e simili) non può più comparire tra i tuoi benefici durante o dopo un combattimento. Una barra della latenza o un portachiavi nascosti non spostano più le tue barre quando la modalità modifica si apre e si chiude. In modalità modifica il suo riquadro appare sbiadito accanto alla barra, così puoi mostrarlo di nuovo."
 L["WN113_1_TITLE"] = "Correzioni"

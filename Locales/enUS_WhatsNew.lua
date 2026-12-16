@@ -2,6 +2,10 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN115_1_TITLE"] = "Bank bags open as bags"
+L["WN115_1_TEXT"] = "As in Classic, the bank shows its own slots, and a click on a bank bag slot opens that bag in a window of its own. The bank's page tab at the side is hidden too. Turn it off with \"Bank bags open as bags\" on the Bags page of the options (/fcui)."
+L["WN115_2_TITLE"] = "Fixes"
+L["WN115_2_TEXT"] = "If you use the Classic Era watch (turn it on in the options, /fcui, as the objective tracker on the Quests page), a tracked quest with no objectives shows its turn-in text under its name instead of being left out. At max level, the quest log's rewards can no longer sit right on the bottom edge of the page."
 L["WN114_1_TITLE"] = "Fixes"
 L["WN114_1_TEXT"] = "The stance and pet bars can no longer sit on top of Action Bar 2 after you move it in Edit Mode. The totem bar can no longer drop onto a moved Action Bar 2 when you change target or start a fight. The quest tracker can no longer end up under Action Bars 4 and 5 when you move them further in. The tracking icon (Find Herbs, Find Minerals and the like) can no longer show up among your buffs during or after a fight. A hidden latency bar or key ring no longer shifts your bars as Edit Mode opens and closes. In Edit Mode its box shows faded beside the bar, so you can turn it back on."
 L["WN113_1_TITLE"] = "Fixes"

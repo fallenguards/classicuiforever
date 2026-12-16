@@ -3,6 +3,10 @@ if ns.LOCALE ~= "frFR" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/frFR.lua.
+L["WN115_1_TITLE"] = "Les sacs de banque s'ouvrent comme des sacs"
+L["WN115_1_TEXT"] = "Comme dans Classic, la banque montre ses propres emplacements, et un clic sur l'emplacement d'un sac de banque ouvre ce sac dans sa propre fenêtre. L'onglet latéral de la banque est masqué aussi. Désactivez-le avec \"Les sacs de banque s'ouvrent comme des sacs\" sur la page Sacs des options (/fcui)."
+L["WN115_2_TITLE"] = "Corrections"
+L["WN115_2_TEXT"] = "Avec le suivi de Classic Era (à activer dans les options, /fcui, comme suivi des objectifs sur la page Quêtes), une quête suivie sans objectifs affiche son texte de remise sous son nom au lieu d'être laissée de côté. Au niveau maximum, les récompenses du journal de quêtes ne peuvent plus coller au bord inférieur de la page."
 L["WN114_1_TITLE"] = "Corrections"
 L["WN114_1_TEXT"] = "Les barres de posture et de familier ne peuvent plus se poser sur la barre d'action 2 après l'avoir déplacée en mode Édition. La barre de totems ne peut plus tomber sur une barre d'action 2 déplacée quand vous changez de cible ou qu'un combat commence. Le suivi des quêtes ne peut plus se retrouver sous les barres d'action 4 et 5 quand vous les déplacez vers l'intérieur. L'icône d'un pistage (herbes, gisements et autres) ne peut plus apparaître parmi vos améliorations pendant ou après un combat. Une barre de latence ou un trousseau masqués ne décalent plus vos barres à l'ouverture et à la fermeture du mode Édition. En mode Édition, son cadre apparaît estompé à côté de la barre, pour que vous puissiez le réafficher."
 L["WN113_1_TITLE"] = "Corrections"

@@ -3,6 +3,10 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN115_1_TITLE"] = "Banktaschen als Taschen"
+L["WN115_1_TEXT"] = "Wie in Classic zeigt die Bank nur ihre eigenen Plätze, und ein Klick auf ein Banktaschenfach öffnet diese Tasche in einem eigenen Fenster. Der Seitenreiter der Bank ist ebenfalls ausgeblendet. Abschalten mit \"Banktaschen einzeln öffnen\" auf der Seite Taschen der Optionen (/fcui)."
+L["WN115_2_TITLE"] = "Korrekturen"
+L["WN115_2_TEXT"] = "Mit der Verfolgung aus Classic Era (einschalten in den Optionen, /fcui, als Zielverfolgung auf der Seite Quests) zeigt eine verfolgte Quest ohne Ziele ihren Abgabetext unter ihrem Namen, statt zu fehlen. Auf Höchststufe können die Belohnungen im Questlog nicht mehr direkt am unteren Rand der Seite sitzen."
 L["WN114_1_TITLE"] = "Korrekturen"
 L["WN114_1_TEXT"] = "Haltungs- und Begleiterleiste können nicht mehr auf Aktionsleiste 2 liegen, nachdem du sie im Bearbeitungsmodus verschoben hast. Die Totemleiste kann nicht mehr auf eine verschobene Aktionsleiste 2 rutschen, wenn du das Ziel wechselst oder ein Kampf beginnt. Die Questverfolgung kann nicht mehr unter den Aktionsleisten 4 und 5 landen, wenn du sie weiter nach innen verschiebst. Das Symbol einer Aufspürfähigkeit (etwa für Kräuter oder Mineralien) kann nicht mehr während oder nach einem Kampf zwischen deinen Stärkungszaubern auftauchen. Eine ausgeblendete Latenzleiste oder ein ausgeblendeter Schlüsselbund verschiebt deine Leisten nicht mehr, wenn der Bearbeitungsmodus öffnet und schließt. Im Bearbeitungsmodus zeigt sich sein Rahmen blass neben der Leiste, damit du ihn wieder einblenden kannst."
 L["WN113_1_TITLE"] = "Korrekturen"

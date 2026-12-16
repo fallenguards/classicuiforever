@@ -5,6 +5,10 @@ local L = ns.L
 -- line once per new version, and the box shows only the versions since the one they saw last. An entry marked
 -- on = "forever" or on = "retail" is that client's alone; unmarked is both.
 ns.WHATSNEW = {
+    { id = 115, version = "0.75.0",
+        { L["WN115_1_TITLE"], L["WN115_1_TEXT"], on = "forever" },
+        { L["WN115_2_TITLE"], L["WN115_2_TEXT"] },
+    },
     { id = 114, version = "0.74.3",
         { L["WN114_1_TITLE"], L["WN114_1_TEXT"] },
     },
