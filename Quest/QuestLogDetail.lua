@@ -114,10 +114,14 @@ local function Coins(copper) return ns.CoinText(copper) end
 -- The scroll child spans the pane's top to the last piece; the bar scrolls the rest.
 local function Fit(child, last, bar, paneH)
     local top, bottom = child:GetTop(), last and last:GetBottom()
+    -- A scaled reward button reads its edges in its own units.
+    if bottom and last.GetEffectiveScale then bottom = bottom * last:GetEffectiveScale() / child:GetEffectiveScale() end
     local height = (top and bottom) and (top - bottom + 12) or paneH
     child:SetHeight(math.max(height, paneH))
     bar:SetRange(math.max(0, height - paneH), 20)
 end
+-- The dev addon's page check lays a staged page with it.
+QL.FitPage = Fit
 
 -- Rewards under `last`, two per row, coins after the header (money alone still gets one).
 local function RewardGrid(child, questID, last, kind, count, header, coins)
