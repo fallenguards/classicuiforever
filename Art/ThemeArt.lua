@@ -40,6 +40,7 @@ theme-base\SkillFrame-BotLeft.tga
 theme-base\SkillFrame-BotRight.tga
 SpellBook-SkillLineTab.blp
 UI-BackpackBackground.blp
+UI-Bag-Components-Bank.blp
 UI-Bag-Components-KeyRing.blp
 UI-Bag-Components.blp
 UI-BankFrame-Floor.blp
@@ -253,6 +254,7 @@ SkillFrame-BotRight
 SpellBook-SkillLineTab
 UI-BackpackBackground
 UI-Bag-Components
+UI-Bag-Components-Bank
 UI-Bag-Components-KeyRing
 UI-BankFrame-Floor
 UI-Character-ActiveTab

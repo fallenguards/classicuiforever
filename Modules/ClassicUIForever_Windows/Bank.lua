@@ -159,6 +159,28 @@ local GetContainerNumSlots = C_Container and C_Container.GetContainerNumSlots
 local sized = setmetatable({}, { __mode = "k" })
 local purchaseText = setmetatable({}, { __mode = "k" })
 local gridRows = setmetatable({}, { __mode = "k" })
+local stowed = setmetatable({}, { __mode = "k" })    -- the game's buttons and page tabs we faded
+local eraSized = setmetatable({}, { __mode = "k" })  -- windows last sized for Era's bags
+local pads = {}                                       -- bank bag slot number -> our click pad over it
+-- The window's height for its rows, as the client sizes it (BankPanelMixin:GenerateItemSlotsForSelectedTab).
+local CLIENT_H = 460
+
+-- Era's bank bags (option, with the classic bags): the bank its own slots, each bag opened in its window (the Bags
+-- module's BankBags.lua; without it the game's one grid). EraBags: and the character bank is the one showing.
+local function EraOn()
+    return ns.ModuleSetting("bankBags") == true and ns.ModuleSetting("bags") == true and ns.ToggleBankBag ~= nil
+end
+local function EraBags(frame)
+    return EraOn() and frame.GetActiveBankType ~= nil and frame:GetActiveBankType() == Enum.BankType.Character
+end
+
+-- Faded and deaf, never hidden: the client lays and pages them.
+local function Stow(region, on)
+    if not on and not stowed[region] then return end
+    stowed[region] = on or nil
+    ns.SetFrameAlphaIf(region, on and 0 or 1)
+    if region:IsMouseEnabled() == on then region:EnableMouse(not on) end
+end
 
 -- After each client layout (it sizes the window to its rows, at the panel's width): the grid's width, and the room for
 -- Era's foot less what Era's shorter rows free, keeping the bag label as far under the plates as it stood.
@@ -170,8 +192,16 @@ local function Fit(frame)
         frame:SetWidth(WIDTH)
     end
     local h = panel and panel:GetHeight()
-    if not h or IsSecret(h) or Near(h, sized[frame] or -1) then return end
+    if not h or IsSecret(h) then return end
     local rows = math.max(gridRows[panel] or CLIENT_ROWS, CLIENT_ROWS)
+    -- Era's bags lay fewer rows than the client sized for: its height for ours by its rule, and once more on the way back.
+    local era = EraBags(frame)
+    if era or eraSized[frame] then
+        h = CLIENT_H + (rows - CLIENT_ROWS) * CLIENT_ROW
+        eraSized[frame] = era or nil
+    elseif Near(h, sized[frame] or -1) then
+        return
+    end
     local height = h + FOOT_ROOM - ((rows - 1) * (CLIENT_ROW - SLOT - GAP_Y) - GRID_FOOT)
     sized[frame] = height
     panel:SetHeight(height)
@@ -207,27 +237,34 @@ local function HideFrom(frame, prefix, first)
     end
 end
 
--- The slots in the client's order: its tabs as listed, each tab's slots in turn (it pages through them the same way).
-local order, byKey = {}, {}
-local function SlotOrder(panel)
+-- The slots in the client's order: its tabs as listed, each tab's slots in turn (it pages through them the same way);
+-- with Era's bags the first tab's alone (the bank's own slots), the bags' stowed.
+local order, byKey, laid = {}, {}, {}
+local function SlotOrder(panel, era)
     wipe(order)
     wipe(byKey)
+    wipe(laid)
     for button in panel.itemButtonPool:EnumerateActive() do
         local tab, slot = button:GetBankTabID(), button:GetContainerSlotID()
         if tab and slot then byKey[tab * 1000 + slot] = button end
     end
-    for _, data in ipairs(panel.purchasedBankTabData or ns.EMPTY) do
+    for i, data in ipairs(panel.purchasedBankTabData or ns.EMPTY) do
+        if i > 1 and era then break end
         for slot = 1, GetContainerNumSlots(data.ID) or 0 do
             local button = byKey[data.ID * 1000 + slot]
-            if button then order[#order + 1] = button end
+            if button then
+                order[#order + 1] = button
+                laid[button] = true
+            end
         end
     end
+    for button in panel.itemButtonPool:EnumerateActive() do Stow(button, not laid[button]) end
 end
 
 local function LayGrid(frame)
     local panel = frame.BankPanel
     if not (panel and panel.itemButtonPool and GetContainerNumSlots) then return end
-    SlotOrder(panel)
+    SlotOrder(panel, EraBags(frame))
     local count = #order
     for i, button in ipairs(order) do
         local column, row = (i - 1) % COLUMNS, math.floor((i - 1) / COLUMNS)
@@ -285,18 +322,87 @@ local function PlaceFoot(frame)
     end
 end
 
--- Full size under the item columns, from the first, on the bag row's lattice, as Era's.
+-- Era's bag slot (BankFrameItemButtonBag_OnClick): a click puts a held bag in, else opens or shuts its bag; a drag takes
+-- the bag out. Our pad over the game's slot, whose own click only takes the bag.
+local BAG_SLOTS = Enum.BagIndex.Characterbanktab
+local function PadClick(pad)
+    if CursorHasItem() then
+        C_Container.PickupContainerItem(BAG_SLOTS, pad.slotIndex)
+    elseif pad.bought and ns.ToggleBankBag then
+        ns.ToggleBankBag(pad.slotIndex)
+    end
+end
+local function PadDrag(pad) C_Container.PickupContainerItem(BAG_SLOTS, pad.slotIndex) end
+local function PadEnter(pad)
+    GameTooltip:SetOwner(pad, "ANCHOR_RIGHT")
+    if not (pad.bought and GameTooltip:SetBagItem(BAG_SLOTS, pad.slotIndex)) then
+        GameTooltip:SetText(pad.bought and BANK_BAG or BANK_BAG_PURCHASE)
+    end
+    GameTooltip:Show()
+end
+local function Pad(frame, slotIndex)
+    local pad = pads[slotIndex]
+    if pad then return pad end
+    pad = ns.NewFrame("Button", nil, frame)
+    pad:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    pad:RegisterForDrag("LeftButton")
+    pad:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+    pad:SetScript("OnClick", PadClick)
+    pad:SetScript("OnDragStart", PadDrag)
+    pad:SetScript("OnReceiveDrag", PadClick)
+    pad:SetScript("OnEnter", PadEnter)
+    pad:SetScript("OnLeave", ns.HideTip)
+    pad.slotIndex = slotIndex
+    pads[slotIndex] = pad
+    return pad
+end
+
+-- An open bank bag lights its slot, as Era's (UpdateBagButtonHighlight).
+local function Relight(frame)
+    if not frame.itemButtonBagPool then return end
+    local era = EraBags(frame)
+    for button in frame.itemButtonBagPool:EnumerateActive() do
+        local lit = button.HighlightTexture
+        if lit then lit:SetShown(era and ns.BankBagShown ~= nil and ns.BankBagShown(button.bagSlotID) == true) end
+    end
+end
+function ns.BankBagsChanged()
+    local frame = _G.BankFrame
+    if frame and frame:IsShown() then Relight(frame) end
+end
+
+-- Full size under the item columns, from the first, on the bag row's lattice, as Era's; Era's clicks on them.
 local function PlaceBagSlots(frame)
     if not frame.itemButtonBagPool then return end
     local count = 0
     for button in frame.itemButtonBagPool:EnumerateActive() do
         count = math.max(count, (tonumber(button.bagSlotID) or 2) - 1)
     end
+    local era = EraBags(frame)
+    for _, pad in pairs(pads) do pad:Hide() end
     for button in frame.itemButtonBagPool:EnumerateActive() do
         local i = (tonumber(button.bagSlotID) or 2) - 1
         button:SetScale(1)
         ns.SetPointOnce(button, "TOPLEFT", frame, "BOTTOMLEFT", GRID_X + (i - 1) * BAG_STEP, BAG_TOP)
         Cell(frame, "bankBagCell" .. i, button, i == 1, i == count, true, true)
+        if era and button.bagSlotID then
+            local pad = Pad(frame, button.bagSlotID)
+            pad.bought = button.tooltipText ~= BANK_BAG_PURCHASE
+            pad:SetAllPoints(button)
+            pad:SetFrameLevel(button:GetFrameLevel() + 3)
+            pad:Show()
+        end
+    end
+    Relight(frame)
+end
+
+-- Era's bags: the bank's own slots fit its first page, so the character bank's later page tabs go, and its first too
+-- with Hide bank side tabs (on by default).
+local function AfterPageTabs(frame)
+    if not frame.bankPageTabPool then return end
+    local era, all = EraOn(), ns.ModuleSetting("hideBankTabs") == true
+    for tab in frame.bankPageTabPool:EnumerateActive() do
+        Stow(tab, era and tab.bankType == Enum.BankType.Character and (all or (tab.pageNumber or 1) > 1))
     end
 end
 
@@ -369,5 +475,17 @@ function ns.SkinBank(frame)
         ns.HookMethod(panel, "RefreshBankPanel", SkinSlots)
     end
     ns.HookMethod(frame, "RefreshBagButtons", AfterBagButtons)
+    if ns.OnForever() and frame.RefreshPageTabs then ns.HookMethod(frame, "RefreshPageTabs", AfterPageTabs) end
     frame:HookScript("OnShow", DressWindow)
 end
+
+-- Era's bags (or the classic bags) turned on or off with the bank open: laid again at once, their windows shut when off.
+ns.OnToggle(function(key)
+    if key ~= "bankBags" and key ~= "bags" and key ~= "hideBankTabs" then return end
+    if not EraOn() and ns.CloseBankBags then ns.CloseBankBags() end
+    local frame = _G.BankFrame
+    if frame and frame.fcuiBank and frame:IsShown() then
+        DressWindow(frame)
+        AfterPageTabs(frame)
+    end
+end)

@@ -23,6 +23,7 @@ local function OurFinderOff() return ns.OnForever() and ns.ModuleSetting("groupF
 -- Forever's own bag bar keeps a socket per bag: a fold or hide there leaves empty ones (#205).
 local function ForeverGameBags() return ns.OnForever() and ns.ModuleSetting("classicBar") == false end
 local function RetailGameBags() return not ns.OnForever() and ns.ModuleSetting("classicBar") == false end
+local function NoEraBank() return not ns.OnForever() or ns.ModuleSetting("panelBank") == false end
 local function NoFold() return ns.ModuleSetting("bagsBackpackOnly") ~= true end
 -- Transmog switched off at a transmogrifier (Core/TransmogOff.lua): no outfit shows, so the spellbook's Transmogrify
 -- tab is hidden (Spells/BookOutfits.lua) and its option moot.
@@ -182,6 +183,11 @@ ns.TOGGLES = {
     { "hideBagSearch", L["OPT_hideBagSearch"], L["OPT_hideBagSearch_TIP"], parent = "bags", search = "search box filter find items" },
     { "hideBagCleanup", L["OPT_hideBagCleanup"], L["OPT_hideBagCleanup_TIP"], parent = "bags",
         search = "clean up sort cleanup broom arrange button" },
+    -- Forever's bank with our bank window: its bank bags opened in bag windows (BankBags.lua).
+    { "bankBags", L["OPT_bankBags"], L["OPT_bankBags_TIP"], parent = "bags", hideIf = NoEraBank,
+        search = "bank bags bag slots open window classic" },
+    { "hideBankTabs", L["OPT_hideBankTabs"], L["OPT_hideBankTabs_TIP"], parent = "bankBags", hideIf = NoEraBank,
+        search = "bank side tab page tabs pages hide" },
     { "oneBag", L["OPT_oneBag"], L["OPT_oneBag_TIP"] },
     -- One bag is the game's own setting; what hangs under it is our bag window's (Windows/Bags.lua).
     { "reagentBagCombined", L["OPT_reagentBagCombined"], L["OPT_reagentBagCombined_TIP"], parent = "oneBag", needs = "bags",

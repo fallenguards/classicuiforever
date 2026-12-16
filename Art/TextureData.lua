@@ -201,6 +201,7 @@ ns.TEX = {
     -- Old bag sheets: the shared bag pieces and the backpack's own.
     bagComponents = "!UI-Bag-Components",
     bagComponentsKeyring = "!UI-Bag-Components-KeyRing",
+    bagComponentsBank = "!UI-Bag-Components-Bank",
     keyringPortrait = "=ContainerFrame\\KeyRing-Bag-Icon",
     backpackBg = "!UI-BackpackBackground",
     lootSkull = "TargetingFrame\\TargetDead",

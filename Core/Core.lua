@@ -615,6 +615,7 @@ local function Migrate(saved)
     if saved < 37 then ns.PadAutorunStick() end
     if saved < 38 then ns.KeepBagsSpot() end
     if saved < 39 then ns.KeyRingShowPicks() end
+    if saved < 41 then ns.BankBagsOn(saved) end
 end
 
 -- Our first frame: db loads and the post-combat pass runs before any other frame of ours sees the event.

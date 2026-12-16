@@ -185,6 +185,7 @@ local keyring = OwnBag(KEYRING, "ForeverClassicUIKeyringSlot", function() return
 
 ns.OwnReagentSlots = reagent.Slots
 ns.OwnKeyringSlots = keyring.Slots
+ns.FillOwnSlot = FillSlot
 
 -- The one bag's own bag buttons (Windows/BagSlotRow.lua): our slots for ours, the game's light for its.
 function ns.LightBagSlots(bag, on)

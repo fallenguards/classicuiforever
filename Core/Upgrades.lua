@@ -414,6 +414,19 @@ function ns.KeyRingShowPicks()
     db.dbVersion = 39
 end
 
+-- dbVersion 41: Era's bank bags on for every install. A save at 40 had them written off (the account and every profile)
+-- by a step since dropped: that off goes, so the default stands.
+function ns.BankBagsOn(saved)
+    local db = ns.db
+    if saved == 40 then
+        if db.bankBags == false then db.bankBags = nil end
+        for _, shot in pairs(type(db.profiles) == "table" and db.profiles or {}) do
+            if type(shot) == "table" and shot.bankBags == false then shot.bankBags = nil end
+        end
+    end
+    db.dbVersion = 41
+end
+
 -- This character's own layouts' picks (the account's upgraded with the save), once their store is read.
 function ns.KeyRingShowOwn()
     if not ns.char then return end

@@ -22,7 +22,7 @@ local MODULES = {
         keys = { damageMeter = true },
         cvars = {} },
     Bags = { addon = "ClassicUIForever_Bags", label = "GROUP_BAGS",
-        keys = { bags = true, hideBagCleanup = true, hideBagSearch = true, hideItemQuality = true, hideJunkCoin = true, hideLockedSlots = true, oneBag = true, oneBagBagSlots = true, oneBagKeyring = true, oneBagPlainSlots = true, oneBagSplitBag = true, oneBagSplitNone = true, oneBagSplitType = true, plainQuestItems = true, reagentBagCombined = true, reagentBagTint = true, reagentSlotsFirst = true, reagentSlotsLast = true },
+        keys = { bags = true, bankBags = true, hideBankTabs = true, hideBagCleanup = true, hideBagSearch = true, hideItemQuality = true, hideJunkCoin = true, hideLockedSlots = true, oneBag = true, oneBagBagSlots = true, oneBagKeyring = true, oneBagPlainSlots = true, oneBagSplitBag = true, oneBagSplitNone = true, oneBagSplitType = true, plainQuestItems = true, reagentBagCombined = true, reagentBagTint = true, reagentSlotsFirst = true, reagentSlotsLast = true },
         cvars = {} },
     WorldMap = { addon = "ClassicUIForever_WorldMap", label = "GROUP_MAP",
         keys = { hideMapQuestButton = true, mapCoords = true, mapCursorCoords = true, mapFade = true, mapMarkers = true, mapNavBar = true, mapNavClassic = true, mapNavNone = true, mapOptions = true, mapOptionsHidden = true, mapOptionsHover = true, mapPlayerCoords = true, mapQuestCombined = true, mapQuestCombinedPaper = true, mapUnlocked = true, mapWritMarkers = true, questMapPane = true, questMapPanePaper = true, worldMap = true },

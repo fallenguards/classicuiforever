@@ -395,6 +395,16 @@ end
 -- For the sections' layout (Windows/BagSections.lua).
 B.COL, B.BLANK_H, B.SlotArt, B.Tint, B.Place, B.Blank = COL, BLANK_H, SlotArt, Tint, Place, Blank
 
+-- A bag window of ours on a bag sheet (BankBags.lua, the bank's): drawn for size slots; then its slots, last slot first.
+function B.DrawOwnBag(frame, size, sheet)
+    Pieces(frame).sheet = sheet or "bagComponents"
+    SetBandColumns(frame, COLUMNS)
+    local plusTwo = size % COLUMNS == 2
+    frame:SetSize(WIDTH, DrawBag(frame, math.ceil(size / COLUMNS), plusTwo))
+    return plusTwo
+end
+function B.LayOwnSlots(frame, list, count, plusTwo) LaySlots(frame, list, count, COLUMNS, false, nil, false, plusTwo) end
+
 -- Our reagent slots into the list, last slot first: the combined bag's list runs from its foot to its top.
 local function AddReagentSlots(list, count, own, n)
     for i = n, 1, -1 do

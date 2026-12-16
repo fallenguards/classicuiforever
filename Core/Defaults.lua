@@ -2,7 +2,7 @@ local _, ns = ...
 local L = ns.L
 
 ns.DB_DEFAULTS = {
-    dbVersion = 39,
+    dbVersion = 41,
     classicBar = true,
     oneBar = false,
     classicBarSize = false,
@@ -278,6 +278,8 @@ ns.DB_DEFAULTS = {
     panelAddons = true,
     panelAuction = true,
     panelBank = true,
+    bankBags = true,
+    hideBankTabs = true,
     panelBooks = true,
     panelCalendar = true,
     panelChannels = true,
