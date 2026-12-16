@@ -67,5 +67,7 @@ read_globals = {
     "TEXTURE_ITEM_QUEST_BANG", "TEXTURE_ITEM_QUEST_BORDER", "ColorManager", "CurrencyContainerUtil",
     "SetItemButtonTexture", "SetItemButtonTextureVertexColor", "SetItemButtonNormalTextureVertexColor",
     "C_SuperTrack", "HaveQuestData", "QuestMapFrame_GetFocusedQuestID", "QuestUtils_AddQuestTypeToTooltip", "QUEST_DASH",
+    "ShowQuestComplete", "GetQuestLogCompletionText", "QUEST_WATCH_QUEST_READY", "QUEST_WATCH_QUEST_COMPLETE",
+    "QUEST_WATCH_CLICK_TO_COMPLETE", "WAYPOINT_OBJECTIVE_FORMAT_OPTIONAL",
     "POIButtonUtil", "SHOW_QUEST_OBJECTIVES_ON_MAP_TEXT",
 }

@@ -32,19 +32,19 @@ local function Line(i)
     return line
 end
 
--- The text on one line of 13, or wrapped at Era's width; returns its width and height.
+-- The text on one line of 13, or wrapped at Era's width (a turn-in text's paragraphs too); returns its width and height.
 local function Fill(line, text)
     line:SetWidth(0)
     line:SetText(text)
     local width = line:GetStringWidth()
-    if width <= MAX_W then
+    if width <= MAX_W and not text:find("\n", 1, true) then
         line:SetSize(width, LINE_H)
         return width, LINE_H
     end
     line:SetWidth(MAX_W)
     local height = math.max(LINE_H, line:GetStringHeight())
     line:SetHeight(height)
-    return MAX_W, height
+    return math.min(width, MAX_W), height
 end
 
 -- Era wrote a count after the name ("Mossy Tumor: 0/5"); this client puts it first.
@@ -88,8 +88,9 @@ local function LinkToChat(questID)
     return link ~= nil and ChatFrameUtil ~= nil and ChatFrameUtil.InsertLink ~= nil and ChatFrameUtil.InsertLink(link) == true
 end
 
--- Left: the quest in our quest log, or on the map with Quest clicks open the map or with our log off; shift: its link
--- into an open chat box, else no longer watched, in that order as Era's log. Right: its menu.
+-- Left: the quest in our quest log, or on the map with Quest clicks open the map or with our log off, or completed if it
+-- completes from the watch (the game's tracker); shift: its link into an open chat box, else no longer watched, in that
+-- order as Era's log. Right: its menu.
 local function TitleClick(hit, button)
     if button == "RightButton" then
         Menu():Follow(home)
@@ -98,6 +99,8 @@ local function TitleClick(hit, button)
         return
     elseif IsModifiedClick("QUESTWATCHTOGGLE") then
         ns.QL.SetWatched(hit.questID, false)
+    elseif hit.completes and ShowQuestComplete then
+        ShowQuestComplete(hit.questID)
     else
         ns.OpenQuest(hit.questID)
     end
@@ -116,7 +119,37 @@ local function Hit(i)
     return hit
 end
 
--- Era's QuestWatch_Update over the game's watch list; a quest with no objectives is left out, as Era did.
+local function Row(text, finished) return { text = text, finished = finished } end
+
+-- The lines under a title: Era's objectives, or the game tracker's (QuestObjectiveTracker UpdateSingle) where Era had
+-- none: a quest with no objectives, one finished that completes from the watch. Second: a title click completes it.
+local function Rows(questID, goals)
+    local done = C_QuestLog.IsComplete and C_QuestLog.IsComplete(questID) == true
+    local index = done and C_QuestLog.GetLogIndexForQuestID(questID)
+    local info = index and C_QuestLog.GetInfo(index)
+    if info and info.isAutoComplete then
+        return { Row(QUEST_WATCH_QUEST_COMPLETE or "Quest Complete!", true),
+            Row(QUEST_WATCH_CLICK_TO_COMPLETE or "(click to complete)", true) }, true
+    end
+    if #goals > 0 then return goals, false end
+    local way = C_QuestLog.GetNextWaypointText and C_QuestLog.GetNextWaypointText(questID)
+    local focused = QuestMapFrame_GetFocusedQuestID and QuestMapFrame_GetFocusedQuestID()
+    local seen = way and (questID == focused or (C_SuperTrack and questID == C_SuperTrack.GetSuperTrackedQuestID()))
+    local optional = seen and (WAYPOINT_OBJECTIVE_FORMAT_OPTIONAL or "%s"):format(way)
+    local rows = {}
+    if done then
+        local text = index and GetQuestLogCompletionText(index)
+        if text and optional then rows[1] = Row(optional, true) end
+        rows[#rows + 1] = Row(text or way or QUEST_WATCH_QUEST_READY or "Ready for turn-in", true)
+    elseif C_QuestLog.IsFailed and C_QuestLog.IsFailed(questID) then
+        rows[1] = Row(FAILED or "Failed", false)
+    elseif optional then
+        rows[1] = Row(optional, false)
+    end
+    return rows, false
+end
+
+-- Era's QuestWatch_Update over the game's watch list.
 local function Update()
     if not active then return end
     local top, bottom = rooms.top, rooms.bottom
@@ -125,8 +158,9 @@ local function Update()
     local tall = top and top.height or 0
     for i = 1, C_QuestLog.GetNumQuestWatches() do
         local questID = C_QuestLog.GetQuestIDForQuestWatchIndex(i)
-        local goals = questID and C_QuestLog.GetQuestObjectives(questID)
-        if goals and #goals > 0 and used + 1 + #goals <= MAX_LINES then
+        local goals, completes = questID and C_QuestLog.GetQuestObjectives(questID), false
+        if goals then goals, completes = Rows(questID, goals) end
+        if goals and used + 1 + #goals <= MAX_LINES then
             used, quests = used + 1, quests + 1
             local title = Line(used)
             local width, height = Fill(title, C_QuestLog.GetTitleForQuestID(questID) or "")
@@ -151,7 +185,8 @@ local function Update()
                 widest, tall = math.max(widest, width), tall + height
             end
             local hit = Hit(quests)
-            hit.title, hit.questID, hit.rgb = title, questID, done == #goals and TITLE_DONE or TITLE
+            hit.title, hit.questID, hit.completes = title, questID, completes
+            hit.rgb = #goals > 0 and done == #goals and TITLE_DONE or TITLE
             hit:SetAllPoints(title)
             hit:Show()
             Color(title, hit:IsMouseOver() and WHITE or hit.rgb)

@@ -19,8 +19,17 @@ function Text:GetText() return self.text end
 function Text:SetWidth(w) self.width = w end
 function Text:SetHeight(h) self.height = h end
 function Text:SetSize(w, h) self.width, self.height = w, h end
-function Text:GetStringWidth() return #self.text * 6 end
-function Text:GetStringHeight() return math.ceil(#self.text * 6 / self.width) * 13 end
+-- Its widest paragraph; wrapped, each paragraph (a blank one too) takes its own lines.
+function Text:GetStringWidth()
+    local widest = 0
+    for part in (self.text .. "\n"):gmatch("(.-)\n") do widest = math.max(widest, #part * 6) end
+    return widest
+end
+function Text:GetStringHeight()
+    local rows = 0
+    for part in (self.text .. "\n"):gmatch("(.-)\n") do rows = rows + math.max(1, math.ceil(#part * 6 / self.width)) end
+    return rows * 13
+end
 function Text:SetTextColor(r, g, b) self.rgb = string.format("%.2f %.2f %.2f", r, g, b) end
 function Text:Show() self.shown = true end
 function Text:Hide() self.shown = false end
@@ -50,19 +59,36 @@ function CreateFrame() return NewFrame() end
 UIParent = NewFrame()
 function IsModifiedClick() return false end
 
+local FERRY = "Go to the Decrepit Ferry.\n\nSearch for the reason the Scourge are there."
 local quests = {
     { id = 1, title = "Tumors", goals = { { text = "0/5 Mossy Tumor", finished = false } } },
-    { id = 2, title = "No objectives", goals = {} },
+    { id = 2, title = "The Decrepit Ferry", goals = {}, done = true, text = FERRY },
     { id = 3, title = "Crown of the Earth", goals = { { text = "Bring the Filled Vessel to Arch Druid Fandral Staghelm in Darnassus.",
-        finished = true } } },
+        finished = true } }, done = true },
     { id = 4, title = "Darkness", goals = { { text = "1/1 Amulet", finished = true }, { text = "0/1 Other Amulet", finished = false } } },
 }
+-- A quest's log index is its id here.
+local function Q(id)
+    for _, q in ipairs(quests) do if q.id == id then return q end end
+end
+local superTracked, focused
 C_QuestLog = {
     GetNumQuestWatches = function() return #quests end,
     GetQuestIDForQuestWatchIndex = function(i) return quests[i].id end,
-    GetQuestObjectives = function(id) return quests[id].goals end,
-    GetTitleForQuestID = function(id) return quests[id].title end,
+    GetQuestObjectives = function(id) return Q(id).goals end,
+    GetTitleForQuestID = function(id) return Q(id).title end,
+    IsComplete = function(id) return Q(id).done == true end,
+    IsFailed = function(id) return Q(id).failed == true end,
+    GetLogIndexForQuestID = function(id) return id end,
+    GetInfo = function(index) return { questID = index, isAutoComplete = Q(index).auto == true } end,
+    GetNextWaypointText = function(id) return Q(id).way end,
 }
+C_SuperTrack = { GetSuperTrackedQuestID = function() return superTracked end }
+function QuestMapFrame_GetFocusedQuestID() return focused end
+function GetQuestLogCompletionText(index) return Q(index).text end
+QUEST_WATCH_QUEST_READY, QUEST_WATCH_QUEST_COMPLETE, QUEST_WATCH_CLICK_TO_COMPLETE = "Ready for turn-in", "Quest Complete!",
+    "(click to complete)"
+FAILED, WAYPOINT_OBJECTIVE_FORMAT_OPTIONAL = "Failed", "%s (optional)"
 
 ------------------------------------------------------------------ the addon
 
@@ -98,16 +124,21 @@ for _, line in ipairs(made) do
 end
 local DIM, GOLD, GREY, WHITE = "0.75 0.61 0.00", "1.00 0.82 0.00", "0.80 0.80 0.80", "1.00 1.00 1.00"
 
-Check(#shown == 7, "three quests with objectives make seven lines, the one without is left out (" .. #shown .. ")")
+Check(#shown == 9, "four quests make nine lines, the finished one with no objectives too (" .. #shown .. ")")
 Check(shown[1].text == "Tumors" and shown[1].rgb == DIM, "a title with work left is dim gold")
 Check(shown[2].text == " - Mossy Tumor: 0/5" and shown[2].rgb == GREY, "a count the Era way, grey until done: " .. tostring(shown[2].text))
-Check(shown[3].text == "Crown of the Earth" and shown[3].rgb == GOLD, "a title with every objective done is bright gold")
-Check(shown[4].text == " - Bring the Filled Vessel to Arch Druid Fandral Staghelm in Darnassus." and shown[4].rgb == WHITE,
+Check(shown[3].text == "The Decrepit Ferry" and shown[3].rgb == GOLD, "a finished quest with no objectives: its title bright gold")
+Check(shown[4].text == " - " .. FERRY and shown[4].rgb == WHITE, "under it the game's turn-in text, white: "
+    .. tostring(shown[4].text))
+Check(shown[4].width == 280 and shown[4].height == 39, "its paragraphs on their own lines, blank one kept (" ..
+    tostring(shown[4].width) .. " x " .. tostring(shown[4].height) .. ")")
+Check(shown[5].text == "Crown of the Earth" and shown[5].rgb == GOLD, "a title with every objective done is bright gold")
+Check(shown[6].text == " - Bring the Filled Vessel to Arch Druid Fandral Staghelm in Darnassus." and shown[6].rgb == WHITE,
     "a sentence objective is left as written, white when done")
-Check(shown[4].width == 280 and shown[4].height == 26, "a long line wraps at Era's 280 (" .. tostring(shown[4].width) .. " x "
-    .. tostring(shown[4].height) .. ")")
+Check(shown[6].width == 280 and shown[6].height == 26, "a long line wraps at Era's 280 (" .. tostring(shown[6].width) .. " x "
+    .. tostring(shown[6].height) .. ")")
 Check(shown[2].height == 13, "a short line is one line of 13")
-Check(shown[5].rgb == DIM and shown[6].text == " - Amulet: 1/1" and shown[7].text == " - Other Amulet: 0/1",
+Check(shown[7].rgb == DIM and shown[8].text == " - Amulet: 1/1" and shown[9].text == " - Other Amulet: 0/1",
     "one objective left keeps the title dim")
 
 -- Room for a block above the quests: the first title moves under it, the watch grows by it and the gap, and is as wide
@@ -173,6 +204,58 @@ if hit then
     Check(#untracked == 1 and untracked[1] == 1, "no chat box open: shift-click untracks it, as Era's log")
     IsModifiedClick = function() return false end
 end
+
+-- The game tracker's lines where Era had none, one watched quest at a time: the lines shown, and its title's hit.
+local function Watch(q)
+    quests = { q }
+    ns.QuestWatchRoom("top", nil)
+    local now, texts = {}, {}
+    for _, line in ipairs(made) do
+        if line.shown then
+            now[#now + 1] = line
+            texts[#texts + 1] = line.text
+        end
+    end
+    local found
+    for _, f in ipairs(framesMade) do
+        if f.scripts.OnClick and f.questID == q.id and f.shown then found = f end
+    end
+    return now, table.concat(texts, "|"), found
+end
+local rows, text = Watch({ id = 5, title = "Ready", goals = {}, done = true })
+Check(text == "Ready| - Ready for turn-in" and rows[1].rgb == GOLD and rows[2].rgb == WHITE,
+    "finished with no turn-in text: Ready for turn-in (" .. text .. ")")
+_, text = Watch({ id = 6, title = "Fly", goals = {}, done = true, way = "Take the boat" })
+Check(text == "Fly| - Take the boat", "no turn-in text but a waypoint: the waypoint (" .. text .. ")")
+superTracked = 7
+_, text = Watch({ id = 7, title = "Lit", goals = {}, done = true, way = "Take the boat", text = "Speak to Podrig." })
+Check(text == "Lit| - Take the boat (optional)| - Speak to Podrig.", "super tracked: the waypoint over the turn-in text ("
+    .. text .. ")")
+superTracked = nil
+rows, text = Watch({ id = 8, title = "Open", goals = {} })
+Check(text == "Open" and rows[1].rgb == DIM, "open with no objectives: the title alone, dim (" .. text .. ")")
+focused = 9
+_, text = Watch({ id = 9, title = "Shown", goals = {}, way = "Go north" })
+Check(text == "Shown| - Go north (optional)", "open and focused on the map: its waypoint (" .. text .. ")")
+focused = nil
+rows, text = Watch({ id = 10, title = "Lost", goals = {}, failed = true })
+Check(text == "Lost| - Failed" and rows[2].rgb == GREY, "failed with no objectives: Failed (" .. text .. ")")
+
+-- A finished quest that completes from the watch: the game's two lines, and a click on its title completes it.
+local completed, opened = {}, {}
+ShowQuestComplete = function(id) completed[#completed + 1] = id end
+ns.OpenQuest = function(id) opened[#opened + 1] = id end
+local hitAuto
+rows, text, hitAuto = Watch({ id = 11, title = "Auto", goals = { { text = "1/1 Boar", finished = true } }, done = true, auto = true })
+Check(text == "Auto| - Quest Complete!| - (click to complete)" and rows[1].rgb == GOLD, "completes from the watch: the game's"
+    .. " two lines (" .. text .. ")")
+if hitAuto then hitAuto.scripts.OnClick(hitAuto, "LeftButton") end
+Check(completed[1] == 11 and #opened == 0, "its title click completes it")
+local hitPlain
+_, _, hitPlain = Watch({ id = 12, title = "Plain", goals = {}, done = true })
+if hitPlain then hitPlain.scripts.OnClick(hitPlain, "LeftButton") end
+Check(#completed == 1 and opened[1] == 12, "any other title click opens the quest")
+quests = saved
 
 -- The tracker's three boxes as one choice: an install from before keeps what it showed.
 ns.db = {
