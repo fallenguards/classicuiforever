@@ -85,8 +85,14 @@ local function SyncLock(entry, frame)
     LockShown(entry, frame)
 end
 
+-- A window whose frame changes (entry.frame: the bags') keeps its lock by that frame, as a partner's does.
+local function OwnFrame(entry)
+    if entry.frame then return ns.WindowFrame(entry) end
+    return nil
+end
+
 local function SyncLocks()
-    for _, entry in ipairs(W.WINDOWS) do SyncLock(entry) end
+    for _, entry in ipairs(W.WINDOWS) do SyncLock(entry, OwnFrame(entry)) end
     for _, p in ipairs(partners) do SyncLock(p.entry, p.frame) end
 end
 
@@ -101,7 +107,11 @@ end
 local function PlaceLock(entry, partner)
     local key = partner or entry.key
     local frame, lock, reset = partner or ns.WindowFrame(entry), locks[key], resets[key]
-    local close = frame.close or frame.Close or frame.CloseButton or (not partner and _G[entry.name .. "CloseButton"])
+    -- A button only: the game's bag window carries Close as a method.
+    local close = frame.close
+    if type(close) ~= "table" then close = frame.Close end
+    if type(close) ~= "table" then close = frame.CloseButton end
+    if type(close) ~= "table" then close = not partner and _G[entry.name .. "CloseButton"] or nil end
     local beside = close
     if entry.quests then
         local border = frame.BorderFrame or frame
@@ -162,8 +172,10 @@ end
 
 -- The title bar is watched while the window shows: a hover sensor over it would take the close button's hover.
 local function MakeLock(entry, partner)
-    local key = partner or entry.key
-    local frame = partner or ns.WindowFrame(entry)
+    -- own: the frame the lock is kept by (a partner's, or a changing window's own); nil keeps it by the entry.
+    local own = partner or OwnFrame(entry)
+    local key = own or entry.key
+    local frame = own or ns.WindowFrame(entry)
     if entry.piece or locks[key] or not frame then return end
     local parent = entry.quests and frame.BorderFrame or frame
     local lock = ns.NewFrame("Button", nil, parent)
@@ -193,14 +205,14 @@ local function MakeLock(entry, partner)
     zone:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
     zone:SetPoint("BOTTOMRIGHT", frame, "TOPRIGHT", 0, -LOCK_ZONE_H)
     locks[key], zones[key] = lock, zone
-    PlaceLock(entry, partner)
+    PlaceLock(entry, own)
     local function Shown()
-        LockShown(entry, partner)
-        if lock:IsShown() then PlaceLock(entry, partner) end
+        LockShown(entry, own)
+        if lock:IsShown() then PlaceLock(entry, own) end
     end
     ns.Sched.Attach(frame, { name = "windowLock", every = 0.1, fn = Shown })
     ns.Sched.AfterShow(frame, "windowLock", function()
-        PlaceLock(entry, partner)
+        PlaceLock(entry, own)
         Shown()
     end)
     if entry.quests then ns.Sched.OnMove(frame, function() ns.Sched.NextFrame("windows.mapLock", Shown) end) end

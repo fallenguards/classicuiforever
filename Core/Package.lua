@@ -46,7 +46,7 @@ local BOX_OWNERS = { character = { "characterSheet" }, professions = { "professi
     map = { "worldMap" }, spellBook = { "spellBook" }, questWatch = { "questWatch" }, gryphonLeft = { "classicBar" },
     gryphonRight = { "classicBar" }, social = { "panelSocial" }, groupFinder = { "groupFinder" },
     questGiver = { "panelQuest" }, gossip = { "panelGossip" }, merchant = { "panelMerchant" }, trainer = { "trainer" },
-    minimapOptionsButton = { "minimapButton" },
+    minimapOptionsButton = { "minimapButton" }, bags = { "bags" },
     windowRow = { "characterSheet", "talents", "legacyWindow", "collectionsWindow", "questLog", "spellBook",
         "professionsBook", "panelSocial", "panelQuest", "panelGossip", "panelMerchant", "trainer" } }
 

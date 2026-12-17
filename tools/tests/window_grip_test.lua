@@ -75,7 +75,7 @@ local env = setmetatable({
 }, { __index = _G })
 env._G = env
 local Start, Step, DefaultSize = assert(load("local W, drag, grips, job, MIN_SCALE, MAX_SCALE, Plain = W, drag, grips, job, "
-    .. "MIN_SCALE, MAX_SCALE, Plain\n" .. Piece("Usable") .. "local Cursor = ns.UICursor\n" .. Piece("Stop") .. Piece("Step")
+    .. "MIN_SCALE, MAX_SCALE, Plain\n" .. Piece("Usable") .. "local Cursor = ns.UICursor\n" .. Piece("GripOf") .. Piece("Stop") .. Piece("Step")
     .. Piece("Start") .. Piece("DefaultSize") .. "\nreturn Start, Step, DefaultSize", "grips", "t", env))()
 
 -- Grabbed 3 in and 2 up from the corner (400, 300).

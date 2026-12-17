@@ -282,7 +282,7 @@ local mapOnly = false
 -- Back where the client or our slots put it: ours on the slots, the game's at its own spot or on their next opening.
 local function Return(entry)
     local frame = ns.WindowFrame(entry)
-    if entry.piece then
+    if entry.piece or entry.laid then
         if ns.LayPiece then ns.LayPiece(entry.key) end
     elseif frame then
         -- A calm or locked window moves its secure pieces with it: home once the fight ends.
@@ -346,6 +346,10 @@ local function HandleRect(entry)
         if frame then x, down = ns.GameHome(frame, h) end
         return x, UIParent:GetHeight() - down, w, h
     end
+    -- A shut window with a spot of its own (the bags' last).
+    local sx, sy
+    if entry.spot then sx, sy = entry.spot(w, h) end
+    if sx then return sx, sy, w, h end
     local x, y = ns.ClassicSlot()
     return x, UIParent:GetHeight() + y, w, h
 end

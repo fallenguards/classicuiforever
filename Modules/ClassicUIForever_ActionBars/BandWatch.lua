@@ -473,6 +473,8 @@ end
 local function AnchorOpenBags()
     local manager = ContainerFrameSettingsManager
     if not manager then return end
+    -- Placed or sized in ClassicUI Forever Windows: the Bags module lays the stack (BagStack.lua).
+    if ns.BagStackOwned and ns.BagStackOwned() then return end
     -- The client's list, rebuilt by it on every open and close; rebuilt here only when dirty with a window up.
     local shown = manager.bagsShown
     if shown ~= nil and (type(shown) ~= "table" or shown[1] == nil) then return end

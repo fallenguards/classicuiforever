@@ -19,3 +19,4 @@ BagReagent.lua
 BagSlotRow.lua
 BagSections.lua
 BankBags.lua
+BagStack.lua

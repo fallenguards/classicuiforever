@@ -13,7 +13,7 @@ local GRIP_GAP = 2              -- to a piece beside it on the foot (the map's M
 local LIFT = 25                 -- over the window's own art, as the lock
 local MIN_SCALE, MAX_SCALE = 0.5, 1.5
 
-local grips = {}   -- entry key -> its grip
+local grips = {}   -- entry key -> its grip; a window whose frame changes (entry.frame: the bags'): that frame -> its grip
 local drag = {}    -- the drag under way: entry, frame, top left and size, grab offset
 
 local TIP = { text = L["UI_RESIZE"], r = 1, g = 1, b = 1, lines = { { L["UI_RESIZE_TIP"], nil, nil, nil, true } } }
@@ -39,12 +39,17 @@ local Cursor = ns.UICursor
 
 local job
 
+local function GripOf(entry)
+    if entry.frame then return grips[ns.WindowFrame(entry)] end
+    return grips[entry.key]
+end
+
 local function Stop()
-    local entry = drag.entry
+    local entry, grip = drag.entry, drag.grip
     if not entry then return end
     wipe(drag)
     job:Sleep()
-    grips[entry.key]:SetButtonState("NORMAL", false)
+    if grip then grip:SetButtonState("NORMAL", false) end
     W.PlaceAll()
     W.Refresh()
 end
@@ -89,7 +94,8 @@ local function Start(entry)
     drag.entry, drag.frame, drag.left, drag.top, drag.w, drag.h = entry, frame, left, top, w, h
     drag.dx, drag.dy = x - (left + w * k), y - (top - h * k)
     drag.base, drag.scale, drag.placed = k / scale, scale, false
-    grips[entry.key]:SetButtonState("PUSHED", true)
+    drag.grip = GripOf(entry)
+    if drag.grip then drag.grip:SetButtonState("PUSHED", true) end
     GameTooltip:Hide()
     job:Wake()
 end
@@ -105,8 +111,8 @@ local function DefaultSize(entry)
 end
 
 local function Sync(entry)
-    local grip, frame = grips[entry.key], ns.WindowFrame(entry)
-    if not frame then return end
+    local grip, frame = GripOf(entry), ns.WindowFrame(entry)
+    if not (frame and grip) then return end
     local on = drag.entry == entry or (Usable(entry, frame) and (ns.db.windowLocksAlways or frame:IsMouseOver()))
     ns.SetShownIf(grip, on and true or false)
     if not on then return end
@@ -130,14 +136,15 @@ end
 
 local function MakeGrip(entry)
     local frame = ns.WindowFrame(entry)
-    if entry.piece or grips[entry.key] or not frame then return end
+    local key = entry.frame and frame or entry.key
+    if entry.piece or not frame or grips[key] then return end
     local grip = ns.GripButton(entry.quests and frame.BorderFrame or frame)
     grip:SetScript("OnClick", function() DefaultSize(entry) end)
     grip:SetScript("OnMouseDown", function(_, button) if button == "LeftButton" then Start(entry) end end)
     grip:SetScript("OnMouseUp", function(_, button) if button == "LeftButton" then Stop() end end)
     ns.AttachTip(grip, TIP)
     grip:Hide()
-    grips[entry.key] = grip
+    grips[key] = grip
     ns.Sched.Attach(frame, { name = "windowGrip", every = 0.1, fn = function() Sync(entry) end })
 end
 

@@ -102,6 +102,11 @@ end
 -- the column's foot; after a combined bag always a new column. Placed on the screen, never on a bag that can move.
 local function Restack()
     if #order == 0 then return end
+    -- Placed or sized in ClassicUI Forever Windows: the whole stack is BagStack.lua's.
+    if B.StackOwned and B.StackOwned() then
+        B.LayStack()
+        return
+    end
     local top, foot = GameColumn()
     local screenTop = UIParent:GetTop() * UIParent:GetEffectiveScale()
     local scale = top and top:GetScale() or 1
@@ -134,6 +139,10 @@ local function Restack()
 end
 
 local function RestackSoon() ns.Sched.NextFrame("bankBags.restack", Restack) end
+-- The open bank bag windows, first opened first: after the game's in a placed stack; laid again after it hands the
+-- stack back (BagStack.lua).
+function B.BankBagOrder() return order end
+B.RestackBankBags = RestackSoon
 
 local function Changed()
     if ns.BankBagsChanged then ns.BankBagsChanged() end
@@ -238,5 +247,9 @@ end
 ns.EventFrame({ "BANKFRAME_OPENED", "BANKFRAME_CLOSED" }, function(_, event)
     if event == "BANKFRAME_OPENED" then MakeAhead() else ns.CloseBankBags() end
 end)
--- The game's bags laid again (one opened or shut): ours follow, once its pass is done.
-ns.HookGlobal("UpdateContainerFrameAnchors", RestackSoon)
+-- The game's bags laid again (one opened or shut): ours follow, once its pass is done; the bag window's frame and a placed
+-- stack wake (BagStack.lua). The module's only hook on it: a second ns.HookGlobal of a name is dropped.
+ns.HookGlobal("UpdateContainerFrameAnchors", function()
+    RestackSoon()
+    if B.WakeStack then B.WakeStack() end
+end)

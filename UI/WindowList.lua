@@ -3,9 +3,9 @@ local L = ns.L
 
 -- Every piece ClassicUI Forever Windows moves and sizes (UI/WindowHandles.lua), one entry each.
 
--- w, h: box before made; cut: old frame's bare edges; stripRight, stripH: strip; toggle: unlock key; quests: the map; section;
--- piece: laid by ns.LayPiece; ringKey: minimap angle (while ringIf, a ring icon's Stay on minimap switch); stays: fixed at its
--- minimap spot while its switch is on; fixedIf: no drag; choice; switch; client; follows (while followIf), followSize; gameEdit; row.
+-- w, h: box before made; cut: bare edges; stripRight, stripH; toggle: unlock key; quests: the map; section; piece and laid
+-- (a window): reset by ns.LayPiece; ringKey (while ringIf); stays (while its switch); fixedIf; choice; switch; client; follows
+-- (while followIf), followSize; gameEdit; row; spot(w, h): a shut window's box top left; frame(): its window now.
 local SNAP = L["MAP_EYE_SNAP"]
 -- A game window's Classic style window box dresses it now (Windows/Panels.lua, the Windows and Menus module's).
 local function Dressing(key)
@@ -19,6 +19,7 @@ function ns.LayPiece(key, anyway)
     if ns.MM and ns.MM.LayPiece then ns.MM.LayPiece(key) end
     if ns.LayGryphon then ns.LayGryphon(key, anyway) end
     if ns.LayQuestWatch then ns.LayQuestWatch(key) end
+    if ns.LayBagStack then ns.LayBagStack(key) end
 end
 
 -- A choice's rows: its radio group's toggles, the label past "Calendar: " as the item's own words.
@@ -137,6 +138,13 @@ ns.WINDOW_LIST = {
     { key = "trainer", label = L["UI_TRAINER"], name = "ClassTrainerFrame", w = 338, h = 424, client = true,
         follows = "questGiver", followX = 0, followY = 0, followSize = true,
         dressed = function() return ns.ModuleInForce("trainer") end },
+    -- The bag windows as one window (Modules/ClassicUIForever_Bags/BagStack.lua): its frame is the bag window in use (the
+    -- one bag, else the backpack), so its lock, drag strip and grip are on that window as on any other; the rest of the
+    -- stack follows it at its size. While the classic bags are on.
+    { key = "bags", label = L["GROUP_BAGS"], name = "ContainerFrameCombinedBags", w = 192, h = 240, laid = true,
+        stripH = 24, frame = function() return ns.BagWindowFrame and ns.BagWindowFrame() or nil end,
+        spot = function(w, h) return ns.BagStackSpot and ns.BagStackSpot(w, h) end,
+        dressed = function() return ns.LayBagStack ~= nil and ns.ModuleInForce("bags") end },
 }
 
 -- The other micro buttons on the minimap ring: Map/MinimapMicro.lua names its frames and angles the same way.
@@ -167,7 +175,9 @@ for _, micro in ipairs(RING_MICROS) do
 end
 
 -- An entry's window; none for a padHost one inside the game's spell window (gamepad on at login), which places it.
+-- frame: the window is whichever its function names now (the bags': the one bag or the backpack).
 function ns.WindowFrame(entry)
     if entry.padHost and ns.padSession then return nil end
+    if entry.frame then return entry.frame() end
     return _G[entry.name]
 end

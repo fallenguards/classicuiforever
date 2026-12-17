@@ -139,10 +139,11 @@ local function FadeChildRegion(region, portrait)
     if region:IsObjectType("Texture") and region ~= portrait then region:SetAlpha(0) end
 end
 
+-- Kept as drawn: the client's controls, our own children, and the bag window's lock, reset and grip (window pieces).
 local function Kept(frame, child)
     return child == frame.PortraitButton or child == frame.MoneyFrame or child == frame.CloseButton
         or child == frame.FilterIcon or child == BagItemSearchBox or child == BagItemAutoSortButton
-        or B.ownChildren[child]
+        or B.ownChildren[child] or (ns.IsWindowPiece ~= nil and ns.IsWindowPiece(child))
 end
 
 local function FadeChild(child, frame, portrait)
