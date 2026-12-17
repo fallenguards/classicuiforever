@@ -2,6 +2,14 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.76.0] - 2026-12-17
+
+### Added
+- The bag windows can be moved and sized like our other windows. Unlock the bag window with the lock beside its close button, then drag it by its title or drag the grip in its corner. Every bag window takes that size and the others stack from the one you placed, and the reset button beside the lock sends them back to the game's corner.
+
+### Fixed
+- The classic quest log and the combined map's quest pages list every reward a quest gives. Currencies such as Honor Points and Rank Points, honor, spells you will learn, titles, and skill points were left out, so a quest that paid only those showed no rewards at all.
+
 ## [0.75.0] - 2026-12-16
 
 ### Added

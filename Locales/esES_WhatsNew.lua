@@ -3,6 +3,10 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN116_1_TITLE"] = "Mueve y cambia el tamaño de tus bolsas"
+L["WN116_1_TEXT"] = "La ventana de las bolsas se puede mover y cambiar de tamaño como nuestras otras ventanas. Apunta a su barra de título y haz clic en el candado junto al botón de cerrar; luego arrastra la ventana por su título, o arrastra el asa de su esquina para cambiar su tamaño. Todas las ventanas de bolsas toman ese tamaño, y las demás se apilan a partir de la que colocaste. El botón de restablecer junto al candado las devuelve a su sitio."
+L["WN116_2_TITLE"] = "Correcciones"
+L["WN116_2_TEXT"] = "El registro de misiones clásico muestra todas las recompensas de una misión. Faltaban las monedas como los Puntos de honor, el honor, los hechizos que aprenderás, los títulos y los puntos de habilidad, así que una misión que solo daba esas no mostraba ninguna recompensa."
 L["WN115_1_TITLE"] = "Las bolsas del banco se abren como bolsas"
 L["WN115_1_TEXT"] = "Como en Classic, el banco muestra solo sus propias casillas, y un clic en la casilla de una bolsa del banco abre esa bolsa en su propia ventana. La pestaña lateral del banco también se oculta. Desactívalo con \"Las bolsas del banco se abren como bolsas\" en la página Bolsas de las opciones (/fcui)."
 L["WN115_2_TITLE"] = "Correcciones"

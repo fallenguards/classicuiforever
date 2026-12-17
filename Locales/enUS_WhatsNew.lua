@@ -2,6 +2,10 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN116_1_TITLE"] = "Move and size your bags"
+L["WN116_1_TEXT"] = "The bag window can be moved and sized like our other windows. Point at its title bar and click the lock beside the close button, then drag the window by its title, or drag the grip in its corner to size it. Every bag window takes that size, and the others stack from the one you placed. The reset button beside the lock sends them back."
+L["WN116_2_TITLE"] = "Fixes"
+L["WN116_2_TEXT"] = "The classic quest log lists every reward a quest gives. Currencies such as Honor Points, honor, spells you will learn, titles, and skill points were missing, so a quest that paid only those showed no rewards at all."
 L["WN115_1_TITLE"] = "Bank bags open as bags"
 L["WN115_1_TEXT"] = "As in Classic, the bank shows its own slots, and a click on a bank bag slot opens that bag in a window of its own. The bank's page tab at the side is hidden too. Turn it off with \"Bank bags open as bags\" on the Bags page of the options (/fcui)."
 L["WN115_2_TITLE"] = "Fixes"

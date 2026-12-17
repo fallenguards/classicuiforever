@@ -3,6 +3,10 @@ if ns.LOCALE ~= "frFR" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/frFR.lua.
+L["WN116_1_TITLE"] = "Déplacez et redimensionnez vos sacs"
+L["WN116_1_TEXT"] = "La fenêtre des sacs peut être déplacée et redimensionnée comme nos autres fenêtres. Pointez sa barre de titre et cliquez sur le cadenas à côté du bouton de fermeture, puis faites glisser la fenêtre par son titre, ou faites glisser la poignée de son coin pour la redimensionner. Chaque fenêtre de sac prend cette taille, et les autres s'empilent à partir de celle que vous avez placée. Le bouton de réinitialisation à côté du cadenas les renvoie à leur place."
+L["WN116_2_TITLE"] = "Corrections"
+L["WN116_2_TEXT"] = "Le journal de quêtes classique affiche toutes les récompenses d'une quête. Les monnaies comme les Points d'honneur, l'honneur, les sorts que vous apprendrez, les titres et les points de compétence manquaient, si bien qu'une quête qui ne donnait que cela n'affichait aucune récompense."
 L["WN115_1_TITLE"] = "Les sacs de banque s'ouvrent comme des sacs"
 L["WN115_1_TEXT"] = "Comme dans Classic, la banque montre ses propres emplacements, et un clic sur l'emplacement d'un sac de banque ouvre ce sac dans sa propre fenêtre. L'onglet latéral de la banque est masqué aussi. Désactivez-le avec \"Les sacs de banque s'ouvrent comme des sacs\" sur la page Sacs des options (/fcui)."
 L["WN115_2_TITLE"] = "Corrections"

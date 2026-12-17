@@ -3,6 +3,10 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN116_1_TITLE"] = "Sposta e ridimensiona le borse"
+L["WN116_1_TEXT"] = "La finestra delle borse si può spostare e ridimensionare come le nostre altre finestre. Punta sulla sua barra del titolo e fai clic sul lucchetto accanto al pulsante di chiusura, poi trascina la finestra dal titolo, oppure trascina la maniglia nel suo angolo per ridimensionarla. Ogni finestra delle borse prende quella dimensione, e le altre si impilano a partire da quella che hai posizionato. Il pulsante di ripristino accanto al lucchetto le riporta al loro posto."
+L["WN116_2_TITLE"] = "Correzioni"
+L["WN116_2_TEXT"] = "Il registro delle missioni classico mostra tutte le ricompense di una missione. Mancavano le valute come i Punti Onore, l'onore, gli incantesimi che imparerai, i titoli e i punti abilità, quindi una missione che dava solo quelle non mostrava alcuna ricompensa."
 L["WN115_1_TITLE"] = "Le borse della banca si aprono come borse"
 L["WN115_1_TEXT"] = "Come in Classic, la banca mostra solo i suoi spazi, e un clic sullo spazio di una borsa della banca apre quella borsa in una finestra tutta sua. Anche la scheda laterale della banca è nascosta. Disattivalo con \"Le borse della banca si aprono come borse\" nella pagina Borse delle opzioni (/fcui)."
 L["WN115_2_TITLE"] = "Correzioni"

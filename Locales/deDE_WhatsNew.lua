@@ -3,6 +3,10 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN116_1_TITLE"] = "Taschen verschieben und in der Größe ändern"
+L["WN116_1_TEXT"] = "Das Taschenfenster lässt sich wie unsere anderen Fenster verschieben und in der Größe ändern. Zeige auf seine Titelleiste und klicke auf das Schloss neben der Schließen-Schaltfläche, dann ziehe das Fenster an seinem Titel oder ziehe am Griff in seiner Ecke, um seine Größe zu ändern. Jedes Taschenfenster übernimmt diese Größe, und die anderen stapeln sich an dem, das du platziert hast. Die Zurücksetzen-Schaltfläche neben dem Schloss bringt sie zurück."
+L["WN116_2_TITLE"] = "Korrekturen"
+L["WN116_2_TEXT"] = "Das klassische Questlog führt jede Belohnung einer Quest auf. Währungen wie Ehrenpunkte, Ehre, Zauber, die du lernst, Titel und Fertigkeitspunkte fehlten, sodass eine Quest, die nur solche vergab, gar keine Belohnungen zeigte."
 L["WN115_1_TITLE"] = "Banktaschen als Taschen"
 L["WN115_1_TEXT"] = "Wie in Classic zeigt die Bank nur ihre eigenen Plätze, und ein Klick auf ein Banktaschenfach öffnet diese Tasche in einem eigenen Fenster. Der Seitenreiter der Bank ist ebenfalls ausgeblendet. Abschalten mit \"Banktaschen einzeln öffnen\" auf der Seite Taschen der Optionen (/fcui)."
 L["WN115_2_TITLE"] = "Korrekturen"
