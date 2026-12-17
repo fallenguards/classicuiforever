@@ -23,6 +23,7 @@ local FONT_SMALL = FirstFont("QuestFontNormalSmall", "GameFontNormalSmall")
 local INK_R, INK_G, INK_B = 0.18, 0.12, 0.06    -- parchment ink
 -- A finished objective; lighter on a page a dark theme darkened.
 local DONE, PALE_DONE = { 0.2, 0.2, 0.2 }, { 0.6, 0.6, 0.6 }
+local WHITE = { 1, 1, 1 }
 local function Ink() return ns.PageInk(INK_R, INK_G, INK_B) end
 local function Done() return unpack(ns.PageDark() and PALE_DONE or DONE) end
 
@@ -62,31 +63,15 @@ local function DetailString(child, font, width, x, y, anchor, relPoint)
     return fs
 end
 
-local function RewardEnter(self)
-    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-    pcall(GameTooltip.SetQuestLogItem, GameTooltip, self.rewardType, self.index, self.questID)
-    GameTooltip:Show()
-end
-
--- A modified click as the game's own reward buttons take it: a chat link, the dressing room on Ctrl-click, and the rest.
-local function RewardClick(self)
-    if not IsModifiedClick() then return end
-    local ok, link = pcall(GetQuestLogItemLink, self.rewardType, self.index, self.questID)
-    if not (ok and link) then return end
-    if HandleModifiedItemClick then
-        HandleModifiedItemClick(link)
-    elseif IsModifiedClick("CHATLINK") and ChatFrameUtil and ChatFrameUtil.InsertLink then
-        ChatFrameUtil.InsertLink(link)
-    end
-end
-
--- The 1.x reward button at its native 147x41, scaled so two fit across the page.
+-- The 1.x reward button at its native 147x41, scaled so two fit across the page; its tooltip and click by the
+-- reward's kind (Quest/QuestLogRewards.lua).
 local function RewardButton(child)
     local pool = Pool(child)
     pool.rewardsUsed = pool.rewardsUsed + 1
     local button = pool.rewards[pool.rewardsUsed]
     if not button then
-        button = ns.RewardSlot(child, RewardEnter, RewardClick)
+        button = ns.RewardSlot(child, QL.RewardTip, QL.RewardClicked)
+        button:SetScript("OnLeave", QL.RewardLeft)
         pool.rewards[pool.rewardsUsed] = button
     end
     button:SetScale(RewardScale())
@@ -123,33 +108,29 @@ end
 -- The dev addon's page check lays a staged page with it.
 QL.FitPage = Fit
 
--- Rewards under `last`, two per row, coins after the header (money alone still gets one).
-local function RewardGrid(child, questID, last, kind, count, header, coins)
-    if count <= 0 and not coins then return last end
-    local label = DetailString(child, Font(FONT_SMALL), TextW(), 0, -5, last, "BOTTOMLEFT")
-    label:SetText(header)
-    last = label
-    if coins then
-        local line = DetailString(child, Font(FONT_SMALL), TextW(), 0, 0, label, "TOPLEFT")
-        ns.SetPointOnce(line, "LEFT", label, "LEFT", (label:GetStringWidth() or 0) + 15, 0)
-        line:SetText(coins)
+-- One section of rewards under `last`: its header with the coins after it (money alone still gets one), then its
+-- rewards two per row.
+local function RewardGrid(child, questID, last, section)
+    if section.header then
+        local label = DetailString(child, Font(FONT_SMALL), TextW(), 0, -5, last, "BOTTOMLEFT")
+        label:SetText(section.header)
+        last = label
+        if section.coins then
+            local line = DetailString(child, Font(FONT_SMALL), TextW(), 0, 0, label, "TOPLEFT")
+            ns.SetPointOnce(line, "LEFT", label, "LEFT", (label:GetStringWidth() or 0) + 15, 0)
+            line:SetText(section.coins)
+        end
     end
     local rowAnchor, scale = last, RewardScale()
-    for i = 1, count do
+    for i, entry in ipairs(section.entries) do
         local button = RewardButton(child)
-        button.rewardType, button.index, button.questID = kind, i, questID
-        local name, texture, count2, _, itemID
-        if kind == "choice" then
-            name, texture, count2, _, _, itemID = GetQuestLogChoiceInfo(i, questID)
-        else
-            name, texture, count2, _, _, itemID = GetQuestLogRewardInfo(i, questID)
-        end
-        button.icon:SetTexture(texture)
-        button.count:SetText((count2 or 0) > 1 and count2 or "")
-        button.name:SetText(name or (itemID and ("item " .. itemID)) or "")
-        if itemID and (name == nil or name == "" or texture == nil) then QL.WaitForItem(itemID) end
+        button.entry, button.questID = entry, questID
+        button.icon:SetTexture(entry.icon)
+        button.count:SetText(entry.count or "")
+        button.count:SetTextColor(unpack(entry.countColor or WHITE))
+        button.name:SetText(entry.name or "")
         -- 1.x showed reward names in white regardless of quality.
-        button.name:SetTextColor(1, 1, 1)
+        button.name:SetTextColor(unpack(entry.nameColor or WHITE))
         button:ClearAllPoints()
         -- Offsets are in the button's scaled units.
         if i % 2 == 1 then
@@ -163,16 +144,13 @@ local function RewardGrid(child, questID, last, kind, count, header, coins)
     return last
 end
 
--- Rewards after `last` on the text's child, or from the top of the window's own rewards child: choices, fixed items
--- with money, then experience.
+-- Rewards after `last` on the text's child, or from the top of the window's own rewards child: every section the game
+-- lists for the quest (choices, spells, a title, the fixed rewards with money), then experience.
 local function LayoutRewards(last, questID)
     local apart = frame.rewardChild
     local child = apart or frame.detailChild
-    local numChoices = GetNumQuestLogChoices(questID, true) or 0
-    local numRewards = GetNumQuestLogRewards(questID) or 0
-    local money = GetQuestLogRewardMoney(questID) or 0
-    local xp = GetQuestLogRewardXP and GetQuestLogRewardXP(questID) or 0
-    if numChoices + numRewards + money + xp <= 0 then
+    local sections, xp = QL.RewardSections(questID)
+    if #sections == 0 and xp <= 0 then
         if apart then Fit(apart, nil, frame.rewardBar, frame.rewardH or 1) end
         return last
     end
@@ -184,10 +162,7 @@ local function LayoutRewards(last, questID)
     end
     title:SetText(QUEST_REWARDS or "Rewards")
     local tail = title
-    tail = RewardGrid(child, questID, tail, "choice", numChoices, REWARD_CHOICES or "Choose one of the following rewards:")
-    tail = RewardGrid(child, questID, tail, "reward", numRewards,
-        numChoices > 0 and (REWARD_ITEMS or "You will also receive:") or (REWARD_ITEMS_ONLY or "You will receive:"),
-        money > 0 and Coins(money) or nil)
+    for _, section in ipairs(sections) do tail = RewardGrid(child, questID, tail, section) end
     if xp > 0 then
         local line = DetailString(child, Font(FONT_SMALL), TextW(), 0, -4, tail, "BOTTOMLEFT")
         line:SetText(string.format("%s: %s", REWARD_XP or "Experience", BreakUpLargeNumbers and BreakUpLargeNumbers(xp) or xp))

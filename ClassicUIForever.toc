@@ -129,6 +129,7 @@ Map\ZoneTerritory.lua
 UI\ClassicFonts.lua
 Quest\QuestLogData.lua
 Quest\QuestPaper.lua
+Quest\QuestLogRewards.lua
 Quest\QuestLogDetail.lua
 Windows\WindowChrome.lua
 Windows\Tabs.lua
