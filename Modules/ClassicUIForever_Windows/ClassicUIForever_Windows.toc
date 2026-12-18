@@ -14,6 +14,7 @@ QuestTracker.lua
 QuestWatch.lua
 QuestLogShare.lua
 QuestLogAll.lua
+QuestLogGuests.lua
 QuestLogWindow.lua
 QuestLogSearch.lua
 QuestLog.lua

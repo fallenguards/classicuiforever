@@ -336,6 +336,7 @@ function UpdateAll()
     frame.allTab:SetShown(not empty)
     UpdateList(entries)
     UpdateDetail()
+    QL.Guests(frame, selectedID)
 end
 
 ------------------------------------------------------------------- controls
@@ -627,6 +628,7 @@ local function LogHidden()
     -- The share pad lingers until its next tick; unaimed, a click there presses nothing.
     PointShare()
     if ns.RefreshMicroButtons then ns.RefreshMicroButtons() end
+    QL.GuestsGone()
 end
 
 -- The pad at the list's shown end scrolls it a row, the pointer staying on that row (UI/PadNav.lua).
@@ -698,7 +700,7 @@ local function Build()
     detail:SetPoint("TOPLEFT", listArea, "BOTTOMLEFT", 0, -DETAIL_GAP)
     detail:SetSize(LIST_W, DETAIL_H)
     detail:SetClipsChildren(true)
-    local child = ns.NewFrame("Frame", nil, detail)
+    local child = ns.NewFrame("Frame", QL.PageName(), detail)
     child:SetSize(LIST_W, DETAIL_H)
     detail:SetScrollChild(child)
     detail:EnableMouseWheel(true)
@@ -738,6 +740,13 @@ local function Build()
     if ns.MicroButtonFollows then ns.MicroButtonFollows(QuestLogMicroButton, function() return QL.active and frame:IsShown() end, frame) end
     frame.dual = ns.db.questLogDual == true
     Layout()
+end
+
+-- A quest picked from outside the list: its page now if the log is up, else at its next opening.
+function QL.Select(questID)
+    selectedID = questID
+    C_QuestLog.SetSelectedQuest(questID)
+    if frame and frame:IsShown() then UpdateAll() end
 end
 
 function ns.ShowQuestLog(questID)
