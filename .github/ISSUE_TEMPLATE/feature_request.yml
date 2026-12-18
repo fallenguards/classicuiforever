@@ -11,15 +11,13 @@ body:
   - type: dropdown
     id: addon
     attributes:
-      label: Which addon?
-      description: The full addon, or the standalone piece you have. The link in the addon's Support page picks it for you.
+      label: Which addon is installed?
+      description: Leave this on the full addon unless the addon in your AddOns list has Standalone in its name. This is not the part of the interface your request is about. The link in a standalone addon's Support page picks it for you.
       options:
         - "ClassicUI Forever (full addon)"
         - "ClassicUI Forever: Standalone Action Bars"
-        - "ClassicUI Forever: Standalone Bags"
         - "ClassicUI Forever: Standalone Cast Bars and Unit Frames"
         - "ClassicUI Forever: Standalone Nameplates"
-        - "ClassicUI Forever: Standalone Chat"
         - "ClassicUI Forever: Standalone Minimap"
         - "ClassicUI Forever: Standalone World Map"
         - "ClassicUI Forever: Standalone Windows and Menus"

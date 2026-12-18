@@ -226,12 +226,13 @@ for _, lang in ipairs({ "enUS", "deDE", "esES", "frFR", "itIT" }) do
     end
 end
 
--- Every released piece is a pick in the issue forms' Which addon?, and its Support page link picks it; the full addon's
--- link picks the first option.
+-- Every released piece (one with a CurseForge project) is a pick in the issue forms' installed-addon list, and its
+-- Support page link picks it; the full addon's link picks the first option. A piece nobody can have is no pick: a
+-- list of the interface's parts reads as "what is the report about".
 local function Released()
     local cmd = 'cd "%s" && %s -c "import sys; sys.path.insert(0, \'tools\'); import standalone; '
         .. '[print(p[\'title\'] + chr(9) + p[\'issues\']) for p in standalone.PACKAGES '
-        .. 'if p[\'folder\'].startswith(standalone.PREFIX)]"'
+        .. 'if p[\'project\']]"'
     for _, py in ipairs({ "python3", "python" }) do
         local pipe = io.popen(string.format(cmd, ROOT, py) .. " 2>&1")
         local text = pipe and pipe:read("a")
@@ -249,10 +250,16 @@ for _, form in ipairs({ ".github/ISSUE_TEMPLATE/bug_report.yml", ".github/ISSUE_
     Check(first == "ClassicUI Forever (full addon)", form .. ": the full addon first")
     local welcome = Read("Options/Welcome.lua"):match("issues/new/choose%?addon=([^\"]+)\"")
     Check(welcome and Decode(welcome) == first, "the full addon's link picks the first option")
+    local pieces = 0
     for title, url in released:gmatch("([^\t\n]+)\t([^\n]+)") do
+        pieces = pieces + 1
         Check(options:find('- "' .. title .. '"', 1, true) ~= nil, form .. " lists " .. title)
         Check(Decode(url:match("addon=(.+)$") or "") == title, title .. ": its link picks it")
     end
+    local listed = select(2, options:gsub('%- "[^"]+"', ""))
+    Check(listed == pieces + 1, form .. ": the full addon and the released pieces, no other pick (" .. listed .. " for "
+        .. pieces .. " pieces)")
+    Check(text:match("id: addon.-label: ([^\n]+)") == "Which addon is installed?", form .. ": the pick asks what is installed")
 end
 
 if failed > 0 then
