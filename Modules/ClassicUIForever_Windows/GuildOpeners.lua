@@ -215,7 +215,8 @@ local function BuildTab()
     BuildCommunitiesTab(host)
     tab = S.NewTab(host, "ClassicUIForeverGuildTab", 90, GUILD or "Guild")
     SelectOurTab(false)
-    PlaceTab()
+    -- Its click, the window's hooks and the guild events before the row is placed: the tab is made once, and an error
+    -- in the row's placement must not leave it without them.
     tab:SetScript("OnClick", function()
         PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB)
         ShowGuild()
@@ -228,6 +229,7 @@ local function BuildTab()
         ns.Sched.AfterPerFrame("guild.tabState", 1, KeepTabState)
         ns.Sched.AfterPerFrame("guild.tabState", 4, KeepTabState)
     end)
+    PlaceTab()
     KeepTabState()
 end
 

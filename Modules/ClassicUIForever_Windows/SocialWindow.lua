@@ -262,8 +262,19 @@ function S.PlaceTabs()
     for i = 2, #blizzard do
         if blizzard[i] ~= clientWho and blizzard[i] ~= clientQuick then order[#order + 1] = blizzard[i] end
     end
-    S.LayTabRow(FriendsFrame, order)
+    S.LayTabRowIfTaken(FriendsFrame, order)
     NewSocialUI()
+end
+
+-- The game refuses the row on a window that stands on the screen, where a drag or a window mover left it and a load
+-- brings it back: our first tab hangs on UIParent too, through its fight pads, and no anchor may join the two. The row
+-- is owed then and laid at the window's next opening. Any other error is the row's own and is thrown on.
+local FAMILY_REFUSAL = "anchor family connection"
+function S.LayTabRowIfTaken(host, order)
+    local ok, err = pcall(S.LayTabRow, host, order)
+    if ok then return true end
+    if type(err) == "string" and err:find(FAMILY_REFUSAL, 1, true) then return false end
+    error(err, 0)
 end
 
 -- The row of tabs under host's foot, fitted to its width (the social window's, and the Communities window's in its

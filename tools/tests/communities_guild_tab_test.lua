@@ -99,6 +99,9 @@ S.LayTabRow = function(_, order)
     end
     laidRows[#laidRows + 1] = table.concat(names, " ")
 end
+-- The real guard round a lay (a row the game refuses is owed, not an error).
+assert(load("local S = ...\n" .. Cut("/Modules/ClassicUIForever_Windows/SocialWindow.lua", "local FAMILY_REFUSAL", "    error(err, 0)\nend"),
+    "@Modules/ClassicUIForever_Windows/SocialWindow.lua"))(S)
 ns.SetTabLift = function() end
 ns.FitBottomTab = function(tab) tab.fitted = (tab.fitted or 0) + 1 end
 ns.SetShownIf = function(frame, shown)
@@ -181,6 +184,28 @@ S.PadPressed = nil
 Check(pcall(attached), "a social window without the gate (its file not loaded): nothing breaks")
 S.PadPressed = keptGate
 inFight = false
+
+---------------------------------------------------------------- a lay the game refuses is owed
+
+-- The window on the screen (a drag's place): the game refuses the row. No error, and the next pass lays it.
+do
+    local realLay, refuse = S.LayTabRow, true
+    S.LayTabRow = function(...)
+        if refuse then error("CommunitiesTabs.lua:1: Action[SetPoint] failed because[SetPoint would result in anchor family connection]", 0) end
+        return realLay(...)
+    end
+    -- A wider window: the row has to be laid again.
+    host.width = host.width + 2
+    local before = #laidRows
+    Check(pcall(attached) and #laidRows == before, "a refused lay of this row raises no error")
+    refuse = false
+    attached()
+    Check(#laidRows == before + 1, "and the row is laid at its next pass, though nothing else changed")
+    attached()
+    Check(#laidRows == before + 1, "once laid it is not laid again")
+    S.LayTabRow = realLay
+    host.width = host.width - 2
+end
 
 if failed > 0 then
     print(failed .. " check(s) failed")

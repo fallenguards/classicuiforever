@@ -131,9 +131,9 @@ local function Sync()
             end
         end
     end
+    -- A lay the game refused is owed: asked again at the row's next pass.
     if up and sig ~= laid then
-        laid = sig
-        S.LayTabRow(host, order)
+        laid = S.LayTabRowIfTaken(host, order) and sig or nil
     end
     -- In a fight the social window's pads serve this row (S.FightTwin). Their covers were decided once, as this window
     -- showed and before its row stood under them, and one left up kept the Raid tab dead: asked again as the row is kept.
