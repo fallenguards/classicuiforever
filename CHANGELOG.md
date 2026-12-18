@@ -2,6 +2,12 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.76.1] - 2026-12-18
+
+### Fixed
+- With RestedXP on, its logo shows on the classic quest log's page for the quests your guide uses. It was missing there.
+- With "Show Wowhead links" on in Leatrix Plus, the picked quest's Wowhead link shows in the classic quest log's title bar. Point at it and press Ctrl+C to copy the whole link. It showed only on the world map.
+
 ## [0.76.0] - 2026-12-17
 
 ### Added

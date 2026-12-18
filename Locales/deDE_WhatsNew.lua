@@ -3,6 +3,8 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN117_1_TITLE"] = "RestedXP und Leatrix Plus im Questlog"
+L["WN117_1_TEXT"] = "Mit RestedXP zeigt das klassische Questlog dessen Logo bei den Quests, die dein Guide verwendet. Ist in Leatrix Plus \"Show Wowhead links\" an, steht der Wowhead-Link der gewählten Quest in der Titelleiste des Questlogs. Zeige darauf und drücke Strg+C, um ihn zu kopieren."
 L["WN116_1_TITLE"] = "Taschen verschieben und in der Größe ändern"
 L["WN116_1_TEXT"] = "Das Taschenfenster lässt sich wie unsere anderen Fenster verschieben und in der Größe ändern. Zeige auf seine Titelleiste und klicke auf das Schloss neben der Schließen-Schaltfläche, dann ziehe das Fenster an seinem Titel oder ziehe am Griff in seiner Ecke, um seine Größe zu ändern. Jedes Taschenfenster übernimmt diese Größe, und die anderen stapeln sich an dem, das du platziert hast. Die Zurücksetzen-Schaltfläche neben dem Schloss bringt sie zurück."
 L["WN116_2_TITLE"] = "Korrekturen"

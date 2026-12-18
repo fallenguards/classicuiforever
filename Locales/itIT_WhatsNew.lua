@@ -3,6 +3,8 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN117_1_TITLE"] = "RestedXP e Leatrix Plus nel registro delle missioni"
+L["WN117_1_TEXT"] = "Con RestedXP attivo, il registro delle missioni classico mostra il suo logo sulle missioni usate dalla tua guida. Con \"Show Wowhead links\" attivo in Leatrix Plus, il link Wowhead della missione scelta compare nella barra del titolo del registro delle missioni. Puntalo e premi Ctrl+C per copiarlo."
 L["WN116_1_TITLE"] = "Sposta e ridimensiona le borse"
 L["WN116_1_TEXT"] = "La finestra delle borse si può spostare e ridimensionare come le nostre altre finestre. Punta sulla sua barra del titolo e fai clic sul lucchetto accanto al pulsante di chiusura, poi trascina la finestra dal titolo, oppure trascina la maniglia nel suo angolo per ridimensionarla. Ogni finestra delle borse prende quella dimensione, e le altre si impilano a partire da quella che hai posizionato. Il pulsante di ripristino accanto al lucchetto le riporta al loro posto."
 L["WN116_2_TITLE"] = "Correzioni"

@@ -3,6 +3,8 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN117_1_TITLE"] = "RestedXP y Leatrix Plus en el registro de misiones"
+L["WN117_1_TEXT"] = "Con RestedXP activo, el registro de misiones clásico muestra su logotipo en las misiones que usa tu guía. Con \"Show Wowhead links\" activado en Leatrix Plus, el enlace de Wowhead de la misión elegida aparece en la barra de título del registro de misiones. Señálalo y pulsa Ctrl+C para copiarlo."
 L["WN116_1_TITLE"] = "Mueve y cambia el tamaño de tus bolsas"
 L["WN116_1_TEXT"] = "La ventana de las bolsas se puede mover y cambiar de tamaño como nuestras otras ventanas. Apunta a su barra de título y haz clic en el candado junto al botón de cerrar; luego arrastra la ventana por su título, o arrastra el asa de su esquina para cambiar su tamaño. Todas las ventanas de bolsas toman ese tamaño, y las demás se apilan a partir de la que colocaste. El botón de restablecer junto al candado las devuelve a su sitio."
 L["WN116_2_TITLE"] = "Correcciones"

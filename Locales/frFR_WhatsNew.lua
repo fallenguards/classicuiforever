@@ -3,6 +3,8 @@ if ns.LOCALE ~= "frFR" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/frFR.lua.
+L["WN117_1_TITLE"] = "RestedXP et Leatrix Plus dans le journal de quêtes"
+L["WN117_1_TEXT"] = "Avec RestedXP activé, le journal de quêtes classique affiche son logo sur les quêtes que votre guide utilise. Avec \"Show Wowhead links\" activé dans Leatrix Plus, le lien Wowhead de la quête choisie s'affiche dans la barre de titre du journal de quêtes. Pointez dessus et appuyez sur Ctrl+C pour le copier."
 L["WN116_1_TITLE"] = "Déplacez et redimensionnez vos sacs"
 L["WN116_1_TEXT"] = "La fenêtre des sacs peut être déplacée et redimensionnée comme nos autres fenêtres. Pointez sa barre de titre et cliquez sur le cadenas à côté du bouton de fermeture, puis faites glisser la fenêtre par son titre, ou faites glisser la poignée de son coin pour la redimensionner. Chaque fenêtre de sac prend cette taille, et les autres s'empilent à partir de celle que vous avez placée. Le bouton de réinitialisation à côté du cadenas les renvoie à leur place."
 L["WN116_2_TITLE"] = "Corrections"

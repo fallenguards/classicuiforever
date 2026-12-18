@@ -2,6 +2,8 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN117_1_TITLE"] = "RestedXP and Leatrix Plus on the quest log"
+L["WN117_1_TEXT"] = "With RestedXP on, its logo shows on the classic quest log for the quests your guide uses. With \"Show Wowhead links\" on in Leatrix Plus, the picked quest's Wowhead link shows in the quest log's title bar. Point at it and press Ctrl+C to copy it."
 L["WN116_1_TITLE"] = "Move and size your bags"
 L["WN116_1_TEXT"] = "The bag window can be moved and sized like our other windows. Point at its title bar and click the lock beside the close button, then drag the window by its title, or drag the grip in its corner to size it. Every bag window takes that size, and the others stack from the one you placed. The reset button beside the lock sends them back."
 L["WN116_2_TITLE"] = "Fixes"
