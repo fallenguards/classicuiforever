@@ -6,7 +6,7 @@ All notable changes to ClassicUI Forever are documented here.
 
 ### Fixed
 - The game's own quest tracker can no longer come back on top of the Classic Era watch, as it could after a loading screen. The same holds with the game's tracker hidden for another tracker addon.
-- The social window's Guild tab can no longer be left doing nothing for a whole session. For some players an error while the window's tabs were placed at login stopped the Guild tab from being set up; that error is gone as well.
+- The social window's Guild tab can no longer be left doing nothing for a whole session. For some players an error while the game loaded the window's tabs stopped the Guild tab from being set up; that error is gone as well.
 
 ## [0.76.1] - 2026-12-18
 
