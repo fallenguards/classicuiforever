@@ -319,13 +319,24 @@ local function Wanted()
     return ns.db and (ns.db.hideObjectiveTracker == true or ns.db.questWatch == true) or false
 end
 
-local function HideTracker()
+local HideTracker
+
+-- The game takes its tracker back: Edit Mode hands every system its parent again each time it updates its layouts (a
+-- load between continents, a spec change, a layout picked), and the tracker stood over ours. Parked again a frame on,
+-- outside the game's own pass, and out of a fight.
+local function TakenBack(_, parent)
+    if parent == hideHolder or not Wanted() then return end
+    ns.Sched.NextFrame("tracker.takenBack", function() ns.WhenCalm("tracker.hidden", HideTracker) end)
+end
+
+function HideTracker()
     local tracker = ObjectiveTrackerFrame
     if not tracker or not Wanted() then return end
     if not hideHolder then
         hideHolder = CreateFrame("Frame")
         hideHolder:Hide()
     end
+    ns.HookMethod(tracker, "SetParent", TakenBack)
     if tracker:GetParent() == hideHolder then return end
     trackerParent = tracker:GetParent()
     if Run(HIDE) then tracker:SetParent(hideHolder) end
