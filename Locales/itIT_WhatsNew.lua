@@ -3,6 +3,8 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN118_1_TITLE"] = "Correzioni"
+L["WN118_1_TEXT"] = "Con il tracciamento di Classic Era (da attivare nelle opzioni, /fcui, come tracciamento degli obiettivi nella pagina Missioni), quello del gioco non può più ricomparirgli sopra dopo una schermata di caricamento. La scheda Gilda della finestra sociale non può più restare senza effetto per un'intera sessione. Ad alcuni giocatori un errore all'accesso impediva di configurare la scheda."
 L["WN117_1_TITLE"] = "RestedXP e Leatrix Plus nel registro delle missioni"
 L["WN117_1_TEXT"] = "Con RestedXP attivo, il registro delle missioni classico mostra il suo logo sulle missioni usate dalla tua guida. Con \"Show Wowhead links\" attivo in Leatrix Plus, il link Wowhead della missione scelta compare nella barra del titolo del registro delle missioni. Puntalo e premi Ctrl+C per copiarlo."
 L["WN116_1_TITLE"] = "Sposta e ridimensiona le borse"

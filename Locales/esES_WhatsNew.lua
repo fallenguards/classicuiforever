@@ -3,6 +3,8 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN118_1_TITLE"] = "Correcciones"
+L["WN118_1_TEXT"] = "Con el seguimiento de Classic Era (actívalo en las opciones, /fcui, como seguimiento de objetivos en la página Misiones), el seguimiento del juego ya no puede volver a aparecer encima tras una pantalla de carga. La pestaña Hermandad de la ventana social ya no puede quedarse sin hacer nada durante toda una sesión. A algunos jugadores, un error al iniciar sesión impedía que la pestaña se configurara."
 L["WN117_1_TITLE"] = "RestedXP y Leatrix Plus en el registro de misiones"
 L["WN117_1_TEXT"] = "Con RestedXP activo, el registro de misiones clásico muestra su logotipo en las misiones que usa tu guía. Con \"Show Wowhead links\" activado en Leatrix Plus, el enlace de Wowhead de la misión elegida aparece en la barra de título del registro de misiones. Señálalo y pulsa Ctrl+C para copiarlo."
 L["WN116_1_TITLE"] = "Mueve y cambia el tamaño de tus bolsas"

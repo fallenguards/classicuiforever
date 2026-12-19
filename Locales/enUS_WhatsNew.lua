@@ -2,6 +2,8 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN118_1_TITLE"] = "Fixes"
+L["WN118_1_TEXT"] = "If you use the Classic Era watch (turn it on in the options, /fcui, as the objective tracker on the Quests page), the game's own quest tracker can no longer come back on top of it after a loading screen. The social window's Guild tab can no longer be left doing nothing for a whole session. For some players an error at login stopped the tab from being set up."
 L["WN117_1_TITLE"] = "RestedXP and Leatrix Plus on the quest log"
 L["WN117_1_TEXT"] = "With RestedXP on, its logo shows on the classic quest log for the quests your guide uses. With \"Show Wowhead links\" on in Leatrix Plus, the picked quest's Wowhead link shows in the quest log's title bar. Point at it and press Ctrl+C to copy it."
 L["WN116_1_TITLE"] = "Move and size your bags"
