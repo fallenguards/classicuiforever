@@ -231,6 +231,18 @@ events.BANKFRAME_CLOSED(nil, "BANKFRAME_CLOSED")
 Check(not win.shown and not third.shown, "the bank shut shuts every bank bag")
 Check(hooks.UpdateContainerFrameAnchors ~= nil, "the game's bags laid again lays ours again")
 
+-- Open All Bags at the bank: every bought bag opened in slot order, one already open left open.
+sizes[FIRST_TAB + 2] = 14
+ns.ToggleBankBag(3)
+ns.OpenBankBags()
+local opens = ns.bags.BankBagOrder()
+Check(ns.BankBagShown(2) and ns.BankBagShown(3), "Open All Bags opens every bought bank bag")
+Check(#opens == 2 and opens[1].bag == FIRST_TAB + 2 and opens[2].bag == FIRST_TAB + 1,
+    "one already open stays open, the rest join the stack after it")
+ns.OpenBankBags()
+Check(ns.BankBagShown(2) and ns.BankBagShown(3) and #opens == 2, "a second open all shuts none")
+ns.CloseBankBags()
+
 ------------------------------------------------------------------ the bank's grid and bag slots (Bank.lua)
 
 local bank = Read("Modules/ClassicUIForever_Windows/Bank.lua")
@@ -320,6 +332,53 @@ for _, b in ipairs(lit) do b.HighlightTexture = b:CreateTexture() end
 frame.itemButtonBagPool = Pool(lit)
 Relight(frame)
 Check(lit[1].HighlightTexture.shown == true and lit[2].HighlightTexture.shown == false, "an open bank bag lights its slot, as Era's")
+
+-- Open All Bags (ToggleAllBags, any key bound to it) at the bank: the bank bags follow the game's bags.
+local calls = {}
+local aenv = setmetatable({ ns = {
+    ModuleSetting = function(key) return db[key] end,
+    ToggleBankBag = function() end,
+    OpenBankBags = function() calls[#calls + 1] = "open" end,
+    CloseBankBags = function() calls[#calls + 1] = "close" end,
+}, NUM_CONTAINER_FRAMES = 3, ContainerFrame_AllowedToOpenBags = function() return true end }, { __index = _G })
+local AfterAllBags = assert(load(Cut("local function EraOn", "-- Faded and deaf")
+    .. Cut("local function GameBagShown", "function ns.SkinBank") .. "\nreturn AfterAllBags", "allbags", "t", aenv))()
+local bankFrame = NewFrame("Frame")
+local bankType = Enum.BankType.Character
+function bankFrame:GetActiveBankType() return bankType end
+aenv.BankFrame, aenv._G = bankFrame, aenv
+for i = 1, 3 do aenv["ContainerFrame" .. i] = NewFrame("Frame") aenv["ContainerFrame" .. i].shown = false end
+local function Press(gameOpen)
+    for i = 1, 3 do aenv["ContainerFrame" .. i].shown = gameOpen and i <= 2 end
+    calls = {}
+    AfterAllBags()
+    return calls[1]
+end
+Check(Press(true) == "open", "the game's bags opened by it: every bank bag opens with them")
+Check(Press(false) == "close", "the game's bags shut by it: the bank bags shut too")
+aenv.ContainerFrameCombinedBags = NewFrame("Frame")
+Check(Press(false) == "open", "the one bag counts as the game's bags open")
+aenv.ContainerFrameCombinedBags = nil
+bankType = Enum.BankType.Account
+Check(Press(true) == nil, "the account bank showing: the bank bags left alone")
+bankType = Enum.BankType.Character
+db.bankBags = false
+Check(Press(true) == nil, "bank bags as bags off: nothing")
+db.bankBags = true
+bankFrame.shown = false
+Check(Press(true) == nil, "away from the bank: nothing")
+bankFrame.shown = true
+aenv.ContainerFrame_AllowedToOpenBags = function() return false end
+Check(Press(false) == nil, "the game refused to toggle its bags: nothing")
+Check(bank:find('if ns.OnForever() then ns.HookGlobal("ToggleAllBags", AfterAllBags) end', 1, true) ~= nil,
+    "hooked on the client's ToggleAllBags, on Forever only (retail's bank tabs are no bags)")
+local bagsCode = Read("Modules/ClassicUIForever_Bags/BankBags.lua")
+local opener = false
+for _, name in ipairs({ "OpenBag(", "OpenBackpack(", "OpenAllBags(", "ToggleBag(", "ToggleBackpack(", "ContainerFrame_GenerateFrame(" }) do
+    if bank:find(name, 1, true) or bagsCode:find(name, 1, true) then opener = name end
+end
+Check(not opener, "the game's bags never opened from the bank's code (an addon's open taints every later one): "
+    .. tostring(opener))
 
 ------------------------------------------------------------------ the upgrade
 

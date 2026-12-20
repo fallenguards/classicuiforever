@@ -464,6 +464,23 @@ local function AfterBagButtons(frame)
     PlaceBagSlots(frame)
 end
 
+-- Open All Bags at the bank (ToggleAllBags, any key bound to it): the bank bags open and shut with the game's, as
+-- Era's. The game's bags are only read here: an addon's open of one taints every later open.
+local function GameBagShown()
+    if ContainerFrameCombinedBags and ContainerFrameCombinedBags:IsShown() then return true end
+    for i = 1, NUM_CONTAINER_FRAMES or 0 do
+        local bag = _G["ContainerFrame" .. i]
+        if bag and bag:IsShown() then return true end
+    end
+    return false
+end
+local function AfterAllBags()
+    local frame = _G.BankFrame
+    if not (frame and frame:IsShown() and EraBags(frame) and ns.OpenBankBags) then return end
+    if ContainerFrame_AllowedToOpenBags and not ContainerFrame_AllowedToOpenBags() then return end
+    if GameBagShown() then ns.OpenBankBags() else ns.CloseBankBags() end
+end
+
 function ns.SkinBank(frame)
     frame.fcui = frame.fcui or {}
     DressWindow(frame)
@@ -475,6 +492,7 @@ function ns.SkinBank(frame)
         ns.HookMethod(panel, "RefreshBankPanel", SkinSlots)
     end
     ns.HookMethod(frame, "RefreshBagButtons", AfterBagButtons)
+    if ns.OnForever() then ns.HookGlobal("ToggleAllBags", AfterAllBags) end
     if ns.OnForever() and frame.RefreshPageTabs then ns.HookMethod(frame, "RefreshPageTabs", AfterPageTabs) end
     frame:HookScript("OnShow", DressWindow)
 end

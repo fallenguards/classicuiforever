@@ -212,19 +212,32 @@ local function Window(slotIndex)
     return windows[bag] or Build(bag, slotIndex)
 end
 
--- The bank bag in that slot (2 on: the bank's own slots are the first), opened or shut; a fight opens it once over if
--- its slots are still to make.
-function ns.ToggleBankBag(slotIndex)
+-- The bank bag in that slot (2 on: the bank's own slots are the first); a fight opens it once over if its slots are
+-- still to make.
+local function Open(slotIndex)
     local bag = BagOf(slotIndex)
-    local win = windows[bag]
-    if win and win:IsShown() then return win:Hide() end
     if (GetNumSlots(bag) or 0) == 0 then return end
-    win = win or Build(bag, slotIndex)
+    local win = windows[bag] or Build(bag, slotIndex)
+    if win:IsShown() then return end
     if not MakeSlots(win) then
-        return ns.WhenCalm("bankBags.open." .. bag, function() ns.ToggleBankBag(slotIndex) end)
+        return ns.WhenCalm("bankBags.open." .. bag, function() Open(slotIndex) end)
     end
     Lay(win)
     win:Show()
+end
+
+function ns.ToggleBankBag(slotIndex)
+    local win = windows[BagOf(slotIndex)]
+    if win and win:IsShown() then return win:Hide() end
+    Open(slotIndex)
+end
+
+-- Every bought bank bag, in slot order (Open All Bags at the bank, Bank.lua).
+function ns.OpenBankBags()
+    if not (C_Bank and C_Bank.FetchPurchasedBankTabData) then return end
+    for _, tab in ipairs(C_Bank.FetchPurchasedBankTabData(Enum.BankType.Character) or ns.EMPTY) do
+        if tab.ID and tab.ID ~= FIRST_TAB then Open(tab.ID - FIRST_TAB + 1) end
+    end
 end
 
 function ns.BankBagShown(slotIndex)
