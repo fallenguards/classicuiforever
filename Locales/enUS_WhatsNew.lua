@@ -2,6 +2,8 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN119_1_TITLE"] = "Bank bags"
+L["WN119_1_TEXT"] = "At the bank, Open All Bags (Shift+B unless you changed its key) opens every bank bag along with your own bags and closes them together."
 L["WN118_1_TITLE"] = "Fixes"
 L["WN118_1_TEXT"] = "If you use the Classic Era watch (turn it on in the options, /fcui, as the objective tracker on the Quests page), the game's own quest tracker can no longer come back on top of it after a loading screen. The social window's Guild tab can no longer be left doing nothing for a whole session. For some players an error at login stopped the tab from being set up."
 L["WN117_1_TITLE"] = "RestedXP and Leatrix Plus on the quest log"

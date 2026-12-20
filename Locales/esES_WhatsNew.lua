@@ -3,6 +3,8 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN119_1_TITLE"] = "Bolsas del banco"
+L["WN119_1_TEXT"] = "En el banco, Abrir todas las bolsas (Mayús+B, salvo que hayas cambiado la tecla) abre cada bolsa del banco junto con tus propias bolsas y las cierra a la vez."
 L["WN118_1_TITLE"] = "Correcciones"
 L["WN118_1_TEXT"] = "Con el seguimiento de Classic Era (actívalo en las opciones, /fcui, como seguimiento de objetivos en la página Misiones), el seguimiento del juego ya no puede volver a aparecer encima tras una pantalla de carga. La pestaña Hermandad de la ventana social ya no puede quedarse sin hacer nada durante toda una sesión. A algunos jugadores, un error al iniciar sesión impedía que la pestaña se configurara."
 L["WN117_1_TITLE"] = "RestedXP y Leatrix Plus en el registro de misiones"

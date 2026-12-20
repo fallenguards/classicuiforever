@@ -3,6 +3,8 @@ if ns.LOCALE ~= "frFR" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/frFR.lua.
+L["WN119_1_TITLE"] = "Sacs de banque"
+L["WN119_1_TEXT"] = "À la banque, Ouvrir tous les sacs (Maj+B, sauf si vous avez changé la touche) ouvre chaque sac de banque avec vos propres sacs et les ferme ensemble."
 L["WN118_1_TITLE"] = "Corrections"
 L["WN118_1_TEXT"] = "Avec le suivi de Classic Era (à activer dans les options, /fcui, comme suivi des objectifs sur la page Quêtes), le suivi du jeu ne peut plus réapparaître par-dessus après un écran de chargement. L'onglet Guilde de la fenêtre sociale ne peut plus rester sans effet pendant toute une session. Chez certains joueurs, une erreur à la connexion empêchait l'onglet d'être mis en place."
 L["WN117_1_TITLE"] = "RestedXP et Leatrix Plus dans le journal de quêtes"

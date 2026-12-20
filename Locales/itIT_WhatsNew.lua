@@ -3,6 +3,8 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN119_1_TITLE"] = "Borse della banca"
+L["WN119_1_TEXT"] = "In banca, Apri tutte le borse (Maiusc+B, se non hai cambiato il tasto) apre ogni borsa della banca insieme alle tue borse e le chiude insieme."
 L["WN118_1_TITLE"] = "Correzioni"
 L["WN118_1_TEXT"] = "Con il tracciamento di Classic Era (da attivare nelle opzioni, /fcui, come tracciamento degli obiettivi nella pagina Missioni), quello del gioco non può più ricomparirgli sopra dopo una schermata di caricamento. La scheda Gilda della finestra sociale non può più restare senza effetto per un'intera sessione. Ad alcuni giocatori un errore all'accesso impediva di configurare la scheda."
 L["WN117_1_TITLE"] = "RestedXP e Leatrix Plus nel registro delle missioni"

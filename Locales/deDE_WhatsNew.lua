@@ -3,6 +3,8 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN119_1_TITLE"] = "Banktaschen"
+L["WN119_1_TEXT"] = "An der Bank öffnet \"Alle Taschen öffnen\" (Umschalt+B, sofern du die Taste nicht geändert hast) jede Banktasche zusammen mit deinen eigenen Taschen und schließt sie gemeinsam."
 L["WN118_1_TITLE"] = "Korrekturen"
 L["WN118_1_TEXT"] = "Mit der Verfolgung aus Classic Era (einschalten in den Optionen, /fcui, als Zielverfolgung auf der Seite Quests) kann die Zielverfolgung des Spiels nach einem Ladebildschirm nicht mehr darüber wieder auftauchen. Der Gildenreiter des Kontaktefensters kann nicht mehr eine ganze Sitzung lang ohne Funktion bleiben. Bei manchen Spielern verhinderte ein Fehler beim Einloggen, dass der Reiter eingerichtet wurde."
 L["WN117_1_TITLE"] = "RestedXP und Leatrix Plus im Questlog"

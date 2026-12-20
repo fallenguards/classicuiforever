@@ -2,6 +2,11 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.76.3] - 2026-12-20
+
+### Fixed
+- At the bank, with bank bags opening as bags, Open All Bags (Shift+B unless you changed its key) opens every bank bag along with your own bags and closes them together.
+
 ## [0.76.2] - 2026-12-19
 
 ### Fixed
