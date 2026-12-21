@@ -2,6 +2,10 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN120_1_TITLE"] = "Battleground ready box"
+L["WN120_1_TEXT"] = "Now Classic Era's popup, with its one line, Enter Battle and Hide."
+L["WN120_2_TITLE"] = "Micro menu"
+L["WN120_2_TEXT"] = "The Group Finder button's background matches the other buttons. A micro menu moved off the bar, and its settings box, stay in place while you drag Size in Edit Mode."
 L["WN119_1_TITLE"] = "Bank bags"
 L["WN119_1_TEXT"] = "At the bank, Open All Bags (Shift+B unless you changed its key) opens every bank bag along with your own bags and closes them together."
 L["WN118_1_TITLE"] = "Fixes"

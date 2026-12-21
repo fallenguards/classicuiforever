@@ -3,6 +3,10 @@ if ns.LOCALE ~= "frFR" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/frFR.lua.
+L["WN120_1_TITLE"] = "Champ de bataille prêt"
+L["WN120_1_TEXT"] = "C'est maintenant la fenêtre de Classic Era, avec sa seule ligne et les boutons pour entrer et masquer."
+L["WN120_2_TITLE"] = "Micromenu"
+L["WN120_2_TEXT"] = "Le fond du bouton de recherche de groupe est assorti aux autres boutons. Un micromenu déplacé hors de la barre, et sa fenêtre de réglages, restent en place pendant que vous faites glisser la taille en mode Édition."
 L["WN119_1_TITLE"] = "Sacs de banque"
 L["WN119_1_TEXT"] = "À la banque, Ouvrir tous les sacs (Maj+B, sauf si vous avez changé la touche) ouvre chaque sac de banque avec vos propres sacs et les ferme ensemble."
 L["WN118_1_TITLE"] = "Corrections"

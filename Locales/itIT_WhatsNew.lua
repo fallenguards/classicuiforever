@@ -3,6 +3,10 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN120_1_TITLE"] = "Campo di battaglia pronto"
+L["WN120_1_TEXT"] = "Ora è la finestra di Classic Era, con la sua unica riga e i pulsanti per entrare e nascondere."
+L["WN120_2_TITLE"] = "Micromenu"
+L["WN120_2_TEXT"] = "Lo sfondo del pulsante della ricerca gruppi è uguale a quello degli altri pulsanti. Un micromenu spostato fuori dalla barra, e la sua finestra delle impostazioni, restano al loro posto mentre trascini la dimensione in modalità Modifica."
 L["WN119_1_TITLE"] = "Borse della banca"
 L["WN119_1_TEXT"] = "In banca, Apri tutte le borse (Maiusc+B, se non hai cambiato il tasto) apre ogni borsa della banca insieme alle tue borse e le chiude insieme."
 L["WN118_1_TITLE"] = "Correzioni"

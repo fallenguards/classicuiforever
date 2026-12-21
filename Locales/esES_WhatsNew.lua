@@ -3,6 +3,10 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN120_1_TITLE"] = "Aviso de campo de batalla"
+L["WN120_1_TEXT"] = "Ahora es la ventana de Classic Era, con su única línea y los botones para entrar y ocultar."
+L["WN120_2_TITLE"] = "Micromenú"
+L["WN120_2_TEXT"] = "El fondo del botón del buscador de grupos coincide con el de los demás botones. Un micromenú movido fuera de la barra, y su ventana de ajustes, se quedan en su sitio mientras arrastras el tamaño en el modo Edición."
 L["WN119_1_TITLE"] = "Bolsas del banco"
 L["WN119_1_TEXT"] = "En el banco, Abrir todas las bolsas (Mayús+B, salvo que hayas cambiado la tecla) abre cada bolsa del banco junto con tus propias bolsas y las cierra a la vez."
 L["WN118_1_TITLE"] = "Correcciones"

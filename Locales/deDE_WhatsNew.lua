@@ -3,6 +3,10 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN120_1_TITLE"] = "Schlachtfeld bereit"
+L["WN120_1_TEXT"] = "Jetzt das Fenster aus Classic Era, mit seiner einen Zeile und den Schaltflächen zum Betreten und Ausblenden."
+L["WN120_2_TITLE"] = "Mikromenü"
+L["WN120_2_TEXT"] = "Der Hintergrund der Schaltfläche der Gruppensuche passt zu den anderen Schaltflächen. Ein von der Leiste gelöstes Mikromenü und sein Einstellungsfenster bleiben an ihrem Platz, während du im Bearbeitungsmodus die Größe ziehst."
 L["WN119_1_TITLE"] = "Banktaschen"
 L["WN119_1_TEXT"] = "An der Bank öffnet \"Alle Taschen öffnen\" (Umschalt+B, sofern du die Taste nicht geändert hast) jede Banktasche zusammen mit deinen eigenen Taschen und schließt sie gemeinsam."
 L["WN118_1_TITLE"] = "Korrekturen"

@@ -2,6 +2,15 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.76.4] - 2026-12-21
+
+### Changed
+- The battleground ready box is Classic Era's popup now, with its one line naming the battleground and the Enter Battle and Hide buttons. To leave the queue instead, use the queue's eye.
+
+### Fixed
+- The Group Finder micro button's background matches the other micro buttons. It was darker than the rest.
+- In Edit Mode, dragging the micro menu's Size slider no longer makes a menu you moved off the bar jump around. The menu and its settings box stay in place while the size changes.
+
 ## [0.76.3] - 2026-12-20
 
 ### Fixed
