@@ -21,6 +21,7 @@ BandBags.lua
 BandBagsShow.lua
 BandLatency.lua
 BandSection.lua
+BandMicroDialog.lua
 BandMicro.lua
 BandMicroGame.lua
 GameMicro.lua
