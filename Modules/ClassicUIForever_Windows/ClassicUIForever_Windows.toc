@@ -21,6 +21,7 @@ QuestLog.lua
 Tooltips.lua
 FriendsWindow.lua
 ClientDialogs.lua
+BattlegroundReady.lua
 ClientMenus.lua
 LootRows.lua
 Loot.lua

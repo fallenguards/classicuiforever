@@ -351,3 +351,4 @@ L["UI_WINDOW_HELD_MOVER"] = "Ein anderes Addon verschiebt dieses Fenster, daher 
 L["UI_WINDOW_HELD_LEFT"] = "Durch Spielfenster anderen Addons überlassen an andere Addons abgegeben. Schalte das aus, um es hier zu platzieren."
 -- The gryphons' edit mode box (UI/WindowList.lua), while the game's own setting hides them.
 L["UI_GRYPHON_BARE"] = "Verborgen durch Leistengrafik ausblenden der Aktionsleiste 1"
+L["WIN_BATTLEGROUND_READY"] = "Ihr könnt %s jetzt betreten. Wählt eine Aktion:"

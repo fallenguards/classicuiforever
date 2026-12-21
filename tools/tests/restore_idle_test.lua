@@ -26,7 +26,7 @@ local GROUPS = {
     { "Modules/ClassicUIForever_Windows/SocialWindow.lua", "Modules/ClassicUIForever_Windows/SocialOpener.lua", "Modules/ClassicUIForever_Windows/GuildData.lua", "Modules/ClassicUIForever_Windows/GuildRoster.lua", "Modules/ClassicUIForever_Windows/GuildNoteBridge.lua",
         "Modules/ClassicUIForever_Windows/GuildOpeners.lua", "Modules/ClassicUIForever_Windows/WhoFilters.lua", "Modules/ClassicUIForever_Windows/WhoList.lua", "Modules/ClassicUIForever_Windows/FinderTabs.lua",
         "Modules/ClassicUIForever_Windows/GroupFinder.lua" },
-    { "Modules/ClassicUIForever_Windows/SpellBook.lua" }, { "UI/ClassicFonts.lua" }, { "Modules/ClassicUIForever_Windows/ClientDialogs.lua" }, { "Modules/ClassicUIForever_Windows/ClientMenus.lua" },
+    { "Modules/ClassicUIForever_Windows/SpellBook.lua" }, { "UI/ClassicFonts.lua" }, { "Modules/ClassicUIForever_Windows/ClientDialogs.lua" }, { "Modules/ClassicUIForever_Windows/BattlegroundReady.lua" }, { "Modules/ClassicUIForever_Windows/ClientMenus.lua" },
     { "UI/Dialogs.lua" }, { "UI/EditModeLook.lua" }, { "Modules/ClassicUIForever_Windows/Tooltips.lua" },
     { "Modules/ClassicUIForever_UnitFrames/UnitFrameCore.lua", "Modules/ClassicUIForever_UnitFrames/HoverNumbers.lua", "Modules/ClassicUIForever_UnitFrames/PlayerFrame.lua", "Modules/ClassicUIForever_UnitFrames/TargetFrame.lua",
         "Modules/ClassicUIForever_UnitFrames/ThreatNumber.lua", "Modules/ClassicUIForever_UnitFrames/DruidMana.lua", "Modules/ClassicUIForever_UnitFrames/PartyPetFrames.lua", "Modules/ClassicUIForever_UnitFrames/RaidManager.lua",
