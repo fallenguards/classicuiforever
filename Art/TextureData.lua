@@ -296,6 +296,12 @@ for _, key in ipairs({ "microSocialsUp", "microSocialsDown", "microSocialsDisabl
     B.PREFER[key] = true
 end
 
+-- Era's eye fills the button's inner panel black where every other sheet has the same grey sunken face, so its
+-- button read darker than the rest: ours, the eye on that face (dev/tools/lfg_micro_face.py), never the client's.
+for _, state in ipairs({ "Up", "Down", "Disabled" }) do
+    ns.TEX["microLFG" .. state] = "!UI-MicroButton-lfg-" .. state:lower() .. ".tga"
+end
+
 -- 1.x had no Professions or Housing button: Forever's pictures shrunk into the old frame (dev/tools/professions_micro.py).
 for _, state in ipairs({ "Up", "Down", "Disabled" }) do
     ns.TEX["microProfessions" .. state] = "!UI-MicroButton-Professions-" .. state .. ".tga"

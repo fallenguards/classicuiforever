@@ -110,9 +110,9 @@ UI-MicroButton-help-up.blp
 UI-MicroButton-Housing-Disabled.tga
 UI-MicroButton-Housing-Down.tga
 UI-MicroButton-Housing-Up.tga
-UI-MicroButton-lfg-disabled.blp
-UI-MicroButton-lfg-down.blp
-UI-MicroButton-lfg-up.blp
+UI-MicroButton-lfg-disabled.tga
+UI-MicroButton-lfg-down.tga
+UI-MicroButton-lfg-up.tga
 UI-MicroButton-mainmenu-disabled.blp
 UI-MicroButton-mainmenu-down.blp
 UI-MicroButton-mainmenu-up.blp
