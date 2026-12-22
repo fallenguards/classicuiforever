@@ -2,6 +2,11 @@
 
 All notable changes to ClassicUI Forever: Standalone World Map are documented here. It has version numbers of its own, apart from the full ClassicUI Forever's.
 
+## [1.0.1] - 2026-12-22
+
+### Fixed
+- The combined map's quest pages list every reward a quest gives. Currencies such as Honor Points and Rank Points, honor, spells you will learn, titles, and skill points were left out.
+
 ## [1.0.0] - 2026-12-16
 
 ### Added

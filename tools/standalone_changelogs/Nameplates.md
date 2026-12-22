@@ -2,6 +2,21 @@
 
 All notable changes to ClassicUI Forever: Standalone Nameplates are documented here. It has version numbers of its own, apart from the full ClassicUI Forever's.
 
+## [1.1.0] - 2026-12-22
+
+### Added
+- Classic in the game's nameplate Style list (Options, Nameplates). Picking another style there turns the classic plates off, and Classic turns them back on.
+- "Cast bar", on by default. Unchecked, the nameplates' cast bars are left to the game and to other nameplate addons.
+- Class colors can be for friendly players only, or enemies only.
+
+### Changed
+- Same size near and far changes the game's own nameplate settings and is kept per character.
+
+### Fixed
+- Enemy players' nameplates show their class color in battlegrounds and dungeons, where they were red.
+- The glow on a nameplate's cast bar for a cast aimed at you can no longer reach past the bar's border.
+- With another addon drawing nameplate auras, new nameplates appearing no longer throw a Lua error from the theme.
+
 ## [1.0.4] - 2026-11-04
 
 ### Changed

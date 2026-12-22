@@ -2,6 +2,33 @@
 
 All notable changes to ClassicUI Forever: Standalone Windows and Menus are documented here. It has version numbers of its own, apart from the full ClassicUI Forever's.
 
+## [1.2.0] - 2026-12-22
+
+### Added
+- The spellbook has a "Transmogrify" tab that lists your outfits, to wear with a click or drag to an action bar.
+- The Collections window's Appearances page has a search box that finds looks by their items' names.
+- The double pane quest log has the "All" tab, which folds or unfolds every zone at once.
+- "Quest clicks open the map", off by default: a click on a quest in a quest tracker opens the world map at that quest.
+- "Classic Era watch: keep its text in place", off by default.
+- "Hide help tips", off by default, hides the game's pop-up tips.
+
+### Changed
+- The battleground ready box is Classic Era's popup, with its one line and the Enter Battle and Hide buttons.
+- The Classic Era quest watch moves in the game's Edit Mode, like the objective tracker.
+- On Forever, AllTheThings' list opens inside the profession window. "AllTheThings in its own window" keeps its own window.
+- Tried on at the auction house, the dressing room opens without its Appearance List, so the auction house stays open.
+- Quest colors follow the game's own difficulty for each quest.
+
+### Fixed
+- The quest log lists every reward a quest gives: currencies, honor, spells, titles, and skill points were left out.
+- The game's own quest tracker can no longer come back on top of the Classic Era watch.
+- The social window's Guild tab can no longer be left doing nothing for a whole session.
+- A click on a quest's name in a quest tracker opens the quest log every time, and a Shift-click links it in chat.
+- A tracked quest with no objectives shows its turn-in text in the Classic Era watch.
+- The Who window can no longer open on its own when another addon looks players up.
+- The social window's Raid tab works in a fight.
+- On Retail, the profession window opens in its place, and its tabs sit inside the window.
+
 ## [1.1.0] - 2026-11-30
 
 ### Changed

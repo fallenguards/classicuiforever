@@ -2,6 +2,11 @@
 
 All notable changes to ClassicUI Forever: Standalone Minimap are documented here. It has version numbers of its own, apart from the full ClassicUI Forever's.
 
+## [1.0.1] - 2026-12-22
+
+### Changed
+- Kept in step with ClassicUI Forever 0.76.4.
+
 ## [1.0.0] - 2026-12-16
 
 ### Added

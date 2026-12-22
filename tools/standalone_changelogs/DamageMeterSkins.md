@@ -2,6 +2,11 @@
 
 All notable changes to ClassicUI Forever: Standalone Damage Meter Skins are documented here. It has version numbers of its own, apart from the full ClassicUI Forever's.
 
+## [1.0.5] - 2026-12-22
+
+### Changed
+- Kept in step with ClassicUI Forever 0.76.4.
+
 ## [1.0.4] - 2026-11-05
 
 ### Fixed

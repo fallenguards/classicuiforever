@@ -2,6 +2,30 @@
 
 All notable changes to ClassicUI Forever: Standalone Action Bars are documented here. It has version numbers of its own, apart from the full ClassicUI Forever's.
 
+## [1.4.0] - 2026-12-22
+
+### Added
+- Faded action bars can be linked: check Linked to other faded bars under a bar's Faded Opacity in Edit Mode, and the mouse on any linked bar brings all of them back.
+- The micro menu fades like the action bars, with Faded Opacity and Show Only On Hover in its Edit Mode box.
+- The key ring's Edit Mode box has a Show drop down: Shown, With the bags, or Hidden.
+
+### Changed
+- The micro menu, bags, key ring, and latency bar keep their place for each Edit Mode layout.
+- Hiding the gryphons, the key ring, the latency bar, or a piece's bar art is done in that piece's Edit Mode box, for each layout.
+- The stance, pet and possess bars sit where Era puts them on the classic bar.
+- The XP bar and the reputation bar over it stand at Era's height.
+
+### Fixed
+- Action bars you moved in Edit Mode stay put when a fight ends or the interface is hidden and shown in a fight.
+- The stance, pet, and totem bars can no longer land on top of a moved Action Bar 2.
+- Turning off bar 2 or bar 3 leaves the other where it was.
+- An action bar addon that takes over the game's bars keeps its buttons and their look.
+- With Always Show Buttons off, a bar's empty slots show again for a spell or item you pick up.
+- Macro names on the action buttons are drawn at Classic Era's size.
+- The Group Finder micro button's background matches the other micro buttons.
+- Dragging the micro menu's Size slider in Edit Mode no longer makes a menu you moved jump around.
+- On Retail, the classic bars step aside for the game's vehicle bar.
+
 ## [1.3.0] - 2026-11-05
 
 ### Added

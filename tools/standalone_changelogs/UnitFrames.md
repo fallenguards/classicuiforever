@@ -2,6 +2,25 @@
 
 All notable changes to ClassicUI Forever: Standalone Cast Bars and Unit Frames are documented here. It has version numbers of its own, apart from the full ClassicUI Forever's.
 
+## [1.2.0] - 2026-12-22
+
+### Added
+- Class colored names and health can be for friendly players only, or enemies only.
+- Raid panel on hover: the group panel at the left edge of the screen stays hidden until you move the mouse over it. Off by default.
+- Raid panel edge when closed keeps the closed panel's frame along the screen's edge, as Era's does. Off by default.
+- Unit frame tooltips leave off the game's "Right click for Frame Settings" line. Turn off Hide right-click hint to see it again.
+
+### Changed
+- The raid and party panel at the screen's left edge has the classic look and order.
+
+### Fixed
+- The raid and party panel no longer causes an error or loses its rows when your group changes during a fight.
+- The party buff window no longer stays up after leaving a group in a fight.
+- The disconnected icon on a party member sits on their portrait, and a role icon no longer stretches across the frame.
+- The pet frame's health and focus bars fill their slots.
+- The line across the foot of the target and focus frames is gone.
+- The threat percent over the target and focus stops at 999%, as Classic Era's did.
+
 ## [1.1.4] - 2026-11-05
 
 ### Fixed
