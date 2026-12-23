@@ -2,6 +2,12 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.77.1] - 2026-12-23
+
+### Fixed
+- In gamepad mode, picking a choice from one of the addon's drop-down menus can no longer cause a blocked action error.
+- The guild list keeps your sort when you switch between Player Status and Guild Status.
+
 ## [0.77.0] - 2026-12-23
 
 ### Added

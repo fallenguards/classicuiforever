@@ -3,6 +3,10 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN122_1_TITLE"] = "Modalità gamepad"
+L["WN122_1_TEXT"] = "Scegliere una voce in un menu a discesa dell'addon non può più causare un errore di azione bloccata."
+L["WN122_2_TITLE"] = "Elenco della gilda"
+L["WN122_2_TEXT"] = "L'ordinamento scelto resta quando passi dallo stato dei giocatori a quello della gilda e viceversa."
 L["WN121_1_TITLE"] = "Scheda del personaggio"
 L["WN121_1_TEXT"] = "I riquadri delle statistiche a destra della scheda si possono trascinare dall'intestazione in qualsiasi ordine. L'ordine viene salvato, e un riquadro chiuso resta chiuso la prossima volta che giochi."
 L["WN120_1_TITLE"] = "Campo di battaglia pronto"

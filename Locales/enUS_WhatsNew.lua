@@ -2,6 +2,10 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN122_1_TITLE"] = "Gamepad mode"
+L["WN122_1_TEXT"] = "Picking a choice from one of the addon's drop-down menus can no longer cause a blocked action error."
+L["WN122_2_TITLE"] = "Guild list"
+L["WN122_2_TEXT"] = "Your sort is kept when you switch between Player Status and Guild Status."
 L["WN121_1_TITLE"] = "Character sheet"
 L["WN121_1_TEXT"] = "The stat panels to the right of the sheet can be dragged into any order by their headers. The order is saved, and a panel you collapse stays collapsed the next time you play."
 L["WN120_1_TITLE"] = "Battleground ready box"

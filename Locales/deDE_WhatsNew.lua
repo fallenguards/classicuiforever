@@ -3,6 +3,10 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN122_1_TITLE"] = "Gamepad-Modus"
+L["WN122_1_TEXT"] = "Eine Auswahl in einem Dropdown-Menü des Addons kann keinen Fehler wegen einer blockierten Aktion mehr auslösen."
+L["WN122_2_TITLE"] = "Gildenliste"
+L["WN122_2_TEXT"] = "Deine Sortierung bleibt erhalten, wenn du zwischen Spielerstatus und Gildenstatus wechselst."
 L["WN121_1_TITLE"] = "Charakterfenster"
 L["WN121_1_TEXT"] = "Die Wertefelder rechts neben dem Charakterfenster lassen sich an ihren Überschriften in jede Reihenfolge ziehen. Die Reihenfolge wird gespeichert, und ein eingeklapptes Feld bleibt beim nächsten Spielen eingeklappt."
 L["WN120_1_TITLE"] = "Schlachtfeld bereit"

@@ -3,6 +3,10 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN122_1_TITLE"] = "Modo mando"
+L["WN122_1_TEXT"] = "Elegir una opción en un menú desplegable del addon ya no puede provocar un error de acción bloqueada."
+L["WN122_2_TITLE"] = "Lista de hermandad"
+L["WN122_2_TEXT"] = "El orden elegido se mantiene al cambiar entre el estado de los jugadores y el de la hermandad."
 L["WN121_1_TITLE"] = "Hoja de personaje"
 L["WN121_1_TEXT"] = "Los paneles de estadísticas a la derecha de la hoja se pueden arrastrar por su encabezado para ponerlos en cualquier orden. El orden se guarda, y un panel plegado sigue plegado la próxima vez que juegues."
 L["WN120_1_TITLE"] = "Aviso de campo de batalla"
