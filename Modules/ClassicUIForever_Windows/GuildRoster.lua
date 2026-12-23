@@ -386,11 +386,7 @@ function G.Build()
         statusView = not statusView
         PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
         ApplyView()
-        -- A sort by a column the new face lacks falls back to the name.
-        local columns = statusView and STATUS_COLUMNS or COLUMNS
-        local known = false
-        for _, column in ipairs(columns) do if column.key == G.sort.field then known = true end end
-        if not known then G.sort.field, G.sort.reverse = "name", false end
+        -- The sort stays, as Era's, though the new face may lack its column.
         Refresh()
         if GameTooltip:IsOwned(self) then self:GetScript("OnEnter")(self) end
     end)
