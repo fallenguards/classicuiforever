@@ -3,6 +3,8 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN121_1_TITLE"] = "Scheda del personaggio"
+L["WN121_1_TEXT"] = "I riquadri delle statistiche a destra della scheda si possono trascinare dall'intestazione in qualsiasi ordine. L'ordine viene salvato, e un riquadro chiuso resta chiuso la prossima volta che giochi."
 L["WN120_1_TITLE"] = "Campo di battaglia pronto"
 L["WN120_1_TEXT"] = "Ora è la finestra di Classic Era, con la sua unica riga e i pulsanti per entrare e nascondere."
 L["WN120_2_TITLE"] = "Micromenu"

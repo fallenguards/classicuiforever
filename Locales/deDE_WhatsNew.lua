@@ -3,6 +3,8 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN121_1_TITLE"] = "Charakterfenster"
+L["WN121_1_TEXT"] = "Die Wertefelder rechts neben dem Charakterfenster lassen sich an ihren Überschriften in jede Reihenfolge ziehen. Die Reihenfolge wird gespeichert, und ein eingeklapptes Feld bleibt beim nächsten Spielen eingeklappt."
 L["WN120_1_TITLE"] = "Schlachtfeld bereit"
 L["WN120_1_TEXT"] = "Jetzt das Fenster aus Classic Era, mit seiner einen Zeile und den Schaltflächen zum Betreten und Ausblenden."
 L["WN120_2_TITLE"] = "Mikromenü"

@@ -3,6 +3,8 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN121_1_TITLE"] = "Hoja de personaje"
+L["WN121_1_TEXT"] = "Los paneles de estadísticas a la derecha de la hoja se pueden arrastrar por su encabezado para ponerlos en cualquier orden. El orden se guarda, y un panel plegado sigue plegado la próxima vez que juegues."
 L["WN120_1_TITLE"] = "Aviso de campo de batalla"
 L["WN120_1_TEXT"] = "Ahora es la ventana de Classic Era, con su única línea y los botones para entrar y ocultar."
 L["WN120_2_TITLE"] = "Micromenú"

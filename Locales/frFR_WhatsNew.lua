@@ -3,6 +3,8 @@ if ns.LOCALE ~= "frFR" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/frFR.lua.
+L["WN121_1_TITLE"] = "Fiche de personnage"
+L["WN121_1_TEXT"] = "Les panneaux de caractéristiques à droite de la fiche se déplacent dans l'ordre voulu en les faisant glisser par leur en-tête. L'ordre est enregistré, et un panneau replié le reste la prochaine fois que vous jouez."
 L["WN120_1_TITLE"] = "Champ de bataille prêt"
 L["WN120_1_TEXT"] = "C'est maintenant la fenêtre de Classic Era, avec sa seule ligne et les boutons pour entrer et masquer."
 L["WN120_2_TITLE"] = "Micromenu"

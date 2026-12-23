@@ -2,6 +2,14 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.77.0] - 2026-12-23
+
+### Added
+- The stat panels to the right of the character sheet can be dragged into any order by their headers. The order is saved with your profile.
+
+### Fixed
+- A stat panel you collapse stays collapsed the next time you play.
+
 ## [0.76.4] - 2026-12-21
 
 ### Changed
