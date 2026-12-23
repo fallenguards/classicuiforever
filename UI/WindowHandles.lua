@@ -473,7 +473,7 @@ local function ChoiceRow(dialog)
     dropdown:SetPoint("LEFT", label, "RIGHT", 5, 0)
     -- The old drop down box, as the settings window's, not the client's bronze one.
     ns.SkinDropdown(dropdown)
-    dropdown:SetupMenu(function(_, root)
+    ns.SetupMenu(dropdown, function(_, root)
         if not (selected and selected.choice) then return end
         for _, choice in ipairs(ChoiceRows(selected.choice)) do
             root:CreateRadio(choice.text, function(key) return ns.db[key] == true end, PickChoice, choice.key)

@@ -84,6 +84,10 @@ local reset = track.ResetButton
 MO.Place(map, map, 300, -400, 1)
 Check(reset:GetAlpha() == 0, "under our box: the reset X unseen (it stood on the box's corner)")
 Check(not reset:IsMouseEnabled(), "under our box: the reset X takes no clicks")
+local over = track._points[1]
+Check(track:IsShown() and track:GetAlpha() == 1 and MO.Frame():IsShown(), "Map Options stands on the classic map (#133)")
+Check(#track._points == 1 and over[1] == "TOPLEFT" and over[2] == MO.Frame() and track:GetWidth() == MO.Frame():GetWidth()
+    and track:GetHeight() == MO.Frame():GetHeight(), "the game's filter button takes the clicks of the whole box (#133)")
 
 -- The game shows it again as a filter changes: still unseen, and nothing written twice.
 reset:Hide()

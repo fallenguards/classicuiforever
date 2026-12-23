@@ -133,6 +133,7 @@ function B.EditDialog(_, _, h)
     return d
 end
 function B.EditDialogReset() return Frame("Button") end
+ns.SetupMenu = function(drop, fn) drop:SetupMenu(fn) end
 ns.EditModeCheck, ns.SkinDropdown, ns.QueueChanged = function() end, function() end, function() end
 ns.ValidPlace = function() return false end
 function ns.SetPointOnce(region, ...)

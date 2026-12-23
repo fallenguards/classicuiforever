@@ -118,6 +118,7 @@ UI\EraSkills.lua
 UI\WindowOpeners.lua
 UI\Menus.lua
 UI\CheckList.lua
+UI\PadMenu.lua
 UI\Escape.lua
 UI\HelpButtons.lua
 UI\LevelBanner.lua

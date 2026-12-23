@@ -30,7 +30,9 @@ end
 
 -- The game's navigator up (a game window has the pad), or its console bar editor, which takes every button itself.
 local yieldTo = {}        -- frames of ours that take the pad keys themselves while shown
-local function Yielding()
+local function Yielding(top)
+    -- A list of ours opened over a game window takes the pad from it until it shuts.
+    if top and P.specs[top].over then return false end
     if SmartNavigation and SmartNavigation:IsShown() then return true end
     if GamepadActionBarEditFrame and GamepadActionBarEditFrame:IsShown() then return true end
     for _, frame in ipairs(yieldTo) do
@@ -155,7 +157,7 @@ end
 
 -- The selection stands, or the first button once it is gone (a page turned, a tab picked).
 -- The layer at work: the gamepad interface on and nothing of the game's holding the pad.
-local function Working() return ns.GamepadUI() and not Yielding() end
+local function Working() return ns.GamepadUI() and not Yielding(Top()) end
 
 local function Refresh()
     local top = Top()
@@ -379,9 +381,9 @@ local function BuildPieces()
     ns.Sched.Attach(legend, { name = "padNav.keys", every = 0.5, fn = Reassert })
 end
 
--- A window of ours under the pad. spec: roots (frames whose buttons count), close(frame), first(buttons) (where the
--- pointer starts), scroll(button, dy) (true when it scrolled its list instead), press and closeText (the legend's words),
--- foot and footX (where the legend hangs), prompts { key, text, fn(frame, button) } or { key, text, click = a game button }.
+-- A window of ours under the pad. spec: roots (frames whose buttons count), close(frame), first(buttons) (the pointer's
+-- start), scroll(button, dy) (true once its list scrolled), press and closeText (the legend's words), foot and footX (its
+-- spot), over (above a game window), prompts { key, text, fn(frame, button) } or { key, text, click = a game button }.
 function ns.PadNav(frame, spec)
     BuildPieces()
     spec = spec or {}

@@ -151,7 +151,7 @@ local function ShowRow()
     dropdown:SetWidth(180)
     dropdown:SetPoint("LEFT", row, "LEFT", 74, 0)
     ns.SkinDropdown(dropdown)
-    dropdown:SetupMenu(function(_, root)
+    ns.SetupMenu(dropdown, function(_, root)
         for _, choice in ipairs(ns.WindowChoiceRows(SHOW_GROUP)) do
             local radio = root:CreateRadio(choice.text, function(pick) return ns.db[pick] == true end, PickShow, choice.key)
             -- Hidden: why its box still shows in edit mode.

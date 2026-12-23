@@ -51,6 +51,7 @@ end
 local ns = {}
 ns.NewFrame = function() return NewStub() end
 ns.EraDropdownArt = function() return NewStub() end
+ns.SetupMenu = function() end
 ns.PanelButton = function() return NewStub() end
 ns.SetFile = function() end
 ns.SetShownIf = function() end

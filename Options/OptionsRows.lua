@@ -284,7 +284,7 @@ local function DropShell(parent, label, items)
     dropdown:SetWidth(DROP_W)
     dropdown:SetPoint("LEFT", text, "RIGHT", 4, -1)
     ns.SkinDropdown(dropdown)
-    if items then dropdown:SetupMenu(function(_, root) items(root) end) end
+    if items then ns.SetupMenu(dropdown, function(_, root) items(root) end) end
     row.dropdown = dropdown
     function row:SetChecked() self.dropdown:GenerateMenu() end
     function row:SetEnabled(on) self.dropdown:SetEnabled(on) end

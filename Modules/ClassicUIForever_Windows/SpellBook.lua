@@ -929,7 +929,7 @@ local function CreateBook()
     end
     if options:GetHighlightTexture() then options:GetHighlightTexture():SetAlpha(0) end
     ns.DressDropArrow(options)
-    options:SetupMenu(function(_, root)
+    ns.SetupMenu(options, function(_, root)
         local searching = state.search ~= ""
         local function Box(label, key, shownWhenOff, usable)
             local box = root:CreateCheckbox(label, function() return (ns.db[key] == true) ~= shownWhenOff end,

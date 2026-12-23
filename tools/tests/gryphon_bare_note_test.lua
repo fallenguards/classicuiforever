@@ -98,7 +98,8 @@ local function Region(kind, font)
     end
     return r
 end
-local rowNs = { NewFrame = function(kind) return Region(kind) end, SkinDropdown = function() end }
+local rowNs = { NewFrame = function(kind) return Region(kind) end, SkinDropdown = function() end,
+    SetupMenu = function(drop, fn) drop:SetupMenu(fn) end }
 local ChoiceRow = assert(load("local ns, CONTROL_W, ChoiceRows, PickChoice, selected = ...\n" .. handles:sub(first, last + 4)
     .. "\nreturn ChoiceRow", "@UI/WindowHandles.lua", "t", env))(rowNs, 200, ns.WindowChoiceRows, function() end, nil)
 local row = ChoiceRow(Region("Frame"))

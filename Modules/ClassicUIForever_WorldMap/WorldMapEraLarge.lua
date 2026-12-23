@@ -288,7 +288,7 @@ local function Dropdown(parent, menu)
     ns.EraDropdownArt(dd)
     if dd.Text then dd.Text:SetFontObject("GameFontHighlightSmall") end
     if dd.SetDefaultText then dd:SetDefaultText("") end
-    dd:SetupMenu(menu)
+    ns.SetupMenu(dd, menu)
     return dd
 end
 

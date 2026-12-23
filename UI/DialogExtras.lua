@@ -111,7 +111,7 @@ function ns.DialogExtraDrop(panel, label, options, get, set)
     panel.dropdowns = panel.dropdowns or {}
     panel.dropdowns[#panel.dropdowns + 1] = dropdown
     ns.SkinDropdown(dropdown)
-    dropdown:SetupMenu(function(_, root)
+    ns.SetupMenu(dropdown, function(_, root)
         for _, option in ipairs(options) do
             root:CreateRadio(option.text, function() return get() == option.value end, function() set(option.value) end)
         end
