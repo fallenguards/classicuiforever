@@ -2,6 +2,14 @@
 
 All notable changes to ClassicUI Forever: Standalone Windows and Menus are documented here. It has version numbers of its own, apart from the full ClassicUI Forever's.
 
+## [1.3.0] - 2026-12-23
+
+### Added
+- The stat panels to the right of the character sheet can be dragged into any order by their headers. The order is saved with your profile.
+
+### Fixed
+- A stat panel you collapse stays collapsed the next time you play.
+
 ## [1.2.0] - 2026-12-22
 
 ### Added
