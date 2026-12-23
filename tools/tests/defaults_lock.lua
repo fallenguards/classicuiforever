@@ -497,6 +497,8 @@ return {
     spellBookTopRank = false,
     spellbookMinimapButton = false,
     squareIcons = true,
+    statListFolded = "",
+    statListOrder = "",
     statPaneLeft = "section2",
     statPaneRight = "section3",
     statPanes = true,

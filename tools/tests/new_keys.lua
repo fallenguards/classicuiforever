@@ -389,4 +389,6 @@ return {
     transmogOffChars = "same for everyone: a record, empty until a transmogrifier's line shows a character's transmog switched off; it hides the spellbook's Transmogrify tab for that character and grays its option",
     spellBookOutfitsTab = "same for everyone: on by default, a Transmogrify side tab in the spellbook once an outfit is made (the game's own spellbook has it in gamepad mode alone); Transmogrify tab off hides it",
     attOwnWindow = "same for everyone: off by default, AllTheThings' list on a page of the professions window under its side tab, as What's Training's; on, its own window beside the window past the side tabs",
+    statListOrder = "same for everyone: empty, the side panel's stat boxes in their usual order until one is dragged by its head",
+    statListFolded = "same for everyone: empty, every stat box open; a box folded by a click stays folded in later sessions",
 }

@@ -162,6 +162,7 @@ local ns = Loose({
 })
 assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/StatHidden.lua"))("ClassicUIForever", ns)
 assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/StatPanes.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/StatList.lua"))("ClassicUIForever", ns)
 Check(module and type(module.apply) == "function", "the stat panes register as a module")
 
 -- The game's wiring, as Blizzard_SharedXML's ScrollUtil: it compares the range it reads back.
@@ -222,7 +223,7 @@ Check(Labels(Rows(right)) == "Speed:, Crit Chance:, Expertise:",
 local general = list.boxes[1]
 local function BoxLabels(box)
     local out = {}
-    for _, row in ipairs(box.rows) do if row.fcuiHas then out[#out + 1] = tostring(row.Label:GetText()) end end
+    for i, row in ipairs(box.rows) do if box.has[i] then out[#out + 1] = tostring(row.Label:GetText()) end end
     return table.concat(out, ", ")
 end
 Check(BoxLabels(general) == "Health:, Mana:", "the side list's General shows health and mana (" .. BoxLabels(general) .. ")")
@@ -247,7 +248,7 @@ local listStrength = list.boxes[2].rows[1]
 Check(listStrength.Live.shown and listStrength.Live.text == SECRET and listStrength.Label:GetText() == "Strength:",
     "in the fight Strength is live")
 local mainHand = melee.rows[1]
-Check(mainHand.fcuiHas and mainHand.Value.shown and mainHand.Value:GetText() == "10 - 20",
+Check(melee.has[1] and mainHand.Value.shown and mainHand.Value:GetText() == "10 - 20",
     "main hand damage keeps its last text")
 Check(mainHand.tooltip == "Main Hand 10 - 20", "and its tooltip")
 Check(BoxLabels(defense):find("Parry:", 1, true) == nil, "parry stays out though the game has a number for it")

@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- 2.x stat panes (a toggle): two boxes under the model, each with a section dropdown; the same
--- sections fill the side panel page (ns.StatList).
+-- sections fill the side panel page (StatList.lua).
 -- TBC: the client hides hit and expertise at 0 and lists no mana regen; OWN fills the gaps.
 
 local active = false
@@ -22,7 +22,6 @@ local ROWS_TOP = HEAD_H + 4
 -- the tooltip edge's 160); a theme tints it as its other boxes.
 local ERA_STAT_RIM = { 0.6, 0.6, 0.53 }
 local PANE_BOX = { bg = { 0, 0, 0, 0.55 }, grey = ERA_STAT_RIM }
-local LIST_BOX = { bg = { 0, 0, 0, 0.55 }, bgFirst = true, grey = ERA_STAT_RIM }
 local NA = _G.NOT_APPLICABLE or "N/A"
 
 -- Not a client section (it draws them as a separate block): our page, each line with its school icon.
@@ -609,163 +608,8 @@ Raise = function()
     end
 end
 
----------------------------------------------------------------- side list
-
--- Side panel stat page: all sections but resistances (the sheet has a column); heads fold per session.
-local LIST_ROW, LIST_HEAD, LIST_GAP = 13, 20, 3
--- The stat boxes' own width from the page's left (SIDE_PANEL_WIDTH widens only the panel); the scroll bar from the
--- page's top right and bottom right corners (x + right, y + up).
-local STATS_LIST_WIDTH = 168
-local STATS_SCROLL_X = -9
-local STATS_SCROLL_TOP = -2
-local STATS_SCROLL_BOTTOM = 1
--- Its housing (the column art): left from the bar, ends past the bar's (top up, foot down: the housing's length is the
--- bar's plus both); arrow nudges; the knob beside the arrows' line and its run past the track's ends.
-local STATS_SCROLL_HOUSING_X = -10.5
-local STATS_SCROLL_HOUSING_TOP = 7
-local STATS_SCROLL_HOUSING_BOTTOM = -6
-local STATS_SCROLL_UP_ARROW_X = 0
-local STATS_SCROLL_UP_ARROW_Y = 2
-local STATS_SCROLL_DOWN_ARROW_X = 0
-local STATS_SCROLL_DOWN_ARROW_Y = -2
-local STATS_SCROLL_KNOB_X = 1
-local STATS_SCROLL_KNOB_TRAVEL = 7
-local folded = {}
-local list
-
--- The side panel's scroll bar, the stat page's and the equipment page's alike (same spot): on page (either page frame,
--- both laid the same), dressed as the old bar, every number above.
-function ns.PlaceSidePanelScroll(bar, page)
-    bar:ClearAllPoints()
-    bar:SetPoint("TOPLEFT", page, "TOPRIGHT", STATS_SCROLL_X, STATS_SCROLL_TOP)
-    bar:SetPoint("BOTTOMLEFT", page, "BOTTOMRIGHT", STATS_SCROLL_X, STATS_SCROLL_BOTTOM)
-    ns.SkinMinimalScrollBar(bar)
-    ns.ScrollTrackArt(bar, {
-        houseX = STATS_SCROLL_HOUSING_X,
-        houseTop = STATS_SCROLL_HOUSING_TOP,
-        houseFoot = STATS_SCROLL_HOUSING_BOTTOM,
-        upX = STATS_SCROLL_UP_ARROW_X,
-        upY = STATS_SCROLL_UP_ARROW_Y,
-        downX = STATS_SCROLL_DOWN_ARROW_X,
-        downY = STATS_SCROLL_DOWN_ARROW_Y,
-        knobX = STATS_SCROLL_KNOB_X,
-        knobReach = STATS_SCROLL_KNOB_TRAVEL,
-    })
-end
-
-local function LayoutList()
-    local width = list.scroll:GetWidth()
-    if width and width > 0 then list.child:SetWidth(width) end
-    local y = 0
-    for _, box in ipairs(list.boxes) do
-        local open = not folded[box.section.key]
-        ns.SetCollapseIcon(box.head.icon, not open)
-        local n = 0
-        for _, row in ipairs(box.rows) do
-            if open and row.fcuiHas then
-                row:ClearAllPoints()
-                row:SetPoint("TOPLEFT", box, "TOPLEFT", 10, -LIST_HEAD - n * LIST_ROW)
-                row:SetPoint("RIGHT", box, "RIGHT", -8, 0)
-                row:Show()
-                n = n + 1
-            else
-                row:Hide()
-            end
-        end
-        local tall = LIST_HEAD + (n > 0 and n * LIST_ROW + 6 or 4)
-        box:SetHeight(tall)
-        box:ClearAllPoints()
-        box:SetPoint("TOPLEFT", list.child, "TOPLEFT", 0, -y)
-        box:SetPoint("TOPRIGHT", list.child, "TOPRIGHT", 0, -y)
-        y = y + tall + LIST_GAP
-    end
-    list.extent = y
-    list.child:SetHeight(math.max(1, y))
-    -- A fold can leave the view past the new end.
-    local over = math.max(0, y - (list.scroll:GetHeight() or 0))
-    local at = list.scroll:GetVerticalScroll()
-    if not ns.IsSecret(at) and at > over then list.scroll:SetVerticalScroll(over) end
-    list.laid = true
-end
-
-local function ListBox(section)
-    local box = ns.NewFrame("Frame", nil, list.child, ns.BACKDROP_TEMPLATE)
-    ns.Backdrop(box, ns.BACKDROP.TIP12, LIST_BOX)
-    local head = ns.NewFrame("Button", nil, box)
-    head:SetPoint("TOPLEFT", box, "TOPLEFT", 4, -3)
-    head:SetPoint("TOPRIGHT", box, "TOPRIGHT", -4, -3)
-    head:SetHeight(LIST_HEAD - 5)
-    head.icon = head:CreateTexture(nil, "ARTWORK")
-    head.icon:SetSize(14, 14)
-    head.icon:SetPoint("LEFT", head, "LEFT", 2, 0)
-    local glow = head:CreateTexture(nil, "HIGHLIGHT")
-    glow:SetTexture(ns.ART.PLUS_GLOW)
-    glow:SetBlendMode("ADD")
-    glow:SetAllPoints(head.icon)
-    head.text = head:CreateFontString(nil, "ARTWORK")
-    head.text:SetFontObject(ns.FONT_GOLD or "GameFontNormal")
-    head.text:SetPoint("LEFT", head.icon, "RIGHT", 4, 0)
-    head.text:SetText(section.label)
-    head:SetScript("OnClick", function()
-        folded[section.key] = not folded[section.key] or nil
-        PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
-        LayoutList()
-    end)
-    box.head, box.section, box.rows = head, section, {}
-    for i = 1, #section.stats do box.rows[i] = Line(box) end
-    return box
-end
-
--- Filled while seen, and unseen on sheet open or before first show; while the game hides numbers, what it lets show.
-function ns.UpdateStatList(opening)
-    if not list then return end
-    local seen = list.frame:IsVisible()
-    if not seen and not opening and list.filled then return end
-    local hidden = NumbersWithheld()
-    for _, box in ipairs(list.boxes) do
-        for i, entry in ipairs(box.section.stats) do
-            box.rows[i].fcuiHas = FillLine(box.rows[i], entry, nil, hidden)
-        end
-    end
-    list.filled = true
-    if seen then LayoutList() else list.laid = false end
-end
-
--- The stat page, made once on the given parent; the caller anchors it.
-function ns.StatList(parent)
-    if list then return list.frame end
-    local frame = ns.NewFrame("Frame", nil, parent)
-    local scroll = ns.NewFrame("ScrollFrame", nil, frame)
-    scroll:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
-    scroll:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 0, 0)
-    scroll:SetWidth(STATS_LIST_WIDTH)
-    local child = ns.NewFrame("Frame", nil, scroll)
-    child:SetSize(1, 1)
-    scroll:SetScrollChild(child)
-    scroll:EnableMouseWheel(true)
-    -- The client's thin bar run by its own helper, dressed as the old one (arrows, knob, column art).
-    local util = _G.ScrollUtil
-    local ok, bar = pcall(ns.NewFrame, "EventFrame", nil, frame, "MinimalScrollBar")
-    if ok and bar and bar.Track and util and util.InitScrollFrameWithScrollBar then
-        ns.PlaceSidePanelScroll(bar, frame)
-        util.InitScrollFrameWithScrollBar(scroll, bar)
-        ns.StatOwnRange(scroll, bar, function() return list and list.extent or 0 end)
-        scroll:SetPanExtent(LIST_ROW * 3)
-    else
-        if ok and bar then bar:Hide() end
-        scroll:SetScript("OnMouseWheel", function(self, delta)
-            local over = math.max(0, child:GetHeight() - self:GetHeight())
-            self:SetVerticalScroll(math.max(0, math.min(over, self:GetVerticalScroll() - delta * LIST_ROW * 3)))
-        end)
-    end
-    list = { frame = frame, scroll = scroll, child = child, boxes = {} }
-    for _, section in ipairs(Sections()) do
-        if not section.resistances then list.boxes[#list.boxes + 1] = ListBox(section) end
-    end
-    scroll:SetScript("OnSizeChanged", LayoutList)
-    frame:SetScript("OnShow", function() ns.UpdateStatList() end)
-    return frame
-end
+-- For the side panel's stat page (StatList.lua): the sections, a line, filling one, whether the game hides the numbers.
+ns.StatLines = { Sections = Sections, Line = Line, Fill = FillLine, Withheld = NumbersWithheld, RIM = ERA_STAT_RIM }
 
 local function Apply()
     active = true

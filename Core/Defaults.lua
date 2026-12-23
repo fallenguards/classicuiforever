@@ -430,6 +430,8 @@ ns.DB_DEFAULTS = {
     sheetEnchantGlow = false,
     statPaneLeft = "section2",
     statPaneRight = "section3",
+    -- The side panel's stat boxes: the order picked by dragging and the folded ones, section keys ("" the usual).
+    statListOrder = "", statListFolded = "",
     spellBook = true,
     guildRoster = true,
     guildClassColors = false,

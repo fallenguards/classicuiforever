@@ -62,6 +62,7 @@ CharacterSheet.lua
 PetView.lua
 StatHidden.lua
 StatPanes.lua
+StatList.lua
 EquipmentPane.lua
 PvPDetail.lua
 StatsSearch.lua
