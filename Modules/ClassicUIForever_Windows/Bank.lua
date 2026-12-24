@@ -406,6 +406,21 @@ local function AfterPageTabs(frame)
     end
 end
 
+-- The game's search box (110 wide, 56 in from the right) ran under a long "Item Slots" title (French): narrower and
+-- further right, and narrower yet for a longer title. Era's bank has no box; the title keeps Era's place.
+local SEARCH_W, SEARCH_MIN, SEARCH_END, SEARCH_Y, SEARCH_CLEAR = 88, 60, -50, -33, 9 -- clear: the box's left art (5) and 4
+function ns.PlaceBankSearch(frame)
+    local box, title = frame.BankItemSearchBox, frame.fcui and frame.fcui.itemSlotsTitle
+    if not box then return end
+    local w, wide, width = frame:GetWidth(), title and title:GetStringWidth(), SEARCH_W
+    if w and wide and not AnySecret(w, wide) then
+        width = math.max(SEARCH_MIN, math.min(SEARCH_W, w / 2 + SEARCH_END - wide / 2 - SEARCH_CLEAR))
+    end
+    ns.SetPointIf(box, "TOPRIGHT", frame, "TOPRIGHT", SEARCH_END, SEARCH_Y)
+    local now = box:GetWidth()
+    if not now or IsSecret(now) or not Near(now, width) then box:SetWidth(width) end
+end
+
 -- Everything the client may put back; on skin and every show.
 local function DressWindow(frame)
     local panel = frame.BankPanel
@@ -448,6 +463,7 @@ local function DressWindow(frame)
         Fit(frame)
         PlaceFoot(frame)
         PlaceBagSlots(frame)
+        ns.PlaceBankSearch(frame)
     end
     FillPortrait(frame)
 end
