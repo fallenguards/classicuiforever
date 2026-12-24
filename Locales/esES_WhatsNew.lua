@@ -3,6 +3,12 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN123_1_TITLE"] = "Mapa del mundo"
+L["WN123_1_TEXT"] = "Con MapUtils, el mapa clásico ya no puede abrirse en blanco la primera vez tras iniciar sesión."
+L["WN123_2_TITLE"] = "Barras de acción"
+L["WN123_2_TEXT"] = "La fuente de las barras de acción de BetterBlizzFrames ya no puede perderse al iniciar sesión."
+L["WN123_3_TITLE"] = "Banco"
+L["WN123_3_TEXT"] = "El cuadro de búsqueda es más estrecho y ya no puede tapar el título de las casillas de objetos."
 L["WN122_1_TITLE"] = "Modo mando"
 L["WN122_1_TEXT"] = "Elegir una opción en un menú desplegable del addon ya no puede provocar un error de acción bloqueada."
 L["WN122_2_TITLE"] = "Lista de hermandad"

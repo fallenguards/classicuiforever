@@ -3,6 +3,12 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN123_1_TITLE"] = "Mappa del mondo"
+L["WN123_1_TEXT"] = "Con MapUtils, la mappa classica non può più aprirsi vuota la prima volta dopo l'accesso."
+L["WN123_2_TITLE"] = "Barre delle azioni"
+L["WN123_2_TEXT"] = "Il carattere delle barre delle azioni di BetterBlizzFrames non può più andare perso all'accesso."
+L["WN123_3_TITLE"] = "Banca"
+L["WN123_3_TEXT"] = "La casella di ricerca è più stretta e non può più coprire il titolo degli spazi per gli oggetti."
 L["WN122_1_TITLE"] = "Modalità gamepad"
 L["WN122_1_TEXT"] = "Scegliere una voce in un menu a discesa dell'addon non può più causare un errore di azione bloccata."
 L["WN122_2_TITLE"] = "Elenco della gilda"

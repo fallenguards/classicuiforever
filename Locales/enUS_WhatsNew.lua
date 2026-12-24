@@ -2,6 +2,12 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN123_1_TITLE"] = "World map"
+L["WN123_1_TEXT"] = "With MapUtils, the classic map can no longer open blank the first time after you log in."
+L["WN123_2_TITLE"] = "Action bars"
+L["WN123_2_TEXT"] = "BetterBlizzFrames' action bar font can no longer be lost when you log in."
+L["WN123_3_TITLE"] = "Bank"
+L["WN123_3_TEXT"] = "The search box is narrower and can no longer sit over the Item Slots title."
 L["WN122_1_TITLE"] = "Gamepad mode"
 L["WN122_1_TEXT"] = "Picking a choice from one of the addon's drop-down menus can no longer cause a blocked action error."
 L["WN122_2_TITLE"] = "Guild list"

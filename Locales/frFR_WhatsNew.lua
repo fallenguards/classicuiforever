@@ -3,6 +3,12 @@ if ns.LOCALE ~= "frFR" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/frFR.lua.
+L["WN123_1_TITLE"] = "Carte du monde"
+L["WN123_1_TEXT"] = "Avec MapUtils, la carte classique ne peut plus s'ouvrir vide la première fois après la connexion."
+L["WN123_2_TITLE"] = "Barres d'action"
+L["WN123_2_TEXT"] = "La police des barres d'action de BetterBlizzFrames ne peut plus être perdue à la connexion."
+L["WN123_3_TITLE"] = "Banque"
+L["WN123_3_TEXT"] = "Le champ de recherche est plus étroit et ne peut plus recouvrir le titre des emplacements d'objet."
 L["WN122_1_TITLE"] = "Mode manette"
 L["WN122_1_TEXT"] = "Faire un choix dans un menu déroulant de l'addon ne peut plus provoquer d'erreur d'action bloquée."
 L["WN122_2_TITLE"] = "Liste de guilde"

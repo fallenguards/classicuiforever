@@ -2,6 +2,13 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.77.2] - 2026-12-24
+
+### Fixed
+- With MapUtils, the classic world map can no longer open blank the first time after you log in.
+- BetterBlizzFrames' action bar font can no longer be lost when you log in.
+- The bank's search box is narrower and can no longer sit over the Item Slots title.
+
 ## [0.77.1] - 2026-12-23
 
 ### Fixed

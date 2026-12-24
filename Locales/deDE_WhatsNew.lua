@@ -3,6 +3,12 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN123_1_TITLE"] = "Weltkarte"
+L["WN123_1_TEXT"] = "Mit MapUtils kann sich die klassische Karte beim ersten Öffnen nach dem Einloggen nicht mehr leer zeigen."
+L["WN123_2_TITLE"] = "Aktionsleisten"
+L["WN123_2_TEXT"] = "Die Aktionsleisten-Schriftart von BetterBlizzFrames kann beim Einloggen nicht mehr verloren gehen."
+L["WN123_3_TITLE"] = "Bank"
+L["WN123_3_TEXT"] = "Das Suchfeld ist schmaler und kann den Titel der Gegenstandsplätze nicht mehr überdecken."
 L["WN122_1_TITLE"] = "Gamepad-Modus"
 L["WN122_1_TEXT"] = "Eine Auswahl in einem Dropdown-Menü des Addons kann keinen Fehler wegen einer blockierten Aktion mehr auslösen."
 L["WN122_2_TITLE"] = "Gildenliste"
