@@ -8,10 +8,12 @@ function ns.LayMapInFight(t)
     local map = WorldMapFrame
     local canvas, pane = map.ScrollContainer, map.QuestLog
     if t.w then map:SetSize(t.w, t.h) end
-    canvas:SetScale(t.k or 1)
-    canvas:ClearAllPoints()
-    canvas:SetPoint("TOPLEFT", map, "TOPLEFT", t.l, t.t)
-    canvas:SetPoint("BOTTOMRIGHT", map, t.rp, t.r, t.b)
+    if not t.boxHeld then
+        canvas:SetScale(t.k or 1)
+        canvas:ClearAllPoints()
+        canvas:SetPoint("TOPLEFT", map, "TOPLEFT", t.l, t.t)
+        canvas:SetPoint("BOTTOMRIGHT", map, t.rp, t.r, t.b)
+    end
     if pane then
         pane:ClearAllPoints()
         pane:SetPoint(t.qp, map, t.qp, t.qx1, t.qy1)
@@ -29,6 +31,21 @@ function ns.LayMapInFight(t)
         text:SetHeight(t.dth)
     end
 end
+
+-- The map picture has a place on screen. Another map addon that moves the window as it is sized leaves it with none, its
+-- box, scale and scroll all right: the map is blank. A read of it in that same size change keeps it; one after does not.
+function ns.MapPicturePlaced()
+    local picture = WorldMapFrame.ScrollContainer.Child
+    return not picture or picture:GetLeft() ~= nil
+end
+
+-- Hooked at the first world entry, so that it runs after the other addon's own hook on the size.
+local sizeHooked
+ns.EventFrame({ "PLAYER_ENTERING_WORLD" }, function()
+    if sizeHooked or not (WorldMapFrame and WorldMapFrame.ScrollContainer) then return end
+    sizeHooked = true
+    WorldMapFrame:HookScript("OnSizeChanged", function() ns.MapPicturePlaced() end)
+end)
 
 -- Opened in a fight, the game sizes the frame its own way (702 x 534) and Era's size waits for the fight's end: what
 -- of the frame's own lies outside Era's art (its border, portrait ring, buttons placed for its size) fades till then.

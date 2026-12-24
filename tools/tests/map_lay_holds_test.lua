@@ -100,6 +100,11 @@ function Frame:GetFrameRef(name) return self.refs and self.refs[name] end
 function Frame:SetAttribute(name, value) self.attrs = self.attrs or {} self.attrs[name] = value end
 function Frame:GetAttribute(name) return self.attrs and self.attrs[name] end
 function Frame:SetAllPoints() end
+function Frame:HookScript(script, fn)
+    self.hooks = self.hooks or {}
+    self.hooks[script] = self.hooks[script] or {}
+    table.insert(self.hooks[script], fn)
+end
 local snippetLays, refits, afterLay = 0, 0, nil
 function Frame:Execute(body)
     assert(load("local self = ...\n" .. body, "snippet"))(self)
@@ -163,6 +168,7 @@ function Frame:CreateFontString() return Stub() end
 local pass, onVisible, onEvent
 local function Load(combined)
     snippetLays, refits, afterLay, errors, now, fight, layers = 0, 0, nil, {}, 0, false, nil
+    onEvent = nil
     GameMap()
     local border = New(map, 1046.9, 543.1)
     local ns
@@ -196,7 +202,10 @@ local function Load(combined)
             OnVisible = function(_, _, fn) onVisible = fn end,
             NextFrame = Quiet,
         },
-        EventFrame = function(_, fn) onEvent = fn end,
+        EventFrame = function(_, fn)
+            local before = onEvent
+            onEvent = before and function(...) before(...) fn(...) end or fn
+        end,
         AttachWhenLoaded = function(fn) assert(fn(), "the map's pieces are there to attach to") end,
     })
     assert(loadfile(ROOT .. "/Modules/ClassicUIForever_WorldMap/WorldMapFightLay.lua"))("ClassicUIForever_WorldMap", ns)
@@ -311,6 +320,106 @@ boxR, boxB, boxK = 416, 357, 1
 Passes(4)
 Check(math.abs(canvas:GetWidth() - 396) < 0.5 and canvas:GetScale() == 1 and refits == refitsWere + 1,
     "the drag's end, the box at its new size: one refit (" .. refits - refitsWere .. ")")
+
+-- 8. Another map addon first places the window inside its own opening: the box, its scale and its fit all read right,
+-- the picture in it has no place on screen (nil left) and the map is blank. Hidden and shown again once, a frame later;
+-- once an opening even when that did not place it; never for a placed picture, in a fight or with the gamepad on.
+local showing, hiding = Frame.Show, Frame.Hide
+local function Opening(cured, pad)
+    ns = Load()
+    ns.GamepadUI = function() return pad == true end
+    layers = { { layerWidth = 1002, layerHeight = 668 } }
+    Passes(3)
+    canvas.baseScale = math.min(canvas:GetWidth() / 1002, canvas:GetHeight() / 668)
+    local left
+    canvas.Child = { GetLeft = function() return left end }
+    function map:Hide() hiding(self) onVisible(false) end
+    function map:Show() showing(self) if cured then left = 8 end onVisible(true) end
+    refits = 0
+    return function(at) left = at end
+end
+local Place = Opening(true)
+onVisible(true)
+pass()
+Check(refits == 0, "not inside the opening's own frame (" .. refits .. ")")
+Passes(20)
+Check(refits == 1 and canvas.Child:GetLeft() == 8, "a picture with no place is hidden and shown once (" .. refits .. ")")
+onVisible(true)
+Passes(20)
+Check(refits == 1, "the next opening, the picture placed: left alone (" .. refits .. ")")
+canvas.baseScale = 0.065
+onVisible(true)
+Passes(20)
+Check(refits == 1, "placed, with another addon's zoom levels: left alone (" .. refits .. ")")
+Place(nil)
+fight = true
+onVisible(true)
+Passes(5)
+Check(refits == 1, "not in a fight (" .. refits .. ")")
+fight = false
+Passes(5)
+Check(refits == 2, "after the fight, the map still up and blank: once (" .. refits .. ")")
+Opening(false)
+onVisible(true)
+Passes(120)
+Check(refits == 1, "a picture that stays without a place: once an opening, no flicker (" .. refits .. ")")
+Opening(true, true)
+onVisible(true)
+Passes(20)
+Check(refits == 0, "never with the gamepad on (" .. refits .. ")")
+
+-- 9. The game's own size at an opening, the picture's box standing as asked: the lay sizes the window and leaves the box
+-- alone, in a fight and out of one.
+for _, inFight in ipairs({ false, true }) do
+    local where = inFight and "in a fight: " or "out of a fight: "
+    local cleared, clear = 0, Frame.ClearAllPoints
+    ns = Load()
+    Passes(3)
+    function canvas:ClearAllPoints() cleared = cleared + 1 clear(self) end
+    map:SetSize(1035, 534)
+    fight = inFight
+    onVisible(true)
+    Passes(5)
+    Check(cleared == 0 and math.abs(map:GetWidth() - 1046.9) < 0.5, where .. "the window sized, its box not touched (" .. cleared .. ")")
+    canvas:SetPoint("TOPLEFT", map, "TOPLEFT", 2, -67)
+    Passes(5)
+    Check(cleared == 1 and math.abs(canvas:GetWidth() - 696.8) < 0.5, where .. "a box moved is laid again (" .. cleared .. ")")
+end
+
+-- 10. Another map addon moves the window inside its size change, which takes the picture's place. A read of it in that
+-- same change, after that addon's own hook, keeps it; a later one finds none. So no refit follows, in a fight or out.
+for _, inFight in ipairs({ false, true }) do
+    local where = inFight and "in a fight: " or "out of a fight: "
+    ns = Load()
+    layers = { { layerWidth = 1002, layerHeight = 668 } }
+    local settling, lost = false, false
+    canvas.Child = { GetLeft = function()
+        if settling then lost = false end
+        return not lost and 8 or nil
+    end }
+    map:HookScript("OnSizeChanged", function() lost = true end)   -- the other addon's, set at its login
+    for _ = 1, 2 do onEvent() end
+    Check(#map.hooks.OnSizeChanged == 2, where .. "our size hook is set once, after the other addon's")
+    local function Sized(w, h)
+        settling = true
+        Frame.SetSize(map, w, h)
+        for _, fn in ipairs(map.hooks.OnSizeChanged) do fn(map, w, h) end
+        settling = false
+    end
+    function map:SetSize(w, h) Sized(w, h) end
+    function map:SetWidth(w) Sized(w, self.h) end
+    function map:SetHeight(h) Sized(self.w, h) end
+    Passes(3)
+    canvas.baseScale = math.min(canvas:GetWidth() / 1002, canvas:GetHeight() / 668)
+    refits, fight = 0, inFight
+    onVisible(true)
+    map:SetSize(1035, 534)
+    Passes(5)
+    fight = false
+    Passes(5)
+    Check(canvas.Child:GetLeft() == 8 and math.abs(map:GetWidth() - 1046.9) < 0.5, where .. "the window sized, the picture in place")
+    Check(refits == 0, where .. "no refit follows (" .. refits .. ")")
+end
 
 if failed > 0 then
     print(string.format("map lay holds: %d failed", failed))

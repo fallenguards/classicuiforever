@@ -70,6 +70,7 @@ local eraDressed
 local titleFor             -- the map id the title was written for
 
 -- The map picture anchors from its parent, the map frame: a snippet's anchor target must be "$parent" or protected.
+-- A box standing as asked is left alone.
 local LAY = [[
     local map, canvas = self:GetFrameRef("map"), self:GetFrameRef("canvas")
     local w = self:GetAttribute("w")
@@ -77,10 +78,12 @@ local LAY = [[
         map:SetWidth(w)
         map:SetHeight(self:GetAttribute("h"))
     end
-    canvas:SetScale(self:GetAttribute("k") or 1)
-    canvas:ClearAllPoints()
-    canvas:SetPoint("TOPLEFT", "$parent", "TOPLEFT", self:GetAttribute("l"), self:GetAttribute("t"))
-    canvas:SetPoint("BOTTOMRIGHT", "$parent", self:GetAttribute("rp"), self:GetAttribute("r"), self:GetAttribute("b"))
+    if not self:GetAttribute("boxheld") then
+        canvas:SetScale(self:GetAttribute("k") or 1)
+        canvas:ClearAllPoints()
+        canvas:SetPoint("TOPLEFT", "$parent", "TOPLEFT", self:GetAttribute("l"), self:GetAttribute("t"))
+        canvas:SetPoint("BOTTOMRIGHT", "$parent", self:GetAttribute("rp"), self:GetAttribute("r"), self:GetAttribute("b"))
+    end
     local pane = self:GetFrameRef("pane")
     if pane then
         pane:ClearAllPoints()
@@ -302,6 +305,7 @@ local function Lay(t)
         return
     end
     if misses >= MISSES_HELD then return end
+    t.boxHeld = PictureLaid(t)
     if InCombatLockdown() then
         ns.LayMapInFight(t)
     else
@@ -309,6 +313,7 @@ local function Lay(t)
         local canvas = Map().ScrollContainer
         local boxW, boxH = canvas:GetWidth(), canvas:GetHeight()
         local lay = Layout()
+        lay:SetAttribute("boxheld", t.boxHeld)
         lay:SetAttribute("w", t.w)
         lay:SetAttribute("h", t.h)
         lay:SetAttribute("l", t.l)
@@ -353,13 +358,19 @@ local function Fitted()
     return math.abs(canvas.baseScale - want) < 0.001
 end
 
--- Once per lay, out of combat. Never with the gamepad on: the hide drops the map from its focus, and the show from a
+local openAt      -- when the map was last shown; the picture's place is checked a frame later
+local refitting
+-- Once per lay or opening, out of combat. Never with the gamepad on: the hide drops the map from its focus, and the show from a
 -- snippet never gives it back (nothing selected until Start). The box is laid while the map is shut instead.
 local function Refit()
-    if not boxAt or boxAt == GetTime() or layFailed or InCombatLockdown() then return end
-    boxAt = nil
-    if ns.GamepadUI() or not Map():IsShown() or Fitted() then return end
+    local now = GetTime()
+    if not (boxAt or openAt) or boxAt == now or openAt == now or layFailed or InCombatLockdown() then return end
+    local laid = boxAt ~= nil
+    boxAt, openAt = nil, nil
+    if ns.GamepadUI() or not Map():IsShown() or (ns.MapPicturePlaced() and (not laid or Fitted())) then return end
+    refitting = true
     local ok, err = pcall(Layout().Execute, Layout(), REFIT)
+    refitting = false
     if not ok then geterrorhandler()("world map refit: " .. tostring(err)) end
 end
 
@@ -738,6 +749,7 @@ local function Attach()
     ns.Sched.Attach(map, { name = "map.classic", every = 0, fn = Pass })
     ns.Sched.OnVisible(map, "map.classicShut", function(shown)
         LayAgain()
+        openAt = shown and not refitting and GetTime() or nil
         if not shown then ns.Sched.NextFrame("map.classicShut", LayShut) end
     end)
     ns.Sched.NextFrame("map.classicShut", LayShut)
