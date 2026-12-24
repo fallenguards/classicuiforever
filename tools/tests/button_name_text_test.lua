@@ -19,12 +19,14 @@ end
 
 local source = assert(io.open(ROOT .. "/Modules/ClassicUIForever_ActionBars/Buttons.lua")):read("a")
 -- The two functions with the tables they keep, and the skin's own lines that call them.
-local block = source:match("(local nameBase = .-\nlocal function UnNameText%(button%)\n.-\nend\n)")
+local block = source:match("(local fontPut = .-\nlocal function UnNameText%(button%)\n.-\nend\n)")
 Check(block ~= nil, "NameText and UnNameText are found")
 Check(source:find("\n    KeyText%(button, s%)\n    NameText%(button, s%)\n") ~= nil, "the skin sizes the name beside the key text, by the same slot")
 Check(source:find("\n    UnKeyText%(button%)\n    UnNameText%(button%)\n") ~= nil, "the hand-back puts the name back beside the key text")
+local ns = { IsSecret = function() return false end, AnySecret = function() return false end }
+assert(loadfile(ROOT .. "/Core/Setters.lua"))("ClassicUIForever", ns)
 local NameText, UnNameText = assert(load((block or "") .. "\nreturn NameText, UnNameText", "names", "t",
-    setmetatable({}, { __index = _G })))()
+    setmetatable({ ns = ns }, { __index = _G })))()
 
 -- The client's name text: its font, height and box as the template gives them.
 local function Name()

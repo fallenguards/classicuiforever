@@ -242,6 +242,22 @@ local function NewSpellFrameOff(button)
     if tex and icon and tex:IsShown() and not icon:IsShown() then tex:Hide() end
 end
 
+-- A text's font as our last set left it, read back. Another addon's font on it since is the player's pick: left alone.
+local fontPut = setmetatable({}, { __mode = "k" })
+local SAME_SIZE = 0.01 -- a button's width drifts by a hair as its bar is placed (45.000004, 44.99985): not a new size
+
+local function PutFont(text, file, size, flags)
+    text:SetFont(file, size, flags)
+    fontPut[text] = { text:GetFont() }
+end
+
+local function FontTaken(text)
+    local put = fontPut[text]
+    if not (put and put[1]) then return false end
+    local file, size, flags = text:GetFont()
+    return file ~= put[1] or flags ~= put[3] or not ns.Near(size, put[2], SAME_SIZE)
+end
+
 -- Key text as Classic Era draws it: its thick mono outline, the font grown with the slot; the size is the option's.
 local KEY_FLAGS = "THICKOUTLINE, MONOCHROME"
 local KEY_BASE = 12 -- Era's key text size on its 36 px button
@@ -258,8 +274,8 @@ local function KeyText(button, s)
     end
     local base = keyFont[key]
     local size = base[2] * (tonumber(ns.db.keyTextSize) or KEY_BASE) / KEY_BASE * s
-    if keySize[key] == size then return end
-    key:SetFont(base[1], size, KEY_FLAGS)
+    if ns.Near(keySize[key], size, SAME_SIZE) or FontTaken(key) then return end
+    PutFont(key, base[1], size, KEY_FLAGS)
     keySize[key] = size
 end
 
@@ -267,7 +283,7 @@ local function UnKeyText(button)
     local key = button.HotKey
     local base = key and keyFont[key]
     if not (base and keySize[key]) then return end
-    key:SetFont(base[1], base[2], base[3])
+    if not FontTaken(key) then PutFont(key, base[1], base[2], base[3]) end
     keySize[key] = nil
 end
 
@@ -286,8 +302,8 @@ local function NameText(button, s)
     end
     local base = nameBase[name]
     local size = base[2] * s
-    if nameSize[name] == size then return end
-    name:SetFont(base[1], size, base[3])
+    if ns.Near(nameSize[name], size, SAME_SIZE) then return end
+    if not FontTaken(name) then PutFont(name, base[1], size, base[3]) end
     name:SetSize(base[4] * s, base[5] * s)
     nameSize[name] = size
 end
@@ -296,7 +312,7 @@ local function UnNameText(button)
     local name = button.Name
     local base = name and nameBase[name]
     if not (base and nameSize[name]) then return end
-    name:SetFont(base[1], base[2], base[3])
+    if not FontTaken(name) then PutFont(name, base[1], base[2], base[3]) end
     name:SetSize(base[4], base[5])
     nameSize[name] = nil
 end
