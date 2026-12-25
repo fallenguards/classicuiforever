@@ -2,6 +2,13 @@
 
 All notable changes to ClassicUI Forever: Standalone Windows and Menus are documented here. It has version numbers of its own, apart from the full ClassicUI Forever's.
 
+## [1.3.1] - 2026-12-25
+
+### Fixed
+- The guild list keeps your sort when you switch between Player Status and Guild Status.
+- The bank's search box is narrower and can no longer sit over the Item Slots title.
+- In gamepad mode, picking a choice from one of the addon's drop-down menus can no longer cause a blocked action error.
+
 ## [1.3.0] - 2026-12-23
 
 ### Added

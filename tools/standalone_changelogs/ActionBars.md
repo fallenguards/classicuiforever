@@ -2,6 +2,12 @@
 
 All notable changes to ClassicUI Forever: Standalone Action Bars are documented here. It has version numbers of its own, apart from the full ClassicUI Forever's.
 
+## [1.4.1] - 2026-12-25
+
+### Fixed
+- BetterBlizzFrames' action bar font can no longer be lost when you log in.
+- In gamepad mode, picking a choice from one of the addon's drop-down menus can no longer cause a blocked action error.
+
 ## [1.4.0] - 2026-12-22
 
 ### Added

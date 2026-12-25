@@ -2,6 +2,11 @@
 
 All notable changes to ClassicUI Forever: Standalone Damage Meter Skins are documented here. It has version numbers of its own, apart from the full ClassicUI Forever's.
 
+## [1.0.6] - 2026-12-25
+
+### Fixed
+- In gamepad mode, picking a choice from one of the addon's drop-down menus can no longer cause a blocked action error.
+
 ## [1.0.5] - 2026-12-22
 
 ### Changed
