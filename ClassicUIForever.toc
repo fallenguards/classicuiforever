@@ -95,6 +95,7 @@ UI\Colors.lua
 UI\WindowRow.lua
 UI\Windows.lua
 UI\WindowPanels.lua
+UI\Keys.lua
 UI\WindowList.lua
 UI\GameSpot.lua
 UI\WindowCloser.lua

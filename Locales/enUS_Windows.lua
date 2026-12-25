@@ -416,3 +416,4 @@ L["OPT_skillToast_TIP"] = "The game's \"New Recipe Learned\" box that pops up as
 L["OPT_achievementToast"] = "Achievement toast"
 L["OPT_achievementToast_TIP"] = "The game's box that pops up as you complete an achievement (a Legacy challenge on Forever) or a step of one. 1.x had none."
 L["WIN_BATTLEGROUND_READY"] = "You are now eligible to enter %s, choose an action:"
+L["KEY_SKILLS"] = "Toggle Skills Pane"

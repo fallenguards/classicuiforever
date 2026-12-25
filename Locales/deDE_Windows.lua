@@ -352,3 +352,4 @@ L["UI_WINDOW_HELD_LEFT"] = "Durch Spielfenster anderen Addons überlassen an and
 -- The gryphons' edit mode box (UI/WindowList.lua), while the game's own setting hides them.
 L["UI_GRYPHON_BARE"] = "Verborgen durch Leistengrafik ausblenden der Aktionsleiste 1"
 L["WIN_BATTLEGROUND_READY"] = "Ihr könnt %s jetzt betreten. Wählt eine Aktion:"
+L["KEY_SKILLS"] = "Fertigkeiten ein-/ausblenden"

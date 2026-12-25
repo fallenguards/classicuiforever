@@ -1,0 +1,7 @@
+<Bindings>
+	<!-- ClassicUI Forever's rows in the game's key menu. No row has a key of its own: the player sets one there, and the
+	     game asks before a key leaves another action. Texts and what each row does: UI\Keys.lua. -->
+	<Binding name="CLASSICUIFOREVER_TOGGLESKILLS" category="BINDING_HEADER_CLASSICUIFOREVER">
+		ForeverClassicUI_Key("skills")
+	</Binding>
+</Bindings>
