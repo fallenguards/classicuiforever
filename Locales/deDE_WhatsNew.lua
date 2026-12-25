@@ -3,6 +3,8 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN124_1_TITLE"] = "Fertigkeiten"
+L["WN124_1_TEXT"] = "Eine Taste dafür lässt sich in der Tastaturbelegung des Spiels unter ClassicUI Forever festlegen. Ohne eure Wahl ist keine Taste belegt."
 L["WN123_1_TITLE"] = "Weltkarte"
 L["WN123_1_TEXT"] = "Mit MapUtils kann sich die klassische Karte beim ersten Öffnen nach dem Einloggen nicht mehr leer zeigen."
 L["WN123_2_TITLE"] = "Aktionsleisten"

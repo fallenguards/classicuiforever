@@ -2,6 +2,11 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.78.0] - 2026-12-25
+
+### Added
+- A key for the Skills pane can be set in the game's Keybindings, under ClassicUI Forever. It has no key until you pick one.
+
 ## [0.77.2] - 2026-12-24
 
 ### Fixed

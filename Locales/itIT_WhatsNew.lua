@@ -3,6 +3,8 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN124_1_TITLE"] = "Abilità"
+L["WN124_1_TEXT"] = "Puoi assegnarle un tasto nelle assegnazioni tasti del gioco, sotto ClassicUI Forever. Non ha alcun tasto finché non ne scegli uno."
 L["WN123_1_TITLE"] = "Mappa del mondo"
 L["WN123_1_TEXT"] = "Con MapUtils, la mappa classica non può più aprirsi vuota la prima volta dopo l'accesso."
 L["WN123_2_TITLE"] = "Barre delle azioni"

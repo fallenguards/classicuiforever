@@ -3,6 +3,8 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN124_1_TITLE"] = "Habilidades"
+L["WN124_1_TEXT"] = "Se le puede asignar una tecla en las asignaciones de teclas del juego, bajo ClassicUI Forever. No tiene ninguna tecla hasta que elijas una."
 L["WN123_1_TITLE"] = "Mapa del mundo"
 L["WN123_1_TEXT"] = "Con MapUtils, el mapa clásico ya no puede abrirse en blanco la primera vez tras iniciar sesión."
 L["WN123_2_TITLE"] = "Barras de acción"

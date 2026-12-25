@@ -2,6 +2,8 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN124_1_TITLE"] = "Skills pane"
+L["WN124_1_TEXT"] = "A key for it can be set in the game's Keybindings, under ClassicUI Forever. It has no key until you pick one."
 L["WN123_1_TITLE"] = "World map"
 L["WN123_1_TEXT"] = "With MapUtils, the classic map can no longer open blank the first time after you log in."
 L["WN123_2_TITLE"] = "Action bars"
