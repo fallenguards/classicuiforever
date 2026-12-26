@@ -361,14 +361,48 @@ local function SpellPlate(button)
     return plate
 end
 
-function T.FillRows()
-    if not T.built or not GetProfessions then return end
-    local prof1, prof2, faid, fish, cook = GetProfessions()
+-- Unlearned secondaries' descriptions stay inside their rows: one size for the three, stepped down from the page's own
+-- till the tallest fits (French runs to seven lines at it). At the floor a longer one is cut at the row's height.
+local DESC_FLOOR, DESC_STEP = 8, 0.5
+local function SizeWords(text, size)
+    local font, _, flags = text:GetFont()
+    if font then text:SetFont(font, size, flags) end
+end
+function T.FitWords()
+    if not T.built then return end
+    local size = Spec().descSize or rows[3].descSize or DESC_FLOOR
+    while true do
+        local tallest = 0
+        for i = 3, 5 do
+            local text = rows[i].missingText
+            text:SetHeight(0)
+            SizeWords(text, size)
+            if text:IsShown() then tallest = math.max(tallest, text:GetStringHeight() or 0) end
+        end
+        if tallest <= SECONDARY_H or size <= DESC_FLOOR then break end
+        size = math.max(DESC_FLOOR, size - DESC_STEP)
+    end
+    for i = 3, 5 do
+        local text = rows[i].missingText
+        if text:IsShown() and (text:GetStringHeight() or 0) > SECONDARY_H then text:SetHeight(SECONDARY_H) end
+    end
+end
+
+local function Fill(prof1, prof2, faid, fish, cook)
     FillRow(rows[1], prof1, 1)
     FillRow(rows[2], prof2, 2)
     FillRow(rows[3], cook, 3)
     FillRow(rows[4], fish, 4)
     FillRow(rows[5], faid, 5)
+    T.FitWords()
+end
+function T.FillRows()
+    if not T.built or not GetProfessions then return end
+    Fill(GetProfessions())
+end
+-- The five rows as a character with no profession sees them (the dev addon's look at the page).
+function T.FillBare()
+    if T.built then Fill() end
 end
 
 -- The page's ink follows the theme at once.
@@ -573,6 +607,7 @@ function T.Lay()
     if not T.built or not content then return end
     local spec = Spec()
     for i = 1, 5 do LayRow(rows[i], content, spec) end
+    T.FitWords()
     if T.shown ~= nil then T.ShowOurs(T.shown) end
 end
 
