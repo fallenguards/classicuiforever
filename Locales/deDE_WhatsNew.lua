@@ -3,6 +3,8 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN125_1_TITLE"] = "Berufe"
+L["WN125_1_TEXT"] = "Die Beschreibung eines nicht erlernten Berufs kann in Sprachen mit längerem Text, etwa Französisch, nicht mehr über die umliegenden Zeilen laufen."
 L["WN124_1_TITLE"] = "Fertigkeiten"
 L["WN124_1_TEXT"] = "Eine Taste dafür lässt sich in der Tastaturbelegung des Spiels unter ClassicUI Forever festlegen. Ohne eure Wahl ist keine Taste belegt."
 L["WN123_1_TITLE"] = "Weltkarte"

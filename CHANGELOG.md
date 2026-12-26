@@ -2,6 +2,11 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.78.1] - 2026-12-26
+
+### Fixed
+- An unlearned profession's description can no longer run over the lines around it in languages with longer text, such as French.
+
 ## [0.78.0] - 2026-12-25
 
 ### Added

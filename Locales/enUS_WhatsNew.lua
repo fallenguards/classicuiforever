@@ -2,6 +2,8 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN125_1_TITLE"] = "Professions"
+L["WN125_1_TEXT"] = "An unlearned profession's description can no longer run over the lines around it in languages with longer text, such as French."
 L["WN124_1_TITLE"] = "Skills pane"
 L["WN124_1_TEXT"] = "A key for it can be set in the game's Keybindings, under ClassicUI Forever. It has no key until you pick one."
 L["WN123_1_TITLE"] = "World map"

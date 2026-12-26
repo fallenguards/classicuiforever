@@ -3,6 +3,8 @@ if ns.LOCALE ~= "frFR" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/frFR.lua.
+L["WN125_1_TITLE"] = "Métiers"
+L["WN125_1_TEXT"] = "La description d'un métier non appris ne peut plus déborder sur les lignes voisines dans les langues au texte plus long, comme le français."
 L["WN124_1_TITLE"] = "Compétences"
 L["WN124_1_TEXT"] = "Une touche peut lui être attribuée dans les raccourcis du jeu, sous ClassicUI Forever. Aucune touche n'est attribuée tant que vous n'en choisissez pas."
 L["WN123_1_TITLE"] = "Carte du monde"

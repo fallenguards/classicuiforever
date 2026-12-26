@@ -3,6 +3,8 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN125_1_TITLE"] = "Professioni"
+L["WN125_1_TEXT"] = "La descrizione di una professione non appresa non può più sovrapporsi alle righe vicine nelle lingue con testi più lunghi, come il francese."
 L["WN124_1_TITLE"] = "Abilità"
 L["WN124_1_TEXT"] = "Puoi assegnarle un tasto nelle assegnazioni tasti del gioco, sotto ClassicUI Forever. Non ha alcun tasto finché non ne scegli uno."
 L["WN123_1_TITLE"] = "Mappa del mondo"
