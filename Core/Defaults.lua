@@ -307,6 +307,8 @@ ns.DB_DEFAULTS = {
     panelTabard = true,
     panelTrade = true,
     panelMerchant = true,
+    hideSellJunk = false,
+    hideBuybackArrow = true,
     totemOrientation = "horizontal", totemRows = 1, totemSize = 100, totemPadding = 8, totemKeepRoom = false,
     gryphonsOverBars = false,
     showGryphonLeft = true, hideGryphonLeft = false, showGryphonRight = true, hideGryphonRight = false,

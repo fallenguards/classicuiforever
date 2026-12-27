@@ -702,11 +702,22 @@ function O.BuildRows(child, colW)
         page = entry.group or page
         pageOf[entry[1]], entryOf[entry[1]] = page, entry
     end
-    -- A windows page's own windows get their rows in its list, not where the table lists them.
+    -- A windows page's own windows get their rows in its list, not where the table lists them; a listed window's own
+    -- options (under[its key]) follow its row there.
+    local under = {}
     for _, entry in ipairs(ns.TOGGLES) do
         for _, key in ipairs(entry.windows or EMPTY) do
             if pageOf[key] == pageOf[entry[1]] then laid[key] = true end
         end
+    end
+    for _, entry in ipairs(ns.TOGGLES) do
+        if entry.parent and laid[entry.parent] and not entry.drop then
+            under[entry.parent] = under[entry.parent] or {}
+            table.insert(under[entry.parent], entry)
+        end
+    end
+    for _, list in pairs(under) do
+        for _, entry in ipairs(list) do laid[entry[1]] = true end
     end
     page = nil
     local function Add(row, parent)
@@ -725,6 +736,14 @@ function O.BuildRows(child, colW)
         Add(head, parent)
         head.keyLow, head.tipLow = "", ""
     end
+    local function Box(entry)
+        local box = Checkbox(child, entry[1], entry[2], entry[3], entry.radio)
+        box.needs, box.offBy, box.grayWhen, box.parentOff = entry.needs, entry.offBy, entry.grayWhen, entry.parentOff
+        box.grayIf, box.grayTip, box.hideIf = entry.grayIf, entry.grayTip, entry.hideIf
+        if entry.search then box.keyLow = box.keyLow .. " " .. entry.search:lower() end
+        Add(box, entry.parent)
+        box.text:SetWidth(colW - 30 - box.depth * INDENT)
+    end
     for _, entry in ipairs(ns.TOGGLES) do
         O.BuildPause()
         if entry.group then
@@ -742,12 +761,7 @@ function O.BuildRows(child, colW)
                 Add(row, entry.parent)
                 row.text:SetWidth(colW - 14 - DROP_W - row.depth * INDENT)
             elseif not entry.drop then
-                local box = Checkbox(child, entry[1], entry[2], entry[3], entry.radio)
-                box.needs, box.offBy, box.grayWhen, box.parentOff = entry.needs, entry.offBy, entry.grayWhen, entry.parentOff
-                box.grayIf, box.grayTip, box.hideIf = entry.grayIf, entry.grayTip, entry.hideIf
-                if entry.search then box.keyLow = box.keyLow .. " " .. entry.search:lower() end
-                Add(box, entry.parent)
-                box.text:SetWidth(colW - 30 - box.depth * INDENT)
+                Box(entry)
             end
             Extras(entry, child, colW, Add)
         end
@@ -762,6 +776,7 @@ function O.BuildRows(child, colW)
                 local box = WindowRow(child, window, own ~= page and own or nil, colW)
                 Add(box)
                 if box.setting then box.keyLow, box.tipLow = "", "" end
+                for _, kid in ipairs(under[window[1]] or EMPTY) do Box(kid) end
             end
         end
     end

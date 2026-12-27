@@ -130,10 +130,6 @@ local BOTTOM_RIGHT = { own = "bottomRight", layer = "OVERLAY", sublevel = 0, coo
     w = 76, h = 61, point = "LEFT", relPoint = "RIGHT", alpha = 1 }
 local MERCHANT_SLOT = { coords = { 0, 1, 0, 1 } }
 local OWN_ONLY = { own = true }
--- Buyback slot's x from item10's left, clear of the junk button (client 30).
-local BUYBACK_X = 44
--- Buyback name's left from the slot's: client 64 wide slot art at -13, name anchored 5 back into it.
-local BUYBACK_NAME_X = -13 + 64 - 5
 
 -- Era's repair icons by cell (Vanilla MerchantFrame.xml; the guild one Forever's copy only).
 local REPAIR_CELLS = {
@@ -194,26 +190,12 @@ function A.MerchantFrame(frame)
         end
         right:SetShown(left:IsShown())
     end
-    -- Divider at x 165: repair slots left, junk and buyback right. The client
-    -- re-anchors junk on every repair update.
-    local function PlaceBottomButtons()
-        ns.SetPointOnce(_G["MerchantSellAllJunkButton"], "BOTTOMLEFT", frame, "BOTTOMLEFT", 176, 33)
-        local buyback, item10 = _G["MerchantBuyBackItem"], _G["MerchantItem10"]
-        if buyback and item10 then ns.SetPointOnce(buyback, "TOPLEFT", item10, "BOTTOMLEFT", BUYBACK_X, -53) end
-    end
-    PlaceBottomButtons()
-    ns.HookGlobal("MerchantFrame_UpdateRepairButtons", PlaceBottomButtons)
+    -- Divider at x 165: repair slots left, junk and buyback right (MerchantFoot.lua).
+    P.MerchantFoot(frame)
     EraRepairIcons()
     for i = 1, 12 do ns.Dress(_G["MerchantItem" .. i .. "NameFrame"], "merchantLabelSlots", MERCHANT_SLOT) end
     local buyback = _G["MerchantBuyBackItemNameFrame"]
     if buyback then ns.SetTex(buyback, "merchantLabelSlots") end
-    -- Buyback name: one line cut with "...", ending 3 inside the right column's edge (the stone field's).
-    local name, item10 = _G["MerchantBuyBackItemName"], _G["MerchantItem10"]
-    if name and item10 then
-        name:SetWordWrap(false)
-        name:SetMaxLines(1)
-        name:SetWidth(item10:GetWidth() - BUYBACK_X - BUYBACK_NAME_X - 3)
-    end
 end
 
 -------------------------------------------------------------------- trade

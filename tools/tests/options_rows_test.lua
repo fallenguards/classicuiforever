@@ -61,7 +61,7 @@ for _, row in ipairs(built.rows) do
     Check(not seen[row.key], "row key " .. tostring(row.key) .. " is used once")
     seen[row.key] = true
     -- Fields read raw: a stub answers any other with a function.
-    if rawget(row, "page") == O.MASTER_PAGE and rawget(row, "toggle") then
+    if rawget(row, "page") == O.MASTER_PAGE and rawget(row, "toggle") and not rawget(row, "parent") then
         local key = rawget(row, "setting") or row.key
         onPage[key] = (onPage[key] or 0) + 1
     end
@@ -109,6 +109,20 @@ Check(HasRow(off.rows, "plateNameSize") == nil, "the module not loaded: no plate
 for _, row in ipairs(off.rows) do
     if row.reset then Check(pcall(row.reset), "reset of " .. tostring(row.key) .. " runs with the module not loaded") end
 end
+
+-- A listed window's own option sits under that window's row in the list, as its child (grayed with it, found with it).
+local at = {}
+for i, row in ipairs(built.rows) do at[row.key] = i end
+local junkRow = HasRow(built.rows, "hideSellJunk")
+Check(junkRow ~= nil and at.panelMerchant ~= nil and at.hideSellJunk == at.panelMerchant + 1,
+    "Hide Sell Junk button follows Vendor's row on All windows")
+Check(junkRow ~= nil and rawget(junkRow, "parent") == "panelMerchant" and rawget(junkRow, "depth") == 1
+    and rawget(junkRow, "page") == O.MASTER_PAGE, "it is Vendor's child there, one step in")
+Check(built.parentOf.hideSellJunk == "panelMerchant" and (built.kids.panelMerchant or {})[1] == junkRow,
+    "Vendor's row holds it as its first child")
+local arrowRow = HasRow(built.rows, "hideBuybackArrow")
+Check(arrowRow ~= nil and at.hideBuybackArrow == at.panelMerchant + 2 and rawget(arrowRow, "parent") == "panelMerchant"
+    and (built.kids.panelMerchant or {})[2] == arrowRow, "Hide buyback arrow is Vendor's second child, right after it")
 
 if failed > 0 then
     print("options rows: " .. failed .. " failures")

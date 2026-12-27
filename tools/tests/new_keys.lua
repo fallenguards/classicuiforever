@@ -58,6 +58,8 @@ return {
     panelBank = "same for everyone: on by default under Window frames, which dressed every window as before; unchecked leaves that window the game's",
     bankBags = "same for everyone: on for every install, Era's bank (dbVersion 41, Core/Upgrades.lua BankBagsOn); off in Bags",
     hideBankTabs = "same for everyone: on by default with Era's bank bags (the bank fits one page); off in Bags",
+    hideSellJunk = "same for everyone: opt-in, off by default (the vendor's Sell Junk button shows unless checked)",
+    hideBuybackArrow = "same for everyone: on by default (the buyback slot as Era's, nothing drawn over it); unchecked brings the game's undo arrow back",
     panelBooks = "same for everyone: on by default under Window frames, which dressed every window as before; unchecked leaves that window the game's",
     panelCalendar = "same for everyone: on by default under Window frames, which dressed every window as before; unchecked leaves that window the game's",
     panelChannels = "same for everyone: on by default under Window frames, which dressed every window as before; unchecked leaves that window the game's",

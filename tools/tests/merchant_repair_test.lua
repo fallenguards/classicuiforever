@@ -40,7 +40,8 @@ local set = {}
 function ns.SetTex(texture, key) set[texture] = key texture:SetTexture(key) end
 function ns.EachRegion(frame, fn) for _, r in ipairs({ frame:GetRegions() }) do fn(r) end end
 function ns.AnySecret() return false end
-for _, stub in ipairs({ "FadeTextures", "EraTabRow", "ShowInsetBorder", "Dress", "SetPointOnce", "HookGlobal", "EachChild" }) do
+for _, stub in ipairs({ "FadeTextures", "EraTabRow", "ShowInsetBorder", "Dress", "SetPointOnce", "HookGlobal", "EachChild",
+    "OnToggle" }) do
     ns[stub] = function() end
 end
 function ns.DressNew() return { Show = function() end, Hide = function() end, SetShown = function() end } end
@@ -48,6 +49,7 @@ function ns.Once() return false end
 ns.Sched = setmetatable({}, { __index = function() return function() end end })
 
 assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/PanelAfters.lua"))("ClassicUIForever", ns)
+assert(loadfile(ROOT .. "/Modules/ClassicUIForever_Windows/MerchantFoot.lua"))("ClassicUIForever", ns)
 local after = P.after.MerchantFrame
 Check(type(after) == "function", "the merchant dressing loads")
 if type(after) == "function" then
