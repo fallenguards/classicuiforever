@@ -2,6 +2,12 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN126_1_TITLE"] = "Sell Junk button"
+L["WN126_1_TEXT"] = "Turn on \"Hide Sell Junk button\" under Vendor in the options (/fcui) to take it off the vendor window, as in Classic."
+L["WN126_2_TITLE"] = "Buyback slot"
+L["WN126_2_TEXT"] = "It shows without the undo arrow, as in Classic. Uncheck \"Hide buyback arrow\" under Vendor in the options (/fcui) to bring the arrow back."
+L["WN126_3_TITLE"] = "Vendor"
+L["WN126_3_TEXT"] = "The Sell Junk icon sits in its frame the same way the wares' icons do."
 L["WN125_1_TITLE"] = "Professions"
 L["WN125_1_TEXT"] = "An unlearned profession's description can no longer run over the lines around it in languages with longer text, such as French."
 L["WN124_1_TITLE"] = "Skills pane"

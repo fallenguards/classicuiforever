@@ -3,6 +3,12 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN126_1_TITLE"] = "Botón de vender chatarra"
+L["WN126_1_TEXT"] = "Activa \"Ocultar el botón de vender chatarra\" en Vendedor dentro de las opciones (/fcui) para quitarlo de la ventana del vendedor, como en Classic."
+L["WN126_2_TITLE"] = "Casilla de recompra"
+L["WN126_2_TEXT"] = "Se muestra sin la flecha de deshacer, como en Classic. Desactiva \"Ocultar la flecha de recompra\" en Vendedor dentro de las opciones (/fcui) para recuperarla."
+L["WN126_3_TITLE"] = "Vendedor"
+L["WN126_3_TEXT"] = "El icono de vender chatarra encaja en su marco igual que los iconos de las mercancías."
 L["WN125_1_TITLE"] = "Profesiones"
 L["WN125_1_TEXT"] = "La descripción de una profesión no aprendida ya no puede superponerse a las líneas de alrededor en idiomas con textos más largos, como el francés."
 L["WN124_1_TITLE"] = "Habilidades"

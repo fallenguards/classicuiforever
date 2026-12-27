@@ -3,6 +3,12 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN126_1_TITLE"] = "Pulsante per vendere la robaccia"
+L["WN126_1_TEXT"] = "Attiva \"Nascondi il pulsante per vendere la robaccia\" sotto Mercante nelle opzioni (/fcui) per toglierlo dalla finestra del mercante, come in Classic."
+L["WN126_2_TITLE"] = "Casella di riacquisto"
+L["WN126_2_TEXT"] = "Appare senza la freccia di annullamento, come in Classic. Disattiva \"Nascondi la freccia di riacquisto\" sotto Mercante nelle opzioni (/fcui) per riaverla."
+L["WN126_3_TITLE"] = "Mercante"
+L["WN126_3_TEXT"] = "L'icona per vendere la robaccia sta nella sua cornice come le icone delle merci."
 L["WN125_1_TITLE"] = "Professioni"
 L["WN125_1_TEXT"] = "La descrizione di una professione non appresa non può più sovrapporsi alle righe vicine nelle lingue con testi più lunghi, come il francese."
 L["WN124_1_TITLE"] = "Abilità"

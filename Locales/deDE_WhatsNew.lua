@@ -3,6 +3,12 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN126_1_TITLE"] = "Schrott-verkaufen-Schaltfläche"
+L["WN126_1_TEXT"] = "\"Schrott-verkaufen-Schaltfläche ausblenden\" unter Händler in den Optionen (/fcui) einschalten, um sie aus dem Händlerfenster zu nehmen, wie in Classic."
+L["WN126_2_TITLE"] = "Rückkauffeld"
+L["WN126_2_TEXT"] = "Es zeigt sich ohne den Rückgängig-Pfeil, wie in Classic. \"Rückkauf-Pfeil ausblenden\" unter Händler in den Optionen (/fcui) ausschalten bringt den Pfeil zurück."
+L["WN126_3_TITLE"] = "Händler"
+L["WN126_3_TEXT"] = "Das Schrott-verkaufen-Symbol sitzt in seinem Rahmen wie die Symbole der Waren."
 L["WN125_1_TITLE"] = "Berufe"
 L["WN125_1_TEXT"] = "Die Beschreibung eines nicht erlernten Berufs kann in Sprachen mit längerem Text, etwa Französisch, nicht mehr über die umliegenden Zeilen laufen."
 L["WN124_1_TITLE"] = "Fertigkeiten"

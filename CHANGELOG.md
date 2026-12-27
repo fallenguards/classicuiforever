@@ -2,6 +2,15 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.79.0] - 2026-12-27
+
+### Added
+- Hide Sell Junk button, a new option under Vendor (off by default), takes the Sell Junk button off the vendor window, as in Classic.
+- Hide buyback arrow, a new option under Vendor, on by default: the buyback slot shows without the undo arrow, as in Classic.
+
+### Fixed
+- The vendor's Sell Junk icon sits in its frame the same way the wares' icons do.
+
 ## [0.78.1] - 2026-12-26
 
 ### Fixed
