@@ -3,6 +3,10 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN127_1_TITLE"] = "Gestore dei tempi di recupero"
+L["WN127_1_TEXT"] = "Le sue icone indossano il bordo classico dei pulsanti d'azione e le sue barre tracciate sembrano barre di lancio. Per riavere l'aspetto del gioco, togli la spunta a Gestore dei tempi di recupero nelle opzioni (/fcui), sotto Riquadri delle unità."
+L["WN127_2_TITLE"] = "Impostazioni del gestore dei tempi di recupero"
+L["WN127_2_TEXT"] = "La finestra ha le dimensioni delle altre finestre classiche, con linguette laterali e barre di scorrimento classiche."
 L["WN126_1_TITLE"] = "Pulsante per vendere la robaccia"
 L["WN126_1_TEXT"] = "Attiva \"Nascondi il pulsante per vendere la robaccia\" sotto Mercante nelle opzioni (/fcui) per toglierlo dalla finestra del mercante, come in Classic."
 L["WN126_2_TITLE"] = "Casella di riacquisto"

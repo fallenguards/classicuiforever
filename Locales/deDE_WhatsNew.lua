@@ -3,6 +3,10 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN127_1_TITLE"] = "Abklingzeitmanager"
+L["WN127_1_TEXT"] = "Seine Symbole tragen den klassischen Rahmen der Aktionsschaltflächen und seine verfolgten Leisten sehen wie Zauberleisten aus. Um das Aussehen des Spiels zurückzubekommen, entferne den Haken bei Abklingzeitmanager in den Optionen (/fcui) unter Einheitenfenster."
+L["WN127_2_TITLE"] = "Einstellungen des Abklingzeitmanagers"
+L["WN127_2_TEXT"] = "Das Fenster hat die Größe der anderen klassischen Fenster, mit klassischen Seitenreitern und Bildlaufleisten."
 L["WN126_1_TITLE"] = "Schrott-verkaufen-Schaltfläche"
 L["WN126_1_TEXT"] = "\"Schrott-verkaufen-Schaltfläche ausblenden\" unter Händler in den Optionen (/fcui) einschalten, um sie aus dem Händlerfenster zu nehmen, wie in Classic."
 L["WN126_2_TITLE"] = "Rückkauffeld"

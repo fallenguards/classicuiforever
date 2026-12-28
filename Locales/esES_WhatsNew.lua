@@ -3,6 +3,10 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN127_1_TITLE"] = "Administrador de reutilización"
+L["WN127_1_TEXT"] = "Sus iconos llevan el borde clásico de los botones de acción y sus barras rastreadas se ven como barras de lanzamiento. Para recuperar el aspecto del juego, desmarca Administrador de reutilización en las opciones (/fcui), en Marcos de unidad."
+L["WN127_2_TITLE"] = "Ajustes del administrador de reutilización"
+L["WN127_2_TEXT"] = "La ventana tiene el tamaño de las demás ventanas clásicas, con pestañas laterales y barras de desplazamiento clásicas."
 L["WN126_1_TITLE"] = "Botón de vender chatarra"
 L["WN126_1_TEXT"] = "Activa \"Ocultar el botón de vender chatarra\" en Vendedor dentro de las opciones (/fcui) para quitarlo de la ventana del vendedor, como en Classic."
 L["WN126_2_TITLE"] = "Casilla de recompra"

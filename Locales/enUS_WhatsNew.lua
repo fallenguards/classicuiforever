@@ -2,6 +2,10 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN127_1_TITLE"] = "Cooldown Manager"
+L["WN127_1_TEXT"] = "Its icons wear the classic slot border and its tracked bars look like cast bars. To get the game's own back, uncheck Cooldown manager in the options (/fcui), under Unit frames."
+L["WN127_2_TITLE"] = "Cooldown Manager settings"
+L["WN127_2_TEXT"] = "Its window is the size of the other classic windows, with classic side tabs and scroll bars."
 L["WN126_1_TITLE"] = "Sell Junk button"
 L["WN126_1_TEXT"] = "Turn on \"Hide Sell Junk button\" under Vendor in the options (/fcui) to take it off the vendor window, as in Classic."
 L["WN126_2_TITLE"] = "Buyback slot"

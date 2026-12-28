@@ -3,6 +3,10 @@ if ns.LOCALE ~= "frFR" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/frFR.lua.
+L["WN127_1_TITLE"] = "Gestionnaire de temps de recharge"
+L["WN127_1_TEXT"] = "Ses icônes portent la bordure classique des boutons d'action et ses barres suivies ressemblent à des barres d'incantation. Pour retrouver l'aspect du jeu, décochez Gestionnaire de temps de recharge dans les options (/fcui), sous Cadres d'unité."
+L["WN127_2_TITLE"] = "Réglages du gestionnaire de temps de recharge"
+L["WN127_2_TEXT"] = "La fenêtre a la taille des autres fenêtres classiques, avec des onglets latéraux et des barres de défilement classiques."
 L["WN126_1_TITLE"] = "Bouton de vente de camelote"
 L["WN126_1_TEXT"] = "Activez \"Masquer le bouton de vente de camelote\" sous Marchand dans les options (/fcui) pour le retirer de la fenêtre du marchand, comme dans Classic."
 L["WN126_2_TITLE"] = "Case de rachat"

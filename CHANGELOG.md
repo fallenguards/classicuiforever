@@ -2,6 +2,12 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.80.0] - 2026-12-28
+
+### Added
+- The Cooldown Manager wears the classic look: icons in the classic slot border, tracked bars like cast bars. To get the game's own back, uncheck Cooldown manager in the options, under Unit frames.
+- The Cooldown Manager's settings window is the size of the other classic windows, with classic side tabs and scroll bars.
+
 ## [0.79.0] - 2026-12-27
 
 ### Added
