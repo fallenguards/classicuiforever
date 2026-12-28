@@ -115,6 +115,19 @@ local function Mend(bar, track, thumb, Place)
     ns.Sched.NextFrame(key, Try)
 end
 
+-- The client's thumb is as long as the page's share of its content, so it travels a shorter way than our knob: dragged,
+-- the knob ran ahead of the cursor. Kept the knob's travel short of the track and under the knob, the client's own drag
+-- (it reads the thumb's length at the press) moves the knob with the cursor. y: the knob's top from the track's.
+local THUMB_MIN = 8
+local function FitThumb(bar, track, thumb, reach, foot, y)
+    if not (thumb.SetHeight and thumb.SetPoint) then return end
+    local h = math.max(THUMB_MIN, KNOB_H - reach - foot)
+    thumb:SetHeight(h)
+    -- By the client's own point for it, which this one then replaces.
+    local anchor = type(bar.thumbAnchor) == "string" and bar.thumbAnchor or "TOP"
+    thumb:SetPoint(anchor, track, anchor, 0, y - (KNOB_H - h) / 2)
+end
+
 -- The client's thumb stretches with the content, so the knob is placed by scroll fraction.
 function ns.ClassicKnob(bar)
     local track = bar.Track
@@ -154,8 +167,10 @@ function ns.ClassicKnob(bar)
         local trackX = track.GetCenter and track:GetCenter()
         if refX and trackX then dx = refX - trackX end
         dx = dx + (knobOffset[bar] or bar.fcuiArrowOffset or 0)
-        ns.SetPointOnce(knob, "TOP", track, "TOP", dx, reach - pct * (room + reach + foot))
+        local y = reach - pct * (room + reach + foot)
+        ns.SetPointOnce(knob, "TOP", track, "TOP", dx, y)
         knob:Show()
+        if can then FitThumb(bar, track, thumb, reach, foot, y) end
     end
     if ns.Once(bar, "knobHooked") then
         if bar.SetScrollPercentageInternal then
@@ -547,12 +562,16 @@ function ns.QuietScrollBar(bar, name, column)
     ns.SkinMinimalScrollBar(bar)
     if column then ns.ScrollTrackArt(bar) end
     local track = bar.Track
-    local pct, ext, height
+    local thumb = track.Thumb
+    local pct, ext, height, fit
     ns.Sched.OnFrame(ns.NewFrame("Frame", nil, bar), { name = name, every = 0, fn = function()
         local p, e, h = bar:GetScrollPercentage(), bar:GetVisibleExtentPercentage(), track:GetHeight()
-        if p == pct and e == ext and h == height then return end
+        -- The client's own pass gives its thumb the page's share again: fitted under the knob again.
+        local t = thumb and thumb.GetHeight and thumb:GetHeight()
+        if p == pct and e == ext and h == height and t == fit then return end
         pct, ext, height = p, e, h
         bar.fcuiPct = p
         ns.ClassicKnob(bar)
+        fit = thumb and thumb.GetHeight and thumb:GetHeight()
     end })
 end
