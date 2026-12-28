@@ -328,6 +328,7 @@ ns.TOGGLES = {
     { "swingTimers", L["OPT_swingTimers"], L["OPT_swingTimers_TIP"], search = "melee ranged auto attack" },
     { "swingFlash", L["OPT_swingFlash"], L["OPT_swingFlash_TIP"], parent = "swingTimers", search = "glow" },
     { "mirrorTimers", L["OPT_mirrorTimers"], L["OPT_mirrorTimers_TIP"] },
+    { "cooldownManager", L["OPT_cooldownManager"], L["OPT_cooldownManager_TIP"], search = "cdm cooldown viewer tracked bars buffs" },
     { "comboPoints", L["OPT_comboPoints"], L["OPT_comboPoints_TIP"] },
     { "resourceDisplay", L["OPT_resourceDisplay"], L["OPT_resourceDisplay_TIP"], search = "prd health power under character" },
 

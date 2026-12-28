@@ -128,6 +128,58 @@ local function FitThumb(bar, track, thumb, reach, foot, y)
     thumb:SetPoint(anchor, track, anchor, 0, y - (KNOB_H - h) / 2)
 end
 
+-- ns.ScrollTrackJump(bar): a press on the track beside the knob sends the knob there, and held it follows the cursor,
+-- as the old slider did (the client pages instead, a whole short list at a step). Only where a window asks for it: it
+-- sets the list's scroll spot in our name, so never under the gamepad interface, whose navigator reads that spot (#264).
+local jumps = setmetatable({}, { __mode = "k" })
+local jumpCount = 0
+local function PadUp() return ns.padSession == true or (ns.GamepadUI ~= nil and ns.GamepadUI() == true) end
+function ns.ScrollTrackJump(bar)
+    local track = bar and bar.Track
+    local thumb = track and track.Thumb
+    if not (thumb and bar.SetScrollPercentage) or jumps[bar] then return end
+    jumpCount = jumpCount + 1
+    local catch = ns.NewFrame("Frame", nil, track)
+    jumps[bar] = catch
+    catch:SetAllPoints(track)
+    -- Under the client's thumb, which keeps the press on the knob itself.
+    catch:SetFrameLevel(track:GetFrameLevel() + 1)
+    thumb:SetFrameLevel(track:GetFrameLevel() + 2)
+    catch:EnableMouse(true)
+    local held = false
+    local function Send()
+        local _, y = GetCursorPosition()
+        local scale, top = track:GetEffectiveScale(), track:GetTop()
+        if not (y and scale and top) or ns.AnySecret(scale, top) or scale <= 0 then return end
+        local reach = knobReach[bar] or bar.fcuiKnobReach or 3
+        local travel = math.max(0, (track:GetHeight() or 0) - KNOB_H) + reach + (knobFoot[bar] or reach)
+        if travel <= 0 then return end
+        -- The knob's middle under the cursor.
+        local pct = (top + reach - (y / scale + KNOB_H / 2)) / travel
+        bar:SetScrollPercentage(math.min(1, math.max(0, pct)), true)
+    end
+    local runner = ns.NewFrame("Frame", nil, catch)
+    ns.Sched.OnFrame(runner, { name = "scroll.jump" .. jumpCount, every = 0, awake = false, fn = function()
+        if held then Send() end
+    end })
+    local function Drop()
+        held = false
+        runner:Hide()
+    end
+    catch:SetScript("OnMouseDown", function(_, button)
+        if button ~= "LeftButton" or PadUp() then return end
+        if bar.HasScrollableExtent and not bar:HasScrollableExtent() then return end
+        held = true
+        Send()
+        runner:Show()
+    end)
+    catch:SetScript("OnMouseUp", Drop)
+    catch:SetScript("OnHide", Drop)
+    -- Under the gamepad interface the track takes its own presses, as the client lays it.
+    catch:SetScript("OnShow", function(self) self:EnableMouse(not PadUp()) end)
+    catch:EnableMouse(not PadUp())
+end
+
 -- The client's thumb stretches with the content, so the knob is placed by scroll fraction.
 function ns.ClassicKnob(bar)
     local track = bar.Track

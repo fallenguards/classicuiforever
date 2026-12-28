@@ -132,6 +132,7 @@ ns.DB_DEFAULTS = {
     castBarShake = false,
     castBarInterrupter = false,
     mirrorTimers = true,
+    cooldownManager = true,
     comboPoints = true,
     hideLastNames = false,
     classColorHealth = false,
@@ -463,7 +464,7 @@ ns.DB_DEFAULTS = {
 -- Matches the registration order.
 ns.MODULE_ORDER = {
     "bronzeTheme", "hideMicroButtons", "showBags", "classicBar", "buttons", "castAnim", "pageArrows", "unitFrames", "buffArrow",
-    "castBars", "swingTimers", "resourceDisplay", "classicStatusFont", "plainNumbers", "mirrorTimers", "comboPoints", "minimap", "minimapButton", "microMinimapButtons", "minimapCollector", "namePlates", "classColorPlates",
+    "castBars", "swingTimers", "resourceDisplay", "classicStatusFont", "plainNumbers", "mirrorTimers", "cooldownManager", "comboPoints", "minimap", "minimapButton", "microMinimapButtons", "minimapCollector", "namePlates", "classColorPlates",
     "fullPlates", "platesOneSize", "classicFonts", "questTracker", "hideObjectiveTracker", "hideTrackerHeader", "questWatch", "questLog", "questLogDual", "questLevels", "questListFont", "questMapPane", "panels", "worldMap", "mapCoords", "lootWindow", "classicChat", "lootRoll", "lootToast", "skillToast", "achievementToast", "zoneTerritory", "hideZoneText", "hideHelpButtons", "hideHelpTips",
     "guildRoster", "whoList", "groupFinder", "hideLastNames", "mapFade", "oneBag", "bags", "characterSheet", "statPanes",
     "spellBook", "spellBookTopRank", "spellBookHidePassives", "spellBookFlyouts", "spellBookSearch", "professionsBook", "tradeSkillSearch", "tradeSkill", "tradeSkillDual",
@@ -516,6 +517,8 @@ ns.RELOAD_KEYS = {
     castBars = { off = L["CORE_THE_CAST_BARS_KEEP_THE"] },
     -- Restore hides the dark ground only; the bars keep our border, texture and size.
     mirrorTimers = { off = L["CORE_THE_BREATH_AND_FATIGUE_BARS"] },
+    -- Restore bares the items on screen; pooled ones and the bars' ground and spark keep ours.
+    cooldownManager = { off = L["CORE_THE_COOLDOWN_MANAGER_KEEPS"] },
     -- Restore hides the ring art only; buttons, zone name and clock keep the old layout.
     minimap = { off = L["CORE_THE_MINIMAP_S_BUTTONS_AND"] },
     -- Restore hides our pieces; the plates keep our anchors, scale and font.

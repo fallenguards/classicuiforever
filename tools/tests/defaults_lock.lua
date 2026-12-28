@@ -78,6 +78,7 @@ return {
     comboPoints = true,
     communitiesButton = false,
     communitiesNoGuildTab = true,
+    cooldownManager = true,
     damageFlash = false,
     damageMeter = true,
     damageNumbersRepaired = false,

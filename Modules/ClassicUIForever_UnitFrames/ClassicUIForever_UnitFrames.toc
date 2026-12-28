@@ -22,6 +22,7 @@ RaidManager.lua
 UnitFrames.lua
 BuffArrow.lua
 CastBars.lua
+CooldownManager.lua
 BuffsOnTop.lua
 SwingTimers.lua
 ResourceDisplay.lua

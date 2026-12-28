@@ -29,6 +29,7 @@ LootRoll.lua
 NpcWindows.lua
 PanelAfters.lua
 MerchantFoot.lua
+CooldownSettings.lua
 LootHistory.lua
 PageInk.lua
 Panels.lua

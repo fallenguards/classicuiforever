@@ -120,7 +120,9 @@ ALLOWED = {
     # The side stat list's own scroll frame and bar: the game's ScrollUtil wiring made this call in our name already;
     # ours only takes the range from our lay, the game's comes back hidden in a fight (#330).
     "LISTWRITE": {"Modules/ClassicUIForever_Windows/ProfessionsTraining.lua": "What's Training's recipe list, folded to the spellbook list's lines",
-                  "Modules/ClassicUIForever_Windows/StatHidden.lua": "the side stat list's own bar, ScrollUtil's wiring with our range"},
+                  "Modules/ClassicUIForever_Windows/StatHidden.lua": "the side stat list's own bar, ScrollUtil's wiring with our range",
+                  "UI/ScrollBars.lua": "ns.ScrollTrackJump: a press on the track sends the knob there, only on a bar its window "
+                                       "asks for (a plain scroll frame nothing of the client's reads) and never under the gamepad interface"},
 }
 # Frames allowed a pattern by file and variable: plan 4.2 keeps their own frames and registrations untouched.
 ALLOWED_SITES = {

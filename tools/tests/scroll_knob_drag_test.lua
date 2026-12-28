@@ -27,22 +27,42 @@ function hooksecurefunc(owner, name, hook)
     end
 end
 function InCombatLockdown() return false end
+-- The cursor, in the bars' own units (they stand at scale 1 here).
+local cursorY = 0
+function GetCursorPosition() return 100, cursorY end
 
--- The scheduler's per-frame watches, run by hand.
-local watches = {}
+-- The scheduler's per-frame watches, run by hand while their frame shows; frames of ours keep their mouse and scripts.
+local watches, made = {}, {}
 local function Tick()
-    for _, fn in ipairs(watches) do fn() end
+    for _, watch in ipairs(watches) do
+        if watch.frame.shown ~= false then watch.fn() end
+    end
+end
+local function OurFrame()
+    local f = { shown = true, scripts = {} }
+    function f:SetAllPoints(rel) self.onto = rel end
+    function f:SetFrameLevel(level) self.level = level end
+    function f:EnableMouse(on) self.mouse = on end
+    function f:SetScript(name, fn) self.scripts[name] = fn end
+    function f:Show() self.shown = true end
+    function f:Hide() self.shown = false end
+    made[#made + 1] = f
+    return f
 end
 
 local KNOB_H, REACH, TRACK, TRACK_TOP = 24, 3, 200, 500
 local ns = setmetatable({
     FadeKeys = function() end,
     KEYS = { THUMB = {} },
-    NewFrame = function() return {} end,
+    NewFrame = function() return OurFrame() end,
+    AnySecret = function() return false end,
 }, { __index = function(_, key)
     if type(key) == "string" and key:match("^%u") then return function() end end
 end })
-ns.Sched = { NextFrame = function() end, OnFrame = function(_, spec) watches[#watches + 1] = spec.fn end }
+ns.Sched = { NextFrame = function() end, OnFrame = function(frame, spec)
+    if spec.awake == false then frame.shown = false end
+    watches[#watches + 1] = { frame = frame, fn = spec.fn }
+end }
 local once = {}
 function ns.Once(owner, key)
     once[owner] = once[owner] or {}
@@ -76,8 +96,12 @@ local function NewBar(visible)
     function thumb:GetTop() return TRACK_TOP + self.y end
     function thumb:GetBottom() return TRACK_TOP + self.y - self.height end
     function thumb:SetShown(on) self.shown = on end
+    function thumb:SetFrameLevel(level) self.level = level end
     local track = { Thumb = thumb }
     function track:GetHeight() return TRACK end
+    function track:GetTop() return TRACK_TOP end
+    function track:GetEffectiveScale() return 1 end
+    function track:GetFrameLevel() return 3 end
     function track:GetCenter() return 10, 400 end
     function track:HookScript() end
     local function Stepper()
@@ -105,7 +129,10 @@ local function NewBar(visible)
         self.pct = pct
         self:Update()
     end
-    function bar:SetScrollPercentage(pct) self:SetScrollPercentageInternal(pct) end
+    function bar:SetScrollPercentage(pct, immediate)
+        self.immediate = immediate
+        self:SetScrollPercentageInternal(pct)
+    end
     -- OnThumbMouseDown and its OnUpdate: the cursor's range from the thumb's length at the press.
     function bar:Press(cursor)
         if cursor > thumb:GetTop() or cursor < thumb:GetBottom() then return false end
@@ -171,6 +198,58 @@ end
 Run("hooked bar", function(bar) ns.SkinMinimalScrollBar(bar) end, function() end)
 -- The quiet bar (ns.QuietScrollBar): no client hook, a watch each frame.
 Run("quiet bar", function(bar) ns.QuietScrollBar(bar, "test.knob") end, Tick)
+
+-- A press on the track (ns.ScrollTrackJump, for the bars a window asks it for): the knob goes there and follows while
+-- held; the client's own step took a short list the whole way at a press.
+do
+    local bar, track, thumb = NewBar(0.6)
+    bar:Update()
+    ns.QuietScrollBar(bar, "jump.knob")
+    Tick()
+    local before = #made
+    ns.ScrollTrackJump(bar)
+    local catch, knob = made[before + 1], knobOf[track]
+    Check(catch ~= nil and catch.onto == track and catch.mouse == true, "asked for: a catcher of ours lies over the track")
+    Check(catch ~= nil and catch.level == 4 and thumb.level == 5, "under the client's thumb, which keeps the press on the knob")
+    if catch and catch.scripts.OnMouseDown then
+        -- Pressed 120 under the track's top, well under the knob.
+        cursorY = TRACK_TOP - 120
+        catch.scripts.OnMouseDown(catch, "LeftButton")
+        Tick()
+        Check(Near(knob:GetTop() - KNOB_H / 2, cursorY), "a press on the track: the knob's middle is at the cursor (" ..
+            string.format("%.1f", knob:GetTop() - KNOB_H / 2 - cursorY) .. " off)")
+        Check(bar.immediate == true and bar.pct > 0 and bar.pct < 1, "set at once, the list part way and not at an end")
+        -- One frame sets the spot, the bar's own watch places the knob on the next.
+        cursorY = cursorY + 30
+        Tick()
+        Tick()
+        Check(Near(knob:GetTop() - KNOB_H / 2, cursorY), "held and moved 30 up: the knob with it")
+        catch.scripts.OnMouseUp(catch, "LeftButton")
+        local at = bar.pct
+        cursorY = cursorY - 60
+        Tick()
+        Check(bar.pct == at, "released: the cursor moves alone")
+        catch.scripts.OnMouseDown(catch, "RightButton")
+        Tick()
+        Check(bar.pct == at, "the right button sends nothing")
+        -- Under the gamepad interface the list's spot is the client's alone: the track takes its own presses.
+        ns.padSession = true
+        catch.scripts.OnShow(catch)
+        Check(catch.mouse == false, "under the gamepad interface the catcher lets presses through to the client's track")
+        catch.scripts.OnMouseDown(catch, "LeftButton")
+        Tick()
+        Check(bar.pct == at, "and sets nothing itself")
+        ns.padSession = false
+    else
+        Check(false, "the catcher takes a press")
+    end
+    -- A bar no window asked for: no catcher, the client's own step.
+    local other = NewBar(0.6)
+    other:Update()
+    local count = #made
+    ns.SkinMinimalScrollBar(other)
+    Check(#made == count, "a bar no window asked for gets no catcher")
+end
 
 if failed > 0 then
     print("scroll knob drag: " .. failed .. " failures")

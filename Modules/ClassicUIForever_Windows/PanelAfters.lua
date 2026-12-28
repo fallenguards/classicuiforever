@@ -728,14 +728,3 @@ function A.ClickBindingFrame(frame)
     -- The first-open tutorial is a window of its own over the list.
     if frame.TutorialFrame then ns.SkinWindow(frame.TutorialFrame, CLICK_TUTORIAL) end
 end
-
--------------------------------------------------------- cooldown settings
-
-function A.CooldownViewerSettings(frame)
-    -- The client's panel art covered the inset's marble.
-    if frame.Background then frame.Background:SetAlpha(0) end
-    ns.DrainInput(frame.SearchBox)
-    ns.SkinDropdown(frame.LayoutDropdown)
-    ns.SkinRedButton(frame.UndoButton)
-    ns.QuietScrollBar(frame.CooldownScroll and frame.CooldownScroll.ScrollBar, "cooldownSettings.knob", true)
-end
