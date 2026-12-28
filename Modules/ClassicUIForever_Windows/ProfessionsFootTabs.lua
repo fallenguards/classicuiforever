@@ -168,8 +168,9 @@ local function PlaceSideTabs(frame, page)
         return
     end
     ns.SetPointOnce(trainTab, "TOPLEFT", faceTab, "BOTTOMLEFT", 0, TRAIN_GAP)
+    -- A list's page stands the window at the book's width over either face (#369).
     local width = T.BookW()
-    if CraftFace(frame, page) then
+    if CraftFace(frame, page) and not T.ListPageUp() then
         local ours = ns.TradeSkillActive and ns.TradeSkillActive()
         width = ours and (ns.TradeSkillWindowSize()) or frame:GetWidth()
     end
