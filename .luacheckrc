@@ -35,6 +35,7 @@ globals = { "ToggleGuildFrame",
 
 read_globals = {
     "EasyFind",
+    "GetNumBuybackItems", "GetBuybackItemInfo", "MoneyFrame_SetMaxDisplayWidth", "MoneyFrame_Update",
     "GetMaterialTextColors", "GossipFrame", "QuestFrame", "QuestFrame_GetMaterial", "QuestFrameGreetingPanel",
     "QuestInfoRewardsFrame", "QuestTextContrast", "ItemTextFrame", "MailTextFontNormal", "OpenMailBodyText", "OpenMailFrame",
     "OpenMailScrollChildFrame", "TooltipDataProcessor",

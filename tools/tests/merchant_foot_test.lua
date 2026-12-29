@@ -67,6 +67,16 @@ MerchantBuyBackItem.ItemButton = MerchantBuyBackItemItemButton
 MerchantBuyBackItemName = New("FontString")
 MerchantBuyBackItemName:SetSize(70, 35)
 MerchantBuyBackItemNameFrame = New("Texture", "BACKGROUND")
+MerchantBuyBackItemSlotTexture = New("Texture", "BACKGROUND")
+MerchantBuyBackItemName:SetPoint("LEFT", MerchantBuyBackItemSlotTexture, "RIGHT", -5, 2)
+-- The price line: in the client's XML hidden, filled by its code at every wares fill and never shown.
+MerchantBuyBackItemMoneyFrame = New("Frame")
+MerchantBuyBackItemMoneyFrame:Hide()
+local sold, soldPrice = 0, 1234
+function GetNumBuybackItems() return sold end
+function GetBuybackItemInfo(i) if i > 0 and i == sold then return "Linen Cloth", 132889, soldPrice end end
+function MoneyFrame_SetMaxDisplayWidth(frame, width) frame.maxWidth = width end
+function MoneyFrame_Update(name, price) _G[name].price = price end
 
 -- The client's code for the two: a vendor that repairs nothing re-anchors junk, the wares fill shows it by the game's rule.
 local junkAllowed = true
@@ -76,6 +86,7 @@ function MerchantFrame_UpdateRepairButtons()
 end
 function MerchantFrame_UpdateMerchantInfo()
     MerchantFrame_UpdateRepairButtons()
+    if sold > 0 then MoneyFrame_Update("MerchantBuyBackItemMoneyFrame", soldPrice) end
     MerchantBuyBackItem:Show()
     MerchantSellAllJunkButton:SetShown(C_MerchantFrame.IsSellAllJunkEnabled())
 end
@@ -180,6 +191,23 @@ if type(after) == "function" then
     Check(junk:IsShown(), "the arrow's setting leaves the junk button as it was")
     Tick("hideBuybackArrow", true)
     Check(MerchantBuyBackItemItemButton.UndoFrame:GetAlpha() == 0, "ticked again: gone at once")
+
+    -- Era's price line. Nothing sold: no price, the name on Era's line. One item sold: its price shows under the name,
+    -- no wider than the name's room, and goes again as the last sold item is bought back.
+    local money, name = MerchantBuyBackItemMoneyFrame, MerchantBuyBackItemName
+    Check(not money:IsShown(), "nothing sold: no price line")
+    Check(At(name, "LEFT", MerchantBuyBackItemSlotTexture, "RIGHT", -5, 10), "the buyback name stands on Era's line, 10 up")
+    sold = 1
+    MerchantFrame_UpdateMerchantInfo()
+    Check(money:IsShown(), "an item sold: its price shows under the name")
+    Check(money.price == 1234, "the price is the sold item's (" .. tostring(money.price) .. ")")
+    Check(money.maxWidth == name:GetWidth() + 4, "the price keeps to the name's room (" .. tostring(money.maxWidth) .. ")")
+    Tick("hideSellJunk", true)
+    Check(money.maxWidth == 153 - 46 - 3 + 4, "with the junk button gone the price has the wider room (" .. tostring(money.maxWidth) .. ")")
+    Tick("hideSellJunk", false)
+    sold = 0
+    MerchantFrame_UpdateMerchantInfo()
+    Check(not money:IsShown(), "bought back: the price line goes with the item")
 end
 
 if failed > 0 then

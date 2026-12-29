@@ -14,6 +14,8 @@ local JUNK_X, JUNK_Y = 176, 33
 local BUYBACK_X, BUYBACK_PAST_JUNK = 0, 44
 -- Buyback name's left from the slot's: client 64 wide slot art at -13, name anchored 5 back into it.
 local BUYBACK_NAME_X = -13 + 64 - 5
+-- Era's name line, 10 over the slot art's middle with the price under it (the client's name sits 2 over, no price).
+local BUYBACK_NAME_Y = 10
 
 local vendor       -- the dressed window
 local junkSocket   -- the client's socket behind the junk button
@@ -52,6 +54,18 @@ local function Lay(frame)
         name:SetWordWrap(false)
         name:SetMaxLines(1)
         name:SetWidth(item10:GetWidth() - x - BUYBACK_NAME_X - 3)
+    end
+    -- Era's price under the name: the client fills this line with the last sold item's price and never shows it.
+    local money, art = _G["MerchantBuyBackItemMoneyFrame"], _G["MerchantBuyBackItemSlotTexture"]
+    local sold = GetNumBuybackItems and GetNumBuybackItems() or 0
+    if name and art then ns.SetPointOnce(name, "LEFT", art, "RIGHT", -5, BUYBACK_NAME_Y) end
+    if money then
+        ns.SetShownIf(money, sold > 0)
+        local _, _, price = GetBuybackItemInfo(sold)
+        if sold > 0 and name and price then
+            MoneyFrame_SetMaxDisplayWidth(money, name:GetWidth() + 4)
+            MoneyFrame_Update("MerchantBuyBackItemMoneyFrame", price)
+        end
     end
     -- Forever's undo arrow over the slot, lit over the item's icon too.
     local slot = _G["MerchantBuyBackItemItemButton"]
