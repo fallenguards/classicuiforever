@@ -704,7 +704,7 @@ function B.StatusBack()
         if PostsBack(list[i]) then SetDividers(list[i], 0) end
     end
     ns.stripPasses = (ns.stripPasses or 0) + 1
-    if OnlyCarried(list) then
+    if not B.statusStale and OnlyCarried(list) then
         -- Back on the spot it stood, its bars as dressed: a full lay cost each stance change a millisecond.
         for i = 1, #list do
             local frame, mark = list[i], statusMark[list[i]]

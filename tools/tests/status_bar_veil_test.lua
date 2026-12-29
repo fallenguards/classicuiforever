@@ -37,6 +37,7 @@ local moved = {}
 local B = { OnBand = function(frame) return not moved[frame] end }
 local ns = {
     band = B, L = setmetatable({}, { __index = function(_, k) return k end }), db = {},
+    OnForever = function() return false end, EventFrame = function() end,
     SetAlphaIf = function(region, alpha) if region.alpha ~= alpha then region:SetAlpha(alpha) end end,
 }
 assert(loadfile(ROOT .. "/Modules/ClassicUIForever_ActionBars/BandStatusHide.lua"))("ClassicUIForever_ActionBars", ns)

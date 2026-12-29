@@ -31,7 +31,8 @@ local holder = { HorizontalDividersPool = {
     GetNumActive = function() return #posts end,
 } }
 
-local ns = { L = setmetatable({}, { __index = function(_, k) return k end }), band = {} }
+local ns = { L = setmetatable({}, { __index = function(_, k) return k end }), band = {}, OnForever = function() return false end,
+    EventFrame = function() end }
 ns.SetAlphaIf = function(region, a) region:SetAlpha(a) end
 assert(loadfile(ROOT .. "/Modules/ClassicUIForever_ActionBars/BandStatusHide.lua"))("ClassicUIForever", ns)
 local B = ns.band
