@@ -3,6 +3,16 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN129_1_TITLE"] = "Barra PE"
+L["WN129_1_TEXT"] = "Il testo della barra PE classica si legge come in Classic, per esempio (60%) 99341 / 167100."
+L["WN129_2_TITLE"] = "Testo della barra PE"
+L["WN129_2_TEXT"] = "Testo della barra PE sempre visibile, una nuova opzione in Barre delle azioni: attivala nelle opzioni per tenere i numeri delle barre PE e reputazione sulle barre."
+L["WN129_3_TITLE"] = "Mercante"
+L["WN129_3_TEXT"] = "Lo spazio di riacquisto mostra il prezzo dell'oggetto sotto il suo nome, come in Classic."
+L["WN129_4_TITLE"] = "Scontri tra mascotte"
+L["WN129_4_TEXT"] = "Su Retail, la barra classica non può più restare sopra l'interfaccia dello scontro tra mascotte durante uno scontro."
+L["WN129_5_TITLE"] = "Campi di battaglia"
+L["WN129_5_TEXT"] = "La barra dell'onore resta fuori dalla barra classica finché non ha progressi, quindi non può più apparire e sparire in un campo di battaglia."
 L["WN128_1_TITLE"] = "Professioni"
 L["WN128_1_TEXT"] = "Con la finestra larga attiva, le linguette laterali non possono più restare indietro quando si apre la lista di What's Training."
 L["WN127_1_TITLE"] = "Gestore dei tempi di recupero"

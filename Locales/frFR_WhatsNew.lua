@@ -3,6 +3,16 @@ if ns.LOCALE ~= "frFR" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/frFR.lua.
+L["WN129_1_TITLE"] = "Barre d'XP"
+L["WN129_1_TEXT"] = "Le texte de la barre d'XP classique se lit comme dans Classic, par exemple (60%) 99341 / 167100."
+L["WN129_2_TITLE"] = "Texte de la barre d'XP"
+L["WN129_2_TEXT"] = "Texte de la barre d'XP toujours affiché, une nouvelle option sous Barres d'action : activez-la dans les options pour garder les chiffres des barres d'XP et de réputation sur les barres."
+L["WN129_3_TITLE"] = "Marchand"
+L["WN129_3_TEXT"] = "L'emplacement de rachat affiche le prix de l'objet sous son nom, comme dans Classic."
+L["WN129_4_TITLE"] = "Combats de mascottes"
+L["WN129_4_TEXT"] = "Sur Retail, la barre classique ne peut plus rester par-dessus l'interface de combat de mascottes pendant un combat."
+L["WN129_5_TITLE"] = "Champs de bataille"
+L["WN129_5_TEXT"] = "La barre d'honneur reste hors de la barre classique tant qu'elle n'a aucune progression, elle ne peut donc plus apparaître et disparaître en champ de bataille."
 L["WN128_1_TITLE"] = "Métiers"
 L["WN128_1_TEXT"] = "Avec la fenêtre large activée, les onglets latéraux ne peuvent plus rester en arrière quand la liste de What's Training s'ouvre."
 L["WN127_1_TITLE"] = "Gestionnaire de temps de recharge"

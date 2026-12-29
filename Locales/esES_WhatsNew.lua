@@ -3,6 +3,16 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN129_1_TITLE"] = "Barra de PX"
+L["WN129_1_TEXT"] = "El texto de la barra de PX clásica se lee como en Classic, por ejemplo (60%) 99341 / 167100."
+L["WN129_2_TITLE"] = "Texto de la barra de PX"
+L["WN129_2_TEXT"] = "Texto de la barra de PX siempre visible, una opción nueva en Barras de acción: actívala en las opciones para que los números de las barras de PX y reputación sigan en las barras."
+L["WN129_3_TITLE"] = "Vendedor"
+L["WN129_3_TEXT"] = "La casilla de recompra muestra el precio del objeto bajo su nombre, como en Classic."
+L["WN129_4_TITLE"] = "Duelos de mascotas"
+L["WN129_4_TEXT"] = "En Retail, la barra clásica ya no puede quedarse sobre la interfaz del duelo de mascotas durante un duelo."
+L["WN129_5_TITLE"] = "Campos de batalla"
+L["WN129_5_TEXT"] = "La barra de honor no aparece en la barra clásica mientras no tenga progreso, así que ya no puede mostrarse y desaparecer en un campo de batalla."
 L["WN128_1_TITLE"] = "Profesiones"
 L["WN128_1_TEXT"] = "Con la ventana ancha activada, las pestañas laterales ya no pueden quedarse atrás cuando se abre la lista de What's Training."
 L["WN127_1_TITLE"] = "Administrador de reutilización"

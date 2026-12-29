@@ -2,6 +2,16 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN129_1_TITLE"] = "XP bar"
+L["WN129_1_TEXT"] = "The classic XP bar's text reads as in Classic, for example (60%) 99341 / 167100."
+L["WN129_2_TITLE"] = "XP bar text"
+L["WN129_2_TEXT"] = "XP bar text always shown, a new option under Action bars: turn it on in the options to keep the XP and reputation bars' numbers on the bars."
+L["WN129_3_TITLE"] = "Vendor"
+L["WN129_3_TEXT"] = "The buyback slot shows the item's price under its name, as in Classic."
+L["WN129_4_TITLE"] = "Pet battles"
+L["WN129_4_TEXT"] = "On Retail, the classic bar can no longer stay over the pet battle interface during a pet battle."
+L["WN129_5_TITLE"] = "Battlegrounds"
+L["WN129_5_TEXT"] = "The honor bar stays off the classic bar while it has no progress, so it can no longer show and disappear in a battleground."
 L["WN128_1_TITLE"] = "Professions"
 L["WN128_1_TEXT"] = "With the wide window on, the side tabs can no longer stay behind when What's Training's list opens."
 L["WN127_1_TITLE"] = "Cooldown Manager"

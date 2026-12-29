@@ -3,6 +3,16 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN129_1_TITLE"] = "EP-Leiste"
+L["WN129_1_TEXT"] = "Der Text der klassischen EP-Leiste lautet wie in Classic, zum Beispiel (60%) 99341 / 167100."
+L["WN129_2_TITLE"] = "EP-Leistentext"
+L["WN129_2_TEXT"] = "EP-Leistentext immer anzeigen, eine neue Option unter Aktionsleisten: Schalte sie in den Optionen ein, damit die Zahlen der EP- und Rufleiste auf den Leisten bleiben."
+L["WN129_3_TITLE"] = "Händler"
+L["WN129_3_TEXT"] = "Der Rückkaufplatz zeigt den Preis des Gegenstands unter seinem Namen, wie in Classic."
+L["WN129_4_TITLE"] = "Haustierkämpfe"
+L["WN129_4_TEXT"] = "In Retail kann die klassische Leiste während eines Haustierkampfs nicht mehr über der Haustierkampfoberfläche stehen bleiben."
+L["WN129_5_TITLE"] = "Schlachtfelder"
+L["WN129_5_TEXT"] = "Die Ehrenleiste bleibt von der klassischen Leiste fern, solange sie keinen Fortschritt hat, und kann auf einem Schlachtfeld nicht mehr auftauchen und verschwinden."
 L["WN128_1_TITLE"] = "Berufe"
 L["WN128_1_TEXT"] = "Mit dem breiten Fenster können die Seitenreiter nicht mehr zurückbleiben, wenn sich die Liste von What's Training öffnet."
 L["WN127_1_TITLE"] = "Abklingzeitmanager"

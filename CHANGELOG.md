@@ -2,6 +2,19 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.81.0] - 2026-12-29
+
+### Added
+- XP bar text always shown, a new option under Action bars (off by default): turn it on in the options to keep the XP and reputation bars' numbers on the bars.
+
+### Changed
+- The classic XP bar's text reads as in Classic, for example (60%) 99341 / 167100.
+- The vendor's buyback slot shows the item's price under its name, as in Classic.
+
+### Fixed
+- On Retail, the classic bar can no longer stay over the pet battle interface during a pet battle.
+- In battlegrounds the honor bar stays off the classic bar while it has no progress, so it can no longer show and disappear.
+
 ## [0.80.1] - 2026-12-29
 
 ### Fixed
