@@ -2,6 +2,18 @@
 
 All notable changes to ClassicUI Forever: Standalone Action Bars are documented here. It has version numbers of its own, apart from the full ClassicUI Forever's.
 
+## [1.5.0] - 2026-12-29
+
+### Added
+- XP bar text always shown, a new option (off by default): turn it on in the options to keep the XP and reputation bars' numbers on the bars.
+
+### Changed
+- The classic XP bar's text reads as in Classic, for example (60%) 99341 / 167100.
+
+### Fixed
+- On Retail, the classic bar can no longer stay over the pet battle interface during a pet battle.
+- In battlegrounds the honor bar stays off the classic bar while it has no progress, so it can no longer show and disappear.
+
 ## [1.4.1] - 2026-12-25
 
 ### Fixed

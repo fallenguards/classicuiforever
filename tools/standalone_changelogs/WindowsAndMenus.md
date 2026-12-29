@@ -2,6 +2,11 @@
 
 All notable changes to ClassicUI Forever: Standalone Windows and Menus are documented here. It has version numbers of its own, apart from the full ClassicUI Forever's.
 
+## [1.4.1] - 2026-12-29
+
+### Changed
+- The vendor's buyback slot shows the item's price under its name, as in Classic.
+
 ## [1.4.0] - 2026-12-29
 
 ### Added

@@ -32,7 +32,7 @@ PACKAGES = [
     dict(id="ActionBars", name="Action Bars", pages=["GROUP_ACTION_BARS"],
          roots=["showBags", "bagsBesideBars", "hideKeyRing", "keyRingWithBags", "keyRingArtHidden", "eraBagSize",
                 "reagentBagSlot", "hideBagsArt", "bagsAboveRow", "classicFonts", "bagsFoldCtrl"], modules=[], project=1771847,
-         version="1.4.1",
+         version="1.5.0",
          icon="Interface\\Icons\\INV_Sword_04", notes="The 1.x gryphon bar: square buttons, micro menu, XP bar, key ring."),
     dict(id="Bags", name="Bags", pages=["GROUP_BAGS"], roots=["eraCoins", "panelBank"], modules=["panels"],
          icon="Interface\\Icons\\INV_Misc_Bag_08", notes="1.x bag windows, one bag, and the bag bar."),
@@ -58,7 +58,7 @@ PACKAGES = [
          pages=["GROUP_ALL_WINDOWS", "GROUP_QUESTS", "GROUP_CHARACTER_AND_SPELLS", "GROUP_PROFESSIONS", "GROUP_SOCIAL"],
          roots=["classicFonts", "windowLocksAlways", "eraCoins", "dressUpLarge", "lootToast", "hideHelpButtons", "hideHelpTips",
                 "groupFinder"],
-         modules=["panels", "clientMenus", "tooltips", "questListFont"], project=1813615, version="1.4.0",
+         modules=["panels", "clientMenus", "tooltips", "questListFont"], project=1813615, version="1.4.1",
          icon="Interface\\Icons\\INV_Misc_Book_08",
          notes="The 1.x character sheet, spellbook, talents, quest log, professions and social windows, and the game's "
                "own windows and menus in 1.x frames."),
