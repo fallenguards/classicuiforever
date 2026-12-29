@@ -13,6 +13,7 @@ All notable changes to ClassicUI Forever: Standalone Windows and Menus are docum
 ### Fixed
 - An unlearned profession's description can no longer run over the lines around it in languages with longer text, such as French.
 - The vendor's Sell Junk icon sits in its frame the same way the wares' icons do.
+- With a profession's wide window on, the side tabs can no longer stay behind when What's Training's list opens.
 
 ## [1.3.1] - 2026-12-25
 
