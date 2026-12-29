@@ -2,6 +2,11 @@
 
 All notable changes to ClassicUI Forever: Standalone Cast Bars and Unit Frames are documented here. It has version numbers of its own, apart from the full ClassicUI Forever's.
 
+## [1.3.0] - 2026-12-29
+
+### Added
+- The Cooldown Manager wears the classic look: icons in the classic slot border, tracked bars like cast bars. To get the game's own back, uncheck Cooldown manager in the options, under Unit frames.
+
 ## [1.2.1] - 2026-12-25
 
 ### Fixed

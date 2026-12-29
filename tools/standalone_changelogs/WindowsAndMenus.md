@@ -2,6 +2,18 @@
 
 All notable changes to ClassicUI Forever: Standalone Windows and Menus are documented here. It has version numbers of its own, apart from the full ClassicUI Forever's.
 
+## [1.4.0] - 2026-12-29
+
+### Added
+- A key for the Skills pane can be set in the game's Keybindings, under ClassicUI Forever. It has no key until you pick one.
+- Hide Sell Junk button, a new option under Vendor (off by default), takes the Sell Junk button off the vendor window, as in Classic.
+- Hide buyback arrow, a new option under Vendor, on by default: the buyback slot shows without the undo arrow, as in Classic.
+- The Cooldown Manager's settings window is the size of the other classic windows, with classic side tabs and scroll bars.
+
+### Fixed
+- An unlearned profession's description can no longer run over the lines around it in languages with longer text, such as French.
+- The vendor's Sell Junk icon sits in its frame the same way the wares' icons do.
+
 ## [1.3.1] - 2026-12-25
 
 ### Fixed

@@ -37,7 +37,7 @@ PACKAGES = [
     dict(id="Bags", name="Bags", pages=["GROUP_BAGS"], roots=["eraCoins", "panelBank"], modules=["panels"],
          icon="Interface\\Icons\\INV_Misc_Bag_08", notes="1.x bag windows, one bag, and the bag bar."),
     dict(id="UnitFrames", name="Cast Bars and Unit Frames", pages=["GROUP_UNIT_FRAMES"], roots=["classicFonts", "hideLastNames"], modules=["buffArrow"],
-         project=1773481, version="1.2.1",
+         project=1773481, version="1.3.0",
          icon="Interface\\Icons\\INV_Misc_Head_Human_01", notes="1.x unit frames and cast bars."),
     dict(id="Nameplates", name="Nameplates", pages=["GROUP_NAMEPLATES"], roots=["classicFonts"], modules=[],
          project=1773378, version="1.1.1", icon="Interface\\Icons\\Ability_Hunter_SniperShot", notes="1.x nameplates."),
@@ -58,7 +58,7 @@ PACKAGES = [
          pages=["GROUP_ALL_WINDOWS", "GROUP_QUESTS", "GROUP_CHARACTER_AND_SPELLS", "GROUP_PROFESSIONS", "GROUP_SOCIAL"],
          roots=["classicFonts", "windowLocksAlways", "eraCoins", "dressUpLarge", "lootToast", "hideHelpButtons", "hideHelpTips",
                 "groupFinder"],
-         modules=["panels", "clientMenus", "tooltips", "questListFont"], project=1813615, version="1.3.1",
+         modules=["panels", "clientMenus", "tooltips", "questListFont"], project=1813615, version="1.4.0",
          icon="Interface\\Icons\\INV_Misc_Book_08",
          notes="The 1.x character sheet, spellbook, talents, quest log, professions and social windows, and the game's "
                "own windows and menus in 1.x frames."),
