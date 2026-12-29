@@ -3,6 +3,8 @@ if ns.LOCALE ~= "frFR" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/frFR.lua.
+L["WN128_1_TITLE"] = "Métiers"
+L["WN128_1_TEXT"] = "Avec la fenêtre large activée, les onglets latéraux ne peuvent plus rester en arrière quand la liste de What's Training s'ouvre."
 L["WN127_1_TITLE"] = "Gestionnaire de temps de recharge"
 L["WN127_1_TEXT"] = "Ses icônes portent la bordure classique des boutons d'action et ses barres suivies ressemblent à des barres d'incantation. Pour retrouver l'aspect du jeu, décochez Gestionnaire de temps de recharge dans les options (/fcui), sous Cadres d'unité."
 L["WN127_2_TITLE"] = "Réglages du gestionnaire de temps de recharge"

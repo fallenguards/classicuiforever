@@ -2,6 +2,11 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.80.1] - 2026-12-29
+
+### Fixed
+- With a profession's wide window on, the side tabs can no longer stay behind when What's Training's list opens.
+
 ## [0.80.0] - 2026-12-28
 
 ### Added

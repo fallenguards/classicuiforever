@@ -2,6 +2,8 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN128_1_TITLE"] = "Professions"
+L["WN128_1_TEXT"] = "With the wide window on, the side tabs can no longer stay behind when What's Training's list opens."
 L["WN127_1_TITLE"] = "Cooldown Manager"
 L["WN127_1_TEXT"] = "Its icons wear the classic slot border and its tracked bars look like cast bars. To get the game's own back, uncheck Cooldown manager in the options (/fcui), under Unit frames."
 L["WN127_2_TITLE"] = "Cooldown Manager settings"

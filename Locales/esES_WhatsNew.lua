@@ -3,6 +3,8 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN128_1_TITLE"] = "Profesiones"
+L["WN128_1_TEXT"] = "Con la ventana ancha activada, las pestañas laterales ya no pueden quedarse atrás cuando se abre la lista de What's Training."
 L["WN127_1_TITLE"] = "Administrador de reutilización"
 L["WN127_1_TEXT"] = "Sus iconos llevan el borde clásico de los botones de acción y sus barras rastreadas se ven como barras de lanzamiento. Para recuperar el aspecto del juego, desmarca Administrador de reutilización en las opciones (/fcui), en Marcos de unidad."
 L["WN127_2_TITLE"] = "Ajustes del administrador de reutilización"

@@ -3,6 +3,8 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN128_1_TITLE"] = "Berufe"
+L["WN128_1_TEXT"] = "Mit dem breiten Fenster können die Seitenreiter nicht mehr zurückbleiben, wenn sich die Liste von What's Training öffnet."
 L["WN127_1_TITLE"] = "Abklingzeitmanager"
 L["WN127_1_TEXT"] = "Seine Symbole tragen den klassischen Rahmen der Aktionsschaltflächen und seine verfolgten Leisten sehen wie Zauberleisten aus. Um das Aussehen des Spiels zurückzubekommen, entferne den Haken bei Abklingzeitmanager in den Optionen (/fcui) unter Einheitenfenster."
 L["WN127_2_TITLE"] = "Einstellungen des Abklingzeitmanagers"

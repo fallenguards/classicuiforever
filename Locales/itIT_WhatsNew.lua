@@ -3,6 +3,8 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN128_1_TITLE"] = "Professioni"
+L["WN128_1_TEXT"] = "Con la finestra larga attiva, le linguette laterali non possono più restare indietro quando si apre la lista di What's Training."
 L["WN127_1_TITLE"] = "Gestore dei tempi di recupero"
 L["WN127_1_TEXT"] = "Le sue icone indossano il bordo classico dei pulsanti d'azione e le sue barre tracciate sembrano barre di lancio. Per riavere l'aspetto del gioco, togli la spunta a Gestore dei tempi di recupero nelle opzioni (/fcui), sotto Riquadri delle unità."
 L["WN127_2_TITLE"] = "Impostazioni del gestore dei tempi di recupero"
