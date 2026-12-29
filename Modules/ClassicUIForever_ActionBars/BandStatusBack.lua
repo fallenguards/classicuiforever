@@ -116,4 +116,5 @@ function B.StatusLookBack()
             if tick.UpdateTickPosition then tick:UpdateTickPosition() end
         end
     end
+    if B.StatusWords then B.StatusWords() end
 end

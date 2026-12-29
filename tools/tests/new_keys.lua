@@ -394,4 +394,5 @@ return {
     attOwnWindow = "same for everyone: off by default, AllTheThings' list on a page of the professions window under its side tab, as What's Training's; on, its own window beside the window past the side tabs",
     statListOrder = "same for everyone: empty, the side panel's stat boxes in their usual order until one is dragged by its head",
     statListFolded = "same for everyone: empty, every stat box open; a box folded by a click stays folded in later sessions",
+    xpBarText = "same for everyone: off by default, the XP and reputation bars' text shown under the mouse alone as before; on keeps it shown",
 }

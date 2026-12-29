@@ -27,6 +27,7 @@ BandMicroGame.lua
 GameMicro.lua
 BandStatusHide.lua
 RestedTip.lua
+XPText.lua
 TotemBar.lua
 BarFade.lua
 BandStatus.lua

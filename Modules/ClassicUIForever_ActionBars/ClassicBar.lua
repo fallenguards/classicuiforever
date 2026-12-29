@@ -366,6 +366,7 @@ local function Apply()
     B.fullPass = false
     if ok then ok, err = pcall(B.UnhookPieces) end
     B.applying = false
+    if B.StatusWords then B.StatusWords() end
     Snapshot()
     -- Frames the game holds may stand off our buttons: no box or click of theirs over the band outside edit mode.
     pcall(B.HoldBandBoxes, not ns.EditMode.Live())

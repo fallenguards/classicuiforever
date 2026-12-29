@@ -149,6 +149,7 @@ ns.TOGGLES = {
     { "statusBarBacking", L["OPT_statusBarBacking"], L["OPT_statusBarBacking_TIP"], parent = "classicBar", search = "experience rested reputation dark background transparent see-through",
         sub = L["SUB_STATUS_BARS"] },
     { "xpTipRested", L["OPT_xpTipRested"], L["OPT_xpTipRested_TIP"], parent = "classicBar", search = "experience rested tooltip amount" },
+    { "xpBarText", L["OPT_xpBarText"], L["OPT_xpBarText_TIP"], parent = "classicBar", search = "experience reputation text numbers always status" },
     { "hideLatencyBar", L["OPT_hideLatencyBar"], L["OPT_hideLatencyBar_TIP"], layout = true, parent = "classicBar" },
     { "microTips", L["OPT_microTips"], L["OPT_microTips_TIP"], parent = "classicBar", search = "tooltip", sub = L["SUB_MICRO_MENU"] },
     { "hideMicroArt", L["OPT_hideMicroArt"], L["OPT_hideMicroArt_TIP"], layout = true, parent = "classicBar" },

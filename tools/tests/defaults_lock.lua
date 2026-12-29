@@ -597,6 +597,7 @@ return {
     windowLocksAlways = false,
     worldMap = true,
     worldMapMinimapButton = false,
+    xpBarText = false,
     xpTipRested = false,
     zoneTerritory = true,
 }
