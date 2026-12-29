@@ -19,7 +19,8 @@ end)
 -- The band is bar 1's stand-in: while the game's override bar stands there (a vehicle's or a quest's own, which hides
 -- bar 1), the band goes unseen and what stands on it takes no mouse. Faded, never hidden: it carries protected buttons,
 -- so a Hide is refused in a fight. The game fades its own bottom frames the same way (ManagedFrameSystem.lua).
-local VEIL_EVENTS = { "UPDATE_OVERRIDE_ACTIONBAR", "UPDATE_VEHICLE_ACTIONBAR", "UPDATE_BONUS_ACTIONBAR", "PLAYER_ENTERING_WORLD" }
+local VEIL_EVENTS = { "UPDATE_OVERRIDE_ACTIONBAR", "UPDATE_VEHICLE_ACTIONBAR", "UPDATE_BONUS_ACTIONBAR", "PLAYER_ENTERING_WORLD",
+    "PET_BATTLE_OPENING_START", "PET_BATTLE_CLOSE" }
 local mouseOff = setmetatable({}, { __mode = "k" })
 
 -- A protected child is left: its mouse could not be given back in a fight.
@@ -38,10 +39,16 @@ local function HolderAlpha(holder, bar)
     holder:SetAlpha(B.veiled and 0 or own * (B.FadeNow and B.FadeNow(bar) or 1))
 end
 
+-- A pet battle (Retail): the game hides bar 1 and its own bottom frames under the battle's bar; the band goes too.
+local function PetBattleUp()
+    local api = _G.C_PetBattles
+    return api ~= nil and api.IsInBattle ~= nil and api.IsInBattle() == true
+end
+
 local function Veil()
     local art = B.art
     if not art then return end
-    local up = B.active == true and B.OverrideUp()
+    local up = B.active == true and (B.OverrideUp() or PetBattleUp())
     if up == (B.veiled == true) then return end
     B.veiled = up
     ns.SetAlphaIf(art, up and 0 or 1)

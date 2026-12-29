@@ -136,6 +136,28 @@ later = {}
 for _, fn in ipairs(run) do fn() end
 Check(art.alpha == 0, "the game set its state after our handler: caught on the next frame")
 
+------------------------------------------------------------------ a pet battle (Retail)
+
+override = false
+Fire("UPDATE_OVERRIDE_ACTIONBAR")
+Check(art.alpha == 1 and B.veiled == false, "before the pet battle: the band is seen")
+local battle = false
+C_PetBattles = { IsInBattle = function() return battle end }
+battle = true
+Fire("PET_BATTLE_OPENING_START")
+Check(art.alpha == 0 and B.veiled == true, "a pet battle opens: the band is unseen")
+Check(bag.mouse == false and micro.mouse == false, "and its buttons take no mouse over the battle's bar")
+Check(plainHolder.alpha == 0 and fadedHolder.alpha == 0, "every bar's holder is unseen in the battle")
+Check(secure.mouse == true, "a protected button is left alone in the battle")
+battle = false
+Fire("PET_BATTLE_CLOSE")
+Check(art.alpha == 1 and B.veiled == false, "the pet battle over: the band is back")
+Check(bag.mouse == true and micro.mouse == true, "and its buttons take the mouse again")
+Check(plainHolder.alpha == 1, "a bar's holder is back after the battle")
+C_PetBattles = nil
+Fire("PLAYER_ENTERING_WORLD")
+Check(art.alpha == 1, "a client with no pet battles: the band is seen and nothing errors")
+
 ------------------------------------------------------------------ the band turned off while unseen
 
 B.active = false
