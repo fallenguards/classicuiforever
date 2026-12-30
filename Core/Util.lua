@@ -91,6 +91,16 @@ function ns.GetCVar(name)
     return nil
 end
 
+-- Whether the game's nameplates leave the spell's icon out: Options > Nameplates > Cast Bar Information > Spell Icon.
+function ns.PlateIconOff()
+    local get = C_CVar and C_CVar.GetCVarBitfield
+    local spellIcon = Enum and Enum.NamePlateCastBarDisplay and Enum.NamePlateCastBarDisplay.SpellIcon
+    if type(get) ~= "function" or not spellIcon then return false end
+    ns.NoteCVarRead("nameplateCastBarDisplay")
+    local ok, on = pcall(get, "nameplateCastBarDisplay", spellIcon)
+    return ok and on == false
+end
+
 -- Whether the game keeps this setting per character (else per account or this computer).
 function ns.GetCVarPerCharacter(name)
     local info = C_CVar and C_CVar.GetCVarInfo

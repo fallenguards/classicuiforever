@@ -393,12 +393,12 @@ local function LayCast(castContainer, unitFrame)
     if cast.Icon then
         ns.SetSizeIf(cast.Icon, ICON_SIZE, ICON_SIZE)
         if old then
-            ns.SetPointIf(cast.Icon, "RIGHT", castBorder, "LEFT", -1, 0)
+            NP.SideIcon(cast, castBorder)
         else
             ns.SetPointIf(cast.Icon, "CENTER", castBorder, "LEFT", ERA_ICON_X, 0)
-            -- Era keeps the icon on a cast that cannot be interrupted; the client's own style hides it.
-            if cast.showIcon ~= false and (cast.casting or cast.channeling) then cast.Icon:Show() end
         end
+        -- Era keeps the icon on a cast that cannot be interrupted; the client's own style hides it.
+        if cast.showIcon ~= false and (cast.casting or cast.channeling) then cast.Icon:Show() end
     end
     if cast.Text then
         ns.SetPointIf(cast.Text, "CENTER", cast, "CENTER", 0, 0)

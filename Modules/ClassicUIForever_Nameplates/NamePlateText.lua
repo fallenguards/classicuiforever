@@ -1,7 +1,21 @@
 local _, ns = ...
 local NP = ns.NP
 
--- Plate name and level text: Era's name size and font, the player's size offset, text shadows.
+-- Plate name and level text: Era's name size and font, the player's size offset, text shadows; the cast icon beside its bar.
+
+-- Icon outside the bar: left of the border. The client's shield badge takes the icon's own spot on a cast that cannot be
+-- interrupted; the icon stays there, so the badge stands left of it (set blind: a restricted region).
+function NP.SideIcon(cast, border)
+    ns.SetPointIf(cast.Icon, "RIGHT", border, "LEFT", -1, 0)
+    local shield = cast.BorderShield
+    if not shield then return end
+    shield:ClearAllPoints()
+    if cast.showIcon == false then
+        shield:SetPoint("RIGHT", cast.Icon, "RIGHT", 0, 0)
+    else
+        shield:SetPoint("RIGHT", cast.Icon, "LEFT", -1, 0)
+    end
+end
 
 ns.PLATE_NAME_MIN, ns.PLATE_NAME_MAX = -6, 6
 

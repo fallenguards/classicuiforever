@@ -344,7 +344,7 @@ ns.TOGGLES = {
     { "plateCastBar", L["OPT_plateCastBar"], L["OPT_plateCastBar_TIP"], parent = "namePlates",
         search = "cast bar castbar spell nameplate other addon leave game own" },
     { "plateCastBeside", L["OPT_plateCastBeside"], L["OPT_plateCastBeside_TIP"], parent = "plateCastBar",
-        search = "cast bar icon spell nameplate old gap" },
+        hideIf = ns.PlateIconOff, search = "cast bar icon beside spell nameplate old gap" },
     { "plateCCBeside", L["OPT_plateCCBeside"], L["OPT_plateCCBeside_TIP"], parent = "namePlates", radio = "plateCC",
         drop = true, dropTip = L["OPT_plateCC_TIP"], search = "crowd control cc stun root fear loss of control icon" },
     { "plateCCAbove", L["OPT_plateCCAbove"], L["OPT_plateCCAbove_TIP"], parent = "namePlates", radio = "plateCC", drop = true },

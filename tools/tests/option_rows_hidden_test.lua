@@ -12,12 +12,13 @@ local function Check(ok, what)
     if not ok then failed = failed + 1 end
 end
 
-local classic = true
+local classic, iconOff = true, false
 local function Rows(forever)
     local ns = setmetatable({
         L = setmetatable({}, { __index = function(_, key) return key end }),
         OnForever = function() return forever end,
         ClassicFonts = function() return classic end,
+        PlateIconOff = function() return iconOff end,
         ModuleSetting = function() return true end,
         TransmogOff = function() return false end,
         GetCVarBool = function() return false end,
@@ -40,4 +41,7 @@ Check(not forever("themePartBagIcons"), "the full addon: no row for a package's 
 Check(forever("plateTextShadow"), "Classic fonts on: Text shadow is offered")
 classic = false
 Check(not forever("plateTextShadow"), "Classic fonts off: names have their shadow, so no row")
+Check(forever("plateCastBeside"), "the game's Spell Icon on: where the icon goes is offered")
+iconOff = true
+Check(not forever("plateCastBeside") and forever("plateCastBar"), "Spell Icon off: no row for its place, Cast bar stays")
 os.exit(failed == 0 and 0 or 1)
