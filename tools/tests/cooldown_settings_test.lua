@@ -191,7 +191,7 @@ local function Load(adopted)
         adopted[#adopted + 1] = { window = window, under = under, own = own, frame = first and first[1], x = first and first[2],
             y = first and first[3] }
     end
-    for _, stub in ipairs({ "DrainInput", "SkinDropdown", "SkinRedButton" }) do ns[stub] = function() end end
+    for _, stub in ipairs({ "OldInput", "DrainInput", "SkinDropdown", "SkinRedButton" }) do ns[stub] = function() end end
     -- UI/ScrollBars.lua's classic bar over a client thin one: here, which bars it is asked for.
     function ns.QuietScrollBar(bar, name, column) adopted.bars[#adopted.bars + 1] = { bar = bar, name = name, column = column } end
     -- UI/ScrollBars.lua's press on the track, and Panels.lua's inner border: which bars and which inset they are asked for.

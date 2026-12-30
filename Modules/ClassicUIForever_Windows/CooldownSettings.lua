@@ -109,7 +109,7 @@ end
 function A.CooldownViewerSettings(frame)
     -- The client's panel art covered the inset's marble.
     if frame.Background then frame.Background:SetAlpha(0) end
-    ns.DrainInput(frame.SearchBox)
+    ns.OldInput(frame.SearchBox)
     ns.SkinDropdown(frame.LayoutDropdown)
     ns.SkinRedButton(frame.UndoButton)
     local spells, groups = frame.CooldownScroll, frame.GroupBuffFilter

@@ -421,6 +421,7 @@ local SEARCH_W, SEARCH_MIN, SEARCH_END, SEARCH_Y, SEARCH_CLEAR = 88, 60, -50, -3
 function ns.PlaceBankSearch(frame)
     local box, title = frame.BankItemSearchBox, frame.fcui and frame.fcui.itemSlotsTitle
     if not box then return end
+    ns.OldInput(box)
     local w, wide, width = frame:GetWidth(), title and title:GetStringWidth(), SEARCH_W
     if w and wide and not AnySecret(w, wide) then
         width = math.max(SEARCH_MIN, math.min(SEARCH_W, w / 2 + SEARCH_END - wide / 2 - SEARCH_CLEAR))

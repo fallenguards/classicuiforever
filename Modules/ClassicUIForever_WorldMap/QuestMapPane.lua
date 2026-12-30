@@ -425,11 +425,18 @@ end
 
 ------------------------------------------------------------------ chrome
 
--- Search line and quest count wear the input box's bronze trim; drained to silver like the who line.
+-- The search line in the old input trim, its own pieces kept for the undo; the quest count drained to silver.
+local searchWas
 local function EachTrim(drain)
     local scroll = QuestScrollFrame
     if not scroll then return end
-    ns.DrainInput(scroll.SearchBox, drain)
+    local box = scroll.SearchBox
+    if drain then
+        if box and searchWas then ns.UndoInputArt(box, searchWas) end
+        searchWas = nil
+    elseif box and not searchWas then
+        searchWas = ns.ClassicInputArt(box)
+    end
     ns.DrainInput(_G.QuestLogCount, drain)
     if scroll.SettingsDropdown then ns.EachTexture(scroll.SettingsDropdown, drain or ns.DrainBronze) end
 end

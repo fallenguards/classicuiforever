@@ -38,7 +38,7 @@ local function Addon(onForever)
     ns.RegisterModule = function(key, module) modules[key] = module end
     ns.SkinRedButton = function(button) red[button] = true end
     ns.SkinDropdown = function(dropdown) drops[dropdown or false] = true end
-    ns.DrainInput = function(box) drained[box] = true end
+    ns.OldInput = function(box) drained[box] = true end
     ns.EachKey = function(owner, keys, fn)
         for _, key in ipairs(keys) do
             if owner[key] then fn(owner[key]) end
@@ -123,7 +123,7 @@ do
     Check(seen.red[talents.ApplyButton], "Apply Changes takes the old red button")
     Check(seen.red[talents.InspectCopyButton], "the inspect copy button takes the old red button")
     Check(seen.drops[talents.LoadSystem.Dropdown], "the loadout drop down is dressed")
-    Check(seen.drained[talents.SearchBox], "the search box is drained")
+    Check(seen.drained[talents.SearchBox], "the search box has the old trim")
     local stone = talents.own and talents.own.footStone
     Check(stone and stone.tile == "rockBg" and stone.over == talents.BottomBar, "stone lies under the foot row")
     Check(talents.BottomBar.alpha == 0, "the game's foot bar is faded under it")

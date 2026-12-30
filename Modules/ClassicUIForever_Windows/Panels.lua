@@ -136,7 +136,8 @@ local WINDOWS = {
         tabLift = not ns.OnForever() and 0 or nil },
     { "ProfessionsBookFrame", toggle = PROFESSIONS, addon = "Blizzard_ProfessionsBook" },
     -- The X alone: the guild bank's old basic frame has no border of the kind we dress; 2 right sits it in the corner.
-    { "GuildBankFrame", key = "panelGuildBank", addon = "Blizzard_GuildBankUI", closeOnly = true, closeX = 2 },
+    { "GuildBankFrame", key = "panelGuildBank", addon = "Blizzard_GuildBankUI", closeOnly = true, closeX = 2,
+        after = function() ns.OldInput(_G.GuildItemSearchBox) end },
     { "CalendarFrame", key = "panelCalendar", addon = "Blizzard_Calendar", portrait = false },
     { "ItemSocketingFrame", key = "panelSocketing", addon = "Blizzard_ItemSocketingUI" },
     -- scrollBars = false from here: no client hooks; the afters dress any bars they name.

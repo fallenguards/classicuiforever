@@ -314,6 +314,7 @@ function ns.SkinWindow(frame, opts)
     -- closeOnly: the game's own look kept, the X alone dressed (the old basic frame: guild bank, flight master).
     if opts.closeOnly then
         P.SkinCloseInPlace(frame.CloseButton or (name and _G[name .. "CloseButton"]), opts.closeX)
+        if opts.after then opts.after(frame) end
         P.skinned[frame] = true
         return
     end

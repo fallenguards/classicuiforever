@@ -180,6 +180,11 @@ function ns.ClassicInputArt(box)
     return was
 end
 
+-- A game search box our look keeps: that trim once, whatever passes over the box again.
+function ns.OldInput(box)
+    if box and Once(box, "oldInput") then ns.ClassicInputArt(box) end
+end
+
 -- Those pieces back as they were (ns.ClassicInputArt's return).
 function ns.UndoInputArt(box, was)
     if not was then return end
@@ -201,8 +206,8 @@ function ns.SearchBox(parent, width, hintText)
     box:SetAutoFocus(false)
     box:SetFontObject("ChatFontNormal")
     box:SetMaxLetters(40)
-    -- The client's input edges are bronze; silver off the theme, as every other box.
-    ns.DrainInput(box)
+    -- The quest count's border, as every search box.
+    ns.OldInput(box)
     local hint = box:CreateFontString(nil, "ARTWORK", "GameFontDisable")
     hint:SetPoint("LEFT", box, "LEFT", 2, 0)
     hint:SetText(hintText)

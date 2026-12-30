@@ -37,6 +37,7 @@ local function PlaceSearch(frame)
         ns.SetPointOnce(box, "TOPLEFT", frame, "TOPLEFT", 52, SEARCH_Y)
         box:SetPoint("TOPRIGHT", frame, "TOPRIGHT", SORT_X - SORT_W - 4, SEARCH_Y)
         box:SetHeight(SEARCH_H)
+        ns.OldInput(box)
         if box.Left then ns.SetSizeIf(box.Left, SEARCH_END_W, SEARCH_ART_H) end
         if box.Right then ns.SetSizeIf(box.Right, SEARCH_END_W, SEARCH_ART_H) end
         if box.Middle then box.Middle:SetHeight(SEARCH_ART_H) end

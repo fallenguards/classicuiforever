@@ -658,7 +658,7 @@ function A.PlayerSpellsFrame(frame)
     if talents then
         ns.EachKey(talents, TALENT_BUTTONS, ns.SkinRedButton)
         ns.SkinDropdown(talents.LoadSystem and talents.LoadSystem.Dropdown)
-        ns.DrainInput(talents.SearchBox)
+        ns.OldInput(talents.SearchBox)
         local bar = talents.BottomBar
         if bar then
             local stone = ns.TileTex(ns.OwnTexture(talents, "footStone", "BACKGROUND", 1), "rockBg", FOOT_STONE)
@@ -686,7 +686,7 @@ function A.AddonList(frame)
     P.ShadeFloor(frame)
     ns.SkinDropdown(frame.Dropdown)
     ns.SkinCheckbox(frame.ForceLoad)
-    ns.DrainInput(frame.SearchBox)
+    ns.OldInput(frame.SearchBox)
     if frame.Performance and frame.Performance.Divider then ns.DrainBronze(frame.Performance.Divider) end
     ns.EachKey(frame, ADDON_BUTTONS, ns.SkinRedButton)
     ns.QuietScrollBar(frame.ScrollBar, "addons.knob", true)
