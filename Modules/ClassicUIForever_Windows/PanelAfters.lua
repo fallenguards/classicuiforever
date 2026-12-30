@@ -548,6 +548,10 @@ local COMMUNITY_TABS = { "ChatTab", "RosterTab", "GuildBenefitsTab", "GuildInfoT
 local FINDERS = { "GuildFinderFrame", "CommunityFinderFrame" }
 local FINDER_TABS = { "ClubFinderSearchTab", "ClubFinderPendingTab" }
 
+-- The guild's preferred play page and the finders' search options (#288).
+local PLAY_DROPS = { "LocaleDropdown", "DatacenterDropdown" }
+local FINDER_DROPS = { "ClubFilterDropdown", "ClubSizeDropdown", "SortByDropdown" }
+
 -- Side tab plate (its only BORDER texture): the old skill tab, bronze copy with the theme.
 local function PlateTab(region)
     if not region:IsObjectType("Texture") then return end
@@ -604,6 +608,12 @@ function A.CommunitiesFrame(frame)
     TintInner(frame, 6, frame.GuildMemberDetailFrame)
     ns.SkinDropdown(frame.CommunitiesListDropdown)
     ns.SkinDropdown(frame.StreamDropdown)
+    local play = frame.GuildPreferredPlaySettingsFrame
+    if play then ns.EachKey(play, PLAY_DROPS, ns.SkinDropdown) end
+    for _, key in ipairs(FINDERS) do
+        local options = frame[key] and frame[key].OptionsList
+        if options then ns.EachKey(options, FINDER_DROPS, ns.SkinDropdown) end
+    end
     -- The chat line gets the X our search boxes have, shown while it holds text.
     local line = frame.ChatEditBox
     if line and ns.Once(line, "clear") then
