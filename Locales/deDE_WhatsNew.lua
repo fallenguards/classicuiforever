@@ -3,6 +3,8 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN130_1_TITLE"] = "Schlachtfelder"
+L["WN130_1_TEXT"] = "Bei eingeschalteter klassischer Minikarte stehen die Fenster der Flaggenträger direkt unter der Minikarte, wie in Classic. Verschiebst du die Bossfenster im Bearbeitungsmodus, stehen sie stattdessen dort."
 L["WN129_1_TITLE"] = "EP-Leiste"
 L["WN129_1_TEXT"] = "Der Text der klassischen EP-Leiste lautet wie in Classic, zum Beispiel (60%) 99341 / 167100."
 L["WN129_2_TITLE"] = "EP-Leistentext"

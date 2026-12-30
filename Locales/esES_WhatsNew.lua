@@ -3,6 +3,8 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN130_1_TITLE"] = "Campos de batalla"
+L["WN130_1_TEXT"] = "Con el minimapa clásico activado, los marcos de los portadores de la bandera quedan justo debajo del minimapa, como en Classic. Si mueves los marcos de jefe en el modo edición, aparecen allí."
 L["WN129_1_TITLE"] = "Barra de PX"
 L["WN129_1_TEXT"] = "El texto de la barra de PX clásica se lee como en Classic, por ejemplo (60%) 99341 / 167100."
 L["WN129_2_TITLE"] = "Texto de la barra de PX"

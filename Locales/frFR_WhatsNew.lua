@@ -3,6 +3,8 @@ if ns.LOCALE ~= "frFR" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/frFR.lua.
+L["WN130_1_TITLE"] = "Champs de bataille"
+L["WN130_1_TEXT"] = "Avec la minicarte classique activée, les cadres des porteurs de drapeau se placent juste sous la minicarte, comme dans Classic. Déplacez les cadres de boss dans le mode édition et ils s'y placent."
 L["WN129_1_TITLE"] = "Barre d'XP"
 L["WN129_1_TEXT"] = "Le texte de la barre d'XP classique se lit comme dans Classic, par exemple (60%) 99341 / 167100."
 L["WN129_2_TITLE"] = "Texte de la barre d'XP"

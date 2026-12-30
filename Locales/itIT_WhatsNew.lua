@@ -3,6 +3,8 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN130_1_TITLE"] = "Campi di battaglia"
+L["WN130_1_TEXT"] = "Con la minimappa classica attiva, i riquadri dei portatori di bandiera stanno subito sotto la minimappa, come in Classic. Sposta i riquadri dei boss in modalità modifica e vanno lì."
 L["WN129_1_TITLE"] = "Barra PE"
 L["WN129_1_TEXT"] = "Il testo della barra PE classica si legge come in Classic, per esempio (60%) 99341 / 167100."
 L["WN129_2_TITLE"] = "Testo della barra PE"

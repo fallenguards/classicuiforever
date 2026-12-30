@@ -2,6 +2,8 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN130_1_TITLE"] = "Battlegrounds"
+L["WN130_1_TEXT"] = "With the classic minimap on, the flag carrier frames hang right under the minimap, as in Classic. Move Boss Frames in edit mode and they go there instead."
 L["WN129_1_TITLE"] = "XP bar"
 L["WN129_1_TEXT"] = "The classic XP bar's text reads as in Classic, for example (60%) 99341 / 167100."
 L["WN129_2_TITLE"] = "XP bar text"

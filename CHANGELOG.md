@@ -2,6 +2,11 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.81.1] - 2026-12-30
+
+### Fixed
+- With the classic minimap on, a battleground's flag carrier frames hang right under the minimap, as in Classic. Move Boss Frames in edit mode and they go there instead.
+
 ## [0.81.0] - 2026-12-29
 
 ### Added
