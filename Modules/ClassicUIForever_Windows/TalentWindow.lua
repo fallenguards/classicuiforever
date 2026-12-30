@@ -13,6 +13,9 @@ local BUTTON, START_X, START_Y, PITCH = 37, 35, 20, 63
 -- The foot's undo spot, points box and its text.
 local RESET_X, RESET_Y = 17, 101
 local POINTS_BOX_W, POINTS_BOX_H, POINTS_TEXT_X = 196, 24, -10
+-- The points box: the quest log's count box (Common-Input-Border), 20 tall, centred in its 24.
+local POINTS_BOX = { key = "Interface\\Common\\Common-Input-Border", set = "raw", layer = "ARTWORK", cap = 8, height = 20,
+    middle = "edge", oy = -2, coords = { { 0, 0.0625, 0, 0.625 }, { 0.0625, 0.9375, 0, 0.625 }, { 0.9375, 1, 0, 0.625 } } }
 local ART = "Interface\\TalentFrame\\"
 local BRANCHES, ARROWS = ART .. "UI-TalentBranches", ART .. "UI-TalentArrows"
 -- The X: its centre from the window's top right.
@@ -470,11 +473,13 @@ local function BuildFoot(frame, spec)
     frame.reset:SetMotionScriptsWhileDisabled(true)
     ns.AttachTip(frame.reset, RESET_TIP)
 
-    local pointsBox = ns.SkillInsetBox(foot, 16, true, 0.55)
+    local pointsBox = ns.NewFrame("Frame", nil, foot)
+    pointsBox.Left, pointsBox.Middle, pointsBox.Right = ns.ThreeSlice(pointsBox, nil, POINTS_BOX)
+    ns.DrainInput(pointsBox)
     pointsBox:SetPoint("LEFT", frame.reset, "RIGHT", 2, 0)
     pointsBox:SetSize(POINTS_BOX_W, POINTS_BOX_H)
     frame.pointsBox = pointsBox
-    frame.points = pointsBox:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+    frame.points = pointsBox:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     frame.points:SetPoint("RIGHT", pointsBox, "RIGHT", POINTS_TEXT_X, 0)
 
     frame.learn = ns.PanelButton(foot, L["SKILL_APPLY_CHANGES"], 104)
