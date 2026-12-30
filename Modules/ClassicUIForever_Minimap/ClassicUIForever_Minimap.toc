@@ -24,3 +24,5 @@ MinimapCollector.lua
 MinimapButtonPicks.lua
 MinimapSquare.lua
 MinimapToggle.lua
+MinimapFlags.lua
+MinimapFlagPreview.lua

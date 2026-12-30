@@ -14,6 +14,8 @@ local GOAL, GOAL_DONE = { 0.8, 0.8, 0.8 }, { 1, 1, 1 }
 local WHITE = { 1, 1, 1 }
 -- Era's right-side container: 5 in from the side bars, 192 down; the watch 10 under the durability figure.
 local SIDE_GAP, TOP_Y, STACK_GAP = 5, -192, 10
+-- The client's battleground flag carrier frames, which the watch stands under too.
+local FLAGS = 5
 local EVENTS = { "QUEST_WATCH_LIST_CHANGED", "QUEST_LOG_UPDATE", "PLAYER_ENTERING_WORLD" }
 
 local home, lines, hits, events, unitEvents, menu
@@ -54,20 +56,26 @@ local function EraText(text)
     return text
 end
 
+-- The lower of y and the spot under a frame while it shows.
+local function Under(frame, y)
+    local bottom = frame and frame:IsVisible() and frame:GetBottom()
+    if not bottom or ns.IsSecret(bottom) then return y end
+    local k = frame:GetEffectiveScale() / UIParent:GetEffectiveScale()
+    return math.min(y, bottom * k - UIParent:GetHeight() - STACK_GAP)
+end
+
 -- Its top right corner at Era's spot unless placed in edit mode; offsets in its own scale.
 local function Lay()
     if not home or (ns.WindowPlaced and ns.WindowPlaced(KEY)) then return end
-    local y = TOP_Y
-    local durability = DurabilityFrame
-    local bottom = durability and durability:IsVisible() and durability:GetBottom()
-    if bottom and not ns.IsSecret(bottom) then
-        local k = durability:GetEffectiveScale() / UIParent:GetEffectiveScale()
-        y = bottom * k - UIParent:GetHeight() - STACK_GAP
-    end
+    local y = Under(DurabilityFrame, TOP_Y)
+    for i = 1, FLAGS do y = Under(_G["ArenaEnemyMatchFrame" .. i], y) end
     local side = ns.band and ns.band.SideColumnsWidth and ns.band.SideColumnsWidth() or 0
     local scale = home:GetScale()
     ns.SetPointOnce(home, "TOPRIGHT", UIParent, "TOPRIGHT", -(side + SIDE_GAP) / scale, y / scale)
 end
+
+-- A frame on: a carrier's frame is shown before the client lays it.
+local function LaySoon() ns.Sched.NextFrame("questWatch.lay", Lay) end
 
 local function Color(line, rgb) line:SetTextColor(rgb[1], rgb[2], rgb[3]) end
 
@@ -233,6 +241,10 @@ local function Apply()
         unitEvents = ns.EventFrame({ "UNIT_QUEST_LOG_CHANGED" }, Update, "player")
         if ns.PlaceSavedWindows then ns.PlaceSavedWindows() end
         if DurabilityFrame then ns.Sched.OnVisible(DurabilityFrame, "questWatch.durability", Lay) end
+        for i = 1, FLAGS do
+            local flag = _G["ArenaEnemyMatchFrame" .. i]
+            if flag then ns.Sched.OnVisible(flag, "questWatch.flag", LaySoon) end
+        end
     elseif not active then
         ns.RegisterEvents(events, EVENTS)
         ns.RegisterEvents(unitEvents, { "UNIT_QUEST_LOG_CHANGED" }, "player")

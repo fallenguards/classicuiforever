@@ -77,15 +77,16 @@ Module("buttons", { barPiece = true })
 Module("chat", { inFight = true })
 Module("showBags", { barPiece = true })
 
--- The quest watch: its real place (Lay) and its real registration, cut from QuestWatch.lua.
+-- The quest watch: its real place (Under and Lay) and its real registration, cut from QuestWatch.lua.
 local watchHandle = assert(io.open(ROOT .. "/Modules/ClassicUIForever_Windows/QuestWatch.lua", "r"))
 local watchSource = watchHandle:read("a")
 watchHandle:close()
 local consts = watchSource:match("\n(local SIDE_GAP, TOP_Y, STACK_GAP = [^\n]+)\n")
-local layFirst = watchSource:find("local function Lay()", 1, true)
+local flags = watchSource:match("\n(local FLAGS = [^\n]+)\n")
+local layFirst = watchSource:find("local function Under(", 1, true)
 local layLast = layFirst and watchSource:find("local function Color", layFirst, true)
 local register = watchSource:match("\n(ns%.RegisterModule%(KEY, [^\n]+)\n")
-assert(consts and layFirst and layLast and register, "the quest watch's place and registration are in QuestWatch.lua")
+assert(consts and flags and layFirst and layLast and register, "the quest watch's place and registration are in QuestWatch.lua")
 local side, watchAnchor = 0, nil
 local watchNs = {
     band = { SideColumnsWidth = function() return side end },
@@ -94,7 +95,7 @@ local watchNs = {
     SetPointOnce = function(_, ...) watchAnchor = { ... } end,
 }
 local watchEnv = setmetatable({ ns = watchNs, UIParent = {} }, { __index = _G })
-local Lay = assert(load("local KEY = 'questWatch'\nlocal home = ...\n" .. consts .. "\n" .. watchSource:sub(layFirst, layLast - 1)
+local Lay = assert(load("local KEY = 'questWatch'\nlocal home = ...\n" .. consts .. "\n" .. flags .. "\n" .. watchSource:sub(layFirst, layLast - 1)
     .. "\nreturn Lay", "questWatchLay", "t", watchEnv))({ GetScale = function() return 1 end })
 local watchFlags
 assert(load("local KEY, Apply, Restore = 'questWatch', true, true\n" .. register, "questWatchRegister", "t",

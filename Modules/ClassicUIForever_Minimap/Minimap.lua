@@ -598,6 +598,7 @@ local function Layout()
     if ns.EachAddonRingButton then ns.EachAddonRingButton(OntoOurRim) end
     ns.EachChild(map, RingOfChild)
     if ns.OnMinimapLaid then ns.OnMinimapLaid(ldbi) end
+    if MM.PlaceFlags then MM.PlaceFlags() end
 end
 
 -- Ring maths for pieces dragged round the minimap: the cursor's angle about its middle (degrees, 0 = right, counter-
@@ -720,6 +721,7 @@ local function Restore()
     MM.taken = false
     ns.FadeSquareBorders(false)
     MM.UnplaceEye()
+    if MM.PlaceFlags then MM.PlaceFlags() end
     HideOwn(MM.scaled)
     HideOwn(MinimapBackdrop)
     MM.HideCalendar()
