@@ -190,13 +190,35 @@ function R.RecipeOrder(a, b)
     return (a.name or "") < (b.name or "")
 end
 
--- Sort by difficulty (the Filter menu and the options): one list across the headers.
+-- By the skill a recipe goes gray at, highest first, as the game's own list ranks one color; not learned last, then by name.
+function R.LevelOrder(a, b)
+    local ua, ub = a.learned == false, b.learned == false
+    if ua ~= ub then return ub end
+    local la, lb = a.maxTrivialLevel or 0, b.maxTrivialLevel or 0
+    if la ~= lb then return la > lb end
+    return R.RecipeOrder(a, b)
+end
+
+-- Sort by difficulty or by skill level (the Filter menu and the options), one at a time: one list across the headers.
 function R.ByDifficulty() return ns.db ~= nil and ns.db.tradeSkillByDifficulty == true end
 function R.ToggleByDifficulty()
     ns.db.tradeSkillByDifficulty = not R.ByDifficulty()
+    R.SortChanged("tradeSkillByDifficulty")
+end
+function R.ByLevel() return ns.db ~= nil and ns.db.tradeSkillByLevel == true end
+function R.ToggleByLevel()
+    ns.db.tradeSkillByLevel = not R.ByLevel()
+    R.SortChanged("tradeSkillByLevel")
+end
+local OTHER_SORT = { tradeSkillByDifficulty = "tradeSkillByLevel", tradeSkillByLevel = "tradeSkillByDifficulty" }
+function R.SortChanged(key)
+    local other = OTHER_SORT[key]
+    if not other then return end
+    if ns.db[key] == true then ns.db[other] = false end
     if ns.RefreshOptionsWindow then ns.RefreshOptionsWindow() end
     if R.Changed then R.Changed() end
 end
+if ns.OnToggle then ns.OnToggle(R.SortChanged) end
 
 -- Recipes not learned yet listed too, as the game's Show Unlearned; R.Changed is the window's refresh.
 local unlearned = false

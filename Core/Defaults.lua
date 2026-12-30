@@ -81,6 +81,7 @@ ns.DB_DEFAULTS = {
     trainerSearch = true,
     tradeSkillSearch = true,
     tradeSkillByDifficulty = false,
+    tradeSkillByLevel = false,
     tradeSkillDual = false,
     talents = true,
     talentsThreePane = false,

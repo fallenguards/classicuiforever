@@ -571,6 +571,7 @@ return {
     trackingSameSize = false,
     tradeSkill = true,
     tradeSkillByDifficulty = false,
+    tradeSkillByLevel = false,
     tradeSkillDual = false,
     tradeSkillSearch = true,
     trainer = true,

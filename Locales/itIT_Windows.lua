@@ -359,3 +359,5 @@ L["UI_WINDOW_HELD_LEFT"] = "Lasciata ad altri addon da Lascia le finestre del gi
 L["UI_GRYPHON_BARE"] = "Nascosto da Nascondi grafica della barra delle azioni 1"
 L["WIN_BATTLEGROUND_READY"] = "Ora puoi entrare in %s, scegli un'azione:"
 L["KEY_SKILLS"] = "Mostra/nascondi abilità"
+L["OPT_tradeSkillByLevel"] = "Ordina per livello di abilità"
+L["OPT_tradeSkillByLevel_TIP"] = "Tutte le ricette in un unico elenco, prima l'abilità di professione più alta, invece che sotto le loro intestazioni. Sostituisce Ordina per difficoltà."

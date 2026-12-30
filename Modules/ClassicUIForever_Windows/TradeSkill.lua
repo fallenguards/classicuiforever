@@ -106,8 +106,9 @@ local function Collect()
     end
     table.sort(types)
     table.sort(order, R.GroupOrder)
-    -- Sort by difficulty: every recipe in one run, hardest first, under no header.
-    if R.ByDifficulty() then
+    -- Sorted by difficulty or skill level: every recipe in one run, under no header.
+    local byLevel = R.ByLevel()
+    if byLevel or R.ByDifficulty() then
         local all = {}
         for _, group in ipairs(order) do
             for _, info in ipairs(group.recipes) do all[#all + 1] = info end
@@ -116,7 +117,7 @@ local function Collect()
     end
     local first
     for _, group in ipairs(order) do
-        table.sort(group.recipes, R.RecipeOrder)
+        table.sort(group.recipes, byLevel and R.LevelOrder or R.RecipeOrder)
         if not group.flat then lines[#lines + 1] = { header = true, id = group.id, name = group.name } end
         if group.flat or query ~= "" or not collapsed[group.id] then
             for _, info in ipairs(group.recipes) do
@@ -663,7 +664,6 @@ local function Build()
     ns.tradeDual.Built(panel, Refresh)
     panel:SetScript("OnShow", Refresh)
     R.Changed = Refresh
-    ns.OnToggle(function(key) if key == "tradeSkillByDifficulty" then Refresh() end end)
     RunWatch()
 
     local events = CreateFrame("Frame")

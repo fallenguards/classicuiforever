@@ -359,3 +359,5 @@ L["UI_WINDOW_HELD_LEFT"] = "Laissée aux autres addons par Laisser les fenêtres
 L["UI_GRYPHON_BARE"] = "Masqué par Masquer les graphismes de la barre d'action 1"
 L["WIN_BATTLEGROUND_READY"] = "Vous pouvez maintenant entrer dans %s, choisissez une action :"
 L["KEY_SKILLS"] = "Afficher/masquer les compétences"
+L["OPT_tradeSkillByLevel"] = "Trier par niveau de compétence"
+L["OPT_tradeSkillByLevel_TIP"] = "Toutes les recettes en une seule liste, la plus haute compétence de métier d'abord, au lieu de sous leurs en-têtes. Remplace Trier par difficulté."

@@ -52,6 +52,7 @@ function ns.TradeSkillFilterEntries()
         { TRADESKILL_FILTER_HAS_SKILL_UP or "Has Skill Up", check = api.GetOnlyShowSkillUpRecipes,
             toggle = function() api.SetOnlyShowSkillUpRecipes(not api.GetOnlyShowSkillUpRecipes()) end },
         { L["OPT_tradeSkillByDifficulty"], check = ns.tradeReagents.ByDifficulty, toggle = ns.tradeReagents.ToggleByDifficulty },
+        { L["OPT_tradeSkillByLevel"], check = ns.tradeReagents.ByLevel, toggle = ns.tradeReagents.ToggleByLevel },
     }
     local slots = api.GetAllFilterableInventorySlotsCount and api.GetAllFilterableInventorySlotsCount() or 0
     if slots > 0 then entries[#entries + 1] = { TRADESKILL_FILTER_SLOTS or "Slots", sub = SlotEntries } end
