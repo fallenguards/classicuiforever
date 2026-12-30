@@ -145,6 +145,8 @@ function B.BankBagOrder() return order end
 B.RestackBankBags = RestackSoon
 
 local function Changed()
+    local other = _G.ClassicBankBags
+    if other then return other.Changed() end
     if ns.BankBagsChanged then ns.BankBagsChanged() end
 end
 
@@ -256,6 +258,14 @@ local function MakeAhead()
         if tab.ID and tab.ID ~= FIRST_TAB then MakeSlots(Window(tab.ID - FIRST_TAB + 1)) end
     end
 end
+
+-- Classic Bank Bags opens these windows in place of its own while the classic bags are on.
+ns.EventFrame({ "PLAYER_LOGIN" }, function()
+    local other = _G.ClassicBankBags
+    if not other then return end
+    other.SetClassicWindows({ On = function() return ns.ModuleSetting("bags") == true end, IsShown = ns.BankBagShown,
+        Toggle = ns.ToggleBankBag, OpenAll = ns.OpenBankBags, CloseAll = ns.CloseBankBags })
+end)
 
 ns.EventFrame({ "BANKFRAME_OPENED", "BANKFRAME_CLOSED" }, function(_, event)
     if event == "BANKFRAME_OPENED" then MakeAhead() else ns.CloseBankBags() end

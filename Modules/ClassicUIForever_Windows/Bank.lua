@@ -166,12 +166,20 @@ local pads = {}                                       -- bank bag slot number ->
 local CLIENT_H = 460
 
 -- Era's bank bags (option, with the classic bags): the bank its own slots, each bag opened in its window (the Bags
--- module's BankBags.lua; without it the game's one grid). EraBags: and the character bank is the one showing.
+-- module's BankBags.lua; without it the game's one grid), or with Classic Bank Bags installed, whichever bags are on.
+-- EraBags: and the character bank is the one showing.
 local function EraOn()
+    if _G.ClassicBankBags then return true end
     return ns.ModuleSetting("bankBags") == true and ns.ModuleSetting("bags") == true and ns.ToggleBankBag ~= nil
 end
 local function EraBags(frame)
     return EraOn() and frame.GetActiveBankType ~= nil and frame:GetActiveBankType() == Enum.BankType.Character
+end
+
+-- A call on the bank bag windows: Classic Bank Bags' (it hands them to ours while the classic bags are on), else ours.
+local function BankBags(theirs, ours)
+    local other = _G.ClassicBankBags
+    return other and other[theirs] or ns[ours]
 end
 
 -- Faded and deaf, never hidden: the client lays and pages them.
@@ -328,8 +336,9 @@ local BAG_SLOTS = Enum.BagIndex.Characterbanktab
 local function PadClick(pad)
     if CursorHasItem() then
         C_Container.PickupContainerItem(BAG_SLOTS, pad.slotIndex)
-    elseif pad.bought and ns.ToggleBankBag then
-        ns.ToggleBankBag(pad.slotIndex)
+    elseif pad.bought then
+        local toggle = BankBags("Toggle", "ToggleBankBag")
+        if toggle then toggle(pad.slotIndex) end
     end
 end
 local function PadDrag(pad) C_Container.PickupContainerItem(BAG_SLOTS, pad.slotIndex) end
@@ -360,10 +369,10 @@ end
 -- An open bank bag lights its slot, as Era's (UpdateBagButtonHighlight).
 local function Relight(frame)
     if not frame.itemButtonBagPool then return end
-    local era = EraBags(frame)
+    local era, shown = EraBags(frame), BankBags("IsShown", "BankBagShown")
     for button in frame.itemButtonBagPool:EnumerateActive() do
         local lit = button.HighlightTexture
-        if lit then lit:SetShown(era and ns.BankBagShown ~= nil and ns.BankBagShown(button.bagSlotID) == true) end
+        if lit then lit:SetShown(era and shown ~= nil and shown(button.bagSlotID) == true) end
     end
 end
 function ns.BankBagsChanged()
@@ -492,9 +501,10 @@ local function GameBagShown()
 end
 local function AfterAllBags()
     local frame = _G.BankFrame
-    if not (frame and frame:IsShown() and EraBags(frame) and ns.OpenBankBags) then return end
+    local open, close = BankBags("OpenAll", "OpenBankBags"), BankBags("CloseAll", "CloseBankBags")
+    if not (frame and frame:IsShown() and EraBags(frame) and open) then return end
     if ContainerFrame_AllowedToOpenBags and not ContainerFrame_AllowedToOpenBags() then return end
-    if GameBagShown() then ns.OpenBankBags() else ns.CloseBankBags() end
+    if GameBagShown() then open() else close() end
 end
 
 function ns.SkinBank(frame)
@@ -516,10 +526,17 @@ end
 -- Era's bags (or the classic bags) turned on or off with the bank open: laid again at once, their windows shut when off.
 ns.OnToggle(function(key)
     if key ~= "bankBags" and key ~= "bags" and key ~= "hideBankTabs" then return end
-    if not EraOn() and ns.CloseBankBags then ns.CloseBankBags() end
+    local close = BankBags("CloseAll", "CloseBankBags")
+    if close and (key == "bags" or not EraOn()) then close() end
     local frame = _G.BankFrame
     if frame and frame.fcuiBank and frame:IsShown() then
         DressWindow(frame)
         AfterPageTabs(frame)
     end
+end)
+
+-- Classic Bank Bags' windows opened or shut light their slots here too.
+ns.EventFrame({ "PLAYER_LOGIN" }, function()
+    local other = _G.ClassicBankBags
+    if other then other.OnChanged(ns.BankBagsChanged) end
 end)

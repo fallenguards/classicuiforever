@@ -223,6 +223,20 @@ end
 Check(third and third.point[4] == 1108 - 11 and third.point[5] == 100, "one past the screen's top starts a column left of the foot ("
     .. tostring(third and third.point[4]) .. ", " .. tostring(third and third.point[5]) .. ")")
 
+-- Classic Bank Bags gets these windows for as long as the classic bags are on.
+local given, told = nil, 0
+ClassicBankBags = { SetClassicWindows = function(w) given = w end, Changed = function() told = told + 1 end }
+local bagsOn = true
+ns.ModuleSetting = function() return bagsOn end
+events.PLAYER_LOGIN(nil, "PLAYER_LOGIN")
+Check(given and given.On() == true and given.IsShown(2) == true, "Classic Bank Bags is handed our windows")
+given.Toggle(2)
+Check(told == 1 and not ns.BankBagShown(2), "it shuts one of them and hears of it")
+given.Toggle(2)
+bagsOn = false
+Check(given.On() == false, "the classic bags off: its own windows again")
+ClassicBankBags = nil
+
 -- A bag taken out of its slot shuts its window; the bank shut shuts them all.
 sizes[FIRST_TAB + 2] = 0
 second.events.handler(nil, "BAG_CONTAINER_UPDATE")
@@ -326,6 +340,23 @@ unbought.bought = false
 PadClick(unbought)
 Check(#opened == 1, "an unbought slot opens nothing")
 
+-- Classic Bank Bags installed: Era's bank whichever bags are on, its windows opened.
+local theirs = {}
+env.ClassicBankBags = { Toggle = function(slot) theirs[#theirs + 1] = slot end, IsShown = function(slot) return slot == 3 end }
+env._G = env
+db.bags = false
+SlotOrder(panel, true)
+AfterPageTabs(frame)
+Check(tabs[2].alpha == 0, "with Classic Bank Bags the bank keeps to its own slots though the classic bags are off")
+PadClick(pad)
+Check(#theirs == 1 and theirs[1] == 2 and #opened == 1, "and a bag slot opens its window, not ours")
+local mark = NewFrame("Button")
+mark.bagSlotID, mark.HighlightTexture = 3, mark:CreateTexture()
+frame.itemButtonBagPool = Pool({ mark })
+Relight(frame)
+Check(mark.HighlightTexture.shown == true, "a window of its lights the slot")
+env.ClassicBankBags, env._G, db.bags = nil, nil, true
+
 local lit = { NewFrame("Button"), NewFrame("Button") }
 lit[1].bagSlotID, lit[2].bagSlotID = 2, 3
 for _, b in ipairs(lit) do b.HighlightTexture = b:CreateTexture() end
@@ -368,6 +399,13 @@ db.bankBags = true
 bankFrame.shown = false
 Check(Press(true) == nil, "away from the bank: nothing")
 bankFrame.shown = true
+db.bags = false
+Check(Press(true) == nil, "the classic bags off: the game's one grid, nothing to open")
+aenv.ClassicBankBags = { OpenAll = function() calls[#calls + 1] = "their open" end,
+    CloseAll = function() calls[#calls + 1] = "their close" end }
+Check(Press(true) == "their open" and Press(false) == "their close",
+    "Classic Bank Bags installed, the classic bags off: Open All Bags takes its windows along")
+aenv.ClassicBankBags, db.bags = nil, true
 aenv.ContainerFrame_AllowedToOpenBags = function() return false end
 Check(Press(false) == nil, "the game refused to toggle its bags: nothing")
 Check(bank:find('if ns.OnForever() then ns.HookGlobal("ToggleAllBags", AfterAllBags) end', 1, true) ~= nil,
