@@ -2,6 +2,17 @@
 
 All notable changes to ClassicUI Forever: Standalone Nameplates are documented here. It has version numbers of its own, apart from the full ClassicUI Forever's.
 
+## [1.2.0] - 2026-12-30
+
+### Added
+- Text shadow, a new option (off by default): with Classic fonts on, turn it on in the options to put a shadow under names and levels.
+
+### Changed
+- "Cast bar: icon beside it" is now called "Cast bar icon outside the bar", and is listed only while "Spell Icon" is on in the game's own nameplate options.
+
+### Fixed
+- With the spell's icon outside a nameplate's cast bar, the icon can no longer give way to the shield on a cast that cannot be interrupted. The shield stands beside it.
+
 ## [1.1.1] - 2026-12-25
 
 ### Fixed

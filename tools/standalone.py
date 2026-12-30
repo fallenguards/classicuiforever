@@ -40,14 +40,14 @@ PACKAGES = [
          project=1773481, version="1.3.0",
          icon="Interface\\Icons\\INV_Misc_Head_Human_01", notes="1.x unit frames and cast bars."),
     dict(id="Nameplates", name="Nameplates", pages=["GROUP_NAMEPLATES"], roots=["classicFonts"], modules=[],
-         project=1773378, version="1.1.1", icon="Interface\\Icons\\Ability_Hunter_SniperShot", notes="1.x nameplates."),
+         project=1773378, version="1.2.0", icon="Interface\\Icons\\Ability_Hunter_SniperShot", notes="1.x nameplates."),
     dict(id="Chat", name="Chat", pages=["GROUP_CHAT"], roots=["panelChannels"], modules=["panels"],
          icon="Interface\\Icons\\INV_Misc_Note_01", notes="The 1.x chat frame look."),
     # The minimap and the world map are pieces of their own. The minimap takes the calendar its button opens and the
     # zone text beside its zone name; the world map the flight map, Era coins in its quest list, and the help button and
     # tips its frame carries.
     dict(id="Minimap", name="Minimap", pages=["GROUP_MINIMAP"], roots=["panelCalendar", "hideZoneText", "zoneTerritory"],
-         modules=["panels"], project=1880609, version="1.0.2",
+         modules=["panels"], project=1880609, version="1.0.3",
          icon="Interface\\Icons\\INV_Misc_Spyglass_03", notes="The 1.x minimap and its ring buttons."),
     dict(id="WorldMap", name="World Map", pages=["GROUP_MAP"],
          roots=["eraCoins", "panelTaxi", "hideHelpButtons", "hideHelpTips"], modules=["mapCoords", "panels"],
@@ -58,7 +58,7 @@ PACKAGES = [
          pages=["GROUP_ALL_WINDOWS", "GROUP_QUESTS", "GROUP_CHARACTER_AND_SPELLS", "GROUP_PROFESSIONS", "GROUP_SOCIAL"],
          roots=["classicFonts", "windowLocksAlways", "eraCoins", "dressUpLarge", "lootToast", "hideHelpButtons", "hideHelpTips",
                 "groupFinder"],
-         modules=["panels", "clientMenus", "tooltips", "questListFont"], project=1813615, version="1.4.1",
+         modules=["panels", "clientMenus", "tooltips", "questListFont"], project=1813615, version="1.5.0",
          icon="Interface\\Icons\\INV_Misc_Book_08",
          notes="The 1.x character sheet, spellbook, talents, quest log, professions and social windows, and the game's "
                "own windows and menus in 1.x frames."),

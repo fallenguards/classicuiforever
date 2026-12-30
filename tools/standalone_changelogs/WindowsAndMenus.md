@@ -2,6 +2,14 @@
 
 All notable changes to ClassicUI Forever: Standalone Windows and Menus are documented here. It has version numbers of its own, apart from the full ClassicUI Forever's.
 
+## [1.5.0] - 2026-12-30
+
+### Added
+- Sort by skill level, a new option for profession windows (off by default): turn it on in a profession window's Filter menu or in the options to list every recipe in one run, the highest skill first.
+
+### Changed
+- The drop-down menus on the Communities window's guild settings page and in its guild finder have the classic look.
+
 ## [1.4.1] - 2026-12-29
 
 ### Changed
