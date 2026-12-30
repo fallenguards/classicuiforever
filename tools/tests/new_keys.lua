@@ -286,6 +286,7 @@ return {
     collectionsWindow = "on for everyone, as the Legacy window: the classic Collections window in place of the game's",
     minimapToggleButton = "same for everyone: off; on shows Era's X on the zone bar that hides the map",
     minimapSquare = "same for everyone: off, the round map as before; on squares it, Era's border made square",
+    plateTextShadow = "same for everyone: opt-in, off by default; names without a shadow as in Era",
     plateNameHover = "same for everyone: on, Era's yellow name on the moused-over plate (#206)",
     eraCoins = "same for everyone: on by default, a new restyle (Era's coins, as the damage meter's look was)",
     hideItemQuality = "same for everyone: opt-in, off by default",

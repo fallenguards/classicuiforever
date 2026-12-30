@@ -425,3 +425,5 @@ L["WIN_BATTLEGROUND_READY"] = "You are now eligible to enter %s, choose an actio
 L["KEY_SKILLS"] = "Toggle Skills Pane"
 L["OPT_tradeSkillByLevel"] = "Sort by skill level"
 L["OPT_tradeSkillByLevel_TIP"] = "Every recipe in one list, the highest profession skill first, instead of under their headers. Takes the place of Sort by difficulty."
+L["OPT_plateTextShadow"] = "Text shadow"
+L["OPT_plateTextShadow_TIP"] = "A dark shadow under the names and levels on nameplates, so they read on a light background. Classic Era had none."

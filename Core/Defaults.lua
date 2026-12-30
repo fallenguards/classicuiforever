@@ -235,6 +235,7 @@ ns.DB_DEFAULTS = {
     plateCastBar = true,
     plateCastBeside = false,
     plateNameHover = true,
+    plateTextShadow = false,
     plateCCBeside = true,
     plateCCAbove = false,
     plateHealthTextRight = true,

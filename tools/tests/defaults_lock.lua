@@ -426,6 +426,7 @@ return {
     plateHealthTextSplitSwap = false,
     plateNameHover = true,
     plateNameSize = 0,
+    plateTextShadow = false,
     platesOneSize = false,
     prdGap = 0,
     previousLayout = "",

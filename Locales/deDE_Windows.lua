@@ -361,3 +361,5 @@ L["WIN_BATTLEGROUND_READY"] = "Ihr könnt %s jetzt betreten. Wählt eine Aktion:
 L["KEY_SKILLS"] = "Fertigkeiten ein-/ausblenden"
 L["OPT_tradeSkillByLevel"] = "Nach Fertigkeitsstufe sortieren"
 L["OPT_tradeSkillByLevel_TIP"] = "Alle Rezepte in einer Liste, die höchste Berufsfertigkeit zuerst, statt unter ihren Überschriften. Ersetzt Nach Schwierigkeit sortieren."
+L["OPT_plateTextShadow"] = "Textschatten"
+L["OPT_plateTextShadow_TIP"] = "Ein dunkler Schatten unter Namen und Stufen auf Namensplaketten, damit sie auf hellem Hintergrund lesbar sind. Classic Era hatte keinen."

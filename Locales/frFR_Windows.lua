@@ -361,3 +361,5 @@ L["WIN_BATTLEGROUND_READY"] = "Vous pouvez maintenant entrer dans %s, choisissez
 L["KEY_SKILLS"] = "Afficher/masquer les compétences"
 L["OPT_tradeSkillByLevel"] = "Trier par niveau de compétence"
 L["OPT_tradeSkillByLevel_TIP"] = "Toutes les recettes en une seule liste, la plus haute compétence de métier d'abord, au lieu de sous leurs en-têtes. Remplace Trier par difficulté."
+L["OPT_plateTextShadow"] = "Ombre du texte"
+L["OPT_plateTextShadow_TIP"] = "Une ombre sombre sous les noms et niveaux des barres de nom, pour les lire sur un fond clair. Classic Era n'en avait pas."

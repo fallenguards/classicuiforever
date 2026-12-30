@@ -43,9 +43,9 @@ function NP.NameSize(name, own)
     own.nameSet = want
 end
 
--- Plate text shadows: none in Era's look, a 1 px drop shadow otherwise.
+-- Plate text shadows: none in Era's look unless asked for (Text shadow, #344), a 1 px drop shadow otherwise.
 function NP.TextShadow(text)
-    local off = ns.ClassicFonts() and 0 or 1
+    local off = ns.ClassicFonts() and ns.db.plateTextShadow ~= true and 0 or 1
     text:SetShadowColor(0, 0, 0, 1)
     text:SetShadowOffset(off, -off)
 end
@@ -68,7 +68,7 @@ function ns.SetPlateNameSize(offset)
     return offset
 end
 
--- Classic fonts answers on the plates at once, in a fight too.
+-- Classic fonts and Text shadow answer on the plates at once, in a fight too.
 ns.OnToggle(function(key)
-    if key == "classicFonts" and NP.active then NP.EachPlate(PlateText) end
+    if (key == "classicFonts" or key == "plateTextShadow") and NP.active then NP.EachPlate(PlateText) end
 end)
