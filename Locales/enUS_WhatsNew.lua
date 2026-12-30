@@ -2,6 +2,10 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN132_1_TITLE"] = "Search boxes"
+L["WN132_1_TEXT"] = "The classic windows, the bags, the bank and the guild bank have search boxes with the same border as the quest log's quest count."
+L["WN132_2_TITLE"] = "Talent and Legacy windows"
+L["WN132_2_TEXT"] = "The points box at the foot has the quest count's border too."
 L["WN131_1_TITLE"] = "Sort by skill level"
 L["WN131_1_TEXT"] = "Turn it on in a profession window's Filter menu or in the options to list every recipe in one run, the highest skill first."
 L["WN131_2_TITLE"] = "Nameplate text shadow"

@@ -3,6 +3,10 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN132_1_TITLE"] = "Suchfelder"
+L["WN132_1_TEXT"] = "Die Suchfelder der klassischen Fenster, der Taschen, der Bank und der Gildenbank haben denselben Rahmen wie die Questanzahl im Questlog."
+L["WN132_2_TITLE"] = "Talent- und Vermächtnisfenster"
+L["WN132_2_TEXT"] = "Das Punktefeld am unteren Rand hat ebenfalls den Rahmen der Questanzahl."
 L["WN131_1_TITLE"] = "Nach Fertigkeitsstufe sortieren"
 L["WN131_1_TEXT"] = "Schalte es im Filtermenü eines Berufsfensters oder in den Optionen ein, um alle Rezepte in einer Liste zu sehen, die höchste Fertigkeit zuerst."
 L["WN131_2_TITLE"] = "Textschatten auf Namensplaketten"

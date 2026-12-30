@@ -2,6 +2,12 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.82.1] - 2026-12-30
+
+### Changed
+- Search boxes on the classic windows, the bags, the bank and the guild bank have the same border as the quest log's quest count.
+- The points box at the foot of the talent and Legacy windows has that border too.
+
 ## [0.82.0] - 2026-12-30
 
 ### Added

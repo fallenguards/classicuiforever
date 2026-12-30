@@ -3,6 +3,10 @@ if ns.LOCALE ~= "frFR" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/frFR.lua.
+L["WN132_1_TITLE"] = "Champs de recherche"
+L["WN132_1_TEXT"] = "Les champs de recherche des fenêtres classiques, des sacs, de la banque et de la banque de guilde ont la même bordure que le nombre de quêtes du journal."
+L["WN132_2_TITLE"] = "Fenêtres des talents et de l'héritage"
+L["WN132_2_TEXT"] = "Le cadre des points en bas a aussi la bordure du nombre de quêtes."
 L["WN131_1_TITLE"] = "Trier par niveau de compétence"
 L["WN131_1_TEXT"] = "Activez-le dans le menu Filtre d'une fenêtre de métier ou dans les options pour voir toutes les recettes en une seule liste, la plus haute compétence d'abord."
 L["WN131_2_TITLE"] = "Ombre du texte des barres de nom"

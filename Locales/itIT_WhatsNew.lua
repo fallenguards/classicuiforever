@@ -3,6 +3,10 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN132_1_TITLE"] = "Caselle di ricerca"
+L["WN132_1_TEXT"] = "Le caselle di ricerca delle finestre classiche, delle borse, della banca e della banca di gilda hanno lo stesso bordo del numero di missioni nel diario."
+L["WN132_2_TITLE"] = "Finestre dei talenti e dell'eredità"
+L["WN132_2_TEXT"] = "Anche il riquadro dei punti in basso ha il bordo del numero di missioni."
 L["WN131_1_TITLE"] = "Ordina per livello di abilità"
 L["WN131_1_TEXT"] = "Attivalo nel menu Filtro di una finestra di professione o nelle opzioni per vedere tutte le ricette in un unico elenco, prima l'abilità più alta."
 L["WN131_2_TITLE"] = "Ombra del testo sulle targhette"
