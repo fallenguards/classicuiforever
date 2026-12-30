@@ -3,6 +3,14 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN131_1_TITLE"] = "Nach Fertigkeitsstufe sortieren"
+L["WN131_1_TEXT"] = "Schalte es im Filtermenü eines Berufsfensters oder in den Optionen ein, um alle Rezepte in einer Liste zu sehen, die höchste Fertigkeit zuerst."
+L["WN131_2_TITLE"] = "Textschatten auf Namensplaketten"
+L["WN131_2_TEXT"] = "Schalte bei aktiven klassischen Schriften in den Optionen unter Namensplaketten den Textschatten ein, um Namen und Stufen einen Schatten zu geben."
+L["WN131_3_TITLE"] = "Communityfenster"
+L["WN131_3_TEXT"] = "Die Auswahlmenüs auf der Seite der Gildeneinstellungen und in der Gildensuche haben das klassische Aussehen."
+L["WN131_4_TITLE"] = "Zauberleisten auf Namensplaketten"
+L["WN131_4_TEXT"] = "Steht das Zaubersymbol außerhalb der Leiste, kann es bei einem nicht unterbrechbaren Zauber nicht mehr verschwinden."
 L["WN130_1_TITLE"] = "Schlachtfelder"
 L["WN130_1_TEXT"] = "Bei eingeschalteter klassischer Minikarte stehen die Fenster der Flaggenträger direkt unter der Minikarte, wie in Classic. Verschiebst du die Bossfenster im Bearbeitungsmodus, stehen sie stattdessen dort."
 L["WN129_1_TITLE"] = "EP-Leiste"

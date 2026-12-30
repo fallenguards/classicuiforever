@@ -3,6 +3,14 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN131_1_TITLE"] = "Ordenar por nivel de habilidad"
+L["WN131_1_TEXT"] = "Actívalo en el menú Filtro de una ventana de profesión o en las opciones para ver todas las recetas en una sola lista, primero la mayor habilidad."
+L["WN131_2_TITLE"] = "Sombra en las placas"
+L["WN131_2_TEXT"] = "Con las fuentes clásicas activadas, activa Sombra del texto en Placas de nombre, en las opciones, para poner una sombra bajo nombres y niveles."
+L["WN131_3_TITLE"] = "Ventana de comunidades"
+L["WN131_3_TEXT"] = "Los menús desplegables de los ajustes de la hermandad y del buscador de hermandades tienen el aspecto clásico."
+L["WN131_4_TITLE"] = "Barras de lanzamiento de las placas"
+L["WN131_4_TEXT"] = "Con el icono del hechizo fuera de la barra, el icono ya no puede desaparecer en un lanzamiento que no se puede interrumpir."
 L["WN130_1_TITLE"] = "Campos de batalla"
 L["WN130_1_TEXT"] = "Con el minimapa clásico activado, los marcos de los portadores de la bandera quedan justo debajo del minimapa, como en Classic. Si mueves los marcos de jefe en el modo edición, aparecen allí."
 L["WN129_1_TITLE"] = "Barra de PX"

@@ -3,6 +3,14 @@ if ns.LOCALE ~= "frFR" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/frFR.lua.
+L["WN131_1_TITLE"] = "Trier par niveau de compétence"
+L["WN131_1_TEXT"] = "Activez-le dans le menu Filtre d'une fenêtre de métier ou dans les options pour voir toutes les recettes en une seule liste, la plus haute compétence d'abord."
+L["WN131_2_TITLE"] = "Ombre du texte des barres de nom"
+L["WN131_2_TEXT"] = "Avec les polices classiques activées, activez Ombre du texte sous Barres de nom dans les options pour ombrer les noms et les niveaux."
+L["WN131_3_TITLE"] = "Fenêtre des communautés"
+L["WN131_3_TEXT"] = "Les menus déroulants de la page des paramètres de guilde et de la recherche de guilde ont l'aspect classique."
+L["WN131_4_TITLE"] = "Barres d'incantation des barres de nom"
+L["WN131_4_TEXT"] = "Avec l'icône du sort hors de la barre, l'icône ne peut plus disparaître lors d'une incantation impossible à interrompre."
 L["WN130_1_TITLE"] = "Champs de bataille"
 L["WN130_1_TEXT"] = "Avec la minicarte classique activée, les cadres des porteurs de drapeau se placent juste sous la minicarte, comme dans Classic. Déplacez les cadres de boss dans le mode édition et ils s'y placent."
 L["WN129_1_TITLE"] = "Barre d'XP"

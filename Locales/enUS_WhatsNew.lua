@@ -2,6 +2,14 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN131_1_TITLE"] = "Sort by skill level"
+L["WN131_1_TEXT"] = "Turn it on in a profession window's Filter menu or in the options to list every recipe in one run, the highest skill first."
+L["WN131_2_TITLE"] = "Nameplate text shadow"
+L["WN131_2_TEXT"] = "With Classic fonts on, turn on Text shadow under Nameplates in the options to put a shadow under names and levels."
+L["WN131_3_TITLE"] = "Communities window"
+L["WN131_3_TEXT"] = "The drop-down menus on the guild settings page and in the guild finder have the classic look."
+L["WN131_4_TITLE"] = "Nameplate cast bars"
+L["WN131_4_TEXT"] = "With the spell's icon outside the bar, the icon can no longer disappear on a cast that cannot be interrupted."
 L["WN130_1_TITLE"] = "Battlegrounds"
 L["WN130_1_TEXT"] = "With the classic minimap on, the flag carrier frames hang right under the minimap, as in Classic. Move Boss Frames in edit mode and they go there instead."
 L["WN129_1_TITLE"] = "XP bar"

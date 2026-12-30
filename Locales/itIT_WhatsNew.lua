@@ -3,6 +3,14 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN131_1_TITLE"] = "Ordina per livello di abilità"
+L["WN131_1_TEXT"] = "Attivalo nel menu Filtro di una finestra di professione o nelle opzioni per vedere tutte le ricette in un unico elenco, prima l'abilità più alta."
+L["WN131_2_TITLE"] = "Ombra del testo sulle targhette"
+L["WN131_2_TEXT"] = "Con i caratteri classici attivi, attiva Ombra del testo sotto Targhette nelle opzioni per mettere un'ombra sotto nomi e livelli."
+L["WN131_3_TITLE"] = "Finestra delle comunità"
+L["WN131_3_TEXT"] = "I menu a discesa della pagina delle impostazioni di gilda e della ricerca gilde hanno l'aspetto classico."
+L["WN131_4_TITLE"] = "Barre di lancio delle targhette"
+L["WN131_4_TEXT"] = "Con l'icona dell'incantesimo fuori dalla barra, l'icona non può più sparire durante un lancio che non si può interrompere."
 L["WN130_1_TITLE"] = "Campi di battaglia"
 L["WN130_1_TEXT"] = "Con la minimappa classica attiva, i riquadri dei portatori di bandiera stanno subito sotto la minimappa, come in Classic. Sposta i riquadri dei boss in modalità modifica e vanno lì."
 L["WN129_1_TITLE"] = "Barra PE"

@@ -2,6 +2,19 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.82.0] - 2026-12-30
+
+### Added
+- Sort by skill level, a new option for profession windows (off by default): turn it on in a profession window's Filter menu or in the options to list every recipe in one run, the highest skill first.
+- Text shadow, a new option under Nameplates (off by default): with Classic fonts on, turn it on in the options to put a shadow under names and levels.
+
+### Changed
+- The drop-down menus on the Communities window's guild settings page and in its guild finder have the classic look.
+- "Cast bar: icon beside it" under Nameplates is now called "Cast bar icon outside the bar", and is listed only while "Spell Icon" is on in the game's own nameplate options.
+
+### Fixed
+- With the spell's icon outside a nameplate's cast bar, the icon can no longer give way to the shield on a cast that cannot be interrupted. The shield stands beside it.
+
 ## [0.81.1] - 2026-12-30
 
 ### Fixed
