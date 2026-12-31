@@ -2,6 +2,11 @@
 
 All notable changes to ClassicUI Forever: Standalone Cast Bars and Unit Frames are documented here. It has version numbers of its own, apart from the full ClassicUI Forever's.
 
+## [1.3.1] - 2026-12-31
+
+### Changed
+- The search box in the Cooldown Manager's settings window has the classic border.
+
 ## [1.3.0] - 2026-12-29
 
 ### Added

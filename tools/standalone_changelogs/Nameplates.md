@@ -2,6 +2,11 @@
 
 All notable changes to ClassicUI Forever: Standalone Nameplates are documented here. It has version numbers of its own, apart from the full ClassicUI Forever's.
 
+## [1.2.1] - 2026-12-31
+
+### Fixed
+- Turn on Text shadow in the options, and nameplates that come into view can no longer be missing it.
+
 ## [1.2.0] - 2026-12-30
 
 ### Added
