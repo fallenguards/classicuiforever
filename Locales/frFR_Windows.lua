@@ -78,6 +78,10 @@ L["OPT_druidManaGlowOver_TIP"] = "La lueur du cadre en travers du haut de la bar
 L["OPT_druidManaGlow_TIP"] = "Comment la lueur de menace et de combat du cadre rencontre la barre de mana."
 L["OPTWIN_PARTY_NAME_SIZE"] = "Noms du groupe"
 L["OPTWIN_PARTY_NAME_SIZE_TIP"] = "Ajuste en points la taille des noms dans les cadres de groupe classiques. Choisissez 0 pour rétablir la taille d’origine."
+L["OPTWIN_PARTY_VALUE_SIZE"] = "Valeurs du groupe et du familier"
+L["OPTWIN_PARTY_VALUE_SIZE_TIP"] = "Taille des chiffres de vie et de ressources sur les portraits classiques du groupe et du familier. Cliquez sur le nombre pour rétablir les tailles d’origine."
+L["OPT_DROP_HIDE_SURNAMES"] = "Masquer les noms de famille"
+L["OPT_DROP_HIDE_SURNAMES_TIP"] = "N’affiche que le prénom des joueurs dans les cadres sélectionnés. Les réglages de noms du jeu restent inchangés."
 
 -- Units/NamePlateOptions.lua: our plate in the game's nameplate Style list
 L["PLATE_STYLE_CLASSIC"] = "Classique"
@@ -199,6 +203,8 @@ L["OPT_classColorHealthFriends_TIP"] = "Les barres de vie des joueurs alliés pr
 L["OPT_classColorPlatesEnemies_TIP"] = "Les barres des joueurs ennemis prennent aussi leur couleur de classe. Désactivé : elles restent rouges."
 L["OPT_unitClassIcons"] = "Icônes de classe"
 L["OPT_unitClassIcons_TIP"] = "Affiche la classe sur les portraits des joueurs pour votre personnage, votre groupe, votre cible, la cible de votre cible et votre focalisation."
+L["OPT_hideRestGlow"] = "Masquer la lueur de repos"
+L["OPT_hideRestGlow_TIP"] = "Masque la pulsation dorée de votre portrait au repos. L’icône Zzz reste visible. La lueur rouge de combat a son propre réglage."
 L["UNIT_DEBUFFS_ON_TOP"] = "Affaiblissements en haut"
 L["UNIT_SMALL_FOCUS_NOTE"] = "Le petit cadre n'affiche que les affaiblissements ; %s ajoute les améliorations."
 L["OPT_buffArrowShown"] = "Flèche des améliorations : affichée"

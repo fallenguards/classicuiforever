@@ -78,6 +78,10 @@ L["OPT_druidManaGlowOver_TIP"] = "Il bagliore del riquadro attraversa la parte a
 L["OPT_druidManaGlow_TIP"] = "Come il bagliore di minaccia e di combattimento del riquadro incontra la barra del mana."
 L["OPTWIN_PARTY_NAME_SIZE"] = "Nomi del gruppo"
 L["OPTWIN_PARTY_NAME_SIZE_TIP"] = "Modifica in punti la dimensione dei nomi nei riquadri classici del gruppo. Con 0 si ripristina la dimensione originale."
+L["OPTWIN_PARTY_VALUE_SIZE"] = "Valori di gruppo e famiglio"
+L["OPTWIN_PARTY_VALUE_SIZE_TIP"] = "Dimensione dei numeri di salute e risorse nei riquadri classici del gruppo e del famiglio. Clicca sul numero per ripristinare le dimensioni originali."
+L["OPT_DROP_HIDE_SURNAMES"] = "Nascondi i cognomi nei riquadri"
+L["OPT_DROP_HIDE_SURNAMES_TIP"] = "Mostra solo il nome dei giocatori nei riquadri selezionati. Le impostazioni dei nomi del gioco restano invariate."
 
 -- Units/NamePlateOptions.lua: our plate in the game's nameplate Style list
 L["PLATE_STYLE_CLASSIC"] = "Classico"
@@ -199,6 +203,8 @@ L["OPT_classColorHealthFriends_TIP"] = "Le barre dei giocatori amici prendono il
 L["OPT_classColorPlatesEnemies_TIP"] = "Anche le targhette dei giocatori nemici prendono il colore della loro classe. Disattivato: restano rosse."
 L["OPT_unitClassIcons"] = "Icone di classe"
 L["OPT_unitClassIcons_TIP"] = "Mostra la classe sui ritratti dei giocatori per il tuo personaggio, il gruppo, il bersaglio, il bersaglio del bersaglio e il focus."
+L["OPT_hideRestGlow"] = "Nascondi il bagliore a riposo"
+L["OPT_hideRestGlow_TIP"] = "Nasconde la pulsazione dorata nel tuo riquadro mentre riposi. L’icona Zzz resta visibile. Il bagliore rosso in combattimento ha un’opzione separata."
 L["UNIT_DEBUFFS_ON_TOP"] = "Penalità in alto"
 L["UNIT_SMALL_FOCUS_NOTE"] = "Il riquadro piccolo mostra solo le penalità; %s aggiunge i benefici."
 L["OPT_buffArrowShown"] = "Freccia dei benefici: visibile"

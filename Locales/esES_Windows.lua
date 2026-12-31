@@ -78,6 +78,10 @@ L["OPT_druidManaGlowOver_TIP"] = "El brillo del marco cruza la parte superior de
 L["OPT_druidManaGlow_TIP"] = "Cómo se une el brillo de amenaza y de combate del marco con la barra de maná."
 L["OPTWIN_PARTY_NAME_SIZE"] = "Nombres del grupo"
 L["OPTWIN_PARTY_NAME_SIZE_TIP"] = "Ajusta en puntos el tamaño de los nombres en los marcos clásicos de grupo. Con 0 se recupera el tamaño original."
+L["OPTWIN_PARTY_VALUE_SIZE"] = "Cifras de grupo y mascota"
+L["OPTWIN_PARTY_VALUE_SIZE_TIP"] = "Tamaño de las cifras de salud y recursos en los marcos clásicos del grupo y de la mascota. Haz clic en el número para restaurar los tamaños originales."
+L["OPT_DROP_HIDE_SURNAMES"] = "Ocultar apellidos en los marcos"
+L["OPT_DROP_HIDE_SURNAMES_TIP"] = "Muestra solo el nombre de los jugadores en los marcos seleccionados. No cambia los ajustes de nombres del juego."
 
 -- Units/NamePlateOptions.lua: our plate in the game's nameplate Style list
 L["PLATE_STYLE_CLASSIC"] = "Clásico"
@@ -199,6 +203,8 @@ L["OPT_classColorHealthFriends_TIP"] = "Las barras de los jugadores amistosos to
 L["OPT_classColorPlatesEnemies_TIP"] = "Las placas de los jugadores enemigos también toman su color de clase. Desactivado: siguen en rojo."
 L["OPT_unitClassIcons"] = "Iconos de clase"
 L["OPT_unitClassIcons_TIP"] = "Muestra la clase en los retratos de jugadores de tu personaje, el grupo, el objetivo, el objetivo del objetivo y el foco."
+L["OPT_hideRestGlow"] = "Ocultar brillo de descanso"
+L["OPT_hideRestGlow_TIP"] = "Oculta el pulso dorado de tu marco al descansar. Conserva el icono Zzz. El brillo rojo de combate se controla por separado."
 L["UNIT_DEBUFFS_ON_TOP"] = "Perjuicios arriba"
 L["UNIT_SMALL_FOCUS_NOTE"] = "El marco pequeño solo muestra perjuicios; %s añade beneficios."
 L["OPT_buffArrowShown"] = "Flecha de beneficios: visible"

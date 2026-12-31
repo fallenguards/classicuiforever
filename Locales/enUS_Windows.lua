@@ -146,6 +146,10 @@ L["OPT_druidManaGlowOver_TIP"] = "The frame's glow across the top of the mana ba
 L["OPT_druidManaGlow_TIP"] = "How the frame's threat and combat glow meets the mana bar."
 L["OPTWIN_PARTY_NAME_SIZE"] = "Party name size"
 L["OPTWIN_PARTY_NAME_SIZE_TIP"] = "Points added to the names on classic party frames. Set to 0 for the original size."
+L["OPTWIN_PARTY_VALUE_SIZE"] = "Party and pet numbers"
+L["OPTWIN_PARTY_VALUE_SIZE_TIP"] = "Size of health and power numbers on classic party and pet frames. Click the number to restore the original sizes."
+L["OPT_DROP_HIDE_SURNAMES"] = "Hide secondary names"
+L["OPT_DROP_HIDE_SURNAMES_TIP"] = "Show only players’ first names on the selected frames. The game’s name settings stay unchanged."
 
 -- Units/NamePlateOptions.lua: our plate in the game's nameplate Style list
 L["PLATE_STYLE_CLASSIC"] = "Classic"
@@ -267,6 +271,8 @@ L["OPT_classColorHealthFriends_TIP"] = "Friendly players' bars take their class 
 L["OPT_classColorPlatesEnemies_TIP"] = "Enemy players' plates take their class color too. Off: they stay red."
 L["OPT_unitClassIcons"] = "Class icons"
 L["OPT_unitClassIcons_TIP"] = "Show a class icon on player portraits for yourself, your party, target, target of target and focus."
+L["OPT_hideRestGlow"] = "Hide resting glow"
+L["OPT_hideRestGlow_TIP"] = "Hide the gold pulse on your player frame while resting. Keep the Zzz icon and control the red glow separately with Hide combat glow."
 L["UNIT_DEBUFFS_ON_TOP"] = "Debuffs On Top"
 L["UNIT_SMALL_FOCUS_NOTE"] = "The small frame shows debuffs only; %s adds buffs."
 L["OPT_buffArrowShown"] = "Buff arrow: shown"
