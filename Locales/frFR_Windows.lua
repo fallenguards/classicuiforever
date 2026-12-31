@@ -76,6 +76,8 @@ L["OPT_druidManaGlowBehind_TIP"] = "La barre de mana devant la lueur du cadre, c
 L["OPT_druidManaGlowOver"] = "Lueur : sur la barre de mana"
 L["OPT_druidManaGlowOver_TIP"] = "La lueur du cadre en travers du haut de la barre de mana."
 L["OPT_druidManaGlow_TIP"] = "Comment la lueur de menace et de combat du cadre rencontre la barre de mana."
+L["OPTWIN_PARTY_NAME_SIZE"] = "Noms du groupe"
+L["OPTWIN_PARTY_NAME_SIZE_TIP"] = "Ajuste en points la taille des noms dans les cadres de groupe classiques. Choisissez 0 pour rétablir la taille d’origine."
 
 -- Units/NamePlateOptions.lua: our plate in the game's nameplate Style list
 L["PLATE_STYLE_CLASSIC"] = "Classique"

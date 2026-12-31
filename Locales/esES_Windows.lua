@@ -76,6 +76,8 @@ L["OPT_druidManaGlowBehind_TIP"] = "La barra de maná delante del brillo del mar
 L["OPT_druidManaGlowOver"] = "Brillo: sobre la barra de maná"
 L["OPT_druidManaGlowOver_TIP"] = "El brillo del marco cruza la parte superior de la barra de maná."
 L["OPT_druidManaGlow_TIP"] = "Cómo se une el brillo de amenaza y de combate del marco con la barra de maná."
+L["OPTWIN_PARTY_NAME_SIZE"] = "Nombres del grupo"
+L["OPTWIN_PARTY_NAME_SIZE_TIP"] = "Ajusta en puntos el tamaño de los nombres en los marcos clásicos de grupo. Con 0 se recupera el tamaño original."
 
 -- Units/NamePlateOptions.lua: our plate in the game's nameplate Style list
 L["PLATE_STYLE_CLASSIC"] = "Clásico"
