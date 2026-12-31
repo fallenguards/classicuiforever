@@ -3,6 +3,8 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN133_1_TITLE"] = "Textschatten der Namensplaketten"
+L["WN133_1_TEXT"] = "Schalte Textschatten unter Namensplaketten in den Optionen ein, und er kann auf neu ins Blickfeld kommenden Plaketten nicht mehr fehlen."
 L["WN132_1_TITLE"] = "Suchfelder"
 L["WN132_1_TEXT"] = "Die Suchfelder der klassischen Fenster, der Taschen, der Bank und der Gildenbank haben denselben Rahmen wie die Questanzahl im Questlog."
 L["WN132_2_TITLE"] = "Talent- und Vermächtnisfenster"

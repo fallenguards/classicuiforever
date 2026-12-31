@@ -3,6 +3,8 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN133_1_TITLE"] = "Ombra del testo sulle targhette"
+L["WN133_1_TEXT"] = "Attiva Ombra del testo sotto Targhette nelle opzioni: non può più mancare sulle targhette che entrano nella visuale."
 L["WN132_1_TITLE"] = "Caselle di ricerca"
 L["WN132_1_TEXT"] = "Le caselle di ricerca delle finestre classiche, delle borse, della banca e della banca di gilda hanno lo stesso bordo del numero di missioni nel diario."
 L["WN132_2_TITLE"] = "Finestre dei talenti e dell'eredità"

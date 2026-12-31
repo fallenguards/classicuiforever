@@ -2,6 +2,8 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN133_1_TITLE"] = "Nameplate text shadow"
+L["WN133_1_TEXT"] = "Turn on Text shadow under Nameplates in the options, and nameplates that come into view can no longer be missing it."
 L["WN132_1_TITLE"] = "Search boxes"
 L["WN132_1_TEXT"] = "The classic windows, the bags, the bank and the guild bank have search boxes with the same border as the quest log's quest count."
 L["WN132_2_TITLE"] = "Talent and Legacy windows"
