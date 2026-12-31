@@ -74,11 +74,14 @@ local function Trim(value)
     return nil
 end
 
+local function IsPlayer(unit)
+    if IsSecret(unit) or not unit or not UnitIsPlayer then return false end
+    local player = UnitIsPlayer(unit)
+    return not IsSecret(player) and player
+end
+
 local function Shorten(text, unit, value)
-    if not active or writing or not text or not text.SetText then return end
-    if not unit or not UnitIsPlayer then return end
-    local isPlayer = UnitIsPlayer(unit)
-    if IsSecret(isPlayer) or not isPlayer then return end
+    if writing or not text or not text.SetText or not IsPlayer(unit) then return end
     local source = value
     if type(source) == "nil" then source = text.GetText and text:GetText() end
     local short = Trim(source)
@@ -86,6 +89,7 @@ local function Shorten(text, unit, value)
     writing = true
     text:SetText(short)
     writing = false
+    return short
 end
 
 -- Full name back when the toggle goes off.
@@ -100,6 +104,80 @@ local function Lengthen(text, unit)
         writing = false
     end
 end
+
+-- Frame choices leave the game's surname settings alone. Only give back a name we shortened, and
+-- read it from the current unit: a target or pooled party slot may already belong to someone else.
+local selected, shortened = {}, {}
+local SelectedNames
+local function FrameShownSelected(shown)
+    if shown and next(selected) then ns.Sched.NextFrame("lastNames.selected", SelectedNames) end
+end
+
+local function FrameName(kind, text, unit)
+    if not text then return end
+    if selected[kind] then
+        if not InCombatLockdown() then ns.Sched.OnVisible(text:GetParent(), "lastNames.selected", FrameShownSelected) end
+        local short = Shorten(text, unit)
+        if short then shortened[text] = short end
+    elseif shortened[text] and not active then
+        local short = shortened[text]
+        shortened[text] = nil
+        local shown = text:GetText()
+        if IsSecret(shown) or shown ~= short or not IsPlayer(unit) then return end
+        local full = UnitName(unit)
+        if Trim(full) == short then text:SetText(full) end
+    end
+end
+
+function SelectedNames()
+    if not next(selected) and not next(shortened) then return end
+    FrameName("target", ns.Path(TargetFrame, "TargetFrameContent", "TargetFrameContentMain", "Name"), "target")
+    FrameName("focus", ns.Path(FocusFrame, "TargetFrameContent", "TargetFrameContentMain", "Name"), "focus")
+    local pool = PartyFrame and PartyFrame.PartyMemberFramePool
+    if pool then
+        for frame in pool:EnumerateActive() do FrameName("party", frame.Name, frame.unit) end
+    end
+end
+
+local function QueueSelected(_, event)
+    if not next(selected) then return end
+    ns.Sched.Soon("lastNames.selected", SelectedNames)
+    ns.Sched.NextFrame("lastNames.selected", SelectedNames)
+    -- The party pool can fill after the roster event, on the same delayed layout as the party art.
+    if selected.party and (event == "GROUP_ROSTER_UPDATE" or event == "PLAYER_ENTERING_WORLD") then
+        ns.Sched.AfterPerFrame("lastNames.party", 0.3, SelectedNames)
+        ns.Sched.AfterPerFrame("lastNames.party", 1, SelectedNames)
+    end
+end
+
+local listening = false
+local FRAME_EVENTS = { "PLAYER_ENTERING_WORLD", "PLAYER_TARGET_CHANGED", "PLAYER_FOCUS_CHANGED",
+    "GROUP_ROSTER_UPDATE", "PARTY_MEMBER_ENABLE", "PARTY_MEMBER_DISABLE", "EDIT_MODE_LAYOUTS_UPDATED", "PLAYER_REGEN_ENABLED" }
+local FRAME_UNIT_EVENTS = { "UNIT_NAME_UPDATE", "UNIT_ENTERED_VEHICLE", "UNIT_EXITED_VEHICLE", "UNIT_CONNECTION",
+    "UNIT_THREAT_LIST_UPDATE" }
+local function FrameChoice(kind, frameKey)
+    local function RestoreChoice()
+        if not selected[kind] then return end
+        selected[kind] = nil
+        SelectedNames()
+    end
+    local function ApplyChoice()
+        if not ns.OnForever() or not ns.ModuleSetting(frameKey) then return RestoreChoice() end
+        selected[kind] = true
+        if not listening then
+            listening = true
+            ns.EventFrame(FRAME_EVENTS, QueueSelected)
+            ns.EventFrame(FRAME_UNIT_EVENTS, QueueSelected, "target", "focus")
+            ns.EventFrame(FRAME_UNIT_EVENTS, QueueSelected, "party1", "party2")
+            ns.EventFrame(FRAME_UNIT_EVENTS, QueueSelected, "party3", "party4")
+        end
+        SelectedNames()
+    end
+    return { apply = ApplyChoice, restore = RestoreChoice }
+end
+ns.RegisterModule("hidePartySurnames", FrameChoice("party", "unitFrameParty"))
+ns.RegisterModule("hideTargetSurname", FrameChoice("target", "unitFrameTarget"))
+ns.RegisterModule("hideFocusSurname", FrameChoice("focus", "unitFrameFocus"))
 
 -- Trimmed from our own pass after the client writes: code inside its write would get that pass refused unit health.
 local function Watch(text, unitOf)
@@ -294,6 +372,7 @@ local function Hook()
             ns.db.hideLastNames = false
             ns.db.savedSurnames = nil
             SetActive(false)
+            QueueSelected()
             if ns.RefreshOptionsWindow then ns.RefreshOptionsWindow() end
             return
         end
@@ -348,6 +427,7 @@ local function Restore()
         for name, value in pairs(saved) do ns.SetCVar(name, value) end
     end
     for text, unitOf in pairs(watched) do Lengthen(text, unitOf()) end
+    SelectedNames()
 end
 
 ns.RegisterModule("hideLastNames", { apply = Apply, restore = Restore })
@@ -372,7 +452,8 @@ local function SelfNames()
         -- Secret first: a secret boolean may not even be tested.
         if not IsSecret(me) and me then
             local shown = text:GetText()
-            if IsSecret(shown) or shown ~= mine then text:SetText(mine) end
+            local name = (active or selected[spec[2]]) and Trim(mine) or mine
+            if IsSecret(shown) or shown ~= name then text:SetText(name) end
         end
     end
 end

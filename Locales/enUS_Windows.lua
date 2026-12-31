@@ -146,6 +146,10 @@ L["OPT_druidManaGlowOver_TIP"] = "The frame's glow across the top of the mana ba
 L["OPT_druidManaGlow_TIP"] = "How the frame's threat and combat glow meets the mana bar."
 L["OPTWIN_PARTY_NAME_SIZE"] = "Party name size"
 L["OPTWIN_PARTY_NAME_SIZE_TIP"] = "Points added to the names on classic party frames. Set to 0 for the original size."
+L["OPTWIN_PARTY_VALUE_SIZE"] = "Party and pet numbers"
+L["OPTWIN_PARTY_VALUE_SIZE_TIP"] = "Size of health and power numbers on classic party and pet frames. Click the number to restore the original sizes."
+L["OPT_DROP_HIDE_SURNAMES"] = "Hide secondary names"
+L["OPT_DROP_HIDE_SURNAMES_TIP"] = "Show only players’ first names on the selected frames. The game’s name settings stay unchanged."
 
 -- Units/NamePlateOptions.lua: our plate in the game's nameplate Style list
 L["PLATE_STYLE_CLASSIC"] = "Classic"

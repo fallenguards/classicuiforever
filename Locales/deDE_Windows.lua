@@ -78,6 +78,10 @@ L["OPT_druidManaGlowOver_TIP"] = "Das Leuchten des Fensters quer über den obere
 L["OPT_druidManaGlow_TIP"] = "Wie das Bedrohungs- und Kampfleuchten des Fensters auf die Manaleiste trifft."
 L["OPTWIN_PARTY_NAME_SIZE"] = "Gruppennamen"
 L["OPTWIN_PARTY_NAME_SIZE_TIP"] = "Ändert die Schriftgröße der Namen in den klassischen Gruppenfenstern um diesen Wert in Punkten. 0 stellt die ursprüngliche Größe wieder her."
+L["OPTWIN_PARTY_VALUE_SIZE"] = "Gruppen- und Begleiterwerte"
+L["OPTWIN_PARTY_VALUE_SIZE_TIP"] = "Schriftgröße für Gesundheit und Ressourcen in den klassischen Gruppen- und Begleiterfenstern. Klicke auf die Zahl, um die ursprünglichen Größen wiederherzustellen."
+L["OPT_DROP_HIDE_SURNAMES"] = "Nachnamen in Fenstern ausblenden"
+L["OPT_DROP_HIDE_SURNAMES_TIP"] = "Zeigt in den ausgewählten Einheitenfenstern nur die Vornamen von Spielern. Die Namenseinstellungen des Spiels bleiben unverändert."
 
 -- Units/NamePlateOptions.lua: our plate in the game's nameplate Style list
 L["PLATE_STYLE_CLASSIC"] = "Klassisch"

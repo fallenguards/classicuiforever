@@ -78,6 +78,10 @@ L["OPT_druidManaGlowOver_TIP"] = "El brillo del marco cruza la parte superior de
 L["OPT_druidManaGlow_TIP"] = "Cómo se une el brillo de amenaza y de combate del marco con la barra de maná."
 L["OPTWIN_PARTY_NAME_SIZE"] = "Nombres del grupo"
 L["OPTWIN_PARTY_NAME_SIZE_TIP"] = "Ajusta en puntos el tamaño de los nombres en los marcos clásicos de grupo. Con 0 se recupera el tamaño original."
+L["OPTWIN_PARTY_VALUE_SIZE"] = "Cifras de grupo y mascota"
+L["OPTWIN_PARTY_VALUE_SIZE_TIP"] = "Tamaño de las cifras de salud y recursos en los marcos clásicos del grupo y de la mascota. Haz clic en el número para restaurar los tamaños originales."
+L["OPT_DROP_HIDE_SURNAMES"] = "Ocultar apellidos en los marcos"
+L["OPT_DROP_HIDE_SURNAMES_TIP"] = "Muestra solo el nombre de los jugadores en los marcos seleccionados. No cambia los ajustes de nombres del juego."
 
 -- Units/NamePlateOptions.lua: our plate in the game's nameplate Style list
 L["PLATE_STYLE_CLASSIC"] = "Clásico"

@@ -18,13 +18,13 @@ local PARTY_FLASH_LAYERED = { coords = FULL, w = 128, h = 64, point = "TOPLEFT",
 local PARTY_LEADER = { coords = FULL, w = 16, h = 16, point = "TOPLEFT", y = -8 }
 -- Era's debuff ring round the portrait (PartyFrameTemplates.xml Status); the game colors it by the debuff's type.
 local PARTY_STATUS = { coords = { 0, 0.2734375, 0, 0.5625 }, w = 36, h = 36, point = "CENTER" }
--- Pet and party bars are 7 to 10 tall: their numbers in the small bar font (Units/StatusFont.lua).
+-- StatusFont.lua keeps the party and pet number sizes together when a size is picked.
 local SMALL_FONT = "ForeverClassicUISmallBarText"
 local SMALL_TEXTS = { { "CENTER", 0, 0 }, { "LEFT", 3, 0 }, { "RIGHT", -3, 0 }, font = SMALL_FONT }
--- Classic fonts: the pet's numbers in Era's bar font (Arial Narrow 14) at Era's spots (PetFrame.xml): health on its
+-- Classic fonts: the pet defaults to Era's bar size at Era's spots (PetFrame.xml): health on its
 -- bar, the resource line 5 lower than its bar's middle; the side numbers 1 past the left edge, 3 inside the right.
-local ERA_PET_HEALTH = { { "CENTER", 0, 0 }, { "LEFT", -1, 0 }, { "RIGHT", -3, 0 }, font = "TextStatusBarText" }
-local ERA_PET_POWER = { { "CENTER", 0, -5 }, { "LEFT", -1, -5 }, { "RIGHT", -3, -5 }, font = "TextStatusBarText" }
+local ERA_PET_HEALTH = { { "CENTER", 0, 0 }, { "LEFT", -1, 0 }, { "RIGHT", -3, 0 }, font = "ForeverClassicUIPetBarText" }
+local ERA_PET_POWER = { { "CENTER", 0, -5 }, { "LEFT", -1, -5 }, { "RIGHT", -3, -5 }, font = "ForeverClassicUIPetBarText" }
 -- Power slot starts 4 left of health (portrait curve): its text sits 4 further in to align the columns.
 local PARTY_POWER_TEXTS = { { "CENTER", 2, 0 }, { "LEFT", 7, 0 }, { "RIGHT", -3, 0 }, font = SMALL_FONT }
 local PARTY_CLIENT_BARS = { "HealthBarContainer", "ManaBar" }
@@ -38,6 +38,17 @@ local PET_MANA_X = 46
 local PET_MANA_Y = -29
 local PET_MANA_W = 70
 local PET_MANA_H = 9
+
+-- Rounded distance between the two lines' centres: 10 for party, 8 for pet, 13 with Era's lower power line.
+-- Give the power line the extra height only for an explicit size. Leave the bars and their hit areas in place.
+local function PowerTexts(offsets, distance)
+    if not ns.db.partyValueSize or ns.db.partyValueSize == 0 then return offsets end
+    local extra = ns.PartyValueSize() - distance
+    if extra <= 0 then return offsets end
+    local moved = { font = offsets.font }
+    for i, point in ipairs(offsets) do moved[i] = { point[1], point[2], point[3] - extra } end
+    return moved
+end
 
 ------------------------------------------------------------------ pet
 
@@ -78,7 +89,9 @@ local function SkinPet()
             local fill = bar:GetStatusBarTexture()
             if mask and fill and fill.RemoveMaskTexture then pcall(fill.RemoveMaskTexture, fill, mask) end
             local era = ns.ClassicFonts() and (b[8] and ERA_PET_POWER or ERA_PET_HEALTH)
-            BarTexts(frame, nil, bar, texts, era or SMALL_TEXTS, bar, nil, "pet", b[8])
+            local offsets = era or SMALL_TEXTS
+            if b[8] then offsets = PowerTexts(offsets, era and 13 or 8) end
+            BarTexts(frame, nil, bar, texts, offsets, bar, nil, "pet", b[8])
         end
     end
     KeepBar(PetFrameHealthBar, "health")
@@ -185,7 +198,7 @@ local function SkinPartyMember(frame)
         ns.Fade(mana)
         Cover(mana, power)
         BarTexts(frame, nil, power, { mana.CenterText, mana.LeftText, mana.RightText },
-            PARTY_POWER_TEXTS, mana, frame, unit, true)
+            PowerTexts(PARTY_POWER_TEXTS, 10), mana, frame, unit, true)
     end
     UF.frames[frame] = { unit = unit, frame = frame, health = health, power = power }
     Update(UF.frames[frame])

@@ -78,6 +78,10 @@ L["OPT_druidManaGlowOver_TIP"] = "La lueur du cadre en travers du haut de la bar
 L["OPT_druidManaGlow_TIP"] = "Comment la lueur de menace et de combat du cadre rencontre la barre de mana."
 L["OPTWIN_PARTY_NAME_SIZE"] = "Noms du groupe"
 L["OPTWIN_PARTY_NAME_SIZE_TIP"] = "Ajuste en points la taille des noms dans les cadres de groupe classiques. Choisissez 0 pour rétablir la taille d’origine."
+L["OPTWIN_PARTY_VALUE_SIZE"] = "Valeurs du groupe et du familier"
+L["OPTWIN_PARTY_VALUE_SIZE_TIP"] = "Taille des chiffres de vie et de ressources sur les portraits classiques du groupe et du familier. Cliquez sur le nombre pour rétablir les tailles d’origine."
+L["OPT_DROP_HIDE_SURNAMES"] = "Masquer les noms de famille"
+L["OPT_DROP_HIDE_SURNAMES_TIP"] = "N’affiche que le prénom des joueurs dans les cadres sélectionnés. Les réglages de noms du jeu restent inchangés."
 
 -- Units/NamePlateOptions.lua: our plate in the game's nameplate Style list
 L["PLATE_STYLE_CLASSIC"] = "Classique"

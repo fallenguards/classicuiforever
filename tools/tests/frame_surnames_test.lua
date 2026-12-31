@@ -1,0 +1,113 @@
+-- lua tools/tests/frame_surnames_test.lua
+-- luacheck: std lua54
+local root = arg[0]:match("^(.*[/\\])tools[/\\]tests[/\\]") or "./"
+local modules, callbacks, pending, pool, secret = {}, {}, {}, {}, {}
+local function noop() end
+local function label(s)
+    return { value = s, GetText = function(self) return self.value end,
+        SetText = function(self, value) self.value = value end, GetParent = noop, IsVisible = function() return true end }
+end
+local function host(text)
+    return { TargetFrameContent = { TargetFrameContentMain = { Name = text } }, totFrame = { Name = label("Other Name") } }
+end
+local names = { party1 = "超级 派大星", party2 = "Single", target = "Red Sky", focus = "Blue Cloud", player = "My Name" }
+local players = { party1 = true, party2 = true, target = true, focus = true, player = true }
+local party, other, target, focus = label(names.party1), label(names.party2), label(names.target), label(names.focus)
+local member = { Name = party, unit = "party1" }
+pool[member], pool[{ Name = other, unit = "party2" }] = true, true
+local env = setmetatable({
+    TargetFrame = host(target), FocusFrame = host(focus), PlayerName = label(names.player), unpack = table.unpack,
+    PartyFrame = { PartyMemberFramePool = { EnumerateActive = function() return pairs(pool) end } },
+    UnitIsPlayer = function(unit) return players[unit] end, UnitExists = function(unit) return names[unit] ~= nil end,
+    UnitName = function(unit) return names[unit] end, UnitIsUnit = function(a, b) return names[a] == names[b] end,
+    InCombatLockdown = function() return false end,
+    CreateFrame = function() return { RegisterEvent = noop, UnregisterEvent = noop, SetScript = noop } end,
+    C_PlayerInfo = { ShouldDisplaySurname = function() return false end },
+}, { __index = _G })
+env._G = env
+local db = { unitFrameParty = true, unitFrameTarget = true, unitFrameFocus = true }
+local function queue(key, fn) pending[key] = fn end
+local selfNames, delayed, visible
+local ns = { db = db, IsSecret = function(value) return value == secret end, OnForever = function() return true end,
+    ModuleSetting = function(key) return db[key] end, RegisterEvents = noop,
+    RegisterModule = function(key, spec) modules[key] = spec end,
+    SetCVar = function() error("a frame choice must not change the game's settings") end,
+    Path = function(node, ...)
+        for _, key in ipairs({ ... }) do node = node and node[key] end
+        return node
+    end,
+    Sched = { Soon = queue, NextFrame = queue, OnVisible = function(_, _, fn) visible = fn end,
+        AfterPerFrame = function(_, _, fn) delayed = fn end,
+        Attach = function(_, spec) if spec.name == "names.self" then selfNames = spec.fn end end },
+    EventFrame = function(events, callback, a, b)
+        callbacks[#callbacks + 1] = { events, callback, a, b }
+    end }
+local function fire(event, unit)
+    for _, entry in ipairs(callbacks) do
+        if not entry[3] or entry[3] == unit or entry[4] == unit then
+            for _, name in ipairs(entry[1]) do if name == event then entry[2](nil, event, unit) end end
+        end
+    end
+    for key, fn in pairs(pending) do pending[key] = nil fn() end
+end
+assert(loadfile(root .. "Units/LastNames.lua", "t", env))("ClassicUIForever", ns)
+local function toggle(key, on)
+    db[key] = on
+    if on then modules[key].apply() else modules[key].restore() end
+end
+toggle("hidePartySurnames", true)
+assert(party.value == "超级" and other.value == "Single" and target.value == names.target and focus.value == names.focus)
+toggle("hideTargetSurname", true)
+assert(target.value == "Red" and focus.value == names.focus)
+toggle("hideFocusSurname", true)
+assert(focus.value == "Blue" and env.TargetFrame.totFrame.Name.value == "Other Name" and env.PlayerName.value == names.player)
+toggle("hideTargetSurname", false)
+assert(target.value == names.target and focus.value == "Blue" and party.value == "超级")
+names.party1, party.value = "新 队友", "新 队友"
+fire("GROUP_ROSTER_UPDATE")
+assert(party.value == "新")
+names.party3 = "Late Member"
+players.party3 = true
+local late = { Name = label(names.party3), unit = "party3" }
+pool[late] = true
+delayed()
+assert(late.Name.value == "Late", "a member allocated after the roster event")
+focus.value = names.focus
+visible(true)
+fire("draw")
+assert(focus.value == "Blue", "the client rewrites the name on show")
+players.party1, party.value = false, "Vehicle Name"
+fire("UNIT_ENTERED_VEHICLE", "party1")
+assert(party.value == "Vehicle Name")
+toggle("hidePartySurnames", false)
+assert(party.value == "Vehicle Name", "never restore a former occupant")
+assert(late.Name.value == names.party3, "give back the full name")
+players.focus, focus.value = false, "City Guard"
+fire("PLAYER_FOCUS_CHANGED")
+assert(focus.value == "City Guard", "NPCs keep their full name")
+players.focus, focus.value = secret, "Secret Name"
+fire("UNIT_NAME_UPDATE", "focus")
+assert(focus.value == "Secret Name")
+players.focus, focus.value = true, secret
+fire("UNIT_NAME_UPDATE", "focus")
+assert(focus.value == secret)
+names.focus, focus.value = "New Person", "New Person"
+fire("UNIT_NAME_UPDATE", "focus")
+assert(focus.value == "New")
+names.focus = "New Occupant"
+toggle("hideFocusSurname", false)
+assert(focus.value == "New Occupant", "restore only the current occupant")
+toggle("hideTargetSurname", true)
+names.target, target.value = names.player, names.player
+fire("PLAYER_TARGET_CHANGED")
+selfNames()
+assert(target.value == "My", "the self-target name repair respects the frame choice")
+toggle("hideLastNames", true)
+toggle("hideTargetSurname", false)
+assert(target.value == "My", "the global setting still owns the name")
+toggle("hideFocusSurname", true)
+toggle("hideLastNames", false)
+assert(target.value == names.player and focus.value == "New", "global handback keeps the local choice")
+toggle("hideFocusSurname", false)
+assert(focus.value == names.focus)
+print("per-frame secondary names: ok")
