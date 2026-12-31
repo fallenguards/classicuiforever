@@ -82,6 +82,14 @@ Check("no search shows everything", Search(""), table.concat((function()
     return all
 end)(), " "))
 
+local cn = { keyLow = "小队名字字号", tipLow = "恢复原始大小" }
+local tw = { keyLow = "顯示職業圖示", tipLow = "僅限玩家" }
+Check("one Han character in a name", ns.OptionMatchLevel(cn, { "字" }), 3)
+Check("Chinese words need no spaces", ns.OptionMatchLevel(tw, { "職業", "圖示" }), 3)
+Check("matching a Chinese tip still ranks below a name", ns.OptionMatchLevel(cn, { "小队", "原始" }), 1)
+Check("a missing word still disqualifies the row", ns.OptionMatchLevel(tw, { "圖示", "缺少" }), 0)
+Check("English words still need a boundary", ns.OptionMatchLevel({ keyLow = "hovering", tipLow = "" }, { "ring" }), 0)
+
 if failures > 0 then
     print(string.format("search hits: %d failed", failures))
     os.exit(1)

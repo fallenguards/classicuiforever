@@ -417,7 +417,15 @@ Pass("apply")
 Check(EraLine() ~= nil and box:GetWidth() == 320 and OldBox() ~= nil, "on again while it shows: Era's again")
 
 
------------------------------------------------------------------- a language we have no words for
+------------------------------------------------------------------ translated and untranslated clients
+
+for _, locale in ipairs({ "zhCN", "zhTW" }) do
+    ns.LOCALE = locale
+    Load("Locales/" .. locale .. "_Windows.lua")
+    PVPReadyDialog_Display(box, 4, "阿拉希盆地", false, "BATTLEGROUND", nil, "Damage")
+    line = EraLine()
+    Check(line and line:GetText() == ns.L["WIN_BATTLEGROUND_READY"]:format("阿拉希盆地"), locale .. " ready line")
+end
 
 ns.LOCALE = "ruRU"
 PVPReadyDialog_Display(box, 4, "Alterac Valley", false, "BATTLEGROUND", nil, "Damage")
