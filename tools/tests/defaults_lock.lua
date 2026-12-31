@@ -220,6 +220,7 @@ return {
     hideMinimapZoomOut = false,
     hideObjectiveTracker = false,
     hideProfessionsButton = true,
+    hideRestGlow = false,
     hideSellJunk = false,
     hideSheetQuality = false,
     hideStanceBar = false,

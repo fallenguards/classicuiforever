@@ -77,21 +77,24 @@ local function FlashArt(elite, route)
 end
 -- Its watcher hangs off UIParent: one under the protected frame could not wake in a fight.
 local ringWatch = ns.NewFrame("Frame", nil, UIParent)
--- Hide combat glow took the status file: the game's glow is red.
 local glowOff = false
 
--- Hide combat glow: the game's red status glow (auto attack on) draws nothing; the gold resting one stays.
-local function CombatGlowOff(status)
-    if not (ns.db and ns.db.hideCombatGlow == true) then return false end
+-- The client pulses one texture in two colours. Red can appear while still in a rest area.
+-- Both the regular texture and the thick bar's ring follow the same choice, independent of the Zzz icon.
+local function StatusGlowOff(status)
+    local db = ns.db
+    if not db or not (db.hideCombatGlow or db.hideRestGlow) then return false end
     local _, g = status:GetVertexColor()
-    return not IsSecret(g) and g < 0.5
+    if IsSecret(g) then return false end
+    if g < 0.5 then return db.hideCombatGlow == true end
+    return db.hideRestGlow == true and IsResting() and not UnitAffectingCombat("player")
 end
 
 local function MirrorRing(job)
     local main = ns.Path(PlayerFrame, "PlayerFrameContent", "PlayerFrameContentMain")
     local status = main and main.StatusTexture
     local ring = PlayerFrame.fcui and PlayerFrame.fcui.statusRing
-    local shown = ringOn and UF.active and status ~= nil and ring ~= nil and status:IsShown() and not CombatGlowOff(status)
+    local shown = ringOn and UF.active and status ~= nil and ring ~= nil and status:IsShown() and not StatusGlowOff(status)
     if shown then
         local alpha = status:GetAlpha()
         local r, g, b = status:GetVertexColor()
@@ -120,20 +123,20 @@ local function DressStatus(status, frame)
         ringJob:Wake()
     else
         if ring then ring:Hide() end
-        glowOff = CombatGlowOff(status)
+        glowOff = StatusGlowOff(status)
         if glowOff then status:SetTexture(nil) end
     end
 end
 
--- The game turns its glow on its own events: the red one's file goes, the gold one's comes back.
+-- Recheck when the game switches the shared texture between resting and attacking.
 local function KeepStatusFile(status, frame)
-    if ringOn or not status or CombatGlowOff(status) == glowOff then return end
+    if ringOn or not status or StatusGlowOff(status) == glowOff then return end
     DressStatus(status, frame)
 end
 
 -- The options pass waits out a fight, where the glow shows: the option turns at once.
 ns.OnToggle(function(key)
-    if key ~= "hideCombatGlow" or not UF.active or not On("player") then return end
+    if (key ~= "hideCombatGlow" and key ~= "hideRestGlow") or not UF.active or not On("player") then return end
     local main = ns.Path(PlayerFrame, "PlayerFrameContent", "PlayerFrameContentMain")
     DressStatus(main and main.StatusTexture, PlayerFrame)
 end)

@@ -194,6 +194,7 @@ ns.DB_DEFAULTS = {
     eliteUnitPlayers = true, eliteUnitNPCs = false,
     hideThreatGlow = true,
     hideCombatGlow = false,
+    hideRestGlow = false,
     damageFlash = false,
     honorBadge = false,
     barsTakenNote = true,

@@ -169,6 +169,7 @@ return {
     englishWindows = "same for everyone: opt-in, off by default; only shown on a non-English client",
     statusBarBacking = "on for everyone: Era's half-dark backing behind the XP and reputation bars; off is the old see-through bar",
     castBarInterrupter = "opt-in, off by default: every install now shows the plain 1.x Interrupted; on brings the name back",
+    hideRestGlow = "same for everyone: off by default, keep the gold glow while resting",
     hideCombatGlow = "same for everyone: opt-in, off by default; the red combat glow shows as before",
     questWatchSteady = "same for everyone: opt-in, off by default (the Era watch as wide as its longest line, as Era, unless checked)",
     questWatch = "same for everyone: opt-in, off by default; the game's objective tracker stays as before",
