@@ -19,6 +19,7 @@ ThreatNumber.lua
 DruidMana.lua
 PartyPetFrames.lua
 RaidManager.lua
+ClassIcons.lua
 UnitFrames.lua
 BuffArrow.lua
 CastBars.lua

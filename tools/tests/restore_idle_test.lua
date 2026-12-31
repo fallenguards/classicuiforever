@@ -30,7 +30,7 @@ local GROUPS = {
     { "UI/Dialogs.lua" }, { "UI/EditModeLook.lua" }, { "Modules/ClassicUIForever_Windows/Tooltips.lua" },
     { "Modules/ClassicUIForever_UnitFrames/UnitFrameCore.lua", "Modules/ClassicUIForever_UnitFrames/HoverNumbers.lua", "Modules/ClassicUIForever_UnitFrames/PlayerFrame.lua", "Modules/ClassicUIForever_UnitFrames/TargetFrame.lua",
         "Modules/ClassicUIForever_UnitFrames/ThreatNumber.lua", "Modules/ClassicUIForever_UnitFrames/DruidMana.lua", "Modules/ClassicUIForever_UnitFrames/PartyPetFrames.lua", "Modules/ClassicUIForever_UnitFrames/RaidManager.lua",
-        "Modules/ClassicUIForever_UnitFrames/UnitFrames.lua" },
+        "Modules/ClassicUIForever_UnitFrames/ClassIcons.lua", "Modules/ClassicUIForever_UnitFrames/UnitFrames.lua" },
     { "Modules/ClassicUIForever_UnitFrames/BuffArrow.lua" }, { "Modules/ClassicUIForever_UnitFrames/CastBars.lua" }, { "Modules/ClassicUIForever_UnitFrames/SwingTimers.lua" }, { "Modules/ClassicUIForever_UnitFrames/ResourceDisplay.lua" },
     { "Modules/ClassicUIForever_UnitFrames/StatusFont.lua" }, { "Modules/ClassicUIForever_UnitFrames/MirrorTimers.lua" }, { "Modules/ClassicUIForever_UnitFrames/ComboPoints.lua" },
     { "Modules/ClassicUIForever_Nameplates/NamePlates.lua", "Modules/ClassicUIForever_Nameplates/NamePlateOptions.lua" }, { "Units/LastNames.lua" },

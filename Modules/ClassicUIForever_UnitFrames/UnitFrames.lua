@@ -98,6 +98,7 @@ UF.AuraHot = AuraHot
 local function AfterTrigger()
     if not UF.active then return end
     KeepParty()
+    UF.SyncClassIcons()
     RepaintKept("pet")
     WatchRaidManager()
 end
@@ -289,6 +290,7 @@ local CLASS_HEALTH = { classColorHealth = true, classColorHealthPlayer = true, c
 ns.OnToggle(function(key)
     if CLASS_HEALTH[key] and UF.active then RefillHealth() end
     if key == "honorBadge" and UF.active then KeepFrames() end
+    if key == "unitClassIcons" and not ns.db.unitClassIcons then UF.SyncClassIcons() end
 end)
 
 -- The name size picked in the options.
@@ -370,6 +372,7 @@ local function Apply()
     ns.ThreatNumberSync()
     if On("pet") then SkinPet() end
     if On("party") then SkinParty() else RestoreParty() end
+    UF.SyncClassIcons()
     if On("boss") then UF.SkinBosses() else UF.RestoreBosses() end
     SkinRaidManager()
     WatchEdges()
@@ -391,6 +394,7 @@ local function Restore()
     RestoreTargetLike(FocusFrame)
     ns.ThreatNumberSync()
     RestoreParty()
+    UF.SyncClassIcons()
     UF.RestoreBosses()
     ns.needsReload = true
 end

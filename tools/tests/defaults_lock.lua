@@ -580,6 +580,7 @@ return {
     trainingOwnWindow = false,
     transmogOffChars = false,
     unitBarTexture = "classic",
+    unitClassIcons = false,
     unitFrameBoss = true,
     unitFrameFocus = true,
     unitFrameParty = true,
