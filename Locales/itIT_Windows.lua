@@ -76,6 +76,8 @@ L["OPT_druidManaGlowBehind_TIP"] = "La barra del mana davanti al bagliore del ri
 L["OPT_druidManaGlowOver"] = "Bagliore: sopra la barra del mana"
 L["OPT_druidManaGlowOver_TIP"] = "Il bagliore del riquadro attraversa la parte alta della barra del mana."
 L["OPT_druidManaGlow_TIP"] = "Come il bagliore di minaccia e di combattimento del riquadro incontra la barra del mana."
+L["OPTWIN_PARTY_NAME_SIZE"] = "Nomi del gruppo"
+L["OPTWIN_PARTY_NAME_SIZE_TIP"] = "Modifica in punti la dimensione dei nomi nei riquadri classici del gruppo. Con 0 si ripristina la dimensione originale."
 
 -- Units/NamePlateOptions.lua: our plate in the game's nameplate Style list
 L["PLATE_STYLE_CLASSIC"] = "Classico"

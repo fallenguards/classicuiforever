@@ -144,6 +144,8 @@ L["OPT_druidManaGlowBehind_TIP"] = "The mana bar in front of the frame's glow, a
 L["OPT_druidManaGlowOver"] = "Glow: over the mana bar"
 L["OPT_druidManaGlowOver_TIP"] = "The frame's glow across the top of the mana bar."
 L["OPT_druidManaGlow_TIP"] = "How the frame's threat and combat glow meets the mana bar."
+L["OPTWIN_PARTY_NAME_SIZE"] = "Party name size"
+L["OPTWIN_PARTY_NAME_SIZE_TIP"] = "Points added to the names on classic party frames. Set to 0 for the original size."
 
 -- Units/NamePlateOptions.lua: our plate in the game's nameplate Style list
 L["PLATE_STYLE_CLASSIC"] = "Classic"
