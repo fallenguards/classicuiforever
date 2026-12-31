@@ -410,6 +410,7 @@ return {
     panelTabard = true,
     panelTaxi = true,
     panelTrade = true,
+    partyNameSize = 0,
     petBuffsOnTop = false,
     plainNumbers = false,
     plainQuestItems = false,

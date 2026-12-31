@@ -117,16 +117,49 @@ local function DressStatus(frame)
     if overlay and overlay.Status and frame.Portrait then Dress(overlay.Status, "partyStatus", PARTY_STATUS, frame.Portrait) end
 end
 
+-- Change only the height of the client's text, keeping its font family for names in other alphabets.
+ns.PARTY_NAME_MIN, ns.PARTY_NAME_MAX = -2, 8
+local sized = setmetatable({}, { __mode = "k" })
+local function Offset(value)
+    return math.max(ns.PARTY_NAME_MIN, math.min(ns.PARTY_NAME_MAX, math.floor(tonumber(value) or 0)))
+end
+
+local function PlacePartyName(frame, offset)
+    local name = frame.Name
+    if not name then return end
+    local old = sized[frame]
+    if old or offset ~= 0 then
+        local _, height = name:GetFont()
+        if ns.IsSecret(height) or not height then return end
+        -- A new height from the client replaces the old base. A second pass never adds the offset twice.
+        local base = old and Near(height, old.applied, 0.05) and old.base or height
+        local want = base + offset
+        if not Near(height, want, 0.05) then name:SetTextHeight(want) end
+        if offset == 0 then
+            sized[frame] = nil
+        elseif not old or old.base ~= base or old.applied ~= want then
+            sized[frame] = { base = base, applied = want }
+        end
+    end
+    -- Extra height goes above the name, away from the health bar.
+    ns.SetPointIf(name, "TOPLEFT", frame, "TOPLEFT", 49, -7 + math.max(0, offset))
+end
+
+function ns.SetPartyNameSize(value)
+    ns.db.partyNameSize = Offset(value)
+    local pool = PartyFrame and PartyFrame.PartyMemberFramePool
+    if not pool or not UF.active or not On("party") or Busy() then return end
+    for frame in pool:EnumerateActive() do PlacePartyName(frame, ns.db.partyNameSize) end
+end
+
 local function SkinPartyMember(frame)
     if Busy() then return end
     UF.taken.party = true
     DrainPartyTrim(frame)
     Dress(frame.Texture, "partyFrame", PARTY_ART_LAYERED, frame)
     if frame.Portrait then ns.SetPointOnce(frame.Portrait, "TOPLEFT", frame, "TOPLEFT", 7, -14) end
-    if frame.Name then
-        frame.Name:SetWidth(0)
-        ns.SetPointOnce(frame.Name, "TOPLEFT", frame, "TOPLEFT", 49, -7)
-    end
+    if frame.Name then frame.Name:SetWidth(0) end
+    PlacePartyName(frame, Offset(ns.db.partyNameSize))
     BarBg(frame, -7, 72, 20, frame, 45, -19)
     -- Bars under the art (its borders cap their ends); texts ride a frame above.
     local host = Host(frame, math.max(0, frame:GetFrameLevel() - 1))
@@ -169,6 +202,7 @@ end
 
 -- From our passes, never a hook: one on the party layout runs inside it, and the raid frames set up next are refused health.
 local function SkinParty()
+    if not UF.active or not On("party") then return end
     local pool = PartyFrame and PartyFrame.PartyMemberFramePool
     if not pool then return end
     if Busy() then return end
@@ -205,7 +239,7 @@ local function KeepParty()
         if undone or undone == nil and frames[frame] then
             Dress(frame.Texture, "partyFrame", PARTY_ART, frame)
             if frame.Portrait then ns.SetPointOnce(frame.Portrait, "TOPLEFT", frame, "TOPLEFT", 7, -14) end
-            if frame.Name then ns.SetPointOnce(frame.Name, "TOPLEFT", frame, "TOPLEFT", 49, -7) end
+            if not Busy() then PlacePartyName(frame, Offset(ns.db.partyNameSize)) end
             UF.DressGlow(frame.Flash, "partyFlash", PARTY_FLASH, frame)
             DressStatus(frame)
             PlaceRoleIcon(frame)
@@ -228,6 +262,7 @@ local function RestoreParty()
     local pool = PartyFrame and PartyFrame.PartyMemberFramePool
     if not pool or not UF.taken.party then return end
     UF.taken.party = nil
+    for frame in pairs(sized) do PlacePartyName(frame, 0) end
     for frame in pool:EnumerateActive() do
         UF.frames[frame] = nil
         DrainPartyTrim(frame, true)

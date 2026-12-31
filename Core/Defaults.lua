@@ -380,6 +380,7 @@ ns.DB_DEFAULTS = {
     meterHeader = 6,
     meterPanPreview = true,
     unitNameSize = 10,
+    partyNameSize = 0,
     barUnitTips = true,
     hideFrameHint = true,
     questLevels = false,

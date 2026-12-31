@@ -344,6 +344,7 @@ return {
     questMapPanePaper = "same for everyone: on by default since dbVersion 33 (Core/Upgrades.lua PaneOnPaper); the row brings the dark marble back",
     mapQuestCombinedPaper = "same for everyone: opt-in, off by default",
     hideHelpButtons = "same for everyone: on by default, the game's help buttons hidden on every window; replaces the map-only box, which was off by default",
+    partyNameSize = "same for everyone: zero keeps the client font size on each party frame",
     questListFontSize = "same for everyone: 0, the game's font size until the player steps it",
     questTextFontSize = "same for everyone: 0, the game's font size until the player steps it",
     unitFrameBoss = "on for everyone, a restyle: Wrath's boss frame art on the game's boss frames; unchecked gives the game's back",
