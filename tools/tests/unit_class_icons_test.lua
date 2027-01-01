@@ -5,6 +5,12 @@ local combat, secret, active, handlers = false, {}, {}, {}
 local class = { player = "MAGE", party1 = "DRUID", target = "WARRIOR", targettarget = "PALADIN", focus = "PRIEST" }
 local guid = { player = "me", party1 = "one", target = "two", targettarget = "three", focus = "four" }
 local actions, allowed, distance = {}, {}, { true, true }
+local now, driver, reported = 10
+local function advance(seconds)
+    now = now + seconds
+    if driver:IsShown() then driver:OnUpdate(seconds) end
+    assert(not reported, reported)
+end
 local function record(what, unit) actions[#actions + 1] = what .. ":" .. unit end
 
 local function noop() end
@@ -20,7 +26,10 @@ function widget:EnableMouse(on) self.mouse = on end
 function widget:RegisterForClicks(...) self.clicks = table.concat({ ... }, ",") end
 function widget:SetSize(w, h) self.width, self.height = w, h end
 function widget:GetScale() return self.scale or 1 end
-function widget:SetScale(s) assert(not combat) self.scale = s end
+function widget:SetScale(s)
+    assert(not combat or (self.kindName == "Frame" and self.parent.kindName == "Button"))
+    self.scale = s
+end
 function widget:SetPoint(_, rel, _, x, y) assert(not combat) self.rel, self.x, self.y = rel, x, y end
 function widget:CreateTexture(_, layer)
     self.layers[layer] = make(self)
@@ -30,14 +39,20 @@ function widget:CreateMaskTexture() return make(self) end
 function widget:AddMaskTexture(mask) self.mask = mask end
 function widget:SetTexture(file) self.file = file end
 function widget:SetTexCoord(...) self.coords = { ... } end
-function widget:SetShown(value) self.shown = value end
+function widget:SetShown(value)
+    local was = self.shown
+    self.shown = value
+    if was and not value and self.OnHide then self:OnHide() end
+end
 function widget:IsShown() return self.shown end
 function widget:Show() self.shown = true end
+function widget:Hide() self:SetShown(false) end
 function widget:IsDesaturated() return self.gray or false end
 function widget:SetDesaturated(gray) self.gray = gray end
 function widget:GetVertexColor() return self.red or 1, 1, 1, 1 end
 function widget:SetVertexColor(red) self.red = red end
 function widget:SetScript(event, fn)
+    if event == "OnUpdate" then driver = self end
     if event == "OnEvent" then self.fire = fn else self[event] = fn end
 end
 function widget:RegisterUnitEvent(event, a, b)
@@ -60,6 +75,8 @@ local env = setmetatable({
     PartyFrame = { PartyMemberFramePool = { EnumerateActive = function() return pairs(active) end } },
     issecretvalue = function(v) return v == secret end,
     InCombatLockdown = function() return combat end,
+    GetTime = function() return now end,
+    C_Timer = { After = function(delay, run) assert(delay == 0) run() end },
     CreateFrame = function() return make() end,
     UnitExists = function(unit) return class[unit] ~= nil end,
     UnitIsPlayer = function(unit) return class[unit] ~= npc end,
@@ -80,14 +97,15 @@ local env = setmetatable({
 }, { __index = _G })
 local db, off = {}, {}
 local ns = { EMPTY = {}, db = db, UF = { active = true, PORTRAIT = 64, On = function(kind) return not off[kind] end },
-    TexPath = function(key) return key end, Sched = { NextFrame = function(_, fn) fn() end },
+    TexPath = function(key) return key end, PassReads = function(fn) return fn end, Report = function(err) reported = err end,
     EditMode = {}, NewFrame = function(kind, _, host)
-        assert(not combat and not host.emblem)
-        host.emblem = make(host)
-        host.emblem.kindName, host.emblem.mouse = kind, kind == "Button"
-        return host.emblem
+        local key = kind == "Button" and "emblem" or "visual"
+        assert(not combat and not host[key])
+        host[key] = make(host)
+        host[key].kindName, host[key].mouse = kind, kind == "Button"
+        return host[key]
     end }
-for _, file in ipairs({ "Core/Util", "Core/Setters", "UI/Dress", "UI/Portraits", "Modules/ClassicUIForever_UnitFrames/ClassIcons" }) do
+for _, file in ipairs({ "Core/Util", "Core/Setters", "Core/Scheduler", "UI/Dress", "UI/Portraits", "Modules/ClassicUIForever_UnitFrames/ClassIcons" }) do
     assert(loadfile(root .. file .. ".lua", "t", env))("ClassicUIForever", ns)
 end
 
@@ -98,7 +116,11 @@ db.unitClassIcons = true
 sync()
 local function check(host, diameter, x, y)
     local icon = host.emblem
-    assert(icon.shown and icon.mouse and icon.kindName == "Button" and icon.layers.ARTWORK.mask, "only the emblem is a button")
+    assert(icon.shown and icon.mouse and icon.kindName == "Button", "only the emblem is a button")
+    local visual = icon.visual
+    assert(visual and not visual.mouse and visual.rel == icon, "the artwork must scale independently of the mouse target")
+    assert(visual.x == 0 and visual.y == 0 and visual.width == icon.width and visual.height == icon.height)
+    assert(visual.layers.BACKGROUND.mask and visual.layers.ARTWORK.mask and visual.layers.OVERLAY)
     assert(icon.clicks == "LeftButtonUp,RightButtonUp" and not host.OnClick)
     assert(math.abs(icon.width * icon:GetScale() - diameter) < 0.01)
     assert(math.abs(icon.x - x) < 0.01 and math.abs(icon.y - y) < 0.01)
@@ -108,20 +130,82 @@ check(member, 18, 15.23, 13.72)
 check(target, 26, -26.01, 23.42)
 check(focus, 26, -26.01, 23.42)
 check(small, 14.22, -26.01, -23.42)
-assert(player.emblem.layers.OVERLAY.red == 0.45 and player.emblem.layers.OVERLAY.gray)
-assert(player.emblem.layers.ARTWORK.coords[1] == 0.26, "client coordinates take precedence")
-assert(member.emblem.layers.ARTWORK.coords[1] == 0.75, "original class sheet fallback")
+assert(player.emblem.visual.layers.OVERLAY.red == 0.45 and player.emblem.visual.layers.OVERLAY.gray)
+assert(player.emblem.visual.layers.ARTWORK.coords[1] == 0.26, "client coordinates take precedence")
+assert(member.emblem.visual.layers.ARTWORK.coords[1] == 0.75, "original class sheet fallback")
 local function click(host, button, want, between)
     local icon = host.emblem
     local before = #actions
     icon:OnMouseDown(button)
     assert(before == #actions, "no action before release")
     if between then between(icon) end
+    icon:OnMouseUp(button)
     icon:OnClick(button)
     assert(#actions == before + (want and 1 or 0), want or "unexpected action: " .. tostring(actions[before + 1]))
     if want then assert(actions[#actions] == want, actions[#actions]) end
 end
 local left, right = "LeftButton", "RightButton"
+local function exercise(host, key, expected)
+    local icon, before = host.emblem, #actions
+    local visual = icon.visual
+    local width, scale, x, y = icon.width, icon:GetScale(), icon.x, icon.y
+    icon:OnMouseDown(key)
+    assert(visual:GetScale() < 1 and visual:GetScale() > 0.95, "immediate feedback even on quick taps")
+    local first = visual:GetScale()
+    advance(0.020)
+    assert(visual:GetScale() < first and visual:GetScale() > 0.95)
+    advance(0.050)
+    sync()
+    advance(0.30)
+    assert(visual:GetScale() == 0.95 and #actions == before, "hold at 95% across a portrait update")
+    assert(icon.width == width and icon:GetScale() == scale and icon.x == x and icon.y == y, "stationary hit area")
+    icon:OnMouseUp(key)
+    assert(#actions == before)
+    icon:OnClick(key)
+    assert(#actions == before + 1 and actions[#actions] == expected)
+    advance(0.040)
+    assert(visual:GetScale() > 0.95 and visual:GetScale() < 1, "smooth recovery")
+    advance(0.090)
+    assert(visual:GetScale() == 1)
+    assert(not driver:IsShown(), "scheduler sleeps after the release")
+end
+exercise(player, left, "character:PaperDollFrame")
+exercise(member, right, "trade:party1")
+exercise(small, left, "inspect:targettarget")
+exercise(target, right, "trade:target")
+exercise(focus, left, "inspect:focus")
+local held, before = target.emblem, #actions
+held:OnMouseDown(right)
+held:OnLeave()
+advance(0.13)
+held:OnClick(right)
+assert(held.visual:GetScale() == 1 and #actions == before, "dragging away cancels the trade")
+held:OnMouseDown(left)
+advance(0.08)
+held:OnMouseUp(left)
+advance(0.02)
+held:OnMouseDown(right)
+advance(0.08)
+assert(held.visual:GetScale() == 0.95, "successive presses never compound")
+held:SetShown(false)
+assert(held.visual:GetScale() == 1 and not held.guid, "hidden artwork resets synchronously")
+sync()
+held:OnMouseDown(right)
+guid.target = "a different warrior"
+sync()
+assert(held.visual:GetScale() == 1 and not held.guid, "a new occupant never inherits a pressed emblem")
+guid.target = "two"
+held:OnClick(right)
+assert(#actions == before)
+held:OnMouseDown("MiddleButton")
+assert(held.visual:GetScale() == 1)
+held:OnMouseDown(right)
+combat = true
+held:OnMouseUp(right)
+held:OnClick(right)
+advance(0.13)
+assert(held.visual:GetScale() == 1 and #actions == before, "combat entered while held")
+combat = false
 click(player, left, "character:PaperDollFrame")
 click(player, right)
 for host, token in pairs({ [target] = "target", [focus] = "focus", [small] = "targettarget", [member] = "party1" }) do
@@ -174,15 +258,17 @@ handlers.UNIT_TARGETtarget()
 assert(not target.emblem.shown and not focus.emblem.shown and not small.emblem.shown, "no stale icon")
 class.target, class.targettarget, member.unit = "DRUID", "MAGE", "partypet1"
 handlers.UNIT_PORTRAIT_UPDATEtarget()
-assert(target.emblem.shown and target.emblem.layers.ARTWORK.coords[1] == 0.75 and small.emblem.shown)
+assert(target.emblem.shown and target.emblem.visual.layers.ARTWORK.coords[1] == 0.75 and small.emblem.shown)
 assert(not member.emblem.shown, "the vehicle gets no player icon")
 combat, member.unit = false, "party1"
 off.target = true
 sync()
 assert(not target.emblem.shown and not small.emblem.shown and member.emblem.shown)
+member.emblem:OnMouseDown(right)
 active[member] = nil
 sync()
 assert(not member.emblem.shown and player.emblem.shown, "the released party slot is cleared")
+assert(member.emblem.visual:GetScale() == 1 and not member.emblem.guid)
 click(member, right)
 db.unitClassIcons = false
 sync()
@@ -194,4 +280,6 @@ assert(player.emblem.shown)
 ns.UF.active = false
 sync()
 assert(not player.emblem.shown, "the module hands the portrait back")
-print("player class icons: ok")
+advance(0.2)
+assert(not driver:IsShown() and #ns.Sched.jobs == 1, "one sleeping job shared across all emblems")
+print("player class icons: inspect, trade, 95% press, release and cancellation ok")

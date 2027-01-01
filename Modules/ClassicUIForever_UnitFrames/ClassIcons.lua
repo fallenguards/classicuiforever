@@ -29,8 +29,48 @@ local function ClickUnit(icon)
     if ns.Safe(UnitExists(unit)) and ns.Safe(UnitIsPlayer(unit)) then return unit end
 end
 
+-- Scale only the centered art. The button keeps its portrait anchor, hit area and unit-specific scale.
+local moving, motionJob = {}
+local function Step(art, now)
+    local t = math.min(1, (now - art.started) / art.duration)
+    ns.SetScaleIf(art, art.goal + (art.initial - art.goal) * (1 - t)^2)
+    if t == 1 then moving[art] = nil end
+end
+
+local function Animate(job, now)
+    for art in pairs(moving) do Step(art, now) end
+    if not next(moving) then job:Sleep() end
+end
+
+local function Push(icon, down)
+    local art, goal = icon.visual, down and 0.95 or 1
+    if art.goal == goal then return end
+    local now = GetTime()
+    art.initial, art.goal = art:GetScale(), goal
+    art.duration = down and 0.065 or 0.12
+    -- Give even a tap that ends within one frame a visible first step.
+    art.started = now - (down and 0.012 or 0)
+    moving[art] = true
+    if down then Step(art, now) end
+    motionJob = motionJob or ns.Sched.Job({ name = "unitFrames.classIconPress", every = 0, awake = false, fn = Animate })
+    motionJob:Wake()
+end
+
+local function Release(icon, button)
+    if icon.pressed == button then Push(icon, false) end
+end
+
 local function CancelPress(icon)
     icon.pressed, icon.guid = nil, nil
+    Push(icon, false)
+end
+
+local function Reset(icon)
+    local art = icon.visual
+    icon.pressed, icon.guid = nil, nil
+    art.goal, moving[art] = 1, nil
+    ns.SetScaleIf(art, 1)
+    if motionJob and not next(moving) then motionJob:Sleep() end
 end
 
 -- A focus, a target-of-target or a pooled party slot can change between press and release.
@@ -38,7 +78,11 @@ local function Press(icon, button)
     CancelPress(icon)
     if button ~= "LeftButton" and button ~= "RightButton" then return end
     local unit = ClickUnit(icon)
-    if unit then icon.pressed, icon.guid = button, ns.Safe(UnitGUID(unit)) end
+    local guid = unit and ns.Safe(UnitGUID(unit))
+    if guid then
+        icon.pressed, icon.guid = button, guid
+        Push(icon, true)
+    end
 end
 
 local function InRange(unit, distance)
@@ -72,21 +116,26 @@ end
 local function NewIcon(frame, size)
     local icon = ns.OwnFrame(frame, "classIcon", frame:GetFrameLevel() + 10, { kind = "Button", mouse = true })
     icon:SetSize(size, size)
+    local art = ns.OwnFrame(icon, "classArt")
+    art:SetSize(size, size)
+    art:SetPoint("CENTER", icon, "CENTER", 0, 0)
+    icon.visual, art.goal = art, 1
     icon:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     icon:SetScript("OnMouseDown", Press)
+    icon:SetScript("OnMouseUp", Release)
     icon:SetScript("OnClick", Click)
     icon:SetScript("OnLeave", CancelPress)
-    icon:SetScript("OnHide", CancelPress)
-    local back = icon:CreateTexture(nil, "BACKGROUND")
+    icon:SetScript("OnHide", Reset)
+    local back = art:CreateTexture(nil, "BACKGROUND")
     back:SetAllPoints()
     back:SetColorTexture(0.10, 0.065, 0.035, 1)
     ns.RoundIcon(back, 0, 0)
-    local face = icon:CreateTexture(nil, "ARTWORK")
-    face:SetPoint("TOPLEFT", icon, "TOPLEFT", 2.8, -2.8)
-    face:SetPoint("BOTTOMRIGHT", icon, "BOTTOMRIGHT", -2.8, 2.8)
+    local face = art:CreateTexture(nil, "ARTWORK")
+    face:SetPoint("TOPLEFT", art, "TOPLEFT", 2.8, -2.8)
+    face:SetPoint("BOTTOMRIGHT", art, "BOTTOMRIGHT", -2.8, 2.8)
     face:SetTexture(SHEET)
     ns.RoundIcon(face)
-    local ring = icon:CreateTexture(nil, "OVERLAY")
+    local ring = art:CreateTexture(nil, "OVERLAY")
     ring:SetAllPoints()
     ring:SetTexture((ns.TexPath("trackingBorder")))
     ring:SetTexCoord(3 / 64, 35 / 64, 2 / 64, 34 / 64)
@@ -124,6 +173,7 @@ local function Mark(frame, kind, unit)
         ns.SetPointIf(icon, "CENTER", portrait, "CENTER", radius * dx, radius * (small and -Y or Y))
     end
     if not icon then return end
+    if icon.guid and (unit ~= icon.unit or InCombatLockdown() or ns.Safe(UnitGUID(unit)) ~= icon.guid) then Reset(icon) end
     icon.pass, icon.unit, icon.party = pass, unit, kind == "party"
     local coords = Coords(unit)
     if coords then
