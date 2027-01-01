@@ -15,11 +15,21 @@ local events, job
 
 local function ShowState(id) return ns.MM and ns.MM.ShowState(id) end
 
+-- A reading the game keeps from addons (a typing box open for a whisper in a battleground or raid) counts as no.
+local function Yes(v) return not ns.IsSecret(v) and v and true or false end
+
+-- The game's own note of the typing box in use: readable where the box's shown state and place are kept from addons.
+local function InUse(box)
+    local util = _G.ChatFrameUtil
+    return util ~= nil and util.GetActiveWindow ~= nil and util.GetActiveWindow() == box
+end
+
 -- The mouse over this chat window, its tabs, its button column or its typing box, or its typing box in use.
 local function NearChat(chat)
-    if chat:IsVisible() and chat:IsMouseOver(REACH_TOP, REACH_BOTTOM, REACH_LEFT, 0) then return true end
+    if Yes(chat:IsVisible()) and Yes(chat:IsMouseOver(REACH_TOP, REACH_BOTTOM, REACH_LEFT, 0)) then return true end
     local box = chat.editBox
-    return box ~= nil and box:IsVisible() and (box:HasFocus() or box:IsMouseOver())
+    if box == nil then return false end
+    return InUse(box) or Yes(box:IsVisible()) and (Yes(box:HasFocus()) or Yes(box:IsMouseOver()))
 end
 
 -- Near any chat window; docked = near one in the game's dock (they share its tab row).
