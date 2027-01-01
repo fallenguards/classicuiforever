@@ -57,7 +57,8 @@ function NP.NameSize(name, own)
     own.nameSet = want
 end
 
--- Plate text shadows: none in Era's look unless asked for (Text shadow, #344), a 1 px drop shadow otherwise.
+-- Plate text shadows: none in Era's look unless asked for (Text shadow, #344), a 1 px drop shadow otherwise. Always after
+-- the font: a new font brings its own shadow (#372).
 function NP.TextShadow(text)
     local off = ns.ClassicFonts() and ns.db.plateTextShadow ~= true and 0 or 1
     text:SetShadowColor(0, 0, 0, 1)
@@ -68,8 +69,8 @@ local function PlateText(unitFrame)
     local own = unitFrame.fcui
     if not own then return end
     if unitFrame.name then
-        NP.TextShadow(unitFrame.name)
         NP.NameSize(unitFrame.name, own)
+        NP.TextShadow(unitFrame.name)
     end
     if own.level then NP.TextShadow(own.level) end
 end

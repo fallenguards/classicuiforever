@@ -3,6 +3,8 @@ if ns.LOCALE ~= "frFR" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/frFR.lua.
+L["WN133_1_TITLE"] = "Ombre du texte des barres de nom"
+L["WN133_1_TEXT"] = "Activez Ombre du texte sous Barres de nom dans les options : elle ne peut plus manquer sur les barres qui apparaissent à l'écran."
 L["WN132_1_TITLE"] = "Champs de recherche"
 L["WN132_1_TEXT"] = "Les champs de recherche des fenêtres classiques, des sacs, de la banque et de la banque de guilde ont la même bordure que le nombre de quêtes du journal."
 L["WN132_2_TITLE"] = "Fenêtres des talents et de l'héritage"

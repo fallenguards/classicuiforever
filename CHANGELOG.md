@@ -2,6 +2,11 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.82.2] - 2026-12-31
+
+### Fixed
+- With Text shadow turned on in the options, nameplates that come into view can no longer be missing their shadow.
+
 ## [0.82.1] - 2026-12-30
 
 ### Changed

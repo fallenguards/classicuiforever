@@ -3,6 +3,8 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN133_1_TITLE"] = "Sombra del texto en las placas de nombre"
+L["WN133_1_TEXT"] = "Activa Sombra del texto en Placas de nombre, en las opciones, y ya no puede faltar en las placas que aparecen a la vista."
 L["WN132_1_TITLE"] = "Cuadros de búsqueda"
 L["WN132_1_TEXT"] = "Los cuadros de búsqueda de las ventanas clásicas, las bolsas, el banco y el banco de hermandad tienen el mismo borde que el número de misiones del registro."
 L["WN132_2_TITLE"] = "Ventanas de talentos y Legado"
