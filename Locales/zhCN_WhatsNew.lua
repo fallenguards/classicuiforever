@@ -4,6 +4,8 @@ local L = ns.L
 
 -- Simplified Chinese. Keys and placeholders match Locales/enUS_WhatsNew.lua.
 
+L["WN133_1_TITLE"] = "姓名板文字阴影"
+L["WN133_1_TEXT"] = "在「姓名板」中开启「文字阴影」后，新进入视野的姓名板也会正确显示文字阴影。"
 L["WN132_1_TITLE"] = "搜索框"
 L["WN132_1_TEXT"] = "经典窗口、背包、银行和公会银行的搜索框现在使用与任务日志中任务计数框相同的边框。"
 L["WN132_2_TITLE"] = "天赋与传承窗口"

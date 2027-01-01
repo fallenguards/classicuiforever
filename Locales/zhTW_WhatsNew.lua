@@ -4,6 +4,8 @@ local L = ns.L
 
 -- Traditional Chinese. Keys and placeholders match Locales/enUS_WhatsNew.lua.
 
+L["WN133_1_TITLE"] = "名條文字陰影"
+L["WN133_1_TEXT"] = "在「名條」中開啟「文字陰影」後，新進入視野的名條也會正確顯示文字陰影。"
 L["WN132_1_TITLE"] = "搜尋框"
 L["WN132_1_TEXT"] = "經典視窗、背包、銀行和公會銀行的搜尋框現在使用與任務日誌中任務計數框相同的邊框。"
 L["WN132_2_TITLE"] = "天賦與傳承視窗"
