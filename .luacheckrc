@@ -8,6 +8,8 @@ ignore = {
 }
 
 globals = { "ToggleGuildFrame",
+    "UnitIsConnected", "UnitIsDeadOrGhost", "HasFullControl", "CheckInteractDistance", "CanInspect", "InspectUnit",
+    "InitiateTrade", "ERR_TOO_FAR_TO_INTERACT", "ERR_OUT_OF_RANGE",
     "GAMEPAD_FACE_RIGHT", "GAMEPAD_FACE_TOP", "GAMEPAD_DPAD", "FRAME_ACTION_NAVIGATE", "ACTION_LABEL_SELECT", "FRAME_ACTION_CLOSE",
     "GAMEPAD_SMARTNAV_CURSOR_COLOR", "IsKeyDown", "GamepadActionBarEditFrame", "GamepadActionBarBindingUtil",
     "GAMEPAD_EDIT_FRAME_BIND_INFO_FRAME_BIND_INSTRUCTION", "GAMEPAD_EDIT_FRAME_BIND_INFO_FRAME_TITLE",

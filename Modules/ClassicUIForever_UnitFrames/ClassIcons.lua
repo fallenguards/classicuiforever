@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- A class emblem on the rim of each player portrait. The unit frame keeps all its mouse actions.
+-- Only the emblem handles inspect and trade. The portrait keeps its unit menu.
 local UF = ns.UF
 local SHEET = "Interface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES"
 local X, Y = math.cos(math.rad(42)), math.sin(math.rad(42))
@@ -21,9 +21,62 @@ local function Coords(unit)
     return CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[class] or tiles[class]
 end
 
+local function ClickUnit(icon)
+    if not UF.active or not ns.db.unitClassIcons or not icon:IsShown() or InCombatLockdown() or ns.EditMode.state then return end
+    local unit, frame = icon.unit, icon:GetParent()
+    if not unit or ns.IsForbidden(frame) then return end
+    if icon.party and ns.Safe(frame.unit) ~= unit then return end
+    if ns.Safe(UnitExists(unit)) and ns.Safe(UnitIsPlayer(unit)) then return unit end
+end
+
+local function CancelPress(icon)
+    icon.pressed, icon.guid = nil, nil
+end
+
+-- A focus, a target-of-target or a pooled party slot can change between press and release.
+local function Press(icon, button)
+    CancelPress(icon)
+    if button ~= "LeftButton" and button ~= "RightButton" then return end
+    local unit = ClickUnit(icon)
+    if unit then icon.pressed, icon.guid = button, ns.Safe(UnitGUID(unit)) end
+end
+
+local function InRange(unit, distance)
+    if ns.Safe(CheckInteractDistance(unit, distance)) then return true end
+    local message = ERR_TOO_FAR_TO_INTERACT or ERR_OUT_OF_RANGE
+    if message and UIErrorsFrame then UIErrorsFrame:AddMessage(message, 1, 0.1, 0.1) end
+end
+
+local function Click(icon, button)
+    local pressed, guid = icon.pressed, icon.guid
+    CancelPress(icon)
+    if not guid or pressed ~= button then return end
+    local unit = ClickUnit(icon)
+    if not unit or guid ~= ns.Safe(UnitGUID(unit)) then return end
+    local own = UnitIsUnit(unit, "player")
+    if ns.IsSecret(own) then return end
+    if own then
+        if button == "LeftButton" then ToggleCharacter("PaperDollFrame") end
+        return
+    end
+    local dead, hostile = UnitIsDeadOrGhost("player"), UnitCanAttack("player", unit)
+    if ns.AnySecret(dead, hostile) or dead or hostile or not ns.Safe(UnitIsConnected(unit)) then return end
+    if button == "LeftButton" then
+        if InRange(unit, 1) and ns.Safe(CanInspect(unit)) then InspectUnit(unit) end
+    elseif ns.Safe(UnitIsFriend("player", unit)) and ns.Safe(HasFullControl()) then
+        local unavailable = UnitIsDeadOrGhost(unit)
+        if not ns.IsSecret(unavailable) and not unavailable and InRange(unit, 2) then InitiateTrade(unit) end
+    end
+end
+
 local function NewIcon(frame, size)
-    local icon = ns.OwnFrame(frame, "classIcon", frame:GetFrameLevel() + 10)
+    local icon = ns.OwnFrame(frame, "classIcon", frame:GetFrameLevel() + 10, { kind = "Button", mouse = true })
     icon:SetSize(size, size)
+    icon:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    icon:SetScript("OnMouseDown", Press)
+    icon:SetScript("OnClick", Click)
+    icon:SetScript("OnLeave", CancelPress)
+    icon:SetScript("OnHide", CancelPress)
     local back = icon:CreateTexture(nil, "BACKGROUND")
     back:SetAllPoints()
     back:SetColorTexture(0.10, 0.065, 0.035, 1)
@@ -71,7 +124,7 @@ local function Mark(frame, kind, unit)
         ns.SetPointIf(icon, "CENTER", portrait, "CENTER", radius * dx, radius * (small and -Y or Y))
     end
     if not icon then return end
-    icon.pass = pass
+    icon.pass, icon.unit, icon.party = pass, unit, kind == "party"
     local coords = Coords(unit)
     if coords then
         if icon.coords ~= coords then
