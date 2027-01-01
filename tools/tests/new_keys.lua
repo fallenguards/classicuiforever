@@ -348,7 +348,7 @@ return {
     hidePartySurnames = "same for everyone: leave the party's secondary names alone until selected",
     hideTargetSurname = "same for everyone: leave the target's secondary name alone until selected",
     hideFocusSurname = "same for everyone: leave the focus's secondary name alone until selected",
-    partyNameSize = "same for everyone: zero keeps the client font size on each party frame",
+    partyNameSize = "same for everyone: the stored offset is relative to 10 points on classic party frames",
     questListFontSize = "same for everyone: 0, the game's font size until the player steps it",
     questTextFontSize = "same for everyone: 0, the game's font size until the player steps it",
     unitFrameBoss = "on for everyone, a restyle: Wrath's boss frame art on the game's boss frames; unchecked gives the game's back",

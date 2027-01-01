@@ -130,39 +130,70 @@ local function DressStatus(frame)
     if overlay and overlay.Status and frame.Portrait then Dress(overlay.Status, "partyStatus", PARTY_STATUS, frame.Portrait) end
 end
 
--- Change only the height of the client's text, keeping its font family for names in other alphabets.
-ns.PARTY_NAME_MIN, ns.PARTY_NAME_MAX = -2, 8
+-- Saved profiles use an offset. Show actual points, independent of locale and of the last rendered height.
+local PARTY_NAME_BASE = 10
+ns.PARTY_NAME_MIN, ns.PARTY_NAME_MAX = 7, 18
 local sized = setmetatable({}, { __mode = "k" })
-local function Offset(value)
-    return math.max(ns.PARTY_NAME_MIN, math.min(ns.PARTY_NAME_MAX, math.floor(tonumber(value) or 0)))
+local function NamePoints(value)
+    return math.max(ns.PARTY_NAME_MIN, math.min(ns.PARTY_NAME_MAX, math.floor(value)))
 end
 
-local function PlacePartyName(frame, offset)
+function ns.PartyNameSize()
+    return NamePoints(PARTY_NAME_BASE + (tonumber(ns.db and ns.db.partyNameSize) or 0))
+end
+
+local function PlacePartyName(frame, size)
     local name = frame.Name
     if not name then return end
-    local old = sized[frame]
-    if old or offset ~= 0 then
-        local _, height = name:GetFont()
-        if ns.IsSecret(height) or not height then return end
-        -- A new height from the client replaces the old base. A second pass never adds the offset twice.
-        local base = old and Near(height, old.applied, 0.05) and old.base or height
-        local want = base + offset
-        if not Near(height, want, 0.05) then name:SetTextHeight(want) end
-        if offset == 0 then
-            sized[frame] = nil
-        elseif not old or old.base ~= base or old.applied ~= want then
-            sized[frame] = { base = base, applied = want }
-        end
+    local original = sized[frame]
+    local font = name:GetFontObject()
+    if ns.IsSecret(font) then return end
+    local file, height, flags = name:GetFont()
+    if ns.IsSecret(file) or ns.IsSecret(height) or ns.IsSecret(flags) or not file or not height then return end
+    if not original or original.name ~= name then
+        original = { name = name, font = font, file = file, height = height, flags = flags,
+            width = ns.Safe(name:GetWidth(), 57), box = ns.Safe(name:GetHeight(), 12),
+            wrap = name:CanWordWrap(), nonSpace = name:CanNonSpaceWrap(), lines = name:GetMaxLines() }
+        sized[frame] = original
+        name:SetHeight(0)
     end
-    -- Extra height goes above the name, away from the health bar.
-    ns.SetPointIf(name, "TOPLEFT", frame, "TOPLEFT", 49, -7 + math.max(0, offset))
+    -- Render the actual point size. Stretching a smaller glyph blurs its stems, especially in Chinese.
+    local family = ns.FontFamily(GameFontNormalSmall, size)
+    if family then
+        if font ~= family then ns.SetFontFamily(name, family) end
+    elseif not Near(height, size, 0.05) then
+        name:SetFont(file, size, flags)
+    end
+    -- UpdateArt sets the width back to 56/57 even when only the party member's state changes.
+    -- Let the complete name grow to the right. Chinese can wrap between any two characters.
+    name:SetWidth(0)
+    if name:CanWordWrap() then name:SetWordWrap(false) end
+    if name:CanNonSpaceWrap() then name:SetNonSpaceWrap(false) end
+    if name:GetMaxLines() ~= 1 then name:SetMaxLines(1) end
+    ns.SetPointIf(name, "BOTTOMLEFT", frame, "TOPLEFT", 49, -18)
+end
+
+local function RestoreNames()
+    for frame, was in pairs(sized) do
+        local name = was.name
+        if was.font then ns.SetFontFamily(name, was.font) else name:SetFont(was.file, was.height, was.flags) end
+        name:SetWidth(was.width)
+        name:SetHeight(was.box)
+        name:SetWordWrap(was.wrap)
+        name:SetNonSpaceWrap(was.nonSpace)
+        name:SetMaxLines(was.lines)
+        ns.SetPointIf(name, "TOPLEFT", frame, "TOPLEFT", 49, -7)
+        sized[frame] = nil
+    end
 end
 
 function ns.SetPartyNameSize(value)
-    ns.db.partyNameSize = Offset(value)
+    local size = tonumber(value) or 0
+    size = size == 0 and PARTY_NAME_BASE or NamePoints(size)
+    ns.db.partyNameSize = size - PARTY_NAME_BASE
     local pool = PartyFrame and PartyFrame.PartyMemberFramePool
     if not pool or not UF.active or not On("party") or Busy() then return end
-    for frame in pool:EnumerateActive() do PlacePartyName(frame, ns.db.partyNameSize) end
+    for frame in pool:EnumerateActive() do PlacePartyName(frame, size) end
 end
 
 local function SkinPartyMember(frame)
@@ -171,8 +202,7 @@ local function SkinPartyMember(frame)
     DrainPartyTrim(frame)
     Dress(frame.Texture, "partyFrame", PARTY_ART_LAYERED, frame)
     if frame.Portrait then ns.SetPointOnce(frame.Portrait, "TOPLEFT", frame, "TOPLEFT", 7, -14) end
-    if frame.Name then frame.Name:SetWidth(0) end
-    PlacePartyName(frame, Offset(ns.db.partyNameSize))
+    PlacePartyName(frame, ns.PartyNameSize())
     BarBg(frame, -7, 72, 20, frame, 45, -19)
     -- Bars under the art (its borders cap their ends); texts ride a frame above.
     local host = Host(frame, math.max(0, frame:GetFrameLevel() - 1))
@@ -247,12 +277,12 @@ local function KeepParty()
     if not ns.IsSecret(active) and active == 0 then return end
     local frames = UF.frames
     for frame in pool:EnumerateActive() do
+        if frames[frame] and not Busy() then PlacePartyName(frame, ns.PartyNameSize()) end
         local undone = frames[frame] and PartyArtUndone(frame)
         -- Unknown counts as undone for the cheap art, not the full skin.
         if undone or undone == nil and frames[frame] then
             Dress(frame.Texture, "partyFrame", PARTY_ART, frame)
             if frame.Portrait then ns.SetPointOnce(frame.Portrait, "TOPLEFT", frame, "TOPLEFT", 7, -14) end
-            if not Busy() then PlacePartyName(frame, Offset(ns.db.partyNameSize)) end
             UF.DressGlow(frame.Flash, "partyFlash", PARTY_FLASH, frame)
             DressStatus(frame)
             PlaceRoleIcon(frame)
@@ -275,7 +305,7 @@ local function RestoreParty()
     local pool = PartyFrame and PartyFrame.PartyMemberFramePool
     if not pool or not UF.taken.party then return end
     UF.taken.party = nil
-    for frame in pairs(sized) do PlacePartyName(frame, 0) end
+    RestoreNames()
     for frame in pool:EnumerateActive() do
         UF.frames[frame] = nil
         DrainPartyTrim(frame, true)

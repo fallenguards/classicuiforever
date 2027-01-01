@@ -551,7 +551,7 @@ local function UnitFrameRows(Step, Drop)
     Step("unitFrames", "unitNameSize", L["OPTWIN_NAME_SIZE"], L["OPTWIN_TEXT_SIZE_OF_THE_PLAYER"],
         ns.UNIT_NAME_MIN or 8, ns.UNIT_NAME_MAX or 16, ns.SetUnitNameSize, "font unit frame name text")
     local party = Step("unitFrames", "partyNameSize", L["OPTWIN_PARTY_NAME_SIZE"], L["OPTWIN_PARTY_NAME_SIZE_TIP"],
-        ns.PARTY_NAME_MIN, ns.PARTY_NAME_MAX, ns.SetPartyNameSize, "font party member group name text")
+        ns.PARTY_NAME_MIN, ns.PARTY_NAME_MAX, ns.SetPartyNameSize, "font party member group name text", ns.PartyNameSize)
     party.needs = "unitFrameParty"
     Step("unitFrames", "partyValueSize", L["OPTWIN_PARTY_VALUE_SIZE"], L["OPTWIN_PARTY_VALUE_SIZE_TIP"],
         ns.PARTY_VALUE_MIN, ns.PARTY_VALUE_MAX, ns.SetPartyValueSize, "font party pet health mana power numbers", ns.PartyValueSize)
