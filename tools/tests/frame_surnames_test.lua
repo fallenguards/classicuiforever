@@ -12,6 +12,7 @@ local function host(text)
 end
 local names = { party1 = "超级 派大星", party2 = "Single", target = "Red Sky", focus = "Blue Cloud", player = "My Name" }
 local players = { party1 = true, party2 = true, target = true, focus = true, player = true }
+local identities, raw = {}, {}
 local party, other, target, focus = label(names.party1), label(names.party2), label(names.target), label(names.focus)
 local member = { Name = party, unit = "party1" }
 pool[member], pool[{ Name = other, unit = "party2" }] = true, true
@@ -20,6 +21,8 @@ local env = setmetatable({
     PartyFrame = { PartyMemberFramePool = { EnumerateActive = function() return pairs(pool) end } },
     UnitIsPlayer = function(unit) return players[unit] end, UnitExists = function(unit) return names[unit] ~= nil end,
     UnitName = function(unit) return names[unit] end, UnitIsUnit = function(a, b) return names[a] == names[b] end,
+    UnitGUID = function(unit) return identities[unit] or unit end,
+    UnitNameUnmodified = function(unit) return raw[unit] end,
     InCombatLockdown = function() return false end,
     CreateFrame = function() return { RegisterEvent = noop, UnregisterEvent = noop, SetScript = noop } end,
     C_PlayerInfo = { ShouldDisplaySurname = function() return false end },
@@ -110,4 +113,30 @@ toggle("hideLastNames", false)
 assert(target.value == names.player and focus.value == "New", "global handback keeps the local choice")
 toggle("hideFocusSurname", false)
 assert(focus.value == names.focus)
+for _, row in ipairs({
+    { "hidePartySurnames", "party1", party }, { "hideTargetSurname", "target", target },
+    { "hideFocusSurname", "focus", focus },
+}) do
+    local key, unit, frame = row[1], row[2], row[3]
+    players[unit], names[unit], frame.value = true, "无聊杀杀妖", "无聊杀杀妖 西风"
+    toggle(key, true)
+    assert(frame.value == "无聊杀杀妖")
+    toggle(key, false)
+    assert(frame.value == "无聊杀杀妖 西风", "restore the exact label even when UnitName only has a given name: " .. key)
+    toggle(key, true)
+    names[unit] = secret
+    toggle(key, false)
+    assert(frame.value == "无聊杀杀妖", "wait for a readable identity")
+    names[unit] = "无聊杀杀妖 西风"
+    fire("UNIT_NAME_UPDATE", unit)
+    assert(frame.value == names[unit], "last unchecked choice must still retry a deferred restore")
+end
+toggle("hidePartySurnames", true)
+identities.party1, names.party1 = "another", "无聊杀杀妖"
+toggle("hidePartySurnames", false)
+assert(party.value == "无聊杀杀妖", "never give an old surname to a new party member with the same first name")
+toggle("hideFocusSurname", true)
+identities.focus, names.focus, raw.focus = "someone-else", "无聊杀杀妖", "无聊杀杀妖 东风"
+toggle("hideFocusSurname", false)
+assert(focus.value == raw.focus, "the new occupant's unmodified full name takes priority")
 print("per-frame secondary names: ok")

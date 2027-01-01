@@ -89,7 +89,7 @@ local function Shorten(text, unit, value)
     writing = true
     text:SetText(short)
     writing = false
-    return short
+    return short, source
 end
 
 -- Full name back when the toggle goes off.
@@ -105,27 +105,55 @@ local function Lengthen(text, unit)
     end
 end
 
--- Frame choices leave the game's surname settings alone. Only give back a name we shortened, and
--- read it from the current unit: a target or pooled party slot may already belong to someone else.
-local selected, shortened = {}, {}
+-- The API may already return only a given name. Keep the original label, tied to its player.
+local selected, shortened = {}, setmetatable({}, { __mode = "k" })
 local SelectedNames
 local function FrameShownSelected(shown)
-    if shown and next(selected) then ns.Sched.NextFrame("lastNames.selected", SelectedNames) end
+    if shown and (next(selected) or next(shortened)) then ns.Sched.NextFrame("lastNames.selected", SelectedNames) end
+end
+
+local function RestoreName(text, unit, saved)
+    local shown = text:GetText()
+    if IsSecret(shown) or IsSecret(unit) then return end
+    if shown ~= saved.short or not unit then
+        shortened[text] = nil
+        return
+    end
+    local exists = UnitExists(unit)
+    if IsSecret(exists) then return end
+    if not exists then shortened[text] = nil return end
+    local player = UnitIsPlayer(unit)
+    if IsSecret(player) then return end
+    if not player then shortened[text] = nil return end
+    local full = UnitName(unit)
+    -- Leave the restore pending while the identity is unavailable, even after the last box was cleared.
+    if IsSecret(full) or not full or full == "" then return end
+    if full == shown then
+        local raw = UnitNameUnmodified and UnitNameUnmodified(unit)
+        if IsSecret(raw) then return end
+        if Trim(raw) == shown then
+            full = raw
+        elseif saved.guid and UnitGUID then
+            local guid = UnitGUID(unit)
+            if IsSecret(guid) or not guid then return end
+            if guid == saved.guid then full = saved.full end
+        end
+    end
+    if Trim(full) == shown then text:SetText(full) end
+    shortened[text] = nil
 end
 
 local function FrameName(kind, text, unit)
     if not text then return end
     if selected[kind] then
         if not InCombatLockdown() then ns.Sched.OnVisible(text:GetParent(), "lastNames.selected", FrameShownSelected) end
-        local short = Shorten(text, unit)
-        if short then shortened[text] = short end
+        local short, full = Shorten(text, unit)
+        if short then
+            local guid = UnitGUID and UnitGUID(unit)
+            shortened[text] = { short = short, full = full, guid = not IsSecret(guid) and guid or nil }
+        end
     elseif shortened[text] and not active then
-        local short = shortened[text]
-        shortened[text] = nil
-        local shown = text:GetText()
-        if IsSecret(shown) or shown ~= short or not IsPlayer(unit) then return end
-        local full = UnitName(unit)
-        if Trim(full) == short then text:SetText(full) end
+        RestoreName(text, unit, shortened[text])
     end
 end
 
@@ -140,7 +168,7 @@ function SelectedNames()
 end
 
 local function QueueSelected(_, event)
-    if not next(selected) then return end
+    if not next(selected) and not next(shortened) then return end
     ns.Sched.Soon("lastNames.selected", SelectedNames)
     ns.Sched.NextFrame("lastNames.selected", SelectedNames)
     -- The party pool can fill after the roster event, on the same delayed layout as the party art.
@@ -173,7 +201,7 @@ local function FrameChoice(kind, frameKey)
         end
         SelectedNames()
     end
-    return { apply = ApplyChoice, restore = RestoreChoice }
+    return { apply = ApplyChoice, restore = RestoreChoice, inFight = true }
 end
 ns.RegisterModule("hidePartySurnames", FrameChoice("party", "unitFrameParty"))
 ns.RegisterModule("hideTargetSurname", FrameChoice("target", "unitFrameTarget"))
