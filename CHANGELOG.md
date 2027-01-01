@@ -2,6 +2,13 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.82.3] - 2027-01-01
+
+### Fixed
+- With Chat tabs or Typing box frame set to on hover in the options, a whisper reply in a battleground or raid can no longer throw errors and stop them fading.
+- With Guild roster unchecked in the options, the Social window can no longer be missing its Communities tab.
+- With the calendar spot set to behind day and night in the options, the calendar shown under the mouse keeps the day/night button's ring and size.
+
 ## [0.82.2] - 2026-12-31
 
 ### Fixed

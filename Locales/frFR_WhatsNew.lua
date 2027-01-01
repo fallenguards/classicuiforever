@@ -3,6 +3,12 @@ if ns.LOCALE ~= "frFR" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/frFR.lua.
+L["WN134_1_TITLE"] = "Chat au survol"
+L["WN134_1_TEXT"] = "Avec Onglets du chat ou Cadre de la zone de saisie réglés sur au survol dans les options, répondre à un chuchotement dans un champ de bataille ou un raid ne peut plus provoquer d'erreurs ni arrêter leur fondu."
+L["WN134_2_TITLE"] = "Fenêtre sociale"
+L["WN134_2_TEXT"] = "Avec Liste de guilde décochée dans les options, l'onglet Communautés ne peut plus manquer à la fenêtre."
+L["WN134_3_TITLE"] = "Calendrier de la minicarte"
+L["WN134_3_TEXT"] = "Avec le calendrier placé derrière jour et nuit dans les options, il garde sous la souris l'anneau et la taille du bouton jour et nuit."
 L["WN133_1_TITLE"] = "Ombre du texte des barres de nom"
 L["WN133_1_TEXT"] = "Activez Ombre du texte sous Barres de nom dans les options : elle ne peut plus manquer sur les barres qui apparaissent à l'écran."
 L["WN132_1_TITLE"] = "Champs de recherche"
