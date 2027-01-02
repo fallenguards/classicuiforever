@@ -749,7 +749,7 @@ local function Control(row)
     elseif row.step then
         local step = row.step
         return { kind = "slider", tooltip = row.tooltip, min = step.low, max = step.high, step = 1,
-            get = step.get or function() return tonumber(ns.db[key]) or step.low end,
+            get = function() return tonumber(ns.db[key]) or step.low end,
             set = function(value)
                 step.set(math.max(step.low, math.min(step.high, math.floor(value + 0.5))))
                 if row.Sync then row:Sync() end

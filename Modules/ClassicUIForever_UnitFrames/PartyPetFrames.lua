@@ -18,13 +18,13 @@ local PARTY_FLASH_LAYERED = { coords = FULL, w = 128, h = 64, point = "TOPLEFT",
 local PARTY_LEADER = { coords = FULL, w = 16, h = 16, point = "TOPLEFT", y = -8 }
 -- Era's debuff ring round the portrait (PartyFrameTemplates.xml Status); the game colors it by the debuff's type.
 local PARTY_STATUS = { coords = { 0, 0.2734375, 0, 0.5625 }, w = 36, h = 36, point = "CENTER" }
--- StatusFont.lua keeps the party and pet number sizes together when a size is picked.
+-- Pet and party bars are 7 to 10 tall: their numbers in the small bar font (Units/StatusFont.lua).
 local SMALL_FONT = "ForeverClassicUISmallBarText"
 local SMALL_TEXTS = { { "CENTER", 0, 0 }, { "LEFT", 3, 0 }, { "RIGHT", -3, 0 }, font = SMALL_FONT }
--- Classic fonts: the pet defaults to Era's bar size at Era's spots (PetFrame.xml): health on its
+-- Classic fonts: the pet's numbers in Era's bar font (Arial Narrow 14) at Era's spots (PetFrame.xml): health on its
 -- bar, the resource line 5 lower than its bar's middle; the side numbers 1 past the left edge, 3 inside the right.
-local ERA_PET_HEALTH = { { "CENTER", 0, 0 }, { "LEFT", -1, 0 }, { "RIGHT", -3, 0 }, font = "ForeverClassicUIPetBarText" }
-local ERA_PET_POWER = { { "CENTER", 0, -5 }, { "LEFT", -1, -5 }, { "RIGHT", -3, -5 }, font = "ForeverClassicUIPetBarText" }
+local ERA_PET_HEALTH = { { "CENTER", 0, 0 }, { "LEFT", -1, 0 }, { "RIGHT", -3, 0 }, font = "TextStatusBarText" }
+local ERA_PET_POWER = { { "CENTER", 0, -5 }, { "LEFT", -1, -5 }, { "RIGHT", -3, -5 }, font = "TextStatusBarText" }
 -- Power slot starts 4 left of health (portrait curve): its text sits 4 further in to align the columns.
 local PARTY_POWER_TEXTS = { { "CENTER", 2, 0 }, { "LEFT", 7, 0 }, { "RIGHT", -3, 0 }, font = SMALL_FONT }
 local PARTY_CLIENT_BARS = { "HealthBarContainer", "ManaBar" }
@@ -38,17 +38,6 @@ local PET_MANA_X = 46
 local PET_MANA_Y = -29
 local PET_MANA_W = 70
 local PET_MANA_H = 9
-
--- Rounded distance between the two lines' centres: 10 for party, 8 for pet, 13 with Era's lower power line.
--- Give the power line the extra height only for an explicit size. Leave the bars and their hit areas in place.
-local function PowerTexts(offsets, distance)
-    if not ns.db.partyValueSize or ns.db.partyValueSize == 0 then return offsets end
-    local extra = ns.PartyValueSize() - distance
-    if extra <= 0 then return offsets end
-    local moved = { font = offsets.font }
-    for i, point in ipairs(offsets) do moved[i] = { point[1], point[2], point[3] - extra } end
-    return moved
-end
 
 ------------------------------------------------------------------ pet
 
@@ -89,9 +78,7 @@ local function SkinPet()
             local fill = bar:GetStatusBarTexture()
             if mask and fill and fill.RemoveMaskTexture then pcall(fill.RemoveMaskTexture, fill, mask) end
             local era = ns.ClassicFonts() and (b[8] and ERA_PET_POWER or ERA_PET_HEALTH)
-            local offsets = era or SMALL_TEXTS
-            if b[8] then offsets = PowerTexts(offsets, era and 13 or 8) end
-            BarTexts(frame, nil, bar, texts, offsets, bar, nil, "pet", b[8])
+            BarTexts(frame, nil, bar, texts, era or SMALL_TEXTS, bar, nil, "pet", b[8])
         end
     end
     KeepBar(PetFrameHealthBar, "health")
@@ -130,79 +117,16 @@ local function DressStatus(frame)
     if overlay and overlay.Status and frame.Portrait then Dress(overlay.Status, "partyStatus", PARTY_STATUS, frame.Portrait) end
 end
 
--- Saved profiles use an offset. Show actual points, independent of locale and of the last rendered height.
-local PARTY_NAME_BASE = 10
-ns.PARTY_NAME_MIN, ns.PARTY_NAME_MAX = 7, 18
-local sized = setmetatable({}, { __mode = "k" })
-local function NamePoints(value)
-    return math.max(ns.PARTY_NAME_MIN, math.min(ns.PARTY_NAME_MAX, math.floor(value)))
-end
-
-function ns.PartyNameSize()
-    return NamePoints(PARTY_NAME_BASE + (tonumber(ns.db and ns.db.partyNameSize) or 0))
-end
-
-local function PlacePartyName(frame, size)
-    local name = frame.Name
-    if not name then return end
-    local original = sized[frame]
-    local font = name:GetFontObject()
-    if ns.IsSecret(font) then return end
-    local file, height, flags = name:GetFont()
-    if ns.IsSecret(file) or ns.IsSecret(height) or ns.IsSecret(flags) or not file or not height then return end
-    if not original or original.name ~= name then
-        original = { name = name, font = font, file = file, height = height, flags = flags,
-            width = ns.Safe(name:GetWidth(), 57), box = ns.Safe(name:GetHeight(), 12),
-            wrap = name:CanWordWrap(), nonSpace = name:CanNonSpaceWrap(), lines = name:GetMaxLines() }
-        sized[frame] = original
-        name:SetHeight(0)
-    end
-    -- Render the actual point size. Stretching a smaller glyph blurs its stems, especially in Chinese.
-    local family = ns.FontFamily(GameFontNormalSmall, size)
-    if family then
-        if font ~= family then ns.SetFontFamily(name, family) end
-    elseif not Near(height, size, 0.05) then
-        name:SetFont(file, size, flags)
-    end
-    -- UpdateArt sets the width back to 56/57 even when only the party member's state changes.
-    -- Let the complete name grow to the right. Chinese can wrap between any two characters.
-    name:SetWidth(0)
-    if name:CanWordWrap() then name:SetWordWrap(false) end
-    if name:CanNonSpaceWrap() then name:SetNonSpaceWrap(false) end
-    if name:GetMaxLines() ~= 1 then name:SetMaxLines(1) end
-    ns.SetPointIf(name, "BOTTOMLEFT", frame, "TOPLEFT", 49, -18)
-end
-
-local function RestoreNames()
-    for frame, was in pairs(sized) do
-        local name = was.name
-        if was.font then ns.SetFontFamily(name, was.font) else name:SetFont(was.file, was.height, was.flags) end
-        name:SetWidth(was.width)
-        name:SetHeight(was.box)
-        name:SetWordWrap(was.wrap)
-        name:SetNonSpaceWrap(was.nonSpace)
-        name:SetMaxLines(was.lines)
-        ns.SetPointIf(name, "TOPLEFT", frame, "TOPLEFT", 49, -7)
-        sized[frame] = nil
-    end
-end
-
-function ns.SetPartyNameSize(value)
-    local size = tonumber(value) or 0
-    size = size == 0 and PARTY_NAME_BASE or NamePoints(size)
-    ns.db.partyNameSize = size - PARTY_NAME_BASE
-    local pool = PartyFrame and PartyFrame.PartyMemberFramePool
-    if not pool or not UF.active or not On("party") or Busy() then return end
-    for frame in pool:EnumerateActive() do PlacePartyName(frame, size) end
-end
-
 local function SkinPartyMember(frame)
     if Busy() then return end
     UF.taken.party = true
     DrainPartyTrim(frame)
     Dress(frame.Texture, "partyFrame", PARTY_ART_LAYERED, frame)
     if frame.Portrait then ns.SetPointOnce(frame.Portrait, "TOPLEFT", frame, "TOPLEFT", 7, -14) end
-    PlacePartyName(frame, ns.PartyNameSize())
+    if frame.Name then
+        frame.Name:SetWidth(0)
+        ns.SetPointOnce(frame.Name, "TOPLEFT", frame, "TOPLEFT", 49, -7)
+    end
     BarBg(frame, -7, 72, 20, frame, 45, -19)
     -- Bars under the art (its borders cap their ends); texts ride a frame above.
     local host = Host(frame, math.max(0, frame:GetFrameLevel() - 1))
@@ -228,7 +152,7 @@ local function SkinPartyMember(frame)
         ns.Fade(mana)
         Cover(mana, power)
         BarTexts(frame, nil, power, { mana.CenterText, mana.LeftText, mana.RightText },
-            PowerTexts(PARTY_POWER_TEXTS, 10), mana, frame, unit, true)
+            PARTY_POWER_TEXTS, mana, frame, unit, true)
     end
     UF.frames[frame] = { unit = unit, frame = frame, health = health, power = power }
     Update(UF.frames[frame])
@@ -245,7 +169,6 @@ end
 
 -- From our passes, never a hook: one on the party layout runs inside it, and the raid frames set up next are refused health.
 local function SkinParty()
-    if not UF.active or not On("party") then return end
     local pool = PartyFrame and PartyFrame.PartyMemberFramePool
     if not pool then return end
     if Busy() then return end
@@ -277,12 +200,12 @@ local function KeepParty()
     if not ns.IsSecret(active) and active == 0 then return end
     local frames = UF.frames
     for frame in pool:EnumerateActive() do
-        if frames[frame] and not InCombatLockdown() then PlacePartyName(frame, ns.PartyNameSize()) end
         local undone = frames[frame] and PartyArtUndone(frame)
         -- Unknown counts as undone for the cheap art, not the full skin.
         if undone or undone == nil and frames[frame] then
             Dress(frame.Texture, "partyFrame", PARTY_ART, frame)
             if frame.Portrait then ns.SetPointOnce(frame.Portrait, "TOPLEFT", frame, "TOPLEFT", 7, -14) end
+            if frame.Name then ns.SetPointOnce(frame.Name, "TOPLEFT", frame, "TOPLEFT", 49, -7) end
             UF.DressGlow(frame.Flash, "partyFlash", PARTY_FLASH, frame)
             DressStatus(frame)
             PlaceRoleIcon(frame)
@@ -305,7 +228,6 @@ local function RestoreParty()
     local pool = PartyFrame and PartyFrame.PartyMemberFramePool
     if not pool or not UF.taken.party then return end
     UF.taken.party = nil
-    RestoreNames()
     for frame in pool:EnumerateActive() do
         UF.frames[frame] = nil
         DrainPartyTrim(frame, true)

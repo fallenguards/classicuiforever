@@ -76,12 +76,6 @@ L["OPT_druidManaGlowBehind_TIP"] = "La barre de mana devant la lueur du cadre, c
 L["OPT_druidManaGlowOver"] = "Lueur : sur la barre de mana"
 L["OPT_druidManaGlowOver_TIP"] = "La lueur du cadre en travers du haut de la barre de mana."
 L["OPT_druidManaGlow_TIP"] = "Comment la lueur de menace et de combat du cadre rencontre la barre de mana."
-L["OPTWIN_PARTY_NAME_SIZE"] = "Noms du groupe"
-L["OPTWIN_PARTY_NAME_SIZE_TIP"] = "Taille des noms sur les portraits classiques du groupe (7–18). Cliquez sur le nombre pour revenir à la taille 10."
-L["OPTWIN_PARTY_VALUE_SIZE"] = "Valeurs du groupe et du familier"
-L["OPTWIN_PARTY_VALUE_SIZE_TIP"] = "Taille des chiffres de vie et de ressources sur les portraits classiques du groupe et du familier. Cliquez sur le nombre pour rétablir les tailles d’origine."
-L["OPT_DROP_HIDE_SURNAMES"] = "Masquer les noms de famille"
-L["OPT_DROP_HIDE_SURNAMES_TIP"] = "N’affiche que le prénom des joueurs dans les cadres sélectionnés. Les réglages de noms du jeu restent inchangés."
 
 -- Units/NamePlateOptions.lua: our plate in the game's nameplate Style list
 L["PLATE_STYLE_CLASSIC"] = "Classique"
@@ -369,3 +363,5 @@ L["OPT_tradeSkillByLevel"] = "Trier par niveau de compétence"
 L["OPT_tradeSkillByLevel_TIP"] = "Toutes les recettes en une seule liste, la plus haute compétence de métier d'abord, au lieu de sous leurs en-têtes. Remplace Trier par difficulté."
 L["OPT_plateTextShadow"] = "Ombre du texte"
 L["OPT_plateTextShadow_TIP"] = "Une ombre sombre sous les noms et niveaux des barres de nom, pour les lire sur un fond clair. Classic Era n'en avait pas."
+L["OPT_DROP_LAST_NAMES_ON"] = "Masquer les noms de famille sur"
+L["OPT_lastNamesOn_TIP"] = "Seulement les prénoms sur les cadres choisis ici. Les réglages de noms du jeu restent inchangés."

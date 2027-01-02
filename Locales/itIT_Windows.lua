@@ -76,12 +76,6 @@ L["OPT_druidManaGlowBehind_TIP"] = "La barra del mana davanti al bagliore del ri
 L["OPT_druidManaGlowOver"] = "Bagliore: sopra la barra del mana"
 L["OPT_druidManaGlowOver_TIP"] = "Il bagliore del riquadro attraversa la parte alta della barra del mana."
 L["OPT_druidManaGlow_TIP"] = "Come il bagliore di minaccia e di combattimento del riquadro incontra la barra del mana."
-L["OPTWIN_PARTY_NAME_SIZE"] = "Nomi del gruppo"
-L["OPTWIN_PARTY_NAME_SIZE_TIP"] = "Dimensione dei nomi nei riquadri classici del gruppo (7–18). Clicca sul numero per ripristinare la dimensione 10."
-L["OPTWIN_PARTY_VALUE_SIZE"] = "Valori di gruppo e famiglio"
-L["OPTWIN_PARTY_VALUE_SIZE_TIP"] = "Dimensione dei numeri di salute e risorse nei riquadri classici del gruppo e del famiglio. Clicca sul numero per ripristinare le dimensioni originali."
-L["OPT_DROP_HIDE_SURNAMES"] = "Nascondi i cognomi nei riquadri"
-L["OPT_DROP_HIDE_SURNAMES_TIP"] = "Mostra solo il nome dei giocatori nei riquadri selezionati. Le impostazioni dei nomi del gioco restano invariate."
 
 -- Units/NamePlateOptions.lua: our plate in the game's nameplate Style list
 L["PLATE_STYLE_CLASSIC"] = "Classico"
@@ -369,3 +363,5 @@ L["OPT_tradeSkillByLevel"] = "Ordina per livello di abilità"
 L["OPT_tradeSkillByLevel_TIP"] = "Tutte le ricette in un unico elenco, prima l'abilità di professione più alta, invece che sotto le loro intestazioni. Sostituisce Ordina per difficoltà."
 L["OPT_plateTextShadow"] = "Ombra del testo"
 L["OPT_plateTextShadow_TIP"] = "Un'ombra scura sotto nomi e livelli delle targhette, per leggerli su uno sfondo chiaro. Classic Era non ne aveva."
+L["OPT_DROP_LAST_NAMES_ON"] = "Nascondi cognomi su"
+L["OPT_lastNamesOn_TIP"] = "Solo i nomi sui riquadri scelti qui. Le impostazioni dei nomi del gioco restano invariate."

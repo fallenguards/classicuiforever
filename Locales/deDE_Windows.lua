@@ -76,12 +76,6 @@ L["OPT_druidManaGlowBehind_TIP"] = "Die Manaleiste vor dem Leuchten des Fensters
 L["OPT_druidManaGlowOver"] = "Leuchten: über der Manaleiste"
 L["OPT_druidManaGlowOver_TIP"] = "Das Leuchten des Fensters quer über den oberen Rand der Manaleiste."
 L["OPT_druidManaGlow_TIP"] = "Wie das Bedrohungs- und Kampfleuchten des Fensters auf die Manaleiste trifft."
-L["OPTWIN_PARTY_NAME_SIZE"] = "Gruppennamen"
-L["OPTWIN_PARTY_NAME_SIZE_TIP"] = "Schriftgröße der Namen in klassischen Gruppenfenstern (7–18). Klicke auf die Zahl, um die Größe auf 10 zurückzusetzen."
-L["OPTWIN_PARTY_VALUE_SIZE"] = "Gruppen- und Begleiterwerte"
-L["OPTWIN_PARTY_VALUE_SIZE_TIP"] = "Schriftgröße für Gesundheit und Ressourcen in den klassischen Gruppen- und Begleiterfenstern. Klicke auf die Zahl, um die ursprünglichen Größen wiederherzustellen."
-L["OPT_DROP_HIDE_SURNAMES"] = "Nachnamen in Fenstern ausblenden"
-L["OPT_DROP_HIDE_SURNAMES_TIP"] = "Zeigt in den ausgewählten Einheitenfenstern nur die Vornamen von Spielern. Die Namenseinstellungen des Spiels bleiben unverändert."
 
 -- Units/NamePlateOptions.lua: our plate in the game's nameplate Style list
 L["PLATE_STYLE_CLASSIC"] = "Klassisch"
@@ -369,3 +363,5 @@ L["OPT_tradeSkillByLevel"] = "Nach Fertigkeitsstufe sortieren"
 L["OPT_tradeSkillByLevel_TIP"] = "Alle Rezepte in einer Liste, die höchste Berufsfertigkeit zuerst, statt unter ihren Überschriften. Ersetzt Nach Schwierigkeit sortieren."
 L["OPT_plateTextShadow"] = "Textschatten"
 L["OPT_plateTextShadow_TIP"] = "Ein dunkler Schatten unter Namen und Stufen auf Namensplaketten, damit sie auf hellem Hintergrund lesbar sind. Classic Era hatte keinen."
+L["OPT_DROP_LAST_NAMES_ON"] = "Nachnamen ausblenden bei"
+L["OPT_lastNamesOn_TIP"] = "Nur Vornamen auf den hier gewählten Fenstern. Die Namenseinstellungen des Spiels bleiben unverändert."

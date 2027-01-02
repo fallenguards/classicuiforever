@@ -144,12 +144,6 @@ L["OPT_druidManaGlowBehind_TIP"] = "The mana bar in front of the frame's glow, a
 L["OPT_druidManaGlowOver"] = "Glow: over the mana bar"
 L["OPT_druidManaGlowOver_TIP"] = "The frame's glow across the top of the mana bar."
 L["OPT_druidManaGlow_TIP"] = "How the frame's threat and combat glow meets the mana bar."
-L["OPTWIN_PARTY_NAME_SIZE"] = "Party name size"
-L["OPTWIN_PARTY_NAME_SIZE_TIP"] = "Font size for names on classic party frames (7–18). Click the number to reset it to 10."
-L["OPTWIN_PARTY_VALUE_SIZE"] = "Party and pet numbers"
-L["OPTWIN_PARTY_VALUE_SIZE_TIP"] = "Size of health and power numbers on classic party and pet frames. Click the number to restore the original sizes."
-L["OPT_DROP_HIDE_SURNAMES"] = "Hide secondary names"
-L["OPT_DROP_HIDE_SURNAMES_TIP"] = "Show only players’ first names on the selected frames. The game’s name settings stay unchanged."
 
 -- Units/NamePlateOptions.lua: our plate in the game's nameplate Style list
 L["PLATE_STYLE_CLASSIC"] = "Classic"
@@ -433,3 +427,5 @@ L["OPT_tradeSkillByLevel"] = "Sort by skill level"
 L["OPT_tradeSkillByLevel_TIP"] = "Every recipe in one list, the highest profession skill first, instead of under their headers. Takes the place of Sort by difficulty."
 L["OPT_plateTextShadow"] = "Text shadow"
 L["OPT_plateTextShadow_TIP"] = "A dark shadow under the names and levels on nameplates, so they read on a light background. Classic Era had none."
+L["OPT_DROP_LAST_NAMES_ON"] = "Hide last names on"
+L["OPT_lastNamesOn_TIP"] = "Only first names on the frames you pick here. The game's own name settings stay as they are."

@@ -161,7 +161,7 @@ local function Arrow(row, kind, x)
 end
 
 -- Number row (minus, value, plus, label) with the checkbox methods, so the list treats it alike.
-local function Stepper(parent, key, label, tooltip, low, high, apply, get)
+local function Stepper(parent, key, label, tooltip, low, high, apply)
     local row = ns.NewFrame("Frame", nil, parent)
     row:SetSize(24, 24)
     row.minus = Arrow(row, "Minus", 4)
@@ -176,9 +176,8 @@ local function Stepper(parent, key, label, tooltip, low, high, apply, get)
     text:SetWordWrap(false)
     text:SetText(label)
     row.text = text
-    local function Value() return get and get() or tonumber(ns.db[key]) or low end
     function row:Sync()
-        local value = Value()
+        local value = tonumber(ns.db[key]) or low
         self.value:SetText(value)
         self.minus:SetEnabled(self.on ~= false and value > low)
         self.plus:SetEnabled(self.on ~= false and value < high)
@@ -190,7 +189,7 @@ local function Stepper(parent, key, label, tooltip, low, high, apply, get)
     end
     local function Step(by)
         return function()
-            apply(math.max(low, math.min(high, Value() + by)))
+            apply(math.max(low, math.min(high, (tonumber(ns.db[key]) or low) + by)))
             row:Sync()
         end
     end
@@ -199,12 +198,7 @@ local function Stepper(parent, key, label, tooltip, low, high, apply, get)
     row:EnableMouse(true)
     -- Its page's Reset toggles puts it back through the same setter; EasyFind's inline slider steps through it too.
     row.reset = function() apply(ns.DB_DEFAULTS[key] or low) end
-    if get then
-        local reset = ns.NewFrame("Button", nil, row)
-        reset:SetAllPoints(row.value)
-        reset:SetScript("OnClick", function() if row.on ~= false then row.reset() row:Sync() end end)
-    end
-    row.step = { low = low, high = high, set = apply, get = get }
+    row.step = { low = low, high = high, set = apply }
     Describe(row, key, label, tooltip)
     return row
 end
@@ -546,22 +540,9 @@ local function SetListRow(parent, key, label, tooltip, fill)
     return row
 end
 
-local function UnitFrameRows(Step, Drop)
-    if not ns.SetUnitNameSize then return end
-    Step("unitFrames", "unitNameSize", L["OPTWIN_NAME_SIZE"], L["OPTWIN_TEXT_SIZE_OF_THE_PLAYER"],
-        ns.UNIT_NAME_MIN or 8, ns.UNIT_NAME_MAX or 16, ns.SetUnitNameSize, "font unit frame name text")
-    local party = Step("unitFrames", "partyNameSize", L["OPTWIN_PARTY_NAME_SIZE"], L["OPTWIN_PARTY_NAME_SIZE_TIP"],
-        ns.PARTY_NAME_MIN, ns.PARTY_NAME_MAX, ns.SetPartyNameSize, "font party member group name text", ns.PartyNameSize)
-    party.needs = "unitFrameParty"
-    Step("unitFrames", "partyValueSize", L["OPTWIN_PARTY_VALUE_SIZE"], L["OPTWIN_PARTY_VALUE_SIZE_TIP"],
-        ns.PARTY_VALUE_MIN, ns.PARTY_VALUE_MAX, ns.SetPartyValueSize, "font party pet health mana power numbers", ns.PartyValueSize)
-    Drop("unitFrames", "unitBarTexture", L["OPTWIN_BAR_TEXTURE"], L["OPTWIN_BAR_TEXTURE_TIP"], ns.UNIT_BAR_TEXTURES,
-        ns.SetUnitBarTexture, "health mana bar texture fill style solid flat raid statusbar")
-end
-
 local function Extras(entry, child, colW, add)
-    local function Step(parent, key, label, tip, low, high, apply, words, get)
-        local row = Stepper(child, key, label, tip, low, high, apply, get)
+    local function Step(parent, key, label, tip, low, high, apply, words)
+        local row = Stepper(child, key, label, tip, low, high, apply)
         row.text:SetWidth(colW - 70 - INDENT)
         if words then row.keyLow = row.keyLow .. " " .. words end
         add(row, parent)
@@ -654,8 +635,11 @@ local function Extras(entry, child, colW, add)
     elseif key == "thickHealthMana" and ns.ENEMY_HEALTH_COLORS and ns.SetEnemyHealthColor then
         Drop("thickHealth", "thickEnemyColor", L["OPTWIN_ENEMY_HEALTH"], L["OPTWIN_THE_COLOUR_OF_AN_ENEMY"],
             ns.ENEMY_HEALTH_COLORS, ns.SetEnemyHealthColor, "colour color hostile red neutral yellow reaction aggro", 2)
-    elseif key == "unitFrames" then
-        UnitFrameRows(Step, Drop)
+    elseif key == "unitFrames" and ns.SetUnitNameSize then
+        Step("unitFrames", "unitNameSize", L["OPTWIN_NAME_SIZE"], L["OPTWIN_TEXT_SIZE_OF_THE_PLAYER"],
+            ns.UNIT_NAME_MIN or 8, ns.UNIT_NAME_MAX or 16, ns.SetUnitNameSize, "font unit frame name text")
+        Drop("unitFrames", "unitBarTexture", L["OPTWIN_BAR_TEXTURE"], L["OPTWIN_BAR_TEXTURE_TIP"], ns.UNIT_BAR_TEXTURES,
+            ns.SetUnitBarTexture, "health mana bar texture fill style solid flat raid statusbar")
     elseif key == "resourceDisplay" and ns.SetPrdGap then
         Step("resourceDisplay", "prdGap", L["OPTWIN_BAR_GAP"], L["OPTWIN_SPACE_BETWEEN_THE_HEALTH_AND"],
             ns.PRD_GAP_MIN or 0, ns.PRD_GAP_MAX or 20, ns.SetPrdGap, "personal resource padding spacing")
@@ -770,7 +754,7 @@ function O.BuildRows(child, colW)
         if not laid[entry[1]] and not entry.layout then
             if entry.sub then Head(entry.sub, entry.parent) end
             local dropGroup = entry.checks or entry.radio
-            if entry.drop and not dropped[dropGroup] and not (entry.hideIf and entry.hideIf()) then
+            if entry.drop and not dropped[dropGroup] then
                 dropped[dropGroup] = true
                 local row = entry.checks and DropCheckRow(child, dropGroup) or DropRow(child, dropGroup, entry.dropPanel)
                 row.needs, row.grayWhen, row.grayIf, row.grayTip = entry.needs, entry.grayWhen, entry.grayIf, entry.grayTip
