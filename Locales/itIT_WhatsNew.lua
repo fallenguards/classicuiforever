@@ -3,6 +3,10 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN135_1_TITLE"] = "Cognomi per riquadro"
+L["WN135_1_TEXT"] = "Il nuovo elenco Nascondi cognomi su, sotto Riquadri delle unità nelle opzioni, mostra solo il nome sul riquadro di gruppo, bersaglio o focus: attiva i riquadri che vuoi."
+L["WN135_2_TITLE"] = "Cinese"
+L["WN135_2_TEXT"] = "ClassicUI Forever ora è disponibile in cinese semplificato e tradizionale."
 L["WN134_1_TITLE"] = "Chat al passaggio"
 L["WN134_1_TEXT"] = "Con Schede della chat o Cornice della casella di testo impostate su al passaggio nelle opzioni, rispondere a un sussurro in un campo di battaglia o in un'incursione non può più causare errori né fermarne la dissolvenza."
 L["WN134_2_TITLE"] = "Finestra sociale"

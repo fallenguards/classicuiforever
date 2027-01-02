@@ -3,6 +3,10 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN135_1_TITLE"] = "Apellidos por marco"
+L["WN135_1_TEXT"] = "La nueva lista Ocultar apellidos en, en Marcos de unidad dentro de las opciones, muestra solo el nombre en el marco de grupo, objetivo o foco: activa los marcos que quieras."
+L["WN135_2_TITLE"] = "Chino"
+L["WN135_2_TEXT"] = "ClassicUI Forever ya está en chino simplificado y tradicional."
 L["WN134_1_TITLE"] = "Chat al pasar el ratón"
 L["WN134_1_TEXT"] = "Con Pestañas del chat o Marco de la caja de texto en al pasar el ratón en las opciones, responder a un susurro en un campo de batalla o una banda ya no puede provocar errores ni detener su desvanecimiento."
 L["WN134_2_TITLE"] = "Ventana social"

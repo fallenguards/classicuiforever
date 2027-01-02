@@ -2,6 +2,10 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN135_1_TITLE"] = "Last names by frame"
+L["WN135_1_TEXT"] = "The new Hide last names on list under Unit frames in the options shows only first names on the party, target or focus frame: turn on the frames you want."
+L["WN135_2_TITLE"] = "Chinese"
+L["WN135_2_TEXT"] = "ClassicUI Forever is now in Simplified and Traditional Chinese."
 L["WN134_1_TITLE"] = "Chat on hover"
 L["WN134_1_TEXT"] = "With Chat tabs or Typing box frame set to on hover in the options, a whisper reply in a battleground or raid can no longer throw errors and stop them fading."
 L["WN134_2_TITLE"] = "Social window"

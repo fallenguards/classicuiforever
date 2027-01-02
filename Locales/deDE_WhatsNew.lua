@@ -3,6 +3,10 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN135_1_TITLE"] = "Nachnamen je Fenster"
+L["WN135_1_TEXT"] = "Die neue Liste Nachnamen ausblenden bei unter Einheitenfenster in den Optionen zeigt bei Gruppe, Ziel oder Fokus nur Vornamen: Schalte die gewünschten Fenster ein."
+L["WN135_2_TITLE"] = "Chinesisch"
+L["WN135_2_TEXT"] = "ClassicUI Forever gibt es jetzt auf vereinfachtem und traditionellem Chinesisch."
 L["WN134_1_TITLE"] = "Chat beim Überfahren"
 L["WN134_1_TEXT"] = "Stehen Chat-Reiter oder Rahmen des Eingabefelds in den Optionen auf beim Überfahren, kann eine Flüsterantwort in einem Schlachtfeld oder Schlachtzug keine Fehler mehr auslösen und ihr Ausblenden nicht mehr anhalten."
 L["WN134_2_TITLE"] = "Fenster Soziales"

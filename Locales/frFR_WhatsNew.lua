@@ -3,6 +3,10 @@ if ns.LOCALE ~= "frFR" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/frFR.lua.
+L["WN135_1_TITLE"] = "Noms de famille par cadre"
+L["WN135_1_TEXT"] = "La nouvelle liste Masquer les noms de famille sur, sous Cadres d'unité dans les options, n'affiche que le prénom sur le cadre de groupe, de cible ou de focalisation : activez les cadres voulus."
+L["WN135_2_TITLE"] = "Chinois"
+L["WN135_2_TEXT"] = "ClassicUI Forever est désormais disponible en chinois simplifié et traditionnel."
 L["WN134_1_TITLE"] = "Chat au survol"
 L["WN134_1_TEXT"] = "Avec Onglets du chat ou Cadre de la zone de saisie réglés sur au survol dans les options, répondre à un chuchotement dans un champ de bataille ou un raid ne peut plus provoquer d'erreurs ni arrêter leur fondu."
 L["WN134_2_TITLE"] = "Fenêtre sociale"

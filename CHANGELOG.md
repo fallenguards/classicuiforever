@@ -2,6 +2,12 @@
 
 All notable changes to ClassicUI Forever are documented here.
 
+## [0.83.0] - 2027-01-02
+
+### Added
+- Hide last names on, a new list under Unit frames in the options (every frame off by default): turn on the party, target or focus frame to show only first names there.
+- Simplified and Traditional Chinese.
+
 ## [0.82.3] - 2027-01-01
 
 ### Fixed

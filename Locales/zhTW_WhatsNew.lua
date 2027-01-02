@@ -4,6 +4,10 @@ local L = ns.L
 
 -- Traditional Chinese. Keys and placeholders match Locales/enUS_WhatsNew.lua.
 
+L["WN135_1_TITLE"] = "依框架隱藏次名字"
+L["WN135_1_TEXT"] = "在設定的「單位框架」下新增「隱藏次名字」清單，可只在隊伍、目標或專注目標框架上顯示主名字，勾選需要的框架即可。"
+L["WN135_2_TITLE"] = "中文"
+L["WN135_2_TEXT"] = "ClassicUI Forever 現已支援簡體中文和繁體中文。"
 L["WN134_1_TITLE"] = "聊天視窗滑鼠移入效果"
 L["WN134_1_TEXT"] = "將「聊天分頁」或「輸入框邊框」設為「滑鼠移入時顯示」後，在戰場或團隊中回覆密語不再出錯，淡入淡出效果也能正常運作。"
 L["WN134_2_TITLE"] = "社交視窗"

@@ -4,6 +4,10 @@ local L = ns.L
 
 -- Simplified Chinese. Keys and placeholders match Locales/enUS_WhatsNew.lua.
 
+L["WN135_1_TITLE"] = "按框架隐藏次名字"
+L["WN135_1_TEXT"] = "在设置的「单位框架」下新增「隐藏次名字」列表，可只在小队、目标或焦点框架上显示主名字，勾选需要的框架即可。"
+L["WN135_2_TITLE"] = "中文"
+L["WN135_2_TEXT"] = "ClassicUI Forever 现已支持简体中文和繁体中文。"
 L["WN134_1_TITLE"] = "聊天窗口悬停效果"
 L["WN134_1_TEXT"] = "将「聊天标签」或「输入框边框」设为「鼠标悬停时显示」后，在战场或团队中回复密语不再报错，淡入淡出效果也能正常生效。"
 L["WN134_2_TITLE"] = "社交窗口"
