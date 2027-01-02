@@ -2,6 +2,11 @@
 
 All notable changes to ClassicUI Forever: Standalone Windows and Menus are documented here. It has version numbers of its own, apart from the full ClassicUI Forever's.
 
+## [1.6.0] - 2027-01-02
+
+### Added
+- Simplified and Traditional Chinese.
+
 ## [1.5.2] - 2027-01-01
 
 ### Fixed

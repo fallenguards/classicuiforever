@@ -2,6 +2,12 @@
 
 All notable changes to ClassicUI Forever: Standalone Cast Bars and Unit Frames are documented here. It has version numbers of its own, apart from the full ClassicUI Forever's.
 
+## [1.4.0] - 2027-01-02
+
+### Added
+- Hide last names on, a new list under Unit frames in the options (every frame off by default): turn on the party, target or focus frame to show only first names there.
+- Simplified and Traditional Chinese.
+
 ## [1.3.1] - 2026-12-31
 
 ### Changed

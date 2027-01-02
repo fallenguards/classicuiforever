@@ -2,6 +2,11 @@
 
 All notable changes to ClassicUI Forever: Standalone Minimap are documented here. It has version numbers of its own, apart from the full ClassicUI Forever's.
 
+## [1.1.0] - 2027-01-02
+
+### Added
+- Simplified and Traditional Chinese.
+
 ## [1.0.4] - 2027-01-01
 
 ### Fixed

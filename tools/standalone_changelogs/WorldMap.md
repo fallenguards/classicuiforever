@@ -2,6 +2,11 @@
 
 All notable changes to ClassicUI Forever: Standalone World Map are documented here. It has version numbers of its own, apart from the full ClassicUI Forever's.
 
+## [1.1.0] - 2027-01-02
+
+### Added
+- Simplified and Traditional Chinese.
+
 ## [1.0.3] - 2026-12-31
 
 ### Changed
