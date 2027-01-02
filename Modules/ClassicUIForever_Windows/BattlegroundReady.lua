@@ -28,7 +28,8 @@ local function Box() return _G.PVPReadyDialog end
 
 -- Era's sentence: the game keeps its name (CONFIRM_BATTLEFIELD_ENTRY) with newer words, which stand in only for a
 -- language we have none for.
-local OURS = { enUS = true, enGB = true, deDE = true, esES = true, frFR = true, itIT = true }
+local OURS = { enUS = true, enGB = true, deDE = true, esES = true, frFR = true, itIT = true,
+    zhCN = true, zhTW = true }
 local function Line()
     local text = OURS[ns.LOCALE] and ns.L["WIN_BATTLEGROUND_READY"] or CONFIRM_BATTLEFIELD_ENTRY
     if type(text) == "string" and text:find("%s", 1, true) then return text:format(shownName or "") end

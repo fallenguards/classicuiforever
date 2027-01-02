@@ -2,10 +2,16 @@ local _, ns = ...
 
 -- Options search: how well a row matches the query words (OptionsWindow.lua shows the best level only).
 
--- Every query word starts a word of text: "ring" finds rings, never hovering.
+-- Chinese has no spaces between words, and Lua's alphanumeric frontier misses UTF-8 lead bytes.
+-- The search boxes have already escaped punctuation. Keep word starts for ASCII ("ring" never finds hovering).
+local function WordIn(text, word)
+    if word:byte() >= 128 then return text:find(word) end
+    return text:find("%f[%w]" .. word)
+end
+
 local function WordsIn(text, words)
     for i = 1, #words do
-        if not text:find("%f[%w]" .. words[i]) then return false end
+        if not WordIn(text, words[i]) then return false end
     end
     return true
 end
@@ -31,7 +37,7 @@ local function LooseIn(text, words)
     for i = 1, #words do
         local found = false
         for _, form in ipairs(Loose(words[i])) do
-            if text:find("%f[%w]" .. form) or (#form >= 5 and joined:find(form, 1, true)) then found = true break end
+            if WordIn(text, form) or (#form >= 5 and joined:find(form, 1, true)) then found = true break end
         end
         if not found then return false end
     end
