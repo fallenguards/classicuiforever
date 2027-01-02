@@ -3,6 +3,14 @@ if ns.LOCALE ~= "itIT" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/itIT.lua.
+L["WN134_1_TITLE"] = "Chat al passaggio"
+L["WN134_1_TEXT"] = "Con Schede della chat o Cornice della casella di testo impostate su al passaggio nelle opzioni, rispondere a un sussurro in un campo di battaglia o in un'incursione non può più causare errori né fermarne la dissolvenza."
+L["WN134_2_TITLE"] = "Finestra sociale"
+L["WN134_2_TEXT"] = "Con Elenco della gilda deselezionato nelle opzioni, alla finestra non può più mancare la scheda Comunità."
+L["WN134_3_TITLE"] = "Calendario della minimappa"
+L["WN134_3_TEXT"] = "Con il calendario messo dietro giorno e notte nelle opzioni, sotto il mouse mantiene l'anello e la dimensione del pulsante giorno e notte."
+L["WN133_1_TITLE"] = "Ombra del testo sulle targhette"
+L["WN133_1_TEXT"] = "Attiva Ombra del testo sotto Targhette nelle opzioni: non può più mancare sulle targhette che entrano nella visuale."
 L["WN132_1_TITLE"] = "Caselle di ricerca"
 L["WN132_1_TEXT"] = "Le caselle di ricerca delle finestre classiche, delle borse, della banca e della banca di gilda hanno lo stesso bordo del numero di missioni nel diario."
 L["WN132_2_TITLE"] = "Finestre dei talenti e dell'eredità"

@@ -2,6 +2,14 @@ local _, ns = ...
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; English beside Locales/enUS.lua.
+L["WN134_1_TITLE"] = "Chat on hover"
+L["WN134_1_TEXT"] = "With Chat tabs or Typing box frame set to on hover in the options, a whisper reply in a battleground or raid can no longer throw errors and stop them fading."
+L["WN134_2_TITLE"] = "Social window"
+L["WN134_2_TEXT"] = "With Guild roster unchecked in the options, the window can no longer be missing its Communities tab."
+L["WN134_3_TITLE"] = "Minimap calendar"
+L["WN134_3_TEXT"] = "With the calendar spot set to behind day and night in the options, the calendar shown under the mouse keeps the day/night button's ring and size."
+L["WN133_1_TITLE"] = "Nameplate text shadow"
+L["WN133_1_TEXT"] = "Turn on Text shadow under Nameplates in the options, and nameplates that come into view can no longer be missing it."
 L["WN132_1_TITLE"] = "Search boxes"
 L["WN132_1_TEXT"] = "The classic windows, the bags, the bank and the guild bank have search boxes with the same border as the quest log's quest count."
 L["WN132_2_TITLE"] = "Talent and Legacy windows"

@@ -3,6 +3,14 @@ if ns.LOCALE ~= "esES" and ns.LOCALE ~= "esMX" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/esES.lua.
+L["WN134_1_TITLE"] = "Chat al pasar el ratón"
+L["WN134_1_TEXT"] = "Con Pestañas del chat o Marco de la caja de texto en al pasar el ratón en las opciones, responder a un susurro en un campo de batalla o una banda ya no puede provocar errores ni detener su desvanecimiento."
+L["WN134_2_TITLE"] = "Ventana social"
+L["WN134_2_TEXT"] = "Con Lista de la hermandad desmarcada en las opciones, a la ventana ya no le puede faltar la pestaña Comunidades."
+L["WN134_3_TITLE"] = "Calendario del minimapa"
+L["WN134_3_TEXT"] = "Con el calendario colocado detrás de día y noche en las opciones, bajo el ratón conserva el anillo y el tamaño del botón de día y noche."
+L["WN133_1_TITLE"] = "Sombra del texto en las placas de nombre"
+L["WN133_1_TEXT"] = "Activa Sombra del texto en Placas de nombre, en las opciones, y ya no puede faltar en las placas que aparecen a la vista."
 L["WN132_1_TITLE"] = "Cuadros de búsqueda"
 L["WN132_1_TEXT"] = "Los cuadros de búsqueda de las ventanas clásicas, las bolsas, el banco y el banco de hermandad tienen el mismo borde que el número de misiones del registro."
 L["WN132_2_TITLE"] = "Ventanas de talentos y Legado"

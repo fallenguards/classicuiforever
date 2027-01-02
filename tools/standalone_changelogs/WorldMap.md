@@ -2,6 +2,11 @@
 
 All notable changes to ClassicUI Forever: Standalone World Map are documented here. It has version numbers of its own, apart from the full ClassicUI Forever's.
 
+## [1.0.3] - 2026-12-31
+
+### Changed
+- The search box over the map's quest list has the same border as the quest log's quest count.
+
 ## [1.0.2] - 2026-12-25
 
 ### Fixed
