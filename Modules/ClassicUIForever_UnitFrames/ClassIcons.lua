@@ -85,10 +85,51 @@ local function Press(icon, button)
     end
 end
 
-local function InRange(unit, distance)
-    if ns.Safe(CheckInteractDistance(unit, distance)) then return true end
+local function InTradeRange(unit)
+    if ns.Safe(CheckInteractDistance(unit, 2)) then return true end
     local message = ERR_TOO_FAR_TO_INTERACT or ERR_OUT_OF_RANGE
     if message and UIErrorsFrame then UIErrorsFrame:AddMessage(message, 1, 0.1, 0.1) end
+end
+
+-- HideUIPanel can leave the window open. Do not take it over until it is actually hidden.
+local function ClosePanel(frame)
+    return ns.HidePanel(frame) and not frame:IsShown()
+end
+
+-- Forever normally waits for INSPECT_READY before opening this window. Our own model,
+-- inventory and tooltips are already available locally under the stable player token.
+local selfPreview
+local function InspectSelf()
+    if not ns.OnForever() then return end
+    local loadUI = _G.InspectFrame_LoadUI
+    if not _G.InspectFrame and not (loadUI and loadUI()) then return end
+    local frame, switch = _G.InspectFrame, _G.InspectSwitchTabs
+    if ns.IsForbidden(frame) or not switch or not frame.SetupModeTabsForUnit
+        or not frame.UpdateInspectHeaderForUnit or not frame.UpdateTabs then return end
+    local spells = _G.PlayerSpellsFrame
+    if spells and spells.IsInspecting and spells:IsInspecting() and not ClosePanel(spells) then return end
+    if not ClosePanel(frame) then return end
+    frame.unit = "player"
+    switch(1)
+    frame:SetupModeTabsForUnit("player")
+    frame:UpdateInspectHeaderForUnit("player")
+    if not ns.ShowPanel(frame) or not frame:IsShown() then
+        frame.unit = nil
+        return
+    end
+    frame:UpdateTabs()
+    selfPreview = frame
+    return true
+end
+
+-- The native target-change handler only closes views whose token is "target".
+local function CheckSelfPreview(show)
+    if not selfPreview then return end
+    if ns.Safe(selfPreview.unit) ~= "player" or not selfPreview:IsShown() then
+        selfPreview = nil
+    elseif not show or not UF.On("target") or not ns.Safe(UnitIsUnit("target", "player")) then
+        if ClosePanel(selfPreview) then selfPreview = nil end
+    end
 end
 
 local function Click(icon, button)
@@ -100,16 +141,19 @@ local function Click(icon, button)
     local own = UnitIsUnit(unit, "player")
     if ns.IsSecret(own) then return end
     if own then
-        if button == "LeftButton" then ToggleCharacter("PaperDollFrame") end
+        if button ~= "LeftButton" then return end
+        if unit == "target" and InspectSelf() then return end
+        ToggleCharacter("PaperDollFrame")
         return
     end
     local dead, hostile = UnitIsDeadOrGhost("player"), UnitCanAttack("player", unit)
     if ns.AnySecret(dead, hostile) or dead or hostile or not ns.Safe(UnitIsConnected(unit)) then return end
     if button == "LeftButton" then
-        if InRange(unit, 1) and ns.Safe(CanInspect(unit)) then InspectUnit(unit) end
+        -- Forever's Inspect menu can be enabled beyond the generic interaction radius.
+        if ns.Safe(CanInspect(unit)) then InspectUnit(unit) end
     elseif ns.Safe(UnitIsFriend("player", unit)) and ns.Safe(HasFullControl()) then
         local unavailable = UnitIsDeadOrGhost(unit)
-        if not ns.IsSecret(unavailable) and not unavailable and InRange(unit, 2) then InitiateTrade(unit) end
+        if not ns.IsSecret(unavailable) and not unavailable and InTradeRange(unit) then InitiateTrade(unit) end
     end
 end
 
@@ -202,6 +246,7 @@ end
 
 function UF.SyncClassIcons()
     local show = UF.active and ns.db.unitClassIcons
+    CheckSelfPreview(show)
     if not show and not enabled then return end
     enabled = show
     pass = pass + 1
