@@ -3,6 +3,14 @@ if ns.LOCALE ~= "deDE" then return end
 local L = ns.L
 
 -- Options/Welcome.lua: What's New, by version (WN<id>_<n>), newest first; beside Locales/deDE.lua.
+L["WN134_1_TITLE"] = "Chat beim Überfahren"
+L["WN134_1_TEXT"] = "Stehen Chat-Reiter oder Rahmen des Eingabefelds in den Optionen auf beim Überfahren, kann eine Flüsterantwort in einem Schlachtfeld oder Schlachtzug keine Fehler mehr auslösen und ihr Ausblenden nicht mehr anhalten."
+L["WN134_2_TITLE"] = "Fenster Soziales"
+L["WN134_2_TEXT"] = "Ist Gildenliste in den Optionen abgewählt, kann dem Fenster der Reiter Communitys nicht mehr fehlen."
+L["WN134_3_TITLE"] = "Kalender an der Minikarte"
+L["WN134_3_TEXT"] = "Liegt der Kalender laut Optionen hinter Tag und Nacht, behält er unter der Maus Ring und Größe der Tag-und-Nacht-Anzeige."
+L["WN133_1_TITLE"] = "Textschatten der Namensplaketten"
+L["WN133_1_TEXT"] = "Schalte Textschatten unter Namensplaketten in den Optionen ein, und er kann auf neu ins Blickfeld kommenden Plaketten nicht mehr fehlen."
 L["WN132_1_TITLE"] = "Suchfelder"
 L["WN132_1_TEXT"] = "Die Suchfelder der klassischen Fenster, der Taschen, der Bank und der Gildenbank haben denselben Rahmen wie die Questanzahl im Questlog."
 L["WN132_2_TITLE"] = "Talent- und Vermächtnisfenster"

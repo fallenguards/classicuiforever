@@ -459,7 +459,7 @@ local function Layout(unitFrame)
         skull:Hide()
         own.skull = skull
     end
-    if fresh then NP.TextShadow(level) end
+    NP.TextShadow(level)
     ns.SetPointIf(level, "CENTER", border, "RIGHT", LEVEL_X, 0)
     ns.SetPointIf(own.skull, "CENTER", border, "RIGHT", LEVEL_X, 0)
     UpdateLevel(unitFrame)
@@ -472,8 +472,8 @@ local function Layout(unitFrame)
         ns.SetPointIf(name, "BOTTOM", border, "TOP", 0, NAME_GAP)
         name:SetWidth(0)
         name:SetJustifyH("CENTER")
-        NP.TextShadow(name)
         NP.NameSize(name, own)
+        NP.TextShadow(name)
         local debuffs = ns.Path(unitFrame, "AurasFrame", "DebuffListFrame")
         if debuffs then
             ns.SetTwoPointsIf(debuffs, "LEFT", border, "LEFT", 0, 0, "BOTTOM", name, "TOP", 0, AURA_GAP)

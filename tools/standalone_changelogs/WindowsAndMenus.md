@@ -2,6 +2,17 @@
 
 All notable changes to ClassicUI Forever: Standalone Windows and Menus are documented here. It has version numbers of its own, apart from the full ClassicUI Forever's.
 
+## [1.5.2] - 2027-01-01
+
+### Fixed
+- With Guild roster unchecked in the options, the Social window can no longer be missing its Communities tab.
+
+## [1.5.1] - 2026-12-31
+
+### Changed
+- Search boxes on the classic windows, the bank and the guild bank have the same border as the quest log's quest count.
+- The points box at the foot of the talent and Legacy windows has that border too.
+
 ## [1.5.0] - 2026-12-30
 
 ### Added
