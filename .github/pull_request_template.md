@@ -1,5 +1,5 @@
 <!-- Thanks for contributing. Please read CONTRIBUTING.md first; a line or two
-per section is plenty. -->
+per section is plenty. Keep every heading and the checklist: a check reads them. -->
 
 ## What this changes
 
@@ -26,7 +26,7 @@ spellbook, the quest log, the minimap. -->
 
 ## Checklist
 
-- [ ] One change; a new feature was discussed in an issue first
+- [ ] One change; a new feature has an issue with the maintainer's go-ahead, linked above
 - [ ] `bash tools/ci-local.sh` ends with "all steps passed"
 - [ ] Changelog, What's New and version number left alone
 - [ ] Description read and trimmed (AI tools used: yes / no)

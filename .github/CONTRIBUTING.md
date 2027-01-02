@@ -5,8 +5,8 @@ Thanks for helping out. These notes keep pull requests quick to review and easy 
 ## Before you start
 
 - A bug fix is welcome as a pull request right away. Link its issue if there is one.
-- For a new feature or a larger rework, open an issue first and describe what you have in mind, so the approach is agreed before you build it.
-- The addon restores the 1.x look. Styling options of its own, such as font, outline or background pickers, are usually declined.
+- A new feature or a larger rework needs an issue first, and the maintainer's go-ahead on that issue before you build it: the "help wanted" label. A pull request that adds a feature without one is closed.
+- The addon restores the 1.x look of the stock UI, and that is its whole scope. Out of scope and declined: features taken from other addons, switches that only turn off default game behavior, and styling options such as font, text size, outline or background pickers.
 
 ## Pull requests
 
@@ -15,6 +15,7 @@ Thanks for helping out. These notes keep pull requests quick to review and easy 
 - Test in game on WoW Forever, in and out of combat, and say which class and level you used.
 - Leave `CHANGELOG.md`, the What's New texts and the version number alone, and don't add changelog or notes files of your own. They are written at release, from your description.
 - Keep the description short: what changed, why, and how you tested it. A few lines and a screenshot usually cover it.
+- Keep the template's headings and tick its checklist. A check on the pull request reads both, and it refuses a new option with no linked issue that has the go-ahead.
 
 ## AI tools
 

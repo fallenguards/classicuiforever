@@ -1,25 +1,36 @@
 name: PR description
 
-# A blank pull request description filled in from its commits (.github/scripts/pr_autofill.py).
-# pull_request_target runs the base branch's copy with a token that may edit the PR; the PR's own code is never run.
+# An outside contributor's description checked against the template (.github/scripts/pr_rules.py): its sections, its
+# checklist, and a new option only with an issue that has the go-ahead label. Read-only, and it runs no pull request code.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, edited, synchronize]
 
 permissions:
   contents: read
-  pull-requests: write
+  issues: read
 
 concurrency:
   group: pr-description-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
-  fill:
-    name: Fill a blank description
+  rules:
+    name: Template, checklist and issue first
+    if: ${{ !contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Fill from the commits
+        with:
+          fetch-depth: 0
+      - name: Check the description
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 .github/scripts/pr_autofill.py "${{ github.repository }}" "${{ github.event.pull_request.number }}"
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          # The base branch's copies of the rules and the template, so a pull request cannot edit its own check.
+          git show "$BASE:.github/scripts/pr_rules.py" > "$RUNNER_TEMP/pr_rules.py"
+          git show "$BASE:.github/pull_request_template.md" > "$RUNNER_TEMP/template.md"
+          python3 "$RUNNER_TEMP/pr_rules.py" "$REPO" "$BASE" "$RUNNER_TEMP/template.md"
