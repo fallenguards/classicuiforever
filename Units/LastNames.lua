@@ -28,6 +28,18 @@ local trimmed = {}
 local frameText = {}
 -- plate token -> name text: by NAME_PLATE_UNIT_REMOVED the plate's unit frame is gone.
 local plateText = {}
+-- One frame's names alone, the game's surname settings left as they are: kind -> chosen, its name texts -> kind.
+local chosen, kindOf = {}, {}
+-- text -> the short name we wrote: a frame's choice going off gives back only that.
+local wrote = setmetatable({}, { __mode = "k" })
+
+local function Live() return active or next(chosen) ~= nil end
+-- Party names are trimmed by their own choice only: the toggle leaves them to the game's settings, as before.
+local function Wanted(text)
+    local kind = kindOf[text]
+    if kind == "party" then return chosen.party == true end
+    return active or (kind ~= nil and chosen[kind] == true)
+end
 
 -- Sole writer of active.
 local function SetActive(on)
@@ -75,7 +87,7 @@ local function Trim(value)
 end
 
 local function Shorten(text, unit, value)
-    if not active or writing or not text or not text.SetText then return end
+    if writing or not text or not text.SetText or not Wanted(text) then return end
     if not unit or not UnitIsPlayer then return end
     local isPlayer = UnitIsPlayer(unit)
     if IsSecret(isPlayer) or not isPlayer then return end
@@ -86,15 +98,31 @@ local function Shorten(text, unit, value)
     writing = true
     text:SetText(short)
     writing = false
+    wrote[text] = short
 end
 
--- Full name back when the toggle goes off.
-local function Lengthen(text, unit)
+-- A unit's name as the client's frames write it: UnitName gives a player's last name as its second value, and your own
+-- is left out while the game's "My Secondary Name" setting is off.
+local function WholeName(unit)
+    local name, last = UnitName(unit)
+    if IsSecret(name) or type(name) ~= "string" or name == "" then return nil end
+    if IsSecret(last) or type(last) ~= "string" or last == "" or name:find("%s") then return name end
+    local own, info = UnitIsUnit(unit, "player"), C_PlayerInfo
+    if not IsSecret(own) and own and info and info.ShouldDisplaySurname and not info.ShouldDisplaySurname() then return name end
+    local seps = Constants and Constants.CharacterNameSeparatorConsts
+    return name .. (seps and seps.CHARACTERNAME_SURNAME_SEPARATOR or " ") .. last
+end
+
+-- Full name back when the toggle goes off; mine: only over the short name we wrote, while it still stands.
+local function Lengthen(text, unit, mine)
     if not text or not text.SetText or not unit then return end
+    if mine then
+        local shown = text.GetText and text:GetText()
+        if IsSecret(shown) or shown == nil or shown ~= wrote[text] then return end
+    end
     if not (UnitExists and UnitExists(unit)) then return end
-    local full = UnitName(unit)
-    if IsSecret(full) then return end
-    if type(full) == "string" and full ~= "" then
+    local full = WholeName(unit)
+    if full then
         writing = true
         text:SetText(full)
         writing = false
@@ -120,7 +148,8 @@ local function Unit(token)
     return fn
 end
 
-local function WatchFrame(text, unitOf)
+local function WatchFrame(text, unitOf, kind)
+    if text and kind then kindOf[text] = kind end
     Watch(text, unitOf)
     if watched[text] then frameText[text] = true end
 end
@@ -130,13 +159,18 @@ local function WatchFrames()
     local target, focus = TargetFrame, FocusFrame
     WatchFrame(PlayerName, Unit("player"))
     WatchFrame(PetName, Unit("pet"))
-    WatchFrame(ns.Path(target, "TargetFrameContent", "TargetFrameContentMain", "Name"), Unit("target"))
+    WatchFrame(ns.Path(target, "TargetFrameContent", "TargetFrameContentMain", "Name"), Unit("target"), "target")
     WatchFrame(ns.Path(target, "totFrame", "Name"), Unit("targettarget"))
-    WatchFrame(ns.Path(focus, "TargetFrameContent", "TargetFrameContentMain", "Name"), Unit("focus"))
+    WatchFrame(ns.Path(focus, "TargetFrameContent", "TargetFrameContentMain", "Name"), Unit("focus"), "focus")
     WatchFrame(ns.Path(focus, "totFrame", "Name"), Unit("focustarget"))
-    for i = 1, 4 do
-        local party = _G["PartyMemberFrame" .. i]
-        if party then WatchFrame(party.Name, Unit("party" .. i)) end
+    -- Party frames come from the game's pool, each holding its own unit; empty until the party frame first shows.
+    local pool = chosen.party and PartyFrame and PartyFrame.PartyMemberFramePool
+    local count = pool and pool.GetNumActive and pool:GetNumActive()
+    if pool and (IsSecret(count) or count ~= 0) then
+        for frame in pool:EnumerateActive() do
+            local name = frame.Name
+            if name and not watched[name] then WatchFrame(name, function() return frame.unit end, "party") end
+        end
     end
     for i = 1, 5 do
         local boss = _G["Boss" .. i .. "TargetFrame"]
@@ -161,6 +195,7 @@ local function WatchPlate(frame)
 end
 
 local function TrimText(text, unitOf)
+    if not Wanted(text) then return end
     local shown = text.GetText and text:GetText()
     if not IsSecret(shown) and type(shown) == "string" and shown:find("%s") then
         Shorten(text, unitOf(), shown)
@@ -168,7 +203,7 @@ local function TrimText(text, unitOf)
 end
 
 local function TrimAll()
-    if not active then return end
+    if not Live() then return end
     for text, unitOf in pairs(trimmed) do TrimText(text, unitOf) end
 end
 
@@ -188,14 +223,14 @@ end
 local function TrimOwed(owed)
     for unit in pairs(owed) do
         owed[unit] = nil
-        if active then TrimUnit(unit) end
+        if Live() then TrimUnit(unit) end
     end
 end
 local function TrimSoon() TrimOwed(owedSoon) end
 local function TrimNext() TrimOwed(owedNext) end
 -- Like QueueTrim: this frame's pass and the next, after the client's own name writes.
 local function QueueUnitTrim(unit)
-    if not active or type(unit) ~= "string" or IsSecret(unit) then return end
+    if not Live() or type(unit) ~= "string" or IsSecret(unit) then return end
     owedSoon[unit], owedNext[unit] = true, true
     ns.Sched.Soon("lastNames.unitTrim", TrimSoon)
     ns.Sched.NextFrame("lastNames.unitTrim", TrimNext)
@@ -203,14 +238,14 @@ end
 
 -- After the client's handlers: this frame's pass, before a draw, and the next frame for a late writer.
 local function QueueTrim()
-    if not active then return end
+    if not Live() then return end
     ns.Sched.Soon("lastNames.trim", TrimAll)
     ns.Sched.NextFrame("lastNames.trim", TrimAll)
 end
 
 -- A unit frame's show rewrites its name inside the client's pass: the frame after.
 local function FrameShown()
-    if active then ns.Sched.NextFrame("lastNames.trim", TrimAll) end
+    if Live() then ns.Sched.NextFrame("lastNames.trim", TrimAll) end
 end
 
 -- The target of target frames rewrite their names every frame while shown (TargetOfTargetMixin OnUpdate).
@@ -236,8 +271,15 @@ end
 local function WatchAll()
     WatchFrames()
     -- Plates are the Nameplates module's: with it off, the game's plates keep their names.
-    if ns.NP then ns.NP.EachPlate(WatchPlate, true) end
+    if active and ns.NP then ns.NP.EachPlate(WatchPlate, true) end
     WatchFrameEdges()
+end
+
+-- The game lays a changed party out a moment after its event: its new frames and their names then.
+local function PartyLater()
+    if not chosen.party then return end
+    WatchAll()
+    TrimAll()
 end
 
 local hooked = false
@@ -297,15 +339,18 @@ local function Hook()
             if ns.RefreshOptionsWindow then ns.RefreshOptionsWindow() end
             return
         end
-        if not active then return end
+        if not Live() or (event == "NAME_PLATE_UNIT_ADDED" and not active) then return end
         if UNIT_TRIM[event] then
             QueueUnitTrim(name)
             return
         end
         -- Entering the world may lay the client's saved settings back over ours.
-        if event == "PLAYER_ENTERING_WORLD" then ns.SurnamesOff() end
+        if active and event == "PLAYER_ENTERING_WORLD" then ns.SurnamesOff() end
         if WATCH_EVENTS[event] then WatchAll() end
         QueueTrim()
+        if chosen.party and (event == "GROUP_ROSTER_UPDATE" or event == "PLAYER_ENTERING_WORLD") then
+            ns.Sched.AfterPerFrame("lastNames.party", 0.3, PartyLater)
+        end
     end)
 end
 
@@ -347,10 +392,32 @@ local function Restore()
         wroteAt = GetTime()
         for name, value in pairs(saved) do ns.SetCVar(name, value) end
     end
-    for text, unitOf in pairs(watched) do Lengthen(text, unitOf()) end
+    for text, unitOf in pairs(watched) do
+        if not chosen[kindOf[text] or ""] then Lengthen(text, unitOf()) end
+    end
 end
 
 ns.RegisterModule("hideLastNames", { apply = Apply, restore = Restore })
+
+-- Hide last names on one frame: the same watcher and trim, that frame's names alone, and no game setting written.
+local function FrameChoice(kind)
+    local function On()
+        chosen[kind] = true
+        Hook()
+        WatchAll()
+        TrimAll()
+    end
+    local function Off()
+        chosen[kind] = nil
+        for text, unitOf in pairs(watched) do
+            if kindOf[text] == kind and not Wanted(text) then Lengthen(text, unitOf(), true) end
+        end
+    end
+    return { apply = On, restore = Off }
+end
+ns.RegisterModule("hideLastNamesParty", FrameChoice("party"))
+ns.RegisterModule("hideLastNamesTarget", FrameChoice("target"))
+ns.RegisterModule("hideLastNamesFocus", FrameChoice("focus"))
 
 -- Forever's own frames write no name for you with "My Secondary Name" off (its first name split finds nothing to split
 -- and returns nil), so the last unit's name stayed: yours written after it, whatever our toggle.

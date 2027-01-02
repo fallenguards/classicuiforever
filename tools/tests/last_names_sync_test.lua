@@ -46,7 +46,7 @@ ns = {
         return true
     end,
     DbTable = function(key) ns.db[key] = ns.db[key] or {} end,
-    RegisterModule = function(_, spec) module = spec end,
+    RegisterModule = function(key, spec) if key == "hideLastNames" then module = spec end end,
     RegisterEvents = function(frame, list) for _, event in ipairs(list) do frame:RegisterEvent(event) end end,
     Sched = { Soon = function() end, NextFrame = function() end, Attach = function() end, OnVisible = function() end },
     NP = { EachPlate = function() end },
