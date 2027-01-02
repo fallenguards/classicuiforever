@@ -127,7 +127,7 @@ local function RestoreName(text, unit, saved)
     if not player then shortened[text] = nil return end
     local full = UnitName(unit)
     -- Leave the restore pending while the identity is unavailable, even after the last box was cleared.
-    if IsSecret(full) or not full or full == "" then return end
+    if IsSecret(full) or not full or full == "" or full == UNKNOWNOBJECT then return end
     if full == shown then
         local raw = UnitNameUnmodified and UnitNameUnmodified(unit)
         if IsSecret(raw) then return end
@@ -137,6 +137,9 @@ local function RestoreName(text, unit, saved)
             local guid = UnitGUID(unit)
             if IsSecret(guid) or not guid then return end
             if guid == saved.guid then full = saved.full end
+        else
+            -- An unverified label may belong to a previous occupant. Wait for a readable full name.
+            return
         end
     end
     if Trim(full) == shown then text:SetText(full) end
@@ -183,14 +186,15 @@ local FRAME_EVENTS = { "PLAYER_ENTERING_WORLD", "PLAYER_TARGET_CHANGED", "PLAYER
     "GROUP_ROSTER_UPDATE", "PARTY_MEMBER_ENABLE", "PARTY_MEMBER_DISABLE", "EDIT_MODE_LAYOUTS_UPDATED", "PLAYER_REGEN_ENABLED" }
 local FRAME_UNIT_EVENTS = { "UNIT_NAME_UPDATE", "UNIT_ENTERED_VEHICLE", "UNIT_EXITED_VEHICLE", "UNIT_CONNECTION",
     "UNIT_THREAT_LIST_UPDATE" }
-local function FrameChoice(kind, frameKey)
+-- Run with the frame's own switch so handing the module back restores its names too.
+local function FrameChoice(kind, choice)
     local function RestoreChoice()
         if not selected[kind] then return end
         selected[kind] = nil
         SelectedNames()
     end
     local function ApplyChoice()
-        if not ns.OnForever() or not ns.ModuleSetting(frameKey) then return RestoreChoice() end
+        if not ns.OnForever() or not ns.ModuleSetting(choice) then return RestoreChoice() end
         selected[kind] = true
         if not listening then
             listening = true
@@ -203,9 +207,9 @@ local function FrameChoice(kind, frameKey)
     end
     return { apply = ApplyChoice, restore = RestoreChoice, inFight = true }
 end
-ns.RegisterModule("hidePartySurnames", FrameChoice("party", "unitFrameParty"))
-ns.RegisterModule("hideTargetSurname", FrameChoice("target", "unitFrameTarget"))
-ns.RegisterModule("hideFocusSurname", FrameChoice("focus", "unitFrameFocus"))
+ns.RegisterModule("unitFrameParty", FrameChoice("party", "hidePartySurnames"))
+ns.RegisterModule("unitFrameTarget", FrameChoice("target", "hideTargetSurname"))
+ns.RegisterModule("unitFrameFocus", FrameChoice("focus", "hideFocusSurname"))
 
 -- Trimmed from our own pass after the client writes: code inside its write would get that pass refused unit health.
 local function Watch(text, unitOf)
