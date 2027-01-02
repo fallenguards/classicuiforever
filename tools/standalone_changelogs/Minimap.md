@@ -2,6 +2,11 @@
 
 All notable changes to ClassicUI Forever: Standalone Minimap are documented here. It has version numbers of its own, apart from the full ClassicUI Forever's.
 
+## [1.0.4] - 2027-01-01
+
+### Fixed
+- With the calendar spot set to behind day and night in the options, the calendar shown under the mouse keeps the day/night button's ring and size.
+
 ## [1.0.3] - 2026-12-30
 
 ### Fixed

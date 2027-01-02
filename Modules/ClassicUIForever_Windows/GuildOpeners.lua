@@ -131,6 +131,22 @@ local function BuildCommunitiesTab(host)
     communitiesTab:SetScript("OnClick", OpenCommunities)
 end
 
+-- Guild roster off: the row keeps the Communities tab while the Communities window is one we dress, whose own row
+-- shows it (#288): the tab was gone from the social window's pages and back on the Communities window.
+local function LoneWanted()
+    return not G.active and C_Club ~= nil and ns.panels ~= nil and ns.panels.Dressing("panelCommunities") and true or false
+end
+local function LoneTab()
+    if G.active or not FriendsFrame then return end
+    local wanted, had = LoneWanted(), communitiesTab
+    if wanted then BuildCommunitiesTab(FriendsFrame) end
+    if not communitiesTab then return end
+    -- A tab just made shows already: the row is laid for it too.
+    local changed = ns.SetShownIf(communitiesTab, wanted)
+    if changed or communitiesTab ~= had then S.PlaceTabs() end
+end
+local function LoneWhenCalm() ns.WhenCalm("communities.lone", LoneTab) end
+
 -- The button's ring center from Show Offline Members' left middle, between it and the window's portrait (+ right, + up).
 local COMMUNITIES_X, COMMUNITIES_Y = -41, -1
 local COMMUNITIES_TIP = { text = function() return COMMUNITIES or "Communities" end, r = 1, g = 1, b = 1 }
@@ -438,13 +454,16 @@ local function Restore()
     S.UseOpener("guildRoster", false)
     HideGuild()
     if tab then tab:Hide() end
-    if communitiesTab then communitiesTab:Hide() end
+    if communitiesTab then ns.SetShownIf(communitiesTab, LoneWanted()) end
     if G.panel and G.panel.communities then G.panel.communities:Hide() end
     S.fourTabs = false
     S.PlaceTabs()
 end
 
 ns.RegisterModule("guildRoster", { apply = Apply, restore = Restore })
+
+-- Asked as the social window opens: the roster's own hooks stand only once it has been on.
+ns.EventFrame("PLAYER_LOGIN", function() ns.HookScriptOnce(FriendsFrame, "OnShow", LoneWhenCalm, "loneCommunities") end)
 
 -- Plain frames of ours: the tabs and button answer the options at once, in a fight too.
 ns.OnToggle(function(key)

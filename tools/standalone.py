@@ -47,7 +47,7 @@ PACKAGES = [
     # zone text beside its zone name; the world map the flight map, Era coins in its quest list, and the help button and
     # tips its frame carries.
     dict(id="Minimap", name="Minimap", pages=["GROUP_MINIMAP"], roots=["panelCalendar", "hideZoneText", "zoneTerritory"],
-         modules=["panels"], project=1880609, version="1.0.3",
+         modules=["panels"], project=1880609, version="1.0.4",
          icon="Interface\\Icons\\INV_Misc_Spyglass_03", notes="The 1.x minimap and its ring buttons."),
     dict(id="WorldMap", name="World Map", pages=["GROUP_MAP"],
          roots=["eraCoins", "panelTaxi", "hideHelpButtons", "hideHelpTips"], modules=["mapCoords", "panels"],
@@ -58,7 +58,7 @@ PACKAGES = [
          pages=["GROUP_ALL_WINDOWS", "GROUP_QUESTS", "GROUP_CHARACTER_AND_SPELLS", "GROUP_PROFESSIONS", "GROUP_SOCIAL"],
          roots=["classicFonts", "windowLocksAlways", "eraCoins", "dressUpLarge", "lootToast", "hideHelpButtons", "hideHelpTips",
                 "groupFinder"],
-         modules=["panels", "clientMenus", "tooltips", "questListFont"], project=1813615, version="1.5.1",
+         modules=["panels", "clientMenus", "tooltips", "questListFont"], project=1813615, version="1.5.2",
          icon="Interface\\Icons\\INV_Misc_Book_08",
          notes="The 1.x character sheet, spellbook, talents, quest log, professions and social windows, and the game's "
                "own windows and menus in 1.x frames."),

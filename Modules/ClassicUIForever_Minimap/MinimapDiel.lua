@@ -10,6 +10,7 @@ local TOD_FILE = "Interface\\Minimap\\UI-TOD-Indicator"
 local TOD_SIZE = 50
 -- Hide button borders: the sky inside the ring, 27 across.
 local TOD_DISC = 27
+MM.TOD_DISC_SHARE = TOD_DISC / TOD_SIZE
 local DIEL_EVENTS = { "DIEL_CYCLE_CHANGED", "PLAYER_ENTERING_WORLD" }
 
 local function TimeOfDay()

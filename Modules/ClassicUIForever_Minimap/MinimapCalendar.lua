@@ -171,9 +171,16 @@ function MM.PlaceCalendar(cluster, map, above)
     button:SetFrameLevel(above + 1)
     if spot == "behind" then
         square:Hide()
-        button:SetScale(1)
-        button:SetSize(box:GetSize())
-        button:SetHitRectInsets(0, 0, 0, 0)
+        -- Era's calendar ring is its day/night's own: at that picture's size and scale the swap keeps the border and the
+        -- size (#288). The box stays the mouse's target.
+        local tod = MM.tod
+        local scale = tod and tod:GetEffectiveScale() / box:GetEffectiveScale() or 1
+        local size = tod and tod:GetWidth() or RING
+        local w, h = box:GetSize()
+        local x, y = (size - w / scale) / 2, (size - h / scale) / 2
+        button:SetScale(scale)
+        button:SetSize(size, size)
+        button:SetHitRectInsets(x, x, y, y)
         ns.FadeTo(button, 0, nil, true)
     elseif spot == "zone" then
         square:Show()
@@ -198,11 +205,16 @@ local DISC_SHARE = 34 / 50
 local disc
 function MM.CutCalendarRing(button)
     disc = disc or ns.MinimapDiscMask(button, 1)
+    -- Behind day and night it is that picture's twin: its disc, its border choice, and no glow tinting the ring.
+    local behind = Spot() == "behind"
+    local share = behind and MM.TOD_DISC_SHARE or DISC_SHARE
     local w = button:GetWidth()
-    if w and w > 0 then disc:SetSize(w * DISC_SHARE, w * DISC_SHARE) end
-    for _, tex in ipairs({ button:GetNormalTexture(), button:GetPushedTexture(), button:GetHighlightTexture() }) do
-        ns.MinimapButtonDisc(tex, disc, "hideBorderCalendar")
+    if w and w > 0 then disc:SetSize(w * share, w * share) end
+    local glow = button:GetHighlightTexture()
+    for _, tex in ipairs({ button:GetNormalTexture(), button:GetPushedTexture(), glow }) do
+        ns.MinimapButtonDisc(tex, disc, behind and "hideBorderDayNight" or "hideBorderCalendar")
     end
+    if glow then ns.SetAlphaIf(glow, behind and 0 or 1) end
 end
 
 function MM.HideCalendar()
