@@ -397,4 +397,7 @@ return {
     statListOrder = "same for everyone: empty, the side panel's stat boxes in their usual order until one is dragged by its head",
     statListFolded = "same for everyone: empty, every stat box open; a box folded by a click stays folded in later sessions",
     xpBarText = "same for everyone: off by default, the XP and reputation bars' text shown under the mouse alone as before; on keeps it shown",
+    hideLastNamesParty = "same for everyone: opt-in, off by default (last names stay on party frames until picked)",
+    hideLastNamesTarget = "same for everyone: opt-in, off by default (last names stay on the target frame until picked)",
+    hideLastNamesFocus = "same for everyone: opt-in, off by default (last names stay on the focus frame until picked)",
 }
