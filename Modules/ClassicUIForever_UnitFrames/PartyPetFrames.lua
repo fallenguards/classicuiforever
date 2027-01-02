@@ -277,7 +277,7 @@ local function KeepParty()
     if not ns.IsSecret(active) and active == 0 then return end
     local frames = UF.frames
     for frame in pool:EnumerateActive() do
-        if frames[frame] and not Busy() then PlacePartyName(frame, ns.PartyNameSize()) end
+        if frames[frame] and not InCombatLockdown() then PlacePartyName(frame, ns.PartyNameSize()) end
         local undone = frames[frame] and PartyArtUndone(frame)
         -- Unknown counts as undone for the cheap art, not the full skin.
         if undone or undone == nil and frames[frame] then

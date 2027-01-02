@@ -29,7 +29,11 @@ end
 local db = { partyNameSize = 0, unitNameSize = 13, partyValueSize = 11, unitFrameParty = true }
 local party = { PartyMemberFramePool = { EnumerateActive = function() return pairs(active) end } }
 local uf = { active = true, frames = {}, taken = {}, On = function() return db.unitFrameParty end,
-    Busy = function() return combat end, BarBg = noop, Host = noop, Update = noop, DressGlow = noop, HideHost = noop }
+    BarBg = noop, Host = noop, Update = noop, DressGlow = noop, HideHost = noop }
+function uf.Busy()
+    if combat then uf.combatPending = true end
+    return combat
+end
 local ns = { UF = uf, db = db, SetPointOnce = anchor, SetPointIf = anchor, Dress = noop, FadeKeys = noop,
     Path = noop, DrainBronze = noop, UndrainBronze = noop, IsSecret = function() return false end,
     Near = function(a, b, tol) return math.abs(a - b) < tol end, Safe = function(v, fallback) return v or fallback end,
@@ -43,7 +47,8 @@ function ns.SetFontFamily(text, font)
     assert(not combat)
     text.font, text.edits = font, text.edits + 1
 end
-local env = setmetatable({ PartyFrame = party, GameFontNormalSmall = base }, { __index = _G })
+local env = setmetatable({ PartyFrame = party, GameFontNormalSmall = base,
+    InCombatLockdown = function() return combat end }, { __index = _G })
 assert(loadfile(root .. "Modules/ClassicUIForever_UnitFrames/PartyPetFrames.lua", "t", env))("ClassicUIForever", ns)
 local first, second = member(16), member(11)
 active[first], active[second] = true, true
@@ -77,8 +82,10 @@ active[second], active[third] = nil, true
 uf.SkinParty()
 assert(third.Name.font.chinese == 11, "newly joined players use the saved size")
 combat = true
+uf.KeepParty()
+assert(not uf.combatPending, "checking an unchanged name in combat must not queue a full redraw")
 ns.SetPartyNameSize(99)
-assert(db.partyNameSize == 8 and name.font.chinese == 11, "clamp and defer in combat")
+assert(uf.combatPending and db.partyNameSize == 8 and name.font.chinese == 11, "clamp and defer in combat")
 combat = false
 uf.SkinParty()
 assert(name.font.chinese == 18 and name.y == -18, "the pending choice grows upwards")
